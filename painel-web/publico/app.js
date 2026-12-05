@@ -36,7 +36,7 @@
   /** Nó da bolha: texto mascarado, com "Mostrar dados" para quem precisa ler (não fica salvo). */
   function textoDaMensagem(texto) {
     const original = String(texto ?? '');
-    const mascarado = mascararDadosSensiveis(original);
+    const mascarado = E.lgpdMascarar ? mascararDadosSensiveis(original) : original;
     if (mascarado === original) return document.createTextNode(original);
     const span = el('span', { slot: 'message-texto', text: mascarado });
     const botao = el('button', { type: 'button', 'aria-pressed': 'false', class: 'peq', style: 'margin-left:6px;text-decoration:underline;background:none;border:0;color:inherit;cursor:pointer' }, 'Mostrar dados');
@@ -257,7 +257,7 @@
    * com texto oferece guardar o rascunho nesta aba, sair sem guardar ou continuar (114). O rascunho fica no
    * sessionStorage: some ao fechar a aba e nunca vai ao servidor.
    */
-  function dialogo({ titulo, descricao, campos, confirmar, comando, pedido, perigo, rascunho, depois }) {
+  function dialogo({ titulo, descricao, campos, confirmar, comando, pedido, checar, perigo, rascunho, depois }) {
     const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'dlg-t' });
     const form = el('form', { method: 'dialog' });
     const naoSalvo = el('span', { slot: 'nao-salvo', hidden: true }, icone('pencil'), 'Alterações não salvas');
@@ -269,6 +269,8 @@
     const inicial = () => d._inicial || [];
     const sujo = () => textos().some((t, i) => t.value.trim() && t.value !== inicial()[i]);
     const sair = () => (rascunho && sujo() ? perguntarSaida() : d.close());
+    // checar(): devolve a mensagem de um erro que impede o envio. Com erro, o clique em Gravar é cancelado e a caixa fica aberta (com o texto digitado).
+    if (checar) ok.addEventListener('click', (e) => { const m = checar(); d._erroEnvio = m; if (m) { e.preventDefault(); falta.textContent = m; } });
     const pe = el('div', { slot: 'dialog-pe' }, falta,
       el('button', { slot: 'button', 'data-variante': 'contorno', type: 'button', on: { click: sair } }, 'Cancelar'), ok);
     form.append(corpo, pe);
@@ -276,10 +278,10 @@
     const conferir = () => {
       const inval = form.querySelector(':invalid');
       ok.disabled = Boolean(inval) || (MODO_API && E.gravando);
-      falta.textContent = inval ? `Falta: ${minuscula(rotuloDoCampo(inval))}` : (MODO_API && E.gravando ? 'Gravando…' : '');
+      falta.textContent = inval ? `Falta: ${minuscula(rotuloDoCampo(inval))}` : (MODO_API && E.gravando ? 'Gravando…' : (d._erroEnvio || ''));
       naoSalvo.hidden = !sujo();
     };
-    form.addEventListener('input', conferir); form.addEventListener('change', conferir); form.addEventListener('click', () => setTimeout(conferir));
+    form.addEventListener('input', () => { d._erroEnvio = ''; conferir(); }); form.addEventListener('change', conferir); form.addEventListener('click', () => setTimeout(conferir));
     const perguntarSaida = () => {
       const q = el('dialog', { slot: 'dialog', 'data-estreito': true, role: 'alertdialog', 'aria-labelledby': 'dlg-r' }, el('form', { method: 'dialog' },
         el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-r', text: 'Guardar o rascunho?' }), el('p', { class: 'suave', text: 'O texto ainda não foi gravado. Guardado, ele volta quando você abrir isto de novo nesta aba; fechar a aba apaga.' })),
@@ -623,6 +625,27 @@
     beneficio: { nb: 'NB', especie: 'Espécie', der: 'DER', dib: 'DIB', primeira_prestacao: 'Primeira prestação', indeferido_em: 'Indeferido em', dcb: 'DCB', cadunico_atualizado_em: 'CadÚnico atualizado em', dispensa_revisao: 'Dispensa de revisão' },
     contrato: { modelo: 'Modelo', honorarios_percentual: 'Honorários (%)', honorarios_outros: 'Outros honorários', assinado_em: 'Assinado em', meio_assinatura: 'Meio de assinatura', procuracao_em: 'Procuração em' },
   };
+  /** Máscara de digitação e regra de formato para CPF, telefone e e-mail (espelha ferramentas/lib/nucleo/validar.mjs;
+   *  o servidor confere de novo e recusa). Item 1 da validação dos campos, 06/12/2026. */
+  const MASCARAS_CAMPO = {
+    cpf: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 11); let s = d.slice(0, 3); if (d.length > 3) s += '.' + d.slice(3, 6); if (d.length > 6) s += '.' + d.slice(6, 9); if (d.length > 9) s += '-' + d.slice(9, 11); return s; },
+    telefone: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d; const corte = d.length > 10 ? 7 : 6; return d.length <= corte ? `(${d.slice(0, 2)}) ${d.slice(2)}` : `(${d.slice(0, 2)}) ${d.slice(2, corte)}-${d.slice(corte)}`; },
+  };
+  function cpfValidoTela(cpf) {
+    const d = String(cpf || '').replace(/\D/g, '');
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    const dv = (n) => { let soma = 0; for (let i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i); const r = (soma * 10) % 11; return r === 10 ? 0 : r; };
+    return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+  }
+  /** Motivo de recusa de um campo digitado, ou '' (vazio pode: é apagar). */
+  function erroCampoTela(c, valor) {
+    const t = String(valor ?? '').trim();
+    if (!t) return '';
+    if (c === 'cpf') { const d = t.replace(/\D/g, ''); return cpfValidoTela(t) ? '' : (d.length < 11 ? 'CPF incompleto' : 'CPF não confere (dígitos verificadores)'); }
+    if (c === 'telefone') { let d = t.replace(/\D/g, ''); if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2); const ok = (d.length === 10 || d.length === 11) && Number(d.slice(0, 2)) >= 11 && (d.length === 10 || d[2] === '9') && !/^(\d)\1+$/.test(d); return ok ? '' : 'Telefone precisa de DDD e 10 ou 11 dígitos'; }
+    if (c === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && t.length <= 254 ? '' : 'E-mail sem formato válido (falta @ ou domínio)';
+    return '';
+  }
   const CAMPOS_DATA_TELA = ['nascimento', 'consentimento_em', 'der', 'dib', 'primeira_prestacao', 'indeferido_em', 'dcb', 'cadunico_atualizado_em', 'assinado_em', 'procuracao_em'];
   const CAMPOS_SIM_NAO = ['consentimento_lgpd', 'dispensa_revisao'];
   /**
@@ -641,6 +664,13 @@
         ? el('select', { slot: 'select', 'data-campo': c }, [['', '—'], ['sim', 'Sim'], ['não', 'Não']].map(([o, t]) => el('option', { value: o, text: t, selected: (v === true && o === 'sim') || (v === false && o === 'não') || (v !== true && v !== false && o === '') })))
         : el('input', { 'data-campo': c, maxlength: '300', autocomplete: 'off', type: CAMPOS_DATA_TELA.includes(c) ? 'date' : 'text', value: pessoal(v) ? '' : String(v ?? ''), placeholder: pessoal(v) ? `${v === 'preenchido' ? 'preenchido' : v} · em branco fica como está` : '' });
       inp._inicial = inp.value;
+      if (MASCARAS_CAMPO[c] || c === 'email') {
+        const aviso = el('span', { class: 'peq', 'data-estado': 'pendente', role: 'alert', hidden: true });
+        const conferir = () => { const e = erroCampoTela(c, inp.value); inp.setAttribute('aria-invalid', String(Boolean(e))); aviso.textContent = e; aviso.hidden = !e; };
+        if (MASCARAS_CAMPO[c]) inp.addEventListener('input', () => { inp.value = MASCARAS_CAMPO[c](inp.value); });
+        inp.addEventListener('blur', conferir);
+        return el('div', {}, campo(rot, inp), aviso);
+      }
       return campo(rot, inp);
     });
     const ct = x.contrato || {};
@@ -652,6 +682,15 @@
         grupo === 'contrato' && ct.assinado_em ? el('p', { class: 'peq', 'data-estado': 'pendente', text: 'Contrato assinado: modelo e honorários não mudam mais (faça um aditivo).' }) : null,
         el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, entradas)],
       comando: () => `adv caso ${grupo} --caso casos/${k.id} --<campo> <valor>`,
+      checar: () => {
+        const erros = [];
+        for (const inp of document.querySelectorAll('dialog [data-campo]')) {
+          const c = inp.dataset.campo;
+          if (inp.value === inp._inicial || (inp.value === '' && pessoal(atuais[c]))) continue;
+          if (grupo === 'cliente') { const e = erroCampoTela(c, inp.value); if (e) erros.push(e); }
+        }
+        return erros.length ? `Corrija antes de gravar: ${erros[0]}.` : '';
+      },
       pedido: () => {
         const valores = {};
         for (const inp of document.querySelectorAll('dialog [data-campo]')) if (inp.value !== inp._inicial && !(inp.value === '' && pessoal(atuais[inp.dataset.campo]))) valores[inp.dataset.campo] = inp.value;
@@ -3178,7 +3217,7 @@
           sel ? null : el('span', { slot: 'platform-badge', role: 'img', 'aria-label': 'WhatsApp' }, icone('message-circle'))),
         el('span', { slot: 'conversation-item-nome' }, fixada(c) ? el('span', { class: 'ic-fixa', title: 'Fixada por você' }, icone('pin'), el('span', { class: 'sr', text: 'Fixada. ' })) : null, ...fict(c.nome)),
         el('span', { slot: 'conversation-item-meta', text: c.ultima || '' }),
-        el('span', { slot: 'conversation-item-previa', text: mascararDadosSensiveis(c.previa) }),
+        el('span', { slot: 'conversation-item-previa', text: E.lgpdMascarar ? mascararDadosSensiveis(c.previa) : c.previa }),
         nl ? el('span', { slot: 'conversation-item-badge', 'data-estado': est, 'data-ponto': c.nao_lidas ? null : '', 'aria-label': 'Não lida', text: c.nao_lidas ? String(c.nao_lidas) : '' }) : el('span'),
         el('span', { slot: 'conversation-item-selos' }, selo(N.FASES_WA[c.fase] || c.fase),
           c.motivo && c.estado !== 'ia' ? selo(N.MOTIVOS[c.motivo] || c.motivo, est, c.urgente ? 'triangle-exclamation-point' : (c.estado === 'equipe' ? 'user-check' : 'hand')) : null,
@@ -6476,7 +6515,7 @@
         linhaValor('eye-off', 'Borrar imagens sensíveis', E.lgpdBorrar ? 'Ligado (imagens do caso abrem borradas até clicar em Revelar)' : 'Desligado',
           el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdBorrar)), 'aria-label': 'Borrar imagens sensíveis',
             on: { click: () => { E.lgpdBorrar = !E.lgpdBorrar; try { E.lgpdBorrar ? localStorage.setItem('adv-lgpd-borrar', '1') : localStorage.removeItem('adv-lgpd-borrar'); } catch {} E.reveladosDoc.clear(); conteudo(rota()); } } }, el('i'))),
-        linhaValor('shield-check', 'Mascarar dados pessoais na tela', E.lgpdMascarar ? 'Ligado (CPF, RG, telefone e e-mail mascarados na ficha de contrato)' : 'Desligado',
+        linhaValor('shield-check', 'Mascarar dados pessoais na tela', E.lgpdMascarar ? 'Ligado (CPF, RG, telefone, e-mail e senhas mascarados na ficha e nas conversas)' : 'Desligado',
           el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdMascarar)), 'aria-label': 'Mascarar dados pessoais na tela',
             on: { click: () => { E.lgpdMascarar = !E.lgpdMascarar; E.revelarPII = false; try { E.lgpdMascarar ? localStorage.setItem('adv-lgpd-mascarar', '1') : localStorage.removeItem('adv-lgpd-mascarar'); } catch {} conteudo(rota()); } } }, el('i')))),
       ...(MODO_API ? secoesDeSeguranca() : []));

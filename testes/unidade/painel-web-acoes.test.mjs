@@ -412,7 +412,7 @@ test('cadastro do caso pelo painel: novo (equipe até a triagem; parecido pede "
   // Campos
   assert.equal((await acao('recepcao', { acao: 'caso_campos', caso: id, grupo: 'contrato', valores: { honorarios_percentual: '30' } })).status, 403);
   assert.equal((await acao('recepcao', { acao: 'caso_campos', caso: id, grupo: 'cliente', valores: { senha: 'x' } })).status, 400);
-  assert.equal((await acao('recepcao', { acao: 'caso_campos', caso: id, grupo: 'cliente', valores: { cpf: '111.222.333-44', profissao: 'agricultora', consentimento_lgpd: true } })).status, 200);
+  assert.equal((await acao('recepcao', { acao: 'caso_campos', caso: id, grupo: 'cliente', valores: { cpf: '529.982.247-25', profissao: 'agricultora', consentimento_lgpd: true } })).status, 200);
   const c = lerCaso(pasta(id));
   assert.equal(c.cliente.profissao, 'agricultora');
   assert.equal(c.cliente.consentimento_lgpd, true);
@@ -420,15 +420,15 @@ test('cadastro do caso pelo painel: novo (equipe até a triagem; parecido pede "
   // Lote B: a advogada vê os campos pessoais; a equipe continua com a máscara.
   const ficha = async (login) => (await fetch(`${base}/api/caso?id=${encodeURIComponent(id)}`, { headers: { Cookie: sessoes[login].cookie } })).json();
   const det = await ficha('recepcao');
-  assert.equal(det.dados.cliente.cpf, '•••44');
+  assert.equal(det.dados.cliente.cpf, '•••25');
   assert.equal(det.dados.cliente.nome, 'preenchido');
   assert.equal(det.dados.cliente.telefone, '•••11');
   assert.equal(det.dados.cliente.profissao, 'agricultora');
   assert.equal(det.dados_completos, false);
-  assert.doesNotMatch(JSON.stringify(det), /111\.222|Cadastro Teste|90000/);
+  assert.doesNotMatch(JSON.stringify(det), /529\.982|Cadastro Teste|90000/);
   const daAdvogada = await ficha('advogada');
   assert.equal(daAdvogada.dados_completos, true);
-  assert.equal(daAdvogada.dados.cliente.cpf, '111.222.333-44');
+  assert.equal(daAdvogada.dados.cliente.cpf, '529.982.247-25');
   assert.equal(daAdvogada.dados.cliente.nome, 'Cadastro Teste (fictício)');
   // Arquivar e excluir
   assert.equal((await acao('recepcao', { acao: 'caso_arquivar', caso: id, motivo: 'teste' })).status, 403);

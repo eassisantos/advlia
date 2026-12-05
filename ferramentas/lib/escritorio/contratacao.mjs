@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { ErroAdv } from '../nucleo/erro.mjs';
 import { hojeLocal } from '../nucleo/datas.mjs';
+import { cpfValido } from '../nucleo/validar.mjs';
 import { hashArquivos, conferirHash } from '../nucleo/hash.mjs';
 import { lerCaso, alterarCaso, anotar } from './caso.mjs';
 import { criarPeca } from './pecas.mjs';
@@ -26,12 +27,7 @@ const RE_LACUNA = /\[lacuna[^\]]*\]/g;
 const lacunas = (texto) => texto.match(RE_LACUNA) || [];
 
 /** CPF com dígitos verificadores (só 11 dígitos não basta). */
-export function cpfValido(cpf) {
-  const d = String(cpf || '').replace(/\D/g, '');
-  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
-  const dv = (n) => { let soma = 0; for (let i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i); const r = (soma * 10) % 11; return r === 10 ? 0 : r; };
-  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
-}
+export { cpfValido } from '../nucleo/validar.mjs';
 
 /** Preenche as [lacuna] que são DADO (cliente, contratado). Troca só quando o valor existe; o resto fica para a advogada. */
 export function resolverLacunas(texto, { cliente = {}, contratado = {} } = {}) {

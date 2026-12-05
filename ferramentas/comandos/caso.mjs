@@ -132,7 +132,7 @@ export default {
     if (sub === 'cliente' || sub === 'contrato' || sub === 'beneficio') {
       const valores = Object.fromEntries(Object.entries(op).filter(([k]) => !['caso', 'json', 'por', 'escritorio'].includes(k)));
       if (!Object.keys(valores).length) return json(op, lerCaso(pasta)[sub] || {}, () => JSON.stringify(lerCaso(pasta)[sub] || {}, null, 2));
-      const r = atualizarCampos(pasta, sub, valores, { por: op.por || '' });
+      const r = atualizarCampos(pasta, sub, valores, { por: op.por || '', validar: true });
       return json(op, r, () => `${sub} atualizado: ${Object.keys(valores).join(', ')}`);
     }
     if (sub === 'arquivar') {

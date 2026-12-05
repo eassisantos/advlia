@@ -11,6 +11,7 @@ import { criarCalendario } from './prazos.mjs';
 import { registrarHistorico, ARQUIVO_HISTORICO } from './historico.mjs';
 import { casoParaLixeira } from './lixeira.mjs';
 import { lerNumeroCnj } from '../nucleo/cnj.mjs';
+import { erroDoCampoDigitado } from '../nucleo/validar.mjs';
 import { CARIMBO } from '../nucleo/versao.mjs';
 import { hashArquivos, conferirHash } from '../nucleo/hash.mjs';
 
@@ -306,10 +307,10 @@ export function definirResponsavel(pasta, nome, { por = '' } = {}) {
 }
 
 /**
- * Atualiza campos de um objeto do caso (cliente, contrato, benefício), validando os nomes. Cada valor que muda fica em
+ * Atualiza campos de um objeto do caso (cliente, contrato, benefício), validando os nomes. Com `validar` (o que a pessoa digita pelo painel ou pelo `adv caso`), CPF, telefone e e-mail com formato errado não são gravados. Os fluxos automáticos (WhatsApp, sincronização) gravam o que chegou. Cada valor que muda fica em
  * `caso.alteracoes` (quando, quem, grupo, campo, de, para; CPF e RG mascarados).
  */
-export function atualizarCampos(pasta, grupo, valores, { por = '' } = {}) {
+export function atualizarCampos(pasta, grupo, valores, { por = '', validar = false } = {}) {
   const permitidos = grupo === 'cliente' ? CAMPOS_CLIENTE : grupo === 'contrato' ? CAMPOS_CONTRATO : grupo === 'beneficio' ? CAMPOS_BENEFICIO : null;
   if (!permitidos) throw new ErroAdv(`Grupo "${grupo}" desconhecido`);
   const caso = lerCaso(pasta);
@@ -317,6 +318,7 @@ export function atualizarCampos(pasta, grupo, valores, { por = '' } = {}) {
   const mudou = [];
   for (const [k, v] of Object.entries(valores)) {
     if (!permitidos.includes(k)) throw new ErroAdv(`Campo "${k}" não existe em ${grupo}`, { campos: permitidos });
+    if (validar && grupo === 'cliente') { const erro = erroDoCampoDigitado(k, v); if (erro) throw new ErroAdv(`${k}: ${erro}. Nada foi gravado.`); }
     const novo = CAMPOS_DATA.includes(k) && v ? iso(v) : ['consentimento_lgpd', 'dispensa_revisao'].includes(k) ? v === true || v === 'true' || v === 'sim' : k === 'honorarios_percentual' ? Number(v) : v;
     if (JSON.stringify(alvo[k] ?? null) !== JSON.stringify(novo ?? null)) mudou.push({ campo: k, de: alvo[k] ?? null, para: novo ?? null });
     alvo[k] = novo;
