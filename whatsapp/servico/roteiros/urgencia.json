@@ -1,0 +1,5 @@
+[
+  { "mensagem": "O INSS negou meu BPC", "espera_evento": "urgencia", "contem": ["prazo"] },
+  { "mensagem": "Recebi a carta em 20/11/2026", "espera_evento": "prazo", "nao_contem": ["perdeu", "garant"] },
+  { "mensagem": "quero falar com a advogada", "espera_handoff": "pedido_de_pessoa" }
+]

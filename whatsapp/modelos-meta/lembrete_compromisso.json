@@ -1,0 +1,12 @@
+{
+  "name": "lembrete_compromisso",
+  "category": "UTILITY",
+  "language": "pt_BR",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Olá, {{1}}! Passando para lembrar: {{2}} está marcada para {{3}}, às {{4}}, em {{5}}. {{6}} Se surgir qualquer dúvida ou imprevisto, é só responder esta mensagem.",
+      "example": { "body_text": [["Maria", "a sua perícia médica", "segunda-feira, 07/12/2026", "09:30", "Rua Exemplo, 100, Centro", "Leve documento com foto e todos os laudos, exames e receitas que tiver."]] }
+    }
+  ]
+}

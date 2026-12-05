@@ -1,0 +1,605 @@
+// Executor da equipe (decisão do dono, 02/12/2026: o painel web roda o pedido à equipe pelo Claude CLI, `claude -p`).
+// Desligado por padrão: só com `servidor.mjs --executor`. Só a advogada manda rodar; só pedido que já está na fila do
+// caso (adv caso pedir); um por vez; ferramentas mínimas (lê o escritório e o plugin, grava só na pasta do caso, Bash só
+// o adv); limite de gasto (--max-budget-usd) e de tempo. Nada protocola, peticiona, assina, aprova portão nem envia
+// mensagem: o portão continua da advogada, no painel. O andamento fica em .painel-web/execucoes/ (dado do escritório).
+import { spawn } from 'node:child_process';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, existsSync, rmSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { textoDoPedido, AGENTES_DA_EQUIPE } from '../../ferramentas/lib/escritorio/equipe.mjs';
+import { ID_CASO, ID_CAMPANHA } from './adv.mjs';
+import { TAREFAS_EQUIPE, CODIGO_ANUNCIO, PASTA_MARKETING, CLIENTE_EMA, PASTA_EQUIPE } from '../../ferramentas/lib/escritorio/marketing.mjs';
+import { argumentosDaLia, contextoDaPergunta, textoDaPergunta, extrairPropostas, passoHumano, PROPOSTA_MINUTOS } from './lia.mjs';
+import { criarAnexos } from './anexos.mjs';
+import { caminhoDaRegra, advNoComando, regrasDoAdv, resolverClaude } from './plataforma.mjs';
+import { executarViaApi, claudeCliDisponivel, temChaveAnthropic } from './agente-api.mjs';
+
+export const RAIZ_PLUGIN = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const ID_PEDIDO = /^[0-9a-f]{8}$/;
+export const ID_EXECUCAO = /^x-[0-9a-f]{12}$/;
+export const ID_CONVERSA = /^c-[0-9a-f]{12}$/;
+export const MAX_PERGUNTA = 2000;
+export const ORCAMENTO_PADRAO_USD = 5;
+export const TEMPO_MAXIMO_MIN = 30;
+export const FILA_MAXIMA = 10;
+/** Conversas da Lia (LíderHub: apagada depois de 60 dias sem pergunta; no máximo 50 por pessoa). Os anexos vão junto. */
+export const LIA_DIAS_GUARDADA = 60;
+export const LIA_MAX_CONVERSAS = 50;
+const MAX_EVENTOS = 2000;
+const recusa = (status, code, message) => Object.assign(new Error(message), { status, code });
+
+/**
+ * Regras que vão junto do pedido (system prompt): o que a sessão sem pessoa olhando pode e não pode fazer. O caminho do
+ * adv vai escrito: a trava só libera `node <plugin>/ferramentas/adv.mjs …` (o atalho `adv` não está no PATH). Primeiro
+ * teste real (02/12/2026): a sessão chamou `adv` curto (recusado) e fez a triagem sem a skill nem o agente do método.
+ */
+export const regrasDaExecucao = (raiz = RAIZ_PLUGIN) => [
+  'Você roda a partir do painel web do ADV, sem uma pessoa acompanhando a conversa.',
+  'Comece carregando a skill adv (porta da equipe). Pedido de método: siga o método e chame os agentes que ele indica. Pedido de um especialista: chame só esse agente (adv:<nome>), sem coordenar a equipe nem chamar outros.',
+  `Para o adv, use sempre o comando completo: node ${advNoComando(raiz)} <comando> (o atalho "adv" não funciona aqui). Outros comandos de terminal são recusados: leia com Read, Glob e Grep.`,
+  'Não protocole, não peticione, não assine, não envie mensagem a ninguém e não aprove nem decida portão: isso é da advogada, no painel.',
+  'Grave só na pasta do caso do pedido. Não leia nem grave fora do escritório e do plugin.',
+  'Se faltar decisão, documento ou dado, pare, escreva o que falta e onde resolver.',
+  'Termine com um resumo curto do que foi feito e dos arquivos gravados.',
+].join(' ');
+export const REGRAS_DA_EXECUCAO = regrasDaExecucao();
+
+/** Ferramentas liberadas (o resto é negado: --permission-mode dontAsk). Caminhos relativos à pasta do escritório. */
+export function ferramentasDoPedido(caso, raiz = RAIZ_PLUGIN) {
+  if (!ID_CASO.test(caso)) throw recusa(400, 'caso_invalido', 'caso inválido');
+  return [
+    'Read(./**)', `Read(${caminhoDaRegra(raiz)}/**)`, 'Glob', 'Grep', 'Skill', 'Agent', 'Task', 'TodoWrite',
+    `Write(./casos/${caso}/**)`, `Edit(./casos/${caso}/**)`,
+    ...regrasDoAdv(raiz),
+    'WebSearch', 'WebFetch', 'mcp__plugin_adv_adv-dados',
+  ];
+}
+
+/**
+ * Conversa com um especialista (pedido do dono, 02/12/2026; padrão do painel do assistente do LíderHub: Nova conversa,
+ * Histórico, Copiar, "pensou por", confirmação antes de mudar algo). A sessão é o próprio agente (`--agent adv:<nome>`)
+ * e continua de uma pergunta para a outra (`--session-id` na primeira, `--resume` nas seguintes). Só consulta: lê o caso
+ * e o plugin e usa o adv para consultar e calcular; não grava. O que precisar ser feito vira proposta, e a advogada
+ * transforma em pedido à equipe no painel (a confirmação).
+ */
+export const COMANDOS_DE_CONSULTA = ['caso resumo', 'caso status', 'caso exigencias', 'documentos listar', 'documentos conferir', 'tempo', 'rmi',
+  'planejar', 'atrasados', 'bpc', 'rural', 'maternidade', 'prazo', 'indices', 'precedentes', 'referencia', 'processo', 'intimacoes', 'qualidade', 'verificar', 'municipio'];
+export const regrasDaConversa = (raiz = RAIZ_PLUGIN) => [
+  'Você conversa com a advogada pelo painel web do ADV, sobre um caso. Responda à pergunta dela como o especialista que você é, com base no material da pasta do caso e nas referências do plugin; diga de onde tirou cada dado.',
+  'Nesta conversa você não grava nada: não crie nem edite arquivo e não mude o caso.',
+  `Para consultar e calcular, use o adv com o comando completo: node ${advNoComando(raiz)} <comando> (só ${COMANDOS_DE_CONSULTA.join(', ')}; sem --gravar). Outros comandos de terminal são recusados.`,
+  'Se algo precisar ser feito ou gravado (um cálculo para guardar, uma peça, uma mudança no caso), não faça: termine a resposta com uma linha que comece por "Proposta de pedido:" e diga o que pedir. A advogada decide se põe na fila.',
+  'Não protocole, não peticione, não assine, não envie mensagem a ninguém e não aprove nem decida portão.',
+  'Responda em português, direto e curto; se faltar dado, diga qual e onde conseguir.',
+].join(' ');
+export function ferramentasDaConversa(caso, raiz = RAIZ_PLUGIN) {
+  if (!ID_CASO.test(caso)) throw recusa(400, 'caso_invalido', 'caso inválido');
+  return [
+    `Read(./casos/${caso}/**)`, `Read(${caminhoDaRegra(raiz)}/**)`, 'Glob', 'Grep', 'Skill', 'TodoWrite',
+    ...regrasDoAdv(raiz, COMANDOS_DE_CONSULTA),
+    'WebSearch', 'WebFetch', 'mcp__plugin_adv_adv-dados',
+  ];
+}
+
+/**
+ * Marketing (lote 2, decisão do dono de 02/12/2026): a equipe do EMA trabalha numa campanha do escritório. O agente do
+ * plugin ema roda sozinho (`--agent ema:<nome>`), lê a campanha, a pasta do "cliente" e a referência de publicidade da
+ * OAB, e grava só em `equipe/` da campanha. Sem Bash e sem rede: não publica, não envia, não mexe no campanha.json (o que
+ * entra na campanha passa pela tela, com versão). O plugin ema vem de ADV_EMA_DIR, da pasta ao lado do adv ou do que
+ * estiver instalado no Claude Code.
+ */
+export function raizDoEma(raiz = RAIZ_PLUGIN, ambiente = process.env) {
+  const candidata = ambiente.ADV_EMA_DIR || resolve(raiz, '..', 'ema');
+  return existsSync(join(candidata, 'plugin.json')) || existsSync(join(candidata, '.claude-plugin', 'plugin.json')) ? resolve(candidata) : null;
+}
+export const regrasDoMarketing = () => [
+  'Você trabalha numa campanha de anúncio de um escritório de advocacia, a partir do painel web do ADV, sem uma pessoa acompanhando a conversa.',
+  'Faça só a tarefa pedida, como o especialista que você é, e grave só o arquivo indicado no pedido, dentro da pasta equipe/ da campanha.',
+  'Não grave no campanha.json, não publique, não acesse o Meta e não envie mensagem a ninguém: quem decide o que entra na campanha é a advogada, no painel.',
+  'Publicidade da advocacia: o anúncio informa o direito e não oferece serviço jurídico; sem promessa de resultado, valores, gratuidade, desconto, expressão persuasiva ou comparação.',
+  'Se faltar algo, escreva no próprio arquivo o que falta. Termine com um resumo de uma linha do que gravou.',
+].join(' ');
+export function ferramentasDoMarketing(campanha, raiz = RAIZ_PLUGIN, ema = null) {
+  if (!ID_CAMPANHA.test(String(campanha))) throw recusa(400, 'campanha_invalida', 'campanha inválida');
+  const equipe = `./${PASTA_MARKETING}/${CLIENTE_EMA}/${campanha}/${PASTA_EQUIPE}/**`;
+  return [
+    `Read(./${PASTA_MARKETING}/${CLIENTE_EMA}/**)`, `Read(${caminhoDaRegra(join(raiz, 'referencias'))}/**)`, ...(ema ? [`Read(${caminhoDaRegra(ema)}/**)`] : []),
+    'Glob', 'Grep', 'Skill', 'TodoWrite', `Write(${equipe})`, `Edit(${equipe})`,
+  ];
+}
+export function argumentosDoMarketing({ prompt, campanha, agente, orcamento = ORCAMENTO_PADRAO_USD, raiz = RAIZ_PLUGIN, ema = raizDoEma(raiz) }) {
+  if (!Object.values(TAREFAS_EQUIPE).some((t) => t.agente === agente)) throw recusa(400, 'agente', 'Agente do EMA inválido.');
+  return ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--plugin-dir', raiz, ...(ema ? ['--plugin-dir', ema] : []),
+    '--permission-mode', 'dontAsk', '--agent', `ema:${agente}`, '--allowedTools', ...ferramentasDoMarketing(campanha, raiz, ema),
+    '--append-system-prompt', regrasDoMarketing(), '--max-budget-usd', String(orcamento)];
+}
+
+/** Argumentos do `claude -p` (sem shell: vão direto ao spawn). Com `conversa`, é a vez de uma conversa com o especialista. */
+export function argumentosDoClaude({ prompt, caso, orcamento = ORCAMENTO_PADRAO_USD, raiz = RAIZ_PLUGIN, conversa = null }) {
+  const base = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--plugin-dir', raiz, '--permission-mode', 'dontAsk'];
+  if (conversa?.agente === 'lia') return argumentosDaLia({ prompt, sessao: conversa.sessao, continua: conversa.continua, orcamento, raiz, anexos: conversa.anexos || '' });
+  if (conversa) {
+    if (!AGENTES_DA_EQUIPE.includes(conversa.agente)) throw recusa(400, 'agente', 'Especialista inválido.');
+    return [...base, '--agent', `adv:${conversa.agente}`, ...(conversa.continua ? ['--resume', conversa.sessao] : ['--session-id', conversa.sessao]),
+      '--allowedTools', ...ferramentasDaConversa(caso, raiz), '--append-system-prompt', regrasDaConversa(raiz), '--max-budget-usd', String(orcamento)];
+  }
+  return [...base,
+    '--allowedTools', ...ferramentasDoPedido(caso, raiz),
+    '--append-system-prompt', regrasDaExecucao(raiz),
+    '--max-budget-usd', String(orcamento)];
+}
+
+const corta = (s, n) => { const t = String(s ?? ''); return t.length > n ? `${t.slice(0, n)}…` : t; };
+/** Uma linha legível para cada ferramenta chamada (sem despejar o conteúdo de arquivos). */
+function resumoDaFerramenta(nome, e = {}, esc = '') {
+  const rel = (p) => String(p || '').replace(`${esc}/`, '');
+  if (nome === 'Agent' || nome === 'Task') return corta(`${e.subagent_type || 'agente'}: ${e.description || ''}`, 160);
+  if (nome === 'Bash') return corta(String(e.command || '').replace(/node \S*ferramentas\/adv\.mjs/, 'adv'), 200);
+  if (['Read', 'Write', 'Edit'].includes(nome)) return corta(rel(e.file_path), 200);
+  if (nome === 'Glob' || nome === 'Grep') return corta(e.pattern, 120);
+  if (nome === 'WebSearch') return corta(e.query, 160);
+  if (nome === 'WebFetch') return corta(e.url, 200);
+  if (nome === 'Skill') return corta(e.skill || e.command, 80);
+  return '';
+}
+/** Evento do stream-json → evento curto do andamento (ou nada). */
+export function traduzirEvento(e, esc = '') {
+  const sub = e.parent_tool_use_id ? true : undefined;
+  if (e.type === 'system' && e.subtype === 'init') return [{ tipo: 'inicio', modelo: String(e.model || '') }];
+  if (e.type === 'assistant' && Array.isArray(e.message?.content)) {
+    return e.message.content.flatMap((c) => {
+      if (c.type === 'text' && String(c.text || '').trim()) return [{ tipo: 'texto', texto: corta(c.text.trim(), 4000), sub }];
+      if (c.type === 'tool_use') return [{ tipo: 'ferramenta', nome: String(c.name || ''), resumo: resumoDaFerramenta(c.name, c.input, esc), sub }];
+      return [];
+    });
+  }
+  if (e.type === 'user' && Array.isArray(e.message?.content)) {
+    return e.message.content.filter((c) => c.type === 'tool_result' && c.is_error).map((c) => ({
+      tipo: 'recusa', texto: corta(typeof c.content === 'string' ? c.content : (c.content || []).map((x) => x.text || '').join(' '), 300), sub,
+    }));
+  }
+  if (e.type === 'result') {
+    return [{ tipo: 'fim', ok: !e.is_error && e.subtype === 'success', motivo: String(e.subtype || ''), custo_usd: Number(e.total_cost_usd) || 0,
+      duracao_ms: Number(e.duration_ms) || 0, turnos: Number(e.num_turns) || 0, texto: corta(e.result, 8000) }];
+  }
+  return [];
+}
+
+/**
+ * Executor: fila de um por vez. `rodar({caso, pedido}, sessao)` põe na fila; `cancelar(id)`; `estado()`; `execucao(id,
+ * desde)` (eventos a partir do índice, para a tela ir buscando o andamento); `lista(caso)`.
+ */
+/**
+ * Modelo de cada especialista, lido do frontmatter dos agentes (a tabela de referencias/roteamento.md é a fonte; o teste
+ * coerencia compara). Item 170: a tela marca "Usa mais créditos" ao lado do que roda em opus.
+ */
+export function modelosDosAgentes(raiz = RAIZ_PLUGIN) {
+  const out = {};
+  try {
+    const ref = readFileSync(join(raiz, 'referencias', 'roteamento.md'), 'utf8');
+    for (const m of ref.matchAll(/^\| ([a-z-]+) \| (opus|sonnet|haiku) \| (?:low|medium|high) \|/gm)) out[m[1]] = m[2];
+  } catch { /* sem tabela de roteamento */ }
+  try {
+    for (const f of readdirSync(join(raiz, 'agents')).filter((x) => x.endsWith('.md'))) {
+      const m = /^model:\s*(\w+)/m.exec(readFileSync(join(raiz, 'agents', f), 'utf8'));
+      if (m) out[f.slice(0, -3)] = m[1];
+    }
+  } catch { /* sem agentes: a tela não marca */ }
+  return out;
+}
+
+export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = ORCAMENTO_PADRAO_USD, tempoMaximoMin = TEMPO_MAXIMO_MIN,
+  bin = null, binArgs = [], raiz = RAIZ_PLUGIN, ambiente = process.env, log = () => {}, agora = () => Date.now(), fetchFn = fetch, apiForcado = false } = {}) {
+  const esc = resolve(escritorio);
+  const binPassado = Boolean(bin);
+  // Claude CLI: o passado em `bin` (testes) ou o resolvido para o sistema (no Windows, o claude.exe; plataforma.mjs).
+  const claude = bin ? { bin, erro: null } : resolverClaude(ambiente);
+  bin = claude.bin;
+  const modelos = modelosDosAgentes(raiz);
+  const anexos = criarAnexos(esc, { agora });
+  const pasta = join(esc, '.painel-web', 'execucoes');
+  const execucoes = new Map();
+  const pastaConversas = join(esc, '.painel-web', 'conversas');
+  const conversas = new Map();
+  const fila = [];
+  let atual = null;
+  try {
+    for (const f of readdirSync(pastaConversas).filter((x) => /^c-[0-9a-f]{12}\.json$/.test(x))) {
+      const c = JSON.parse(readFileSync(join(pastaConversas, f), 'utf8'));
+      conversas.set(c.id, c);
+    }
+  } catch { /* primeira vez */ }
+
+  // Ao ligar: as últimas 50 do disco; a que estava rodando quando o servidor parou fica "interrompida".
+  try {
+    for (const f of readdirSync(pasta).filter((x) => /^x-[0-9a-f]{12}\.json$/.test(x)).sort().slice(-50)) {
+      const x = JSON.parse(readFileSync(join(pasta, f), 'utf8'));
+      if (['rodando', 'na_fila'].includes(x.estado)) x.estado = 'interrompida';
+      execucoes.set(x.id, x);
+    }
+  } catch { /* primeira vez */ }
+
+  function gravar(x) {
+    mkdirSync(pasta, { recursive: true, mode: 0o700 });
+    const tmp = join(pasta, `.${x.id}.tmp`);
+    writeFileSync(tmp, JSON.stringify(x), { mode: 0o600 });
+    renameSync(tmp, join(pasta, `${x.id}.json`));
+  }
+  function gravarConversa(c) {
+    mkdirSync(pastaConversas, { recursive: true, mode: 0o700 });
+    const tmp = join(pastaConversas, `.${c.id}.tmp`);
+    writeFileSync(tmp, JSON.stringify(c), { mode: 0o600 });
+    renameSync(tmp, join(pastaConversas, `${c.id}.json`));
+  }
+  /** A conversa para a tela: cada vez com a pergunta, o estado, a resposta, o custo e quanto pensou (sem a sessão). */
+  const conversaPublica = (c) => {
+    const turnos = c.turnos.map((t) => {
+      const x = execucoes.get(t.execucao);
+      const fim = x?.eventos.findLast?.((e) => e.tipo === 'fim');
+      const base = { pergunta: t.pergunta, em: t.em, execucao: t.execucao, estado: x?.estado || 'interrompida', resposta: x?.estado === 'concluida' ? x.resumo : '',
+        erro: x?.erro || '', custo_usd: x?.custo_usd ?? null, duracao_ms: fim?.duracao_ms ?? null,
+        consultas: x ? x.eventos.filter((e) => e.tipo === 'ferramenta').length : 0 };
+      if (c.agente !== 'lia') return base;
+      // Lia: a resposta sem os blocos de proposta, as propostas (com prazo e o que a pessoa fez) e o "Útil / Não útil".
+      const { texto, propostas, invalidas, perguntas } = extrairPropostas(base.resposta);
+      const expira = x?.fim ? new Date(Date.parse(x.fim) + PROPOSTA_MINUTOS * 60_000).toISOString() : null;
+      return { ...base, resposta: texto, contexto: t.contexto || null, avaliacao: t.avaliacao || null, propostas_invalidas: invalidas, anexos: t.anexos || [], perguntas,
+        propostas: propostas.map((p, i) => ({ ...p, indice: i, expira_em: expira, situacao: t.propostas?.[i] || (expira && Date.parse(expira) < Date.now() ? 'expirada' : 'aberta') })),
+        passos: (x?.eventos || []).filter((e) => e.tipo === 'ferramenta' || e.tipo === 'recusa').map(passoHumano),
+        pensamento: (x?.eventos || []).filter((e) => e.tipo === 'texto' && !e.sub && !String(x.resumo || '').trim().startsWith(e.texto.slice(0, 200))).map((e) => e.texto).slice(-6) };
+    });
+    return { id: c.id, caso: c.caso, agente: c.agente, por: c.por, criada_em: c.criada_em, ...(c.agente === 'lia' ? { titulo: c.titulo, custo_usd: turnos.reduce((t, x) => t + (x.custo_usd || 0), 0) } : {}), turnos };
+  };
+  const publico = (x, desde = 0) => ({ id: x.id, caso: x.caso, campanha: x.campanha, tarefa: x.tarefa, anuncio: x.anuncio, pedido: x.pedido, metodo: x.metodo, agente: x.agente, conversa: x.conversa, por: x.por, ...(x.automatico ? { automatico: true, origem: x.origem } : {}), estado: x.estado, criada_em: x.criada_em,
+    inicio: x.inicio || null, fim: x.fim || null, custo_usd: x.custo_usd ?? null, resumo: x.resumo || '', erro: x.erro || '', total: x.eventos.length,
+    eventos: x.eventos.slice(desde) });
+
+  /** Conversa da Lia de quem está logado (a de outra pessoa não aparece nem se mexe). */
+  function daLia(id, sessao) {
+    const c = ID_CONVERSA.test(String(id || '')) ? conversas.get(String(id)) : null;
+    if (!c || c.agente !== 'lia' || (c.login && c.login !== sessao.login)) throw recusa(404, 'conversa', 'Conversa não encontrada.');
+    return c;
+  }
+  /** Apaga uma conversa da Lia, o andamento das respostas e os anexos. */
+  function apagarConversaLia(c) {
+    for (const t of c.turnos) { execucoes.delete(t.execucao); rmSync(join(pasta, `${t.execucao}.json`), { force: true }); }
+    conversas.delete(c.id);
+    rmSync(join(pastaConversas, `${c.id}.json`), { force: true });
+    anexos.apagarConversa(c.id);
+  }
+  /** Retenção da Lia: 60 dias sem pergunta e no máximo 50 conversas por pessoa (a que está respondendo fica). */
+  function podarLia() {
+    const ocupada = (c) => c.turnos.some((t) => ['na_fila', 'rodando'].includes(execucoes.get(t.execucao)?.estado));
+    const ultima = (c) => c.turnos.at(-1)?.em || c.criada_em;
+    const porPessoa = new Map();
+    let n = 0;
+    for (const c of [...conversas.values()].filter((x) => x.agente === 'lia').sort((a, b) => ultima(b).localeCompare(ultima(a)))) {
+      const k = c.login || '';
+      const i = (porPessoa.get(k) || 0) + 1;
+      porPessoa.set(k, i);
+      if (ocupada(c)) continue;
+      if (agora() - Date.parse(ultima(c)) > LIA_DIAS_GUARDADA * 864e5 || i > LIA_MAX_CONVERSAS) { apagarConversaLia(c); n++; }
+    }
+    anexos.limparSoltos();
+    return n;
+  }
+  try { podarLia(); } catch (e) { log(`executor: retenção da Lia falhou (${e.message})`); }
+
+  /** Pedido de pessoa passa na frente dos automáticos que ainda esperam (Lote C: referencias/automacoes.md). */
+  function enfileirar(x) {
+    const i = x.automatico ? -1 : fila.findIndex((id) => execucoes.get(id)?.automatico);
+    if (i < 0) fila.push(x.id); else fila.splice(i, 0, x.id);
+  }
+  /** Há execução automática rodando ou na fila? (a automação roda uma de cada vez) */
+  const automaticaEmCurso = () => [...execucoes.values()].some((x) => x.automatico && ['na_fila', 'rodando'].includes(x.estado));
+
+  async function finalizar(x, final) {
+    // Terminou bem e a sessão não fechou o pedido: fecha pelo adv (quem fez é o ADV, a pedido de quem mandou rodar).
+    if (final === 'concluida' && x.pedido) {
+      try { await leitor.escrever(['caso', 'pedido', '--caso', await leitor.pastaDoCaso(x.caso), '--id', x.pedido, '--feito', '--por', `ADV (rodado por ${x.por})`]); } catch { /* já fechado pela sessão */ }
+    }
+    Object.assign(x, { estado: final, fim: new Date().toISOString() });
+    gravar(x);
+    log(`executor: ${x.id} ${x.estado}${x.custo_usd != null ? ` US$ ${x.custo_usd.toFixed(2)}` : ''}`);
+    atual = null;
+    proxima();
+  }
+
+  const usarApi = () => apiForcado || (!binPassado && !claudeCliDisponivel(bin, ambiente) && temChaveAnthropic(esc, ambiente));
+
+  function proxima() {
+    if (atual || !fila.length) return;
+    const x = execucoes.get(fila.shift());
+    if (!x || x.estado !== 'na_fila') return proxima();
+    atual = x;
+    Object.assign(x, { estado: 'rodando', inicio: new Date().toISOString() });
+    gravar(x);
+    log(`executor: ${x.id} ${x.caso || x.campanha} ${x.agente_ema ? `ema:${x.agente_ema}` : x.agente || x.metodo} começou`);
+    const cv = x.conversa ? conversas.get(x.conversa) : null;
+    const continua = cv ? cv.turnos.findIndex((t) => t.execucao === x.id) > 0 : false;
+    if (usarApi()) {
+      executarViaApi({
+        x, cv, esc, raiz, ema: raizDoEma(raiz, ambiente), orcamento, tempoMaximoMin, modelos,
+        regras: { conversa: regrasDaConversa(raiz), execucao: regrasDaExecucao(raiz), marketing: regrasDoMarketing(), comandosConsulta: COMANDOS_DE_CONSULTA },
+        ambiente, gravar, execucoes, anexos, fetchFn,
+        onTerminar: ({ estado }) => finalizar(x, estado),
+      }).catch(async (e) => {
+        x.erro = x.erro || String(e.message || e);
+        await finalizar(x, 'erro');
+      });
+      return;
+    }
+    const args = x.campanha ? argumentosDoMarketing({ prompt: x.prompt, campanha: x.campanha, agente: x.agente_ema, orcamento, raiz, ema: raizDoEma(raiz, ambiente) })
+      : argumentosDoClaude({ prompt: x.prompt, caso: x.caso, orcamento, raiz, conversa: cv ? { agente: cv.agente, sessao: cv.sessao, continua, ...(cv.agente === 'lia' ? { anexos: anexos.pastaDaConversa(cv.id) } : {}) } : null });
+    const filho = spawn(bin, [...binArgs, ...args],
+      { cwd: esc, env: ambiente, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    x._filho = filho;
+    let resto = '';
+    let ultimaGravacao = 0;
+    const acrescentar = (evs) => {
+      for (const ev of evs) {
+        if (x.eventos.length >= MAX_EVENTOS) break;
+        x.eventos.push({ em: new Date().toISOString(), ...ev });
+        if (ev.tipo === 'fim') Object.assign(x, { custo_usd: ev.custo_usd, resumo: ev.texto, ok: ev.ok, motivo: ev.motivo });
+      }
+      if (Date.now() - ultimaGravacao > 2000) { ultimaGravacao = Date.now(); gravar(x); }
+    };
+    filho.stdout.on('data', (b) => {
+      const linhas = (resto + b).split('\n');
+      resto = linhas.pop();
+      for (const l of linhas) { if (!l.trim()) continue; try { acrescentar(traduzirEvento(JSON.parse(l), esc)); } catch { /* linha que não é JSON */ } }
+    });
+    let saidaErro = '';
+    filho.stderr.on('data', (b) => { saidaErro = (saidaErro + b).slice(-2000); });
+    const prazo = setTimeout(() => { x.erro = `Passou de ${tempoMaximoMin} minutos: parei.`; filho.kill('SIGTERM'); }, tempoMaximoMin * 60_000);
+    filho.on('error', (e) => { x.erro = claude.erro || (e.code === 'ENOENT' ? 'Não achei o Claude CLI (comando claude) neste computador.' : 'Não consegui iniciar o Claude CLI.'); });
+    filho.on('close', async (codigo) => {
+      clearTimeout(prazo);
+      if (resto.trim()) { try { acrescentar(traduzirEvento(JSON.parse(resto), esc)); } catch { /* nada */ } }
+      delete x._filho;
+      const final = x.cancelada ? 'cancelada' : x.erro ? 'erro' : x.ok ? 'concluida' : 'erro';
+      if (final === 'erro' && !x.erro) x.erro = x.motivo === 'error_max_budget_usd' ? `Atingiu o limite de US$ ${orcamento}: parei.` : `O Claude CLI terminou com erro${codigo ? ` (código ${codigo})` : ''}.${saidaErro ? ` ${corta(saidaErro.trim().split('\n').at(-1), 200)}` : ''}`;
+      await finalizar(x, final);
+    });
+  }
+
+  return {
+    ligado,
+    orcamento,
+    estado: () => ({ ligado, modo: claudeCliDisponivel(bin, ambiente) ? 'claude-cli' : temChaveAnthropic(esc, ambiente) ? 'anthropic-api' : 'indisponivel',
+      orcamento_usd: orcamento, tempo_maximo_min: tempoMaximoMin, rodando: atual ? atual.id : null, fila: fila.length, automatica: automaticaEmCurso(), modelos }),
+    async rodar(corpo, sessao) {
+      if (!ligado) throw recusa(409, 'executor_desligado', 'O executor está desligado. Ligue o servidor do painel com --executor.');
+      if (sessao.papel !== 'advogada') throw recusa(403, 'papel', 'Só a advogada manda a equipe rodar (gasta e decide o que a IA faz no caso).');
+      const caso = String(corpo.caso || '');
+      const pid = String(corpo.pedido || '');
+      if (!ID_CASO.test(caso) || !ID_PEDIDO.test(pid)) throw recusa(400, 'campo', 'Caso ou pedido inválido.');
+      if ([...execucoes.values()].some((x) => x.pedido === pid && ['na_fila', 'rodando'].includes(x.estado))) throw recusa(409, 'pedido', 'Este pedido já está rodando ou na fila.');
+      const p = ((await leitor.painel({ fresco: true })).pedidos || []).find((x) => x.caso === caso && x.id === pid && x.estado === 'aberto');
+      if (!p) throw recusa(404, 'pedido', 'Este pedido não está mais aberto. A tela foi atualizada.');
+      if (p.pessoa) throw recusa(400, 'pessoa', `Este pedido é para ${p.pessoa}, não para a IA.`);
+      if ([...execucoes.values()].some((x) => x.pedido === pid && ['na_fila', 'rodando'].includes(x.estado))) throw recusa(409, 'pedido', 'Este pedido já está rodando ou na fila.');
+      if (fila.length >= FILA_MAXIMA) throw recusa(429, 'fila', `Já há ${FILA_MAXIMA} pedidos esperando. Espere algum terminar.`);
+      const x = { id: `x-${randomBytes(6).toString('hex')}`, caso, pedido: pid, metodo: p.metodo, ...(p.agente ? { agente: p.agente } : {}), por: sessao.nome, estado: 'na_fila', criada_em: new Date().toISOString(),
+        prompt: textoDoPedido(p, `casos/${caso}`), eventos: [] };
+      execucoes.set(x.id, x);
+      gravar(x);
+      enfileirar(x);
+      proxima();
+      return publico(x);
+    },
+    /**
+     * Pedido automático (origem automacao ou devolucao), mandado pelo passo das automações (adv automacoes passo), que a
+     * advogada ligou. Um de cada vez, no fim da fila; marcado como automático (conta no teto do dia).
+     */
+    async rodarAutomatico(corpo) {
+      if (!ligado) throw recusa(409, 'executor_desligado', 'O executor está desligado.');
+      const caso = String(corpo.caso || '');
+      const pid = String(corpo.pedido || '');
+      if (!ID_CASO.test(caso) || !ID_PEDIDO.test(pid)) throw recusa(400, 'campo', 'Caso ou pedido inválido.');
+      if (automaticaEmCurso()) throw recusa(409, 'automatica', 'Já há uma execução automática em curso.');
+      if ([...execucoes.values()].some((x) => x.pedido === pid && ['na_fila', 'rodando'].includes(x.estado))) throw recusa(409, 'pedido', 'Este pedido já está rodando ou na fila.');
+      const p = ((await leitor.painel({ fresco: true })).pedidos || []).find((x) => x.caso === caso && x.id === pid && x.estado === 'aberto');
+      if (!p) throw recusa(404, 'pedido', 'Este pedido não está mais aberto.');
+      if (p.pessoa) throw recusa(400, 'pessoa', `Este pedido é para ${p.pessoa}, não para a IA.`);
+      if (!['automacao', 'devolucao'].includes(p.origem)) throw recusa(400, 'origem', 'Só pedido da automação ou devolução no portão roda sozinho.');
+      const x = { id: `x-${randomBytes(6).toString('hex')}`, caso, pedido: pid, metodo: p.metodo, ...(p.agente ? { agente: p.agente } : {}), por: 'ADV (automação)', automatico: true, origem: p.origem,
+        estado: 'na_fila', criada_em: new Date().toISOString(), prompt: textoDoPedido(p, `casos/${caso}`), eventos: [] };
+      execucoes.set(x.id, x);
+      gravar(x);
+      enfileirar(x);
+      proxima();
+      return publico(x);
+    },
+    automaticaEmCurso,
+    cancelar(id, sessao) {
+      if (sessao.papel !== 'advogada') throw recusa(403, 'papel', 'Só a advogada cancela uma execução.');
+      const x = ID_EXECUCAO.test(String(id)) ? execucoes.get(id) : null;
+      if (!x || !['na_fila', 'rodando'].includes(x.estado)) throw recusa(404, 'execucao', 'Esta execução já terminou.');
+      x.cancelada = true;
+      if (x.estado === 'na_fila') { x.estado = 'cancelada'; x.fim = new Date().toISOString(); gravar(x); } else { x._filho?.kill('SIGTERM'); x._cancelar?.(); }
+      return publico(x);
+    },
+    execucao(id, desde = 0) {
+      const x = ID_EXECUCAO.test(String(id)) ? execucoes.get(id) : null;
+      if (!x) throw recusa(404, 'execucao', 'Execução não encontrada.');
+      return publico(x, Math.max(0, Number(desde) || 0));
+    },
+    /**
+     * Pergunta a um especialista (só a advogada: gasta). Sem `conversa`, abre uma nova; com ela, continua a sessão. Uma
+     * pergunta por vez em cada conversa; entra na mesma fila dos pedidos.
+     */
+    perguntar(corpo, sessao) {
+      if (!ligado) throw recusa(409, 'executor_desligado', 'O executor está desligado. Ligue o servidor do painel com --executor.');
+      if (sessao.papel !== 'advogada') throw recusa(403, 'papel', 'Só a advogada conversa com a equipe (gasta e decide o que a IA faz no caso).');
+      const metas = corpo.lia && Array.isArray(corpo.anexos) && corpo.anexos.length ? anexos.conferir(corpo.anexos, sessao.login) : [];
+      const pergunta = String(corpo.mensagem || '').trim() || (metas.length ? (metas.length > 1 ? 'Veja os anexos.' : 'Veja o anexo.') : '');
+      if (!pergunta) throw recusa(400, 'mensagem', 'Escreva a pergunta.');
+      if (pergunta.length > MAX_PERGUNTA) throw recusa(400, 'mensagem', `A pergunta passa de ${MAX_PERGUNTA} caracteres.`);
+      let c;
+      if (corpo.conversa) {
+        c = ID_CONVERSA.test(String(corpo.conversa)) ? conversas.get(String(corpo.conversa)) : null;
+        // Conversa da Lia só continua pela rota da Lia, e a do especialista só pela dele.
+        if (!c || (c.agente === 'lia') !== Boolean(corpo.lia)) throw recusa(404, 'conversa', 'Conversa não encontrada.');
+        const ultima = execucoes.get(c.turnos.at(-1)?.execucao);
+        if (ultima && ['na_fila', 'rodando'].includes(ultima.estado)) throw recusa(409, 'conversa', 'Espere a resposta anterior.');
+      } else if (corpo.lia) {
+        c = { id: `c-${randomBytes(6).toString('hex')}`, caso: null, agente: 'lia', sessao: randomUUID(), por: sessao.nome, login: sessao.login || '', criada_em: new Date().toISOString(),
+          titulo: corta((String(corpo.mensagem || '').trim() || metas[0]?.nome || pergunta).replace(/\s+/g, ' '), 70), turnos: [] };
+        conversas.set(c.id, c);
+      } else {
+        const caso = String(corpo.caso || '');
+        const agente = String(corpo.agente || '');
+        if (!ID_CASO.test(caso)) throw recusa(400, 'caso', 'Caso inválido.');
+        if (!AGENTES_DA_EQUIPE.includes(agente)) throw recusa(400, 'agente', 'Especialista inválido.');
+        c = { id: `c-${randomBytes(6).toString('hex')}`, caso, agente, sessao: randomUUID(), por: sessao.nome, criada_em: new Date().toISOString(), turnos: [] };
+        conversas.set(c.id, c);
+      }
+      if (fila.length >= FILA_MAXIMA) throw recusa(429, 'fila', `Já há ${FILA_MAXIMA} pedidos esperando. Espere algum terminar.`);
+      const primeira = !c.turnos.length;
+      const lia = c.agente === 'lia';
+      if (lia && c.login && sessao.login && c.login !== sessao.login) throw recusa(403, 'conversa', 'Esta conversa com a Lia é de outra pessoa.');
+      const contexto = lia ? contextoDaPergunta(corpo) : null;
+      const presos = lia ? anexos.prender(metas, c.id) : [];
+      const x = { id: `x-${randomBytes(6).toString('hex')}`, caso: c.caso, agente: c.agente, conversa: c.id, por: sessao.nome, estado: 'na_fila', criada_em: new Date().toISOString(),
+        prompt: lia ? textoDaPergunta(pergunta, contexto, { pessoa: sessao.nome, primeira, anexos: presos })
+          : primeira ? `Caso casos/${c.caso} (pasta do caso no escritório). Pergunta da advogada (${sessao.nome}): ${pergunta}` : pergunta, eventos: [] };
+      execucoes.set(x.id, x);
+      gravar(x);
+      c.turnos.push({ execucao: x.id, pergunta, em: x.criada_em, ...(contexto && (contexto.tela || contexto.casos.length || contexto.contatos) ? { contexto } : {}),
+        ...(presos.length ? { anexos: presos.map(({ id, nome, tipo, bytes }) => ({ id, nome, tipo, bytes })) } : {}) });
+      gravarConversa(c);
+      enfileirar(x);
+      proxima();
+      if (lia && primeira) podarLia();
+      return { conversa: conversaPublica(c), execucao: publico(x) };
+    },
+    /**
+     * Pedido à equipe do EMA numa campanha (só a advogada: gasta). O pedido (prompt) vem do adv, que confere a campanha,
+     * a tarefa e o anúncio; uma tarefa igual por vez em cada campanha.
+     */
+    async marketing(corpo, sessao) {
+      if (!ligado) throw recusa(409, 'executor_desligado', 'O executor está desligado. Ligue o servidor do painel com --executor.');
+      if (sessao.papel !== 'advogada') throw recusa(403, 'papel', 'Só a advogada chama a equipe do EMA (gasta e decide o que a IA faz).');
+      const campanha = String(corpo.campanha || '');
+      const tarefa = String(corpo.tarefa || '');
+      const anuncio = String(corpo.anuncio || '');
+      if (!ID_CAMPANHA.test(campanha)) throw recusa(400, 'campanha', 'Campanha inválida.');
+      if (!TAREFAS_EQUIPE[tarefa]) throw recusa(400, 'tarefa', 'Tarefa inválida.');
+      if (TAREFAS_EQUIPE[tarefa].por_anuncio ? !CODIGO_ANUNCIO.test(anuncio) : anuncio) throw recusa(400, 'anuncio', 'Anúncio inválido.');
+      const igual = (x) => x.campanha === campanha && x.tarefa === tarefa && (x.anuncio || '') === anuncio && ['na_fila', 'rodando'].includes(x.estado);
+      if ([...execucoes.values()].some(igual)) throw recusa(409, 'tarefa', 'A equipe já está fazendo isto nesta campanha.');
+      if (fila.length >= FILA_MAXIMA) throw recusa(429, 'fila', `Já há ${FILA_MAXIMA} pedidos esperando. Espere algum terminar.`);
+      const p = await leitor.pedidoEquipe(campanha, tarefa, anuncio);
+      if ([...execucoes.values()].some(igual)) throw recusa(409, 'tarefa', 'A equipe já está fazendo isto nesta campanha.');
+      const x = { id: `x-${randomBytes(6).toString('hex')}`, campanha, tarefa, anuncio, agente_ema: p.agente, saida: p.saida, versao_da_campanha: p.versao,
+        por: sessao.nome, estado: 'na_fila', criada_em: new Date().toISOString(), prompt: p.prompt, eventos: [] };
+      execucoes.set(x.id, x);
+      gravar(x);
+      enfileirar(x);
+      proxima();
+      return publico(x);
+    },
+    /** Pedidos à equipe do EMA numa campanha (os 20 últimos). */
+    listaMarketing(campanha) {
+      return [...execucoes.values()].filter((x) => x.campanha && (!campanha || x.campanha === campanha)).sort((a, b) => b.criada_em.localeCompare(a.criada_em)).slice(0, 20).map((x) => publico(x, x.eventos.length));
+    },
+    conversa(id) {
+      const c = ID_CONVERSA.test(String(id)) ? conversas.get(String(id)) : null;
+      // A da Lia só pela rota da Lia (que confere de quem é).
+      if (!c || c.agente === 'lia') throw recusa(404, 'conversa', 'Conversa não encontrada.');
+      return conversaPublica(c);
+    },
+    /** Histórico de conversas do caso (as 20 últimas), com o especialista, a primeira pergunta e quantas vezes falou. */
+    conversas(caso) {
+      return [...conversas.values()].filter((c) => c.agente !== 'lia' && (!caso || c.caso === caso)).sort((a, b) => b.criada_em.localeCompare(a.criada_em)).slice(0, 20)
+        .map((c) => ({ id: c.id, caso: c.caso, agente: c.agente, por: c.por, criada_em: c.criada_em, perguntas: c.turnos.length, primeira: corta(c.turnos[0]?.pergunta, 120) }));
+    },
+    /** Lia: as conversas de quem está logado (LíderHub: histórico com busca e grupos por data), as 100 últimas. */
+    conversasDaLia(sessao, busca = '') {
+      const b = String(busca || '').toLocaleLowerCase('pt-BR').slice(0, 80);
+      return [...conversas.values()].filter((c) => c.agente === 'lia' && (!c.login || c.login === sessao.login))
+        .filter((c) => !b || c.titulo.toLocaleLowerCase('pt-BR').includes(b) || c.turnos.some((t) => t.pergunta.toLocaleLowerCase('pt-BR').includes(b)))
+        .map((c) => ({ id: c.id, titulo: c.titulo, criada_em: c.criada_em, ultima_em: c.turnos.at(-1)?.em || c.criada_em, perguntas: c.turnos.length,
+          custo_usd: c.turnos.reduce((t, x) => t + (execucoes.get(x.execucao)?.custo_usd || 0), 0) }))
+        .sort((a, b2) => b2.ultima_em.localeCompare(a.ultima_em)).slice(0, 100);
+    },
+    conversaDaLia(id, sessao) { return conversaPublica(daLia(id, sessao)); },
+    /** "Útil" / "Não útil" numa resposta da Lia (ou tirar a marca). */
+    avaliarLia(corpo, sessao) {
+      const c = daLia(corpo.conversa, sessao);
+      const t = c.turnos.find((x) => x.execucao === String(corpo.execucao || ''));
+      if (!t) throw recusa(404, 'turno', 'Resposta não encontrada.');
+      const v = corpo.valor == null ? null : String(corpo.valor);
+      if (v !== null && !['util', 'nao_util'].includes(v)) throw recusa(400, 'valor', 'Útil ou não útil.');
+      if (v) t.avaliacao = v; else delete t.avaliacao;
+      gravarConversa(c);
+      return conversaPublica(c);
+    },
+    /** A pessoa confirmou (a ação já foi feita pelo painel) ou descartou uma proposta; depois do prazo, recusa. */
+    marcarProposta(corpo, sessao) {
+      const c = daLia(corpo.conversa, sessao);
+      const t = c.turnos.find((x) => x.execucao === String(corpo.execucao || ''));
+      const x = t && execucoes.get(t.execucao);
+      const i = Number(corpo.indice);
+      if (!t || !x || !Number.isInteger(i) || !extrairPropostas(x.resumo).propostas[i]) throw recusa(404, 'proposta', 'Proposta não encontrada.');
+      const situacao = String(corpo.situacao || '');
+      if (!['confirmada', 'descartada'].includes(situacao)) throw recusa(400, 'situacao', 'Confirmada ou descartada.');
+      if (t.propostas?.[i]) throw recusa(409, 'proposta', 'Esta proposta já foi respondida.');
+      if (situacao === 'confirmada' && x.fim && Date.parse(x.fim) + PROPOSTA_MINUTOS * 60_000 < Date.now()) throw recusa(409, 'expirada', 'Esta proposta expirou. Peça de novo à Lia se ainda quiser.');
+      t.propostas = { ...(t.propostas || {}), [i]: situacao };
+      gravarConversa(c);
+      return conversaPublica(c);
+    },
+    /** Apagar uma conversa da Lia (só a da própria pessoa; o andamento das respostas vai junto). */
+    apagarLia(corpo, sessao) {
+      const c = daLia(corpo.conversa, sessao);
+      if (c.turnos.some((t) => ['na_fila', 'rodando'].includes(execucoes.get(t.execucao)?.estado))) throw recusa(409, 'conversa', 'Espere a resposta terminar para apagar.');
+      apagarConversaLia(c);
+      return { apagada: c.id };
+    },
+    /** Anexo solto para a próxima pergunta à Lia (só a advogada, com o executor ligado: a leitura gasta). */
+    anexar({ nome, bytes }, sessao) {
+      if (!ligado) throw recusa(409, 'executor_desligado', 'A Lia está desligada: ligue o servidor do painel com --executor.');
+      if (sessao.papel !== 'advogada') throw recusa(403, 'papel', 'Só a advogada anexa arquivos à Lia (a leitura gasta).');
+      return anexos.guardar({ nome, bytes, login: sessao.login });
+    },
+    /** Anexo de uma conversa da Lia de quem está logado (para "Juntar ao caso"). */
+    anexoDaLia(conversa, id, sessao) {
+      const c = daLia(conversa, sessao);
+      const a = anexos.daConversa(c.id, id);
+      if (!a) throw recusa(404, 'anexo', 'Anexo não encontrado nesta conversa.');
+      return a;
+    },
+    podarLia,
+    lista(caso) {
+      return [...execucoes.values()].filter((x) => !x.conversa && !x.campanha && (!caso || x.caso === caso)).sort((a, b) => b.criada_em.localeCompare(a.criada_em)).slice(0, 20).map((x) => publico(x, x.eventos.length));
+    },
+    /**
+     * Itens 168 e 180: todas as execuções do escritório (pedidos, conversas com especialista, equipe do marketing e a Lia
+     * de quem está logado), as 100 últimas, com o resumo do trilho por grupo. Sem a resposta: ela fica no andamento.
+     */
+    historico(sessao) {
+      const daPessoa = (x) => { if (!x.conversa) return true; const c = conversas.get(x.conversa); return !c || c.agente !== 'lia' || !c.login || c.login === sessao.login; };
+      return [...execucoes.values()].filter(daPessoa).sort((a, b) => b.criada_em.localeCompare(a.criada_em)).slice(0, 100).map((x) => {
+        const ev = x.eventos || [];
+        const ferr = ev.filter((e) => e.tipo === 'ferramenta');
+        const leu = ferr.filter((e) => ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'].includes(e.nome)).length;
+        const tipo = x.campanha ? 'marketing' : x.conversa ? (conversas.get(x.conversa)?.agente === 'lia' ? 'lia' : 'conversa') : 'pedido';
+        const { eventos, resumo, ...resto } = publico(x, ev.length);
+        return { ...resto, tipo, trilho: { leu, fez: ferr.length - leu, recusas: ev.filter((e) => e.tipo === 'recusa').length, terminou: ev.some((e) => e.tipo === 'fim') } };
+      });
+    },
+    /** Item 189: as respostas da Lia marcadas como útil ou não útil, de todo o escritório (só a advogada vê). */
+    avaliacoesDaLia() {
+      const out = [];
+      for (const c of conversas.values()) {
+        if (c.agente !== 'lia') continue;
+        for (const t of c.turnos) if (t.avaliacao) out.push({ em: t.em, por: c.por || '', avaliacao: t.avaliacao, pergunta: corta(t.pergunta, 240), resposta: corta(extrairPropostas(execucoes.get(t.execucao)?.resumo || '').texto, 600) });
+      }
+      return out.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200);
+    },
+  };
+}

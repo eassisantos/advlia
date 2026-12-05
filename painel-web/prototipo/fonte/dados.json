@@ -1,0 +1,112 @@
+{
+  "_aviso": "Tudo fictício (protótipo da fase 0). Formato próximo do adv painel --web --json; na fase 1 vem do adv.",
+  "hoje": "2026-12-01",
+  "usuario": { "nome": "Advogada responsável (fictício)", "iniciais": "AR", "papel": "advogada" },
+  "equipe": ["Advogada responsável (fictício)", "Analista (fictício)", "Atendente (fictício)"],
+  "casos": [
+    { "id": "2026-002-bpc-dirce", "apelido": "Dirce (teste)", "beneficio": "bpc_loas", "fase": "administrativa", "etapa": "contato", "responsavel": "Atendente (fictício)", "parado_dias": 0, "proxima_acao": { "descricao": "marcar consulta e pedir CadÚnico", "data": "2026-12-02", "responsavel": "Atendente (fictício)" } },
+    { "id": "2026-003-rural-antonio", "apelido": "Antônio (teste)", "beneficio": "aposentadoria_rural", "fase": "administrativa", "etapa": "contato", "responsavel": "", "parado_dias": 0, "proxima_acao": { "descricao": "", "data": "", "responsavel": "" } },
+    { "id": "2026-004-maternidade-lia", "apelido": "Lia (teste)", "beneficio": "salario_maternidade", "fase": "administrativa", "etapa": "contato", "responsavel": "", "parado_dias": 0, "proxima_acao": { "descricao": "", "data": "", "responsavel": "" } },
+    { "id": "maria-exemplo-ficticia", "apelido": "Maria (fictício)", "beneficio": "salario_maternidade", "fase": "administrativa", "etapa": "contato", "responsavel": "", "parado_dias": 0, "proxima_acao": { "descricao": "", "data": "", "responsavel": "" } },
+    { "id": "2026-011-rosa", "apelido": "Rosa Helena (fictício)", "beneficio": "revisao", "fase": "administrativa", "etapa": "triagem", "responsavel": "Advogada responsável (fictício)", "parado_dias": 0, "proxima_acao": { "descricao": "ler a carta do INSS e responder hoje", "data": "2026-12-01", "responsavel": "Advogada responsável (fictício)" }, "prazo": { "descricao": "defesa contra suspensão do benefício (carta do INSS)", "data": "2026-12-05", "dias": 4, "nivel": "urgente", "conferido": false }, "contato": "c-rosa", "documento_novo": 2 },
+    { "id": "2026-009-benedito", "apelido": "Benedito (fictício)", "beneficio": "aposentadoria_especial", "fase": "administrativa", "etapa": "viabilidade", "responsavel": "Advogada responsável (fictício)", "parado_dias": 3, "proxima_acao": { "descricao": "decidir viabilidade (portão 1)", "data": "2026-12-02", "responsavel": "Advogada responsável (fictício)" }, "aprovacao": "ap-portao1-benedito" },
+    { "id": "2026-012-jose", "apelido": "José Ribamar (fictício)", "beneficio": "incapacidade", "fase": "administrativa", "etapa": "contratacao", "responsavel": "Advogada responsável (fictício)", "parado_dias": 1, "proxima_acao": { "descricao": "aprovar o pacote de contratação", "data": "2026-12-01", "responsavel": "Advogada responsável (fictício)" }, "aprovacao": "ap-contrato-jose", "contato": "c-jose" },
+    { "id": "2026-001-joana", "apelido": "Joana (fictício)", "beneficio": "aposentadoria", "fase": "administrativa", "etapa": "documentos", "responsavel": "Advogada responsável (fictício)", "parado_dias": 4, "proxima_acao": { "descricao": "conferir PPP do Hospital Exemplo e fechar vinculos.json", "data": "2026-12-01", "responsavel": "Analista (fictício)" }, "assinatura": "assinado", "documentos_pendentes": ["PPP do Hospital Exemplo (1988–1995)"] },
+    { "id": "2026-010-antonio-carlos", "apelido": "Antônio Carlos (fictício)", "beneficio": "aposentadoria_especial", "fase": "administrativa", "etapa": "documentos", "responsavel": "Analista (fictício)", "parado_dias": 0, "proxima_acao": { "descricao": "organizar CNIS e conta de luz recebidos", "data": "2026-12-03", "responsavel": "Analista (fictício)" }, "assinatura": "assinado", "documento_novo": 2, "documentos_pendentes": ["PPP da Metalúrgica Exemplo", "CTPS: páginas de contrato"], "contato": "c-antonio-carlos" },
+    { "id": "2026-008-francisca", "apelido": "Francisca (fictício)", "beneficio": "planejamento", "fase": "administrativa", "etapa": "calculo", "responsavel": "Analista (fictício)", "parado_dias": 2, "proxima_acao": { "descricao": "refazer o planejamento com o CNIS novo", "data": "2026-12-04", "responsavel": "Analista (fictício)" }, "assinatura": "assinado" },
+    { "id": "2026-007-raimundo", "apelido": "Raimundo (fictício)", "beneficio": "aposentadoria_rural", "fase": "administrativa", "etapa": "estrategia", "responsavel": "Advogada responsável (fictício)", "parado_dias": 6, "proxima_acao": { "descricao": "aprovar via e pedidos (portão 2)", "data": "2026-11-28", "responsavel": "Advogada responsável (fictício)" }, "aprovacao": "ap-portao2-raimundo", "assinatura": "assinado" },
+    { "id": "2026-006-luzia", "apelido": "Luzia (fictício)", "beneficio": "pensao_por_morte", "fase": "judicial", "etapa": "redacao", "responsavel": "Advogada responsável (fictício)", "parado_dias": 1, "proxima_acao": { "descricao": "redator: petição inicial a partir do modelo", "data": "2026-12-05", "responsavel": "Advogada responsável (fictício)" }, "assinatura": "assinado" },
+    { "id": "2026-005-cicero", "apelido": "Cícero (fictício)", "beneficio": "bpc_loas", "fase": "judicial", "etapa": "revisao", "responsavel": "Advogada responsável (fictício)", "parado_dias": 2, "proxima_acao": { "descricao": "ler a inicial revisada e assinar (portão 3)", "data": "2026-12-02", "responsavel": "Advogada responsável (fictício)" }, "aprovacao": "ap-portao3-cicero", "assinatura": "assinado" },
+    { "id": "2026-004-terezinha", "apelido": "Terezinha (fictício)", "beneficio": "aposentadoria", "fase": "administrativa", "etapa": "protocolo", "responsavel": "Analista (fictício)", "parado_dias": 0, "proxima_acao": { "descricao": "juntar a declaração pedida na exigência", "data": "2026-12-02", "responsavel": "Analista (fictício)" }, "prazo": { "descricao": "cumprir exigência do INSS", "data": "2026-12-03", "dias": 2, "nivel": "urgente", "conferido": true }, "assinatura": "assinado" },
+    { "id": "2026-003-manoel", "apelido": "Manoel (fictício)", "beneficio": "incapacidade", "fase": "judicial", "etapa": "acompanhamento", "responsavel": "Advogada responsável (fictício)", "parado_dias": 5, "proxima_acao": { "descricao": "orientar o cliente sobre a perícia", "data": "2026-12-07", "responsavel": "Atendente (fictício)" }, "agenda": { "tipo": "Perícia médica", "data": "2026-12-09" }, "assinatura": "assinado" },
+    { "id": "2026-002-damiana", "apelido": "Damiana (fictício)", "beneficio": "bpc_loas", "fase": "judicial", "etapa": "acompanhamento", "responsavel": "Advogada responsável (fictício)", "parado_dias": 12, "proxima_acao": { "descricao": "réplica à contestação do INSS", "data": "2026-11-30", "responsavel": "Advogada responsável (fictício)" }, "prazo": { "descricao": "réplica (intimação do DJEN de 16/11)", "data": "2026-12-02", "dias": 1, "nivel": "urgente", "conferido": true }, "assinatura": "assinado", "contato": "c-damiana" },
+    { "id": "2026-001-geraldo", "apelido": "Geraldo (fictício)", "beneficio": "aposentadoria_rural", "fase": "judicial", "etapa": "pagamento", "responsavel": "Advogada responsável (fictício)", "parado_dias": 9, "proxima_acao": { "descricao": "acompanhar expedição da RPV", "data": "2026-12-10", "responsavel": "Analista (fictício)" }, "assinatura": "assinado" },
+    { "id": "2025-031-expedito", "apelido": "Expedito (fictício)", "beneficio": "auxilio_acidente", "fase": "judicial", "etapa": "encerrado", "responsavel": "Advogada responsável (fictício)", "parado_dias": 0, "proxima_acao": { "descricao": "", "data": "", "responsavel": "" }, "assinatura": "assinado", "desfecho": { "resultado": "procedente", "em": "2026-11-20", "valor": 18432.5 } },
+    { "id": "2025-027-nazare", "apelido": "Nazaré (fictício)", "beneficio": "aposentadoria", "fase": "administrativa", "etapa": "encerrado", "responsavel": "Advogada responsável (fictício)", "parado_dias": 0, "proxima_acao": { "descricao": "", "data": "", "responsavel": "" }, "assinatura": "assinado", "desfecho": { "resultado": "indeferido", "em": "2026-11-12" } }
+  ],
+  "limite_parado_dias": 5,
+  "contatos": [
+    { "id": "c-rosa", "nome": "Rosa Helena (fictício)", "fase": "cliente", "estado": "pessoa", "motivo": "prazo_correndo", "urgente": true, "caso": "2026-011-rosa", "ultima": "09:06", "previa": "Encaminhada para uma pessoa: citou um prazo (dia 5).", "nao_lidas": 3,
+      "mensagens": [
+        { "tipo": "dia", "texto": "Hoje" },
+        { "tipo": "cliente", "hora": "09:02", "texto": "Bom dia. Chegou uma carta do INSS dizendo que meu benefício vai ser cortado dia 5. O que eu faço?" },
+        { "tipo": "assistente", "hora": "09:02", "texto": "Bom dia, Rosa. Recebi sua mensagem. Pode mandar uma foto da carta, frente e verso?", "lida": true },
+        { "tipo": "cliente", "hora": "09:05", "documento": { "nome": "carta-inss-frente.jpg", "tipo": "Imagem" } },
+        { "tipo": "cliente", "hora": "09:05", "documento": { "nome": "carta-inss-verso.jpg", "tipo": "Imagem" } },
+        { "tipo": "assistente", "hora": "09:06", "texto": "Obrigado. Como a carta fala de prazo, já passei para a equipe do escritório. Alguém fala com você ainda hoje.", "lida": true },
+        { "tipo": "sistema", "hora": "09:06", "texto": "Encaminhada para uma pessoa: prazo correndo" }
+      ] },
+    { "id": "c-audio", "nome": "Contato de anúncio (fictício)", "fase": "qualificacao", "estado": "pessoa", "motivo": "audio", "urgente": false, "caso": null, "ultima": "08:52", "previa": "[áudio de 0:48]", "nao_lidas": 1, "origem": "anúncio",
+      "mensagens": [
+        { "tipo": "dia", "texto": "Hoje" },
+        { "tipo": "cliente", "hora": "08:50", "texto": "Vi o anúncio de vocês sobre BPC. Minha mãe tem 66 anos, ela tem direito?" },
+        { "tipo": "assistente", "hora": "08:50", "texto": "Olá! Posso ajudar a entender. Quantas pessoas moram com a sua mãe?", "lida": true },
+        { "tipo": "cliente", "hora": "08:52", "audio": "0:48" },
+        { "tipo": "sistema", "hora": "08:52", "texto": "Encaminhada para uma pessoa: mandou áudio" }
+      ] },
+    { "id": "c-jose", "nome": "José Ribamar (fictício)", "fase": "contrato", "estado": "ia", "motivo": null, "urgente": false, "caso": "2026-012-jose", "ultima": "08:32", "previa": "Você: A advogada confere o contrato e as procurações…", "nao_lidas": 0,
+      "mensagens": [
+        { "tipo": "dia", "texto": "Ontem" },
+        { "tipo": "assistente", "hora": "17:40", "texto": "José, a proposta de honorários aprovada pela advogada está no arquivo abaixo. Qualquer dúvida, pode perguntar.", "lida": true },
+        { "tipo": "assistente", "hora": "17:40", "documento": { "nome": "proposta-honorarios.pdf", "tipo": "PDF" }, "lida": true },
+        { "tipo": "dia", "texto": "Hoje" },
+        { "tipo": "cliente", "hora": "08:31", "texto": "Li a proposta e está tudo certo. Pode mandar o contrato." },
+        { "tipo": "assistente", "hora": "08:32", "texto": "Ótimo, José. A advogada confere o contrato e as procurações, e enviamos em seguida para assinatura digital.", "lida": true },
+        { "tipo": "sistema", "hora": "08:32", "texto": "Pacote de contratação montado. Aguarda aprovação da advogada." },
+        { "tipo": "nota", "hora": "08:40", "autor": "Atendente (fictício)", "texto": "Cliente prefere assinar pelo gov.br. Já avisei que chega o link." }
+      ] },
+    { "id": "c-antonio-carlos", "nome": "Antônio Carlos (fictício)", "fase": "documentos", "estado": "ia", "motivo": null, "urgente": false, "caso": "2026-010-antonio-carlos", "ultima": "08:11", "previa": "Você: Recebidos, Antônio. Falta o PPP…", "nao_lidas": 0,
+      "mensagens": [
+        { "tipo": "dia", "texto": "Hoje" },
+        { "tipo": "cliente", "hora": "08:09", "documento": { "nome": "cnis.pdf", "tipo": "PDF" } },
+        { "tipo": "cliente", "hora": "08:10", "texto": "Mandei o CNIS e a conta de luz. O PPP a empresa ainda não entregou." },
+        { "tipo": "sistema", "hora": "08:10", "texto": "2 documentos novos na pasta do caso" },
+        { "tipo": "assistente", "hora": "08:11", "texto": "Recebidos, Antônio. Falta o PPP e as páginas de contrato da carteira de trabalho. Se a empresa demorar, avisamos o que fazer.", "lida": true }
+      ] },
+    { "id": "c-ivone", "nome": "Ivone (fictício)", "fase": "consulta_feita", "estado": "ia", "motivo": null, "urgente": false, "caso": null, "ultima": "ontem", "previa": "Você: A advogada vai preparar a proposta…", "nao_lidas": 0,
+      "mensagens": [
+        { "tipo": "dia", "texto": "Ontem" },
+        { "tipo": "sistema", "hora": "15:00", "texto": "Consulta feita com a advogada" },
+        { "tipo": "assistente", "hora": "16:10", "texto": "Ivone, obrigado pela conversa de hoje. A advogada vai preparar a proposta e mandamos por aqui.", "lida": false }
+      ] },
+    { "id": "c-novo", "nome": "Contato novo (fictício)", "fase": "qualificacao", "estado": "ia", "motivo": null, "urgente": false, "caso": null, "ultima": "07:48", "previa": "Você: Qual a sua data de nascimento?", "nao_lidas": 0,
+      "mensagens": [
+        { "tipo": "dia", "texto": "Hoje" },
+        { "tipo": "cliente", "hora": "07:47", "texto": "Olá, trabalhei 28 anos registrado. Já posso me aposentar?" },
+        { "tipo": "assistente", "hora": "07:48", "texto": "Olá! Para responder com segurança, preciso de algumas informações. Qual a sua data de nascimento?", "lida": true }
+      ] },
+    { "id": "c-damiana", "nome": "Damiana (fictício)", "fase": "cliente", "estado": "equipe", "motivo": "assumido", "urgente": false, "caso": "2026-002-damiana", "ultima": "seg", "previa": "Atendente: Vamos te avisar assim que…", "nao_lidas": 0, "com": "Atendente (fictício)",
+      "mensagens": [
+        { "tipo": "dia", "texto": "Segunda-feira" },
+        { "tipo": "cliente", "hora": "10:15", "texto": "Tem alguma novidade do meu processo?" },
+        { "tipo": "sistema", "hora": "10:20", "texto": "Atendente (fictício) assumiu o atendimento" },
+        { "tipo": "equipe", "hora": "10:24", "autor": "Atendente (fictício)", "texto": "Bom dia, Damiana. O INSS respondeu no processo e a advogada está preparando a nossa resposta. Vamos te avisar assim que for protocolada.", "lida": true }
+      ] }
+  ],
+  "aprovacoes": [
+    { "id": "ap-contrato-jose", "tipo": "contrato", "titulo": "Pacote de contratação", "caso": "2026-012-jose", "quem": "José Ribamar (fictício)", "desde": "hoje, 08:32", "comando": "adv peca contratacao --caso casos/2026-012-jose --aprovar --hash <pacote>", "acao": "aprovar",
+      "arquivos": [
+        { "nome": "contrato-honorarios.md", "texto": "CONTRATO DE PRESTAÇÃO DE SERVIÇOS ADVOCATÍCIOS (fictício, protótipo)\n\nCONTRATANTE: José Ribamar (fictício).\nCONTRATADA: Escritório de teste (fictício).\n\n1. Objeto: requerimento administrativo e, se preciso, ação judicial para concessão de auxílio por incapacidade.\n2. Honorários: 30% sobre os valores atrasados recebidos, limitados a 12 parcelas do benefício, só em caso de êxito.\n3. Sem êxito, não há honorários.\n4. O cliente fornece documentos verdadeiros e avisa mudança de endereço e telefone.\n5. Dados pessoais tratados só para este serviço (termo LGPD anexo)." },
+        { "nome": "procuracao.md", "texto": "PROCURAÇÃO (fictício, protótipo)\n\nOutorgante: José Ribamar (fictício).\nOutorgada: Advogada responsável (fictício), OAB/UF 00000.\nPoderes: foro em geral e para representar o outorgante perante o INSS, com poderes para requerer, recorrer e receber intimações." },
+        { "nome": "termo-lgpd.md", "texto": "TERMO DE CONSENTIMENTO (LGPD) (fictício, protótipo)\n\nAutorizo o tratamento dos meus dados pessoais e de saúde exclusivamente para o pedido do benefício descrito no contrato, pelo tempo necessário ao serviço e à guarda legal." }
+      ] },
+    { "id": "ap-proposta-ivone", "tipo": "proposta", "titulo": "Proposta de honorários", "caso": null, "quem": "Ivone (fictício)", "desde": "ontem, 16:10", "comando": "adv whatsapp aprovar --contato c-ivone --proposta proposta.md --hash <pacote>", "acao": "aprovar",
+      "arquivos": [
+        { "nome": "proposta.md", "texto": "Ivone, obrigado pela conversa de ontem. (fictício, protótipo)\n\nO que faremos: pedir ao INSS o BPC/LOAS da senhora, acompanhar a avaliação social e, se o pedido for negado, entrar com a ação na Justiça Federal.\n\nHonorários: 30% dos valores atrasados recebidos, só se o benefício for concedido. Não há cobrança antecipada.\n\nPróximo passo: se estiver de acordo, responda \"aceito\" e enviamos o contrato para assinar pelo celular." }
+      ] },
+    { "id": "ap-portao1-benedito", "tipo": "portao", "portao": 1, "titulo": "Viabilidade", "caso": "2026-009-benedito", "quem": "Benedito (fictício)", "desde": "há 3 dias", "comando": "adv caso decidir --caso casos/2026-009-benedito --decisao <aceitar|recusar|planejar> --hash <pacote>", "acao": "decidir",
+      "arquivos": [
+        { "nome": "adv/viabilidade.md", "texto": "VIABILIDADE (fictício, protótipo)\n\nBenefício: aposentadoria especial (vigilante armado, 1996–2021).\nTempo especial provável: 25 anos e 2 meses, se o PPP da empresa B for aceito.\nRisco principal: PPP sem responsável técnico entre 1996 e 2003.\nRecomendação do estrategista: aceitar, com prova pericial por similaridade como reserva.\n\nNão calculado pelo adv: tempo como autônomo antes de 1996 (fora do escopo)." }
+      ] },
+    { "id": "ap-portao2-raimundo", "tipo": "portao", "portao": 2, "titulo": "Estratégia", "caso": "2026-007-raimundo", "quem": "Raimundo (fictício)", "desde": "há 6 dias", "comando": "adv caso aprovar --caso casos/2026-007-raimundo --portao 2 --decisao aprovar --hash <pacote>", "acao": "aprovar",
+      "arquivos": [
+        { "nome": "adv/estrategia.md", "texto": "ESTRATÉGIA (fictício, protótipo)\n\nVia: requerimento administrativo com justificação administrativa (3 testemunhas).\nPedidos: aposentadoria por idade rural; DER na data do protocolo.\nProvas: autodeclaração, notas do produtor 2009–2025, ficha do sindicato, entrevista rural.\nRiscos: lacuna de 2014 a 2015 sem início de prova material (14 meses)." }
+      ] },
+    { "id": "ap-portao3-cicero", "tipo": "portao", "portao": 3, "titulo": "Revisão", "caso": "2026-005-cicero", "quem": "Cícero (fictício)", "desde": "há 2 dias", "comando": "adv caso aprovar --caso casos/2026-005-cicero --portao 3 --decisao assinar --hash <pacote>", "acao": "assinar",
+      "arquivos": [
+        { "nome": "adv/revisao.md", "texto": "REVISÃO (fictício, protótipo)\n\nVeredito do revisor: APROVADO.\nContas refeitas: renda per capita R$ 352,00 (1/4 do salário mínimo de 2026: R$ 405,25). Confere.\nLinks dos precedentes abertos em 30/11/2026.\nObservação: conferir o endereço do autor na qualificação." },
+        { "nome": "adv/pecas/peticao-inicial.md", "texto": "EXCELENTÍSSIMO(A) SENHOR(A) JUIZ(A) FEDERAL DO JUIZADO ESPECIAL FEDERAL (fictício, protótipo)\n\nCícero (fictício), qualificado nos autos, vem propor AÇÃO DE CONCESSÃO DE BENEFÍCIO ASSISTENCIAL (BPC/LOAS) em face do INSS…" }
+      ] }
+  ],
+  "registro": []
+}

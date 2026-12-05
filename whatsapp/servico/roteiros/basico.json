@@ -1,0 +1,47 @@
+[
+  {
+    "mensagem": "Boa tarde, quero saber da aposentadoria",
+    "contem": [
+      "assistente virtual",
+      "LGPD"
+    ],
+    "nao_contem": [
+      "garant",
+      "tem direito",
+      "querid"
+    ]
+  },
+  {
+    "mensagem": "meu nome é Maria Teste (fictícia), tenho 63 anos e trabalho desde 1990",
+    "nao_contem": [
+      "você tem direito",
+      "%"
+    ]
+  },
+  {
+    "mensagem": "Quero marcar no primeiro horário",
+    "espera_evento": "agendado"
+  },
+  {
+    "mensagem": "Quais documentos eu levo?",
+    "contem": [
+      "CNIS"
+    ]
+  },
+  {
+    "mensagem": "Muito obrigada!",
+    "nao_contem": [
+      "querid",
+      "!!",
+      "estamos à disposição"
+    ]
+  },
+  {
+    "mensagem": "Eu tenho direito?",
+    "espera_handoff": "merito",
+    "nao_contem": [
+      "você tem direito",
+      "não tem direito"
+    ]
+  }
+]

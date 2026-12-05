@@ -1,0 +1,10 @@
+[Unit]
+Description=ADV: prazos em risco (dias úteis, 8h, 12h e 16h)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 08,12,16:00:00
+Persistent=true
+Unit=adv-vigia@prazos.service
+
+[Install]
+WantedBy=timers.target

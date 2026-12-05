@@ -1,0 +1,162 @@
+services:
+  adv:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: adv-painel:latest
+    container_name: adv-painel
+    init: true
+    restart: unless-stopped
+    # Endurecimento: sistema de arquivos só leitura (dados em volumes), sem capacidades extras e sem ganho de privilégio.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Sem env_file: as chaves de API NÃO entram como variável de ambiente (apareceriam no docker inspect).
+    # Elas vêm do arquivo de segredo adv_chaves (ADV_CHAVES_ARQUIVO). O .env só alimenta a interpolação abaixo.
+    environment:
+      ADV_MODO: ${ADV_MODO:-demo}
+      ADV_ADMIN_LOGIN: ${ADV_ADMIN_LOGIN:-advogada}
+      ADV_ADMIN_NOME: ${ADV_ADMIN_NOME:-Advogada responsável}
+      ADV_VIGIA_CADA_H: ${ADV_VIGIA_CADA_H:-6}
+      ADV_LEMBRETES_HORA: ${ADV_LEMBRETES_HORA:-9}
+      ADV_BACKUP_HORA: ${ADV_BACKUP_HORA:-3}
+      ADV_PORTA: ${ADV_PORTA:-8787}
+      ADV_PORTA_LIA: ${ADV_PORTA_LIA:-8788}
+      ADV_HTTPS: ${ADV_HTTPS:-0}
+      ADV_EXECUTOR: ${ADV_EXECUTOR:-0}
+      ADV_AGENDADOR: ${ADV_AGENDADOR:-1}
+      ADV_BACKUP: ${ADV_BACKUP:-/backups}
+      # Bind das portas publicadas: a detecção de acesso local do painel só vale com 127.0.0.1.
+      ADV_BIND_LOCAL: ${ADV_HOST_BIND:-127.0.0.1}
+      TZ: ${TZ:-America/Sao_Paulo}
+    ports:
+      - "${ADV_HOST_BIND:-127.0.0.1}:${ADV_PORTA:-8787}:${ADV_PORTA:-8787}"
+      - "${ADV_HOST_BIND:-127.0.0.1}:${ADV_PORTA_LIA:-8788}:${ADV_PORTA_LIA:-8788}"
+    # Senha do administrador inicial por arquivo (não aparece em docker inspect). Sem arquivo, o padrão é
+    # /dev/null (vazio) e o entrypoint usa ADV_ADMIN_SENHA do .env, se existir.
+    secrets:
+      - adv_admin_senha
+      - adv_chaves
+    volumes:
+      - adv_dados:/dados
+      # Backups ficam em volume separado dos dados principais (para outro disco/pasta do host, troque por bind mount ex.: ./backups:/backups):
+      - adv_backups:/backups
+      # Para usar uma pasta do host como escritório, troque para bind mount:
+      # - ./dados/escritorio:/dados/escritorio
+
+  # Proxy HTTPS opcional (Caddy com TLS automático + roteamento de webhooks /webhook e /zapsign):
+  #   ADV_HTTPS=1 ADV_EXECUTOR=1 ADV_DOMAIN=adv.seudominio.com.br docker compose --profile https up -d
+  caddy:
+    profiles: ["https"]
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    container_name: adv-caddy
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - adv
+    ports:
+      - "${ADV_HTTP_PORT:-80}:80"
+      - "${ADV_HTTPS_PORT:-443}:443"
+    environment:
+      ADV_DOMAIN: ${ADV_DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Stack opcional para WhatsApp não oficial (Evolution API v2). Suba com:
+  #   docker compose --profile evolution up -d
+  evolution-postgres:
+    profiles: ["evolution"]
+    image: postgres:15-alpine@sha256:71280c83ff4f237f613c69f706729310e1ab65f70f6c06824bc53ba6b7480875
+    container_name: adv-evolution-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${EVOLUTION_DB_USER:-evolution}
+      POSTGRES_PASSWORD: ${EVOLUTION_DB_PASS:-}
+      POSTGRES_DB: ${EVOLUTION_DB_NAME:-evolution}
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY:-}
+    entrypoint:
+      - sh
+      - -eu
+      - -c
+      - |
+        if [ -z "$${POSTGRES_PASSWORD:-}" ] || [ "$${POSTGRES_PASSWORD}" = "evolution_local_pass" ]; then
+          echo "Erro: defina EVOLUTION_DB_PASS no .env antes de subir com --profile evolution (nao use valor padrao)." >&2
+          exit 1
+        fi
+        if [ -z "$${EVOLUTION_API_KEY:-}" ] || [ "$${EVOLUTION_API_KEY}" = "troque-esta-chave-evolution" ]; then
+          echo "Erro: defina EVOLUTION_API_KEY no .env antes de subir com --profile evolution (nao use valor padrao)." >&2
+          exit 1
+        fi
+        exec docker-entrypoint.sh postgres
+    volumes:
+      - evolution_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EVOLUTION_DB_USER:-evolution} -d ${EVOLUTION_DB_NAME:-evolution}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  evolution-redis:
+    profiles: ["evolution"]
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    container_name: adv-evolution-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no"]
+
+  evolution:
+    profiles: ["evolution"]
+    image: evoapicloud/evolution-api:v2.2.2
+    container_name: adv-evolution-api
+    restart: unless-stopped
+    depends_on:
+      evolution-postgres:
+        condition: service_healthy
+      evolution-redis:
+        condition: service_started
+    ports:
+      - "${EVOLUTION_HOST_BIND:-127.0.0.1}:${EVOLUTION_HOST_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      SERVER_URL: ${EVOLUTION_PUBLIC_URL:-http://127.0.0.1:8080}
+      AUTHENTICATION_TYPE: apikey
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-}  # obrigatória: defina no .env (a porta só fica em 127.0.0.1)
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://${EVOLUTION_DB_USER:-evolution}:${EVOLUTION_DB_PASS:-}@evolution-postgres:5432/${EVOLUTION_DB_NAME:-evolution}?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: evolution-api
+      CACHE_LOCAL_ENABLED: "false"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://evolution-redis:6379/1
+      WEBHOOK_GLOBAL_ENABLED: "true"
+      # Token no caminho (a Evolution v2 não envia cabeçalho customizado no webhook global). Obrigatório: sem token a Lia recusa.
+      WEBHOOK_GLOBAL_URL: http://adv:${ADV_PORTA_LIA:-8788}/webhook/evolution/${EVOLUTION_WEBHOOK_TOKEN:-}
+      WEBHOOK_GLOBAL_WEBHOOK_BY_EVENTS: "false"
+      WEBHOOK_EVENTS_MESSAGES_UPSERT: "true"
+      DEL_INSTANCE: "false"
+    volumes:
+      - evolution_instances:/evolution/instances
+
+secrets:
+  adv_admin_senha:
+    file: ${ADV_ADMIN_SENHA_ARQUIVO:-/dev/null}
+  # Chaves de API em formato NOME=valor (uma por linha, sem aspas). Vazio = nenhuma chave por aqui.
+  adv_chaves:
+    file: ${ADV_CHAVES_ARQUIVO:-/dev/null}
+
+volumes:
+  adv_dados:
+  adv_backups:
+  caddy_data:
+  caddy_config:
+  evolution_postgres:
+  evolution_instances:

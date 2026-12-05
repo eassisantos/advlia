@@ -1,0 +1,16 @@
+{
+  "adv": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node \"./ferramentas/ganchos/inicio-do-dia.mjs\"",
+        "timeout": 30
+      },
+      {
+        "type": "command",
+        "command": "node \"./ferramentas/ganchos/ao-ligar.mjs\"",
+        "timeout": 45
+      }
+    ]
+  }
+}

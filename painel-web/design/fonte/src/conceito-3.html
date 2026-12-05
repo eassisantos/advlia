@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Quadro · Painel do escritório (protótipo, conceito 3)</title>
+<style>
+/*TOKENS*/
+/*CSS-COMUM*/
+/* ---------- Conceito 3: Quadro ---------- */
+.topo{background:var(--fundo);border-bottom:1px solid var(--borda)}
+.topo-in{max-width:80rem;margin:0 auto;padding:.5rem 1rem 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.5rem 1rem}
+@media (min-width:960px){.topo-in{grid-template-columns:auto 1fr auto;padding:0 1.5rem;min-height:64px}}
+.marca{display:flex;align-items:center;gap:.5rem;font-weight:700;letter-spacing:-.01em}
+.marca .ic{width:1.5rem;height:1.5rem}
+.abas{grid-column:1 / -1;overflow-x:auto;scrollbar-width:none;margin:0 -1rem;padding:0 1rem}
+@media (min-width:960px){.abas{grid-column:auto;margin:0;padding:0}}
+.abas ul{display:flex;gap:.25rem;white-space:nowrap}
+.abas a{display:flex;align-items:center;gap:.375rem;min-height:48px;padding:0 .75rem;color:var(--texto-suave);text-decoration:none;font-weight:600;box-shadow:inset 0 -2px 0 transparent}
+@media (min-width:960px){.abas a{min-height:64px}}
+.abas a:hover{color:var(--texto)}
+.abas a[aria-current="page"]{color:var(--texto);box-shadow:inset 0 -3px 0 var(--texto)}
+.abas .n{font-variant-numeric:tabular-nums;color:var(--texto-suave);font-weight:500}
+.btn-alertas{gap:.5rem;white-space:nowrap}
+.btn-alertas .ponto{width:.625rem;height:.625rem;border-radius:50%;border:2px solid var(--texto-suave)}
+html.alertas-ligados .btn-alertas .ponto{background:var(--ok);border-color:var(--ok)}
+main{max-width:80rem;margin:0 auto;padding:1.5rem 1rem 2rem}
+@media (min-width:768px){main{padding:2rem 1.5rem}}
+.cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem;margin-bottom:1.25rem}
+h1{font-size:var(--h1);font-weight:700;letter-spacing:-.02em}
+.cab p{color:var(--texto-suave)}
+.contadores{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.75rem}
+@media (min-width:768px){.contadores{grid-template-columns:repeat(4,1fr)}}
+.contador{display:grid;align-content:start;gap:.125rem;min-height:44px;padding:1rem;border:1px solid var(--borda);border-radius:var(--raio-cartao);text-decoration:none;color:var(--texto);background:var(--fundo)}
+.contador:hover{border-color:var(--texto)}
+.contador .num{font-size:var(--numero);font-weight:700;line-height:1;letter-spacing:-.03em}
+.contador .rot{font-weight:700;margin-top:.375rem}
+.contador .det{font-size:var(--pequeno);color:var(--texto-suave)}
+.contador-urg{background:var(--destaque);border-color:var(--destaque);color:var(--sobre-destaque)}
+.contador-urg .det{color:var(--sobre-destaque)}
+.contador-urg:hover{border-color:var(--texto)}
+.tit{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:var(--h2);font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-top:.625rem;border-top:2px solid var(--texto);margin-bottom:1rem}
+.tit .n{font-weight:600;color:var(--texto-suave);letter-spacing:.02em;text-transform:none}
+.funil-sec{margin-bottom:2rem}
+.funil{display:grid;gap:.75rem}
+.funil li{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr 2rem;align-items:center;gap:.75rem}
+.funil .f-nome{grid-column:1;grid-row:1}.funil .f-barra{grid-column:2;grid-row:1}.funil .f-n{grid-column:3;grid-row:1}
+.funil .f-barra{height:.75rem;background:var(--suave)}
+.funil .f-barra span{display:block;height:100%;width:calc(var(--n) / 7 * 100%);background:var(--borda-forte)}
+.funil .f-n{font-weight:700;text-align:right}
+.funil .gargalo .f-barra span{background:repeating-linear-gradient(-45deg,var(--texto) 0 4px,var(--suave) 4px 7px)}
+.funil .gargalo .f-nome{font-weight:700}
+@media (min-width:960px){
+  .funil{display:flex;gap:6px}
+  .funil li{flex:var(--n) 1 0;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:.375rem .375rem;align-items:baseline}
+  .funil .f-barra{grid-column:1 / -1;grid-row:1;height:1rem}
+  .funil .f-barra span{width:100%}
+  .funil .f-n{grid-column:1;grid-row:2;text-align:left;font-size:1.125rem}
+  .funil .f-nome{grid-column:2;grid-row:2;font-size:var(--pequeno);line-height:1.3}
+}
+.gargalo-txt{display:flex;gap:.5rem;align-items:flex-start;margin-top:.875rem;font-size:.9375rem}
+.quadro{display:grid;gap:2rem}
+@media (min-width:1200px){.quadro{grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}}
+.coluna{display:grid;gap:1.75rem;align-content:start}
+/* fila */
+#fila{border-top:1px solid var(--borda)}
+.fila-item{display:grid;grid-template-columns:1fr auto;gap:.125rem .75rem;width:100%;text-align:left;padding:.75rem .5rem .75rem .875rem;border-bottom:1px solid var(--borda);min-height:44px}
+.fila-item:hover{background:var(--suave)}
+.fila-topo{display:contents}
+.fila-nome{font-weight:700}
+.fila-tempo{font-size:var(--pequeno);color:var(--texto-suave);white-space:nowrap;text-align:right}
+.fila-resumo{grid-column:1;font-size:.9375rem;color:var(--texto-suave)}
+.selo{grid-column:2;grid-row:2;align-self:start;display:inline-flex;align-items:center;gap:.25rem;font-size:var(--pequeno);font-weight:700;color:var(--texto-suave);white-space:nowrap}
+.estado-urgente{background:var(--urgente-fundo);box-shadow:inset 3px 0 0 var(--urgente)}
+.estado-urgente:hover{background:var(--urgente-fundo)}
+.estado-urgente .fila-resumo{color:var(--texto)}
+.selo-urgente{color:var(--urgente)}
+.selo-aprovacao{color:var(--texto)}
+.dica{margin-top:.5rem;font-size:var(--pequeno);color:var(--texto-suave)}
+/* conversa em diálogo */
+dialog{width:min(40rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);padding:0;border:1px solid var(--borda-forte);border-radius:var(--raio-cartao);background:var(--fundo);color:var(--texto)}
+dialog::backdrop{background:rgb(0 0 0 / .45)}
+.dlg-cab{position:sticky;top:0;background:var(--fundo);display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;padding:1rem 1rem .875rem 1.25rem;border-bottom:1px solid var(--borda)}
+.dlg-cab h2{font-size:1.125rem}
+.dlg-cab p{font-size:var(--pequeno);color:var(--texto-suave)}
+.dlg-cab #conversa-estado{grid-column:1}
+.btn-fechar{grid-column:2;grid-row:1 / span 3;align-self:start;width:44px;height:44px;padding:0}
+.dlg-corpo{padding:1.25rem}
+#conversa{display:grid;gap:1rem}
+.msg{padding-left:.875rem;border-left:2px solid var(--borda)}
+.msg-cliente{border-left-color:var(--texto)}
+.msg-autor{font-size:var(--pequeno);color:var(--texto-suave);font-weight:700}
+.msg-sistema{border-left-style:dashed}
+.msg-sistema .msg-texto{font-size:var(--pequeno);color:var(--texto-suave)}
+.acoes{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:1.25rem}
+.nota{display:flex;gap:.5rem;align-items:flex-start;margin-top:.75rem;color:var(--texto-suave);font-size:var(--pequeno)}
+.nota .ic{margin-top:.1rem}
+/* decidir */
+.pacote{border:1px solid var(--borda-forte);border-radius:var(--raio-cartao)}
+.pacote-cab{padding:1rem 1rem .75rem}
+.etq{font-size:var(--pequeno);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)}
+.pacote h3{font-size:1.0625rem;margin-top:.25rem}
+.pacote-cab p{font-size:.9375rem;color:var(--texto-suave)}
+.docs{border-top:1px solid var(--borda)}
+.docs li{border-bottom:1px solid var(--borda)}
+.docs summary{display:flex;align-items:center;gap:.625rem;min-height:48px;padding:.5rem 1rem;list-style:none;font-weight:600;font-size:.9375rem}
+.docs summary::-webkit-details-marker{display:none}
+.docs .mais{margin-left:auto;transition:transform .15s}
+.docs details[open] .mais{transform:rotate(45deg)}
+.texto-exato{padding:0 1rem 1rem}
+.texto-exato blockquote{margin:0 0 .5rem;padding:.625rem .75rem;border-left:2px solid var(--texto);background:var(--suave);font-size:.9375rem}
+.rot-p{font-size:var(--pequeno);color:var(--texto-suave);font-weight:600}
+.hash-bloco{padding:1rem;background:var(--suave)}
+.hash-bloco .hash{font-size:1rem;color:var(--texto);margin:.25rem 0}
+.pacote-acoes{padding:1rem;display:grid;gap:.625rem}
+.pacote-acoes .acoes{margin:0}
+.pacote-acoes .acoes .btn{flex:1 1 auto;white-space:nowrap}
+.rodape{max-width:80rem}
+@media (max-width:959px){.abas .n{display:none}.abas a{padding:0 .5rem;font-size:.9375rem}.abas{grid-row:3}.btn-alertas{grid-column:1 / -1;grid-row:2}}
+.confirmar{padding:1rem;border:2px solid var(--texto);border-radius:var(--raio-cartao);display:grid;gap:.5rem}
+.confirmar p:first-child{font-weight:700}
+.confirmar .acoes{margin-top:.25rem}
+.estado-ok{display:flex;gap:.5rem;align-items:flex-start;padding:.875rem;background:var(--ok-fundo);color:var(--ok);font-weight:600;border-radius:var(--raio-cartao)}
+.proposta{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:.875rem 1rem;border:1px solid var(--borda);border-radius:var(--raio-cartao)}
+.proposta .hash{color:var(--texto-suave);font-size:var(--pequeno)}
+.sugestao{padding:1rem 0;border-bottom:1px solid var(--borda)}
+.sugestao:first-of-type{border-top:1px solid var(--borda)}
+.sug-tipo{display:flex;gap:.375rem;align-items:center;font-size:var(--pequeno);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--texto-suave)}
+.sug-titulo{font-size:1rem;margin:.25rem 0 .5rem}
+.sugestao blockquote{margin:0;padding:.625rem .75rem;border:1px dashed var(--borda-forte);border-radius:var(--raio-cartao)}
+.sug-porque{margin-top:.5rem;font-size:var(--pequeno);color:var(--texto-suave)}
+.sug-acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.sug-final{display:flex;gap:.5rem;align-items:center;margin-top:.75rem}
+/* prazos, documentos, sistemas */
+.linhas{border-top:1px solid var(--borda)}
+.linhas li{display:grid;grid-template-columns:3.75rem 1fr;gap:.125rem .75rem;padding:.75rem .5rem .75rem .75rem;border-bottom:1px solid var(--borda)}
+.linhas .dia{font-size:1.125rem;font-weight:700;line-height:1.2}
+.linhas .dia small{display:block;font-size:var(--pequeno);font-weight:500;color:var(--texto-suave)}
+.linhas .l-est{font-size:var(--pequeno);font-weight:700;display:flex;align-items:center;gap:.25rem}
+.linhas .l-tit{font-weight:600}
+.linhas .l-sub{font-size:var(--pequeno);color:var(--texto-suave);overflow-wrap:anywhere}
+.linhas .vencido{background:var(--urgente-fundo);box-shadow:inset 3px 0 0 var(--urgente)}
+.linhas .vencido .l-est{color:var(--urgente)}
+.linhas .hoje{box-shadow:inset 3px 0 0 var(--texto)}
+.docs-caso .progresso{display:flex;gap:2px;margin:.5rem 0}
+.docs-caso .progresso span{flex:1;height:.5rem;background:var(--suave);border:1px solid var(--borda-forte)}
+.docs-caso .progresso .cheio{background:var(--texto);border-color:var(--texto)}
+.lista-docs li{display:flex;gap:.5rem;align-items:flex-start;padding:.25rem 0;font-size:.9375rem}
+.lista-docs .ic{margin-top:.15rem}
+.lista-docs .falta{font-weight:700}
+.sist li{display:flex;gap:.625rem;align-items:flex-start;padding:.625rem 0;border-bottom:1px solid var(--borda)}
+.sist .ic{margin-top:.15rem}
+.sist .s-tit{font-weight:600}
+.sist .s-est{font-size:var(--pequeno)}
+.tipos li{display:flex;align-items:center;gap:.625rem;padding:.375rem 0;border-bottom:1px solid var(--borda)}
+.tipos .t-nome{flex:1;font-weight:600;font-size:.9375rem}
+.tipos .forma{display:grid;place-items:center;width:2rem;height:2rem;border:1.5px solid currentColor;border-radius:50%}
+.tipos .f-quad{border-radius:3px}
+.tipos .btn{padding:.375rem .75rem;font-size:var(--pequeno)}
+.c-urg{color:var(--urgente)}
+.aviso-dlg{margin-top:1rem;padding:.75rem 1rem;border-radius:var(--raio-cartao);background:var(--texto);color:var(--fundo);font-weight:500}
+.aviso-dlg:empty{display:none}
+</style>
+</head>
+<body>
+<!--SPRITE-->
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <div class="marca"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg><span>Escritório Exemplo <span class="fict">(fictício)</span></span></div>
+    <nav class="abas" aria-label="Seções do painel">
+      <ul>
+        <li><a href="#conteudo" aria-current="page">Painel</a></li>
+        <li><a href="#atendimento">Atendimento <span class="n">5</span></a></li>
+        <li><a href="#decidir">Decidir <span class="n">2</span></a></li>
+        <li><a href="#prazos">Prazos <span class="n">4</span></a></li>
+        <li><a href="#casos">Casos <span class="n">27</span></a></li>
+      </ul>
+    </nav>
+    <button class="btn btn-contorno btn-alertas" type="button" data-alertas data-rotulo-desligado="Ativar alertas"><span class="ponto" aria-hidden="true"></span><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="rotulo">Ativar alertas</span></button>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+  <div class="cab">
+    <h1>Painel do escritório</h1>
+    <p>Terça, 1 de dezembro · atualizado às 10:02 · <span data-estado-alertas>Alertas sonoros desligados</span></p>
+  </div>
+
+  <nav class="contadores" aria-label="Resumo">
+    <a class="contador contador-urg" href="#atendimento"><span class="num">2</span><span class="rot linha-ic"><svg class="ic ic-p" aria-hidden="true"><use href="#i-triangle-exclamation-point"/></svg>Urgentes</span><span class="det">1 conversa · 1 prazo vencido</span></a>
+    <a class="contador" href="#decidir"><span class="num">2</span><span class="rot">Para aprovar</span><span class="det">pacote e proposta</span></a>
+    <a class="contador" href="#prazos"><span class="num">4</span><span class="rot">Prazos em 7 dias</span><span class="det">1 vence hoje</span></a>
+    <a class="contador" href="#documentos"><span class="num">3</span><span class="rot">Documentos novos</span><span class="det">em 2 casos</span></a>
+  </nav>
+
+  <section id="casos" class="funil-sec" aria-labelledby="t-casos">
+    <h2 class="tit" id="t-casos">Casos por etapa <span class="n">27 ativos</span></h2>
+    <ol class="funil">
+      <li style="--n:4"><span class="f-barra" aria-hidden="true"><span></span></span><span class="f-nome">Triagem</span><span class="f-n">4</span></li>
+      <li style="--n:6" class="gargalo"><span class="f-barra" aria-hidden="true"><span></span></span><span class="f-nome">Documentação · gargalo</span><span class="f-n">6</span></li>
+      <li style="--n:5"><span class="f-barra" aria-hidden="true"><span></span></span><span class="f-nome">Requerimento no INSS</span><span class="f-n">5</span></li>
+      <li style="--n:2"><span class="f-barra" aria-hidden="true"><span></span></span><span class="f-nome">Exigência</span><span class="f-n">2</span></li>
+      <li style="--n:3"><span class="f-barra" aria-hidden="true"><span></span></span><span class="f-nome">Recurso administrativo</span><span class="f-n">3</span></li>
+      <li style="--n:7"><span class="f-barra" aria-hidden="true"><span></span></span><span class="f-nome">Judicial</span><span class="f-n">7</span></li>
+    </ol>
+    <p class="gargalo-txt"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg><span><strong>Gargalo:</strong> 3 casos em Documentação parados há mais de 10 dias (fictício).</span></p>
+  </section>
+
+  <div class="quadro">
+    <div class="coluna">
+      <section id="atendimento" aria-labelledby="t-atend">
+        <h2 class="tit" id="t-atend">Atendimento <span class="n">5 conversas</span></h2>
+        <ul id="fila" aria-label="Fila de conversas, urgentes primeiro"></ul>
+        <p class="dica">Toque numa conversa para ler e assumir.</p>
+      </section>
+      <section aria-labelledby="t-avisos">
+        <h2 class="tit" id="t-avisos">Avisos</h2>
+        <ul class="tipos">
+          <li><span class="forma c-urg" aria-hidden="true"><svg class="ic ic-p"><use href="#i-triangle-exclamation-point"/></svg></span><span class="t-nome">Prazo urgente</span><button class="btn btn-contorno" type="button" data-som="prazo" aria-label="Ouvir o som de prazo urgente">Ouvir</button></li>
+          <li><span class="forma c-urg" aria-hidden="true"><svg class="ic ic-p"><use href="#i-hand"/></svg></span><span class="t-nome">Cliente precisa de pessoa</span><button class="btn btn-contorno" type="button" data-som="pessoa" aria-label="Ouvir o som de cliente precisa de pessoa">Ouvir</button></li>
+          <li><span class="forma f-quad" aria-hidden="true"><svg class="ic ic-p"><use href="#i-signature"/></svg></span><span class="t-nome">Contrato assinado</span><button class="btn btn-contorno" type="button" data-som="assinado" aria-label="Ouvir o som de contrato assinado">Ouvir</button></li>
+          <li><span class="forma f-quad" aria-hidden="true"><svg class="ic ic-p"><use href="#i-file-plus"/></svg></span><span class="t-nome">Documento novo</span><button class="btn btn-contorno" type="button" data-som="documento" aria-label="Ouvir o som de documento novo">Ouvir</button></li>
+        </ul>
+        <p class="dica">Círculo: pede ação de alguém. Quadrado: só informa.</p>
+      </section>
+    </div>
+
+    <div class="coluna" id="decidir">
+      <section aria-labelledby="t-decidir">
+        <h2 class="tit" id="t-decidir">Decidir <span class="n">só a advogada aprova</span></h2>
+        <article class="pacote" aria-labelledby="t-pacote">
+          <div class="pacote-cab">
+            <p class="etq">Pacote de contratação</p>
+            <h3 id="t-pacote">José Ribamar <span class="fict">(fictício)</span></h3>
+            <p>Auxílio por incapacidade · proposta aceita hoje, 08:31</p>
+          </div>
+          <ul class="docs" aria-label="Documentos do pacote">
+            <li><details><summary><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>Contrato de honorários<svg class="ic mais" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <div class="texto-exato"><p class="rot-p">Texto exato (trecho)</p><blockquote>Cláusula 3. Os honorários serão de [percentual fictício] sobre os valores atrasados recebidos pelo CONTRATANTE, pagos somente em caso de êxito.</blockquote><p class="hash">4a4d23dd fbfedeca 930078ec 30fc71b4 18351230 864a9258 72f87bd8 5ed08584</p></div></details></li>
+            <li><details><summary><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>Procuração para o INSS<svg class="ic mais" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <div class="texto-exato"><p class="rot-p">Texto exato (trecho)</p><blockquote>Outorga poderes para representar o OUTORGANTE perante o Instituto Nacional do Seguro Social, requerer, recorrer e tomar ciência de decisões.</blockquote><p class="hash">7ed8a868 c51fbfc3 4b0cd249 5abcdb77 cdedda8e 47414c7e 58eea657 a6cf948e</p></div></details></li>
+            <li><details><summary><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>Procuração judicial<svg class="ic mais" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <div class="texto-exato"><p class="rot-p">Texto exato (trecho)</p><blockquote>Outorga os poderes da cláusula ad judicia et extra para o foro em geral, em qualquer juízo, instância ou tribunal.</blockquote><p class="hash">f25d8bab 9584b1f7 e93763a9 b8affa80 5630d076 a4e6d834 cae884a5 b4effed7</p></div></details></li>
+            <li><details><summary><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>Termo de consentimento (LGPD)<svg class="ic mais" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <div class="texto-exato"><p class="rot-p">Texto exato (trecho)</p><blockquote>Autorizo o tratamento dos meus dados pessoais, inclusive dados de saúde, somente para a finalidade do meu caso previdenciário.</blockquote><p class="hash">95d5561b 4717aece a1eb8097 5269f31b bd90276e faecb844 ef5c50c5 537b603f</p></div></details></li>
+          </ul>
+          <div class="hash-bloco">
+            <p class="rot-p linha-ic"><svg class="ic ic-p" aria-hidden="true"><use href="#i-hash"/></svg>SHA-256 do pacote (fictício)</p>
+            <p class="hash">b827e185 f37f8fbb 30305fd6 22a27133 20b3c8dd b6f79750 825696fb 557b1927</p>
+            <button class="btn btn-texto" type="button" data-copiar="b827e185f37f8fbb30305fd622a2713320b3c8ddb6f79750825696fb557b1927" style="padding-left:0"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Copiar hash</button>
+          </div>
+          <div class="pacote-acoes">
+            <p class="nota" style="margin:0"><svg class="ic ic-p" aria-hidden="true"><use href="#i-lock"/></svg>Aprovar libera só este pacote, com este hash. Se um arquivo mudar, a aprovação perde a validade.</p>
+            <div class="acoes" data-acoes-pacote>
+              <button class="btn btn-primaria" type="button" id="btn-aprovar-pacote" aria-controls="confirmar-pacote" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Aprovar pacote</button>
+              <button class="btn btn-contorno" type="button" data-ajuste>Pedir ajuste</button>
+            </div>
+            <div class="confirmar" id="confirmar-pacote" role="group" aria-labelledby="confirmar-titulo" hidden>
+              <p id="confirmar-titulo" tabindex="-1">Confirme a aprovação</p>
+              <p>Pacote de José Ribamar (fictício), hash <span class="mono">b827e185…557b1927</span>. O envio para assinatura fica liberado.</p>
+              <div class="acoes">
+                <button class="btn btn-primaria" type="button" id="btn-confirmar-pacote">Confirmar</button>
+                <button class="btn btn-contorno" type="button" id="btn-cancelar-pacote">Cancelar</button>
+              </div>
+            </div>
+            <p class="estado-ok" id="estado-pacote" tabindex="-1" hidden><svg class="ic" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Aprovado por Dra. Marina (fictício) às 10:14. Hash registrado no caso.</span></p>
+          </div>
+        </article>
+      </section>
+      <div class="proposta">
+        <div><p><strong>Proposta</strong> · Antônio Carlos <span class="fict">(fictício)</span></p><p class="hash">8a202c6a…ed4e21af</p></div>
+        <button class="btn btn-contorno" type="button" data-proposta>Ver e aprovar</button>
+      </div>
+      <section id="sugestoes" aria-labelledby="t-sug">
+        <h2 class="tit" id="t-sug">Sugestões do Claude <span class="n">rascunhos</span></h2>
+        <article class="sugestao">
+          <p class="sug-tipo"><svg class="ic ic-p" aria-hidden="true"><use href="#i-sparkles"/></svg>Resposta</p>
+          <h3 class="sug-titulo">Responder Lúcia Fernandes (fictício)</h3>
+          <blockquote>Bom dia, Lúcia. Seu pedido de BPC segue em análise no INSS, sem nenhuma exigência até agora. Avisamos assim que houver novidade.</blockquote>
+          <p class="sug-porque">Ela perguntou ontem às 18:20; o pedido não teve movimento (fictício).</p>
+          <div class="sug-acoes">
+            <button class="btn btn-primaria" type="button" data-sug="aprovar">Aprovar</button>
+            <button class="btn btn-contorno" type="button" data-sug="editar">Editar</button>
+            <button class="btn btn-texto" type="button" data-sug="descartar">Descartar</button>
+          </div>
+        </article>
+        <article class="sugestao">
+          <p class="sug-tipo"><svg class="ic ic-p" aria-hidden="true"><use href="#i-sparkles"/></svg>Pedido de documento</p>
+          <h3 class="sug-titulo">Pedir o PPP a Antônio Carlos (fictício)</h3>
+          <blockquote>Antônio, para seguir com o pedido falta o PPP da empresa. Se o RH demorar, podemos orientar o senhor sobre como pedir por escrito.</blockquote>
+          <p class="sug-porque">3 de 5 documentos recebidos; o PPP trava a etapa.</p>
+          <div class="sug-acoes">
+            <button class="btn btn-primaria" type="button" data-sug="aprovar">Aprovar</button>
+            <button class="btn btn-contorno" type="button" data-sug="editar">Editar</button>
+            <button class="btn btn-texto" type="button" data-sug="descartar">Descartar</button>
+          </div>
+        </article>
+        <p class="nota"><svg class="ic ic-p" aria-hidden="true"><use href="#i-info"/></svg>Nada é enviado sem a sua aprovação.</p>
+      </section>
+    </div>
+
+    <div class="coluna">
+      <section id="prazos" aria-labelledby="t-prazos">
+        <h2 class="tit" id="t-prazos">Prazos <span class="n">7 dias</span></h2>
+        <ol class="linhas">
+          <li class="vencido"><p class="dia">30/11<small>seg.</small></p><div><p class="l-est"><svg class="ic ic-p" aria-hidden="true"><use href="#i-octagon-exclamation-point"/></svg>Vencido ontem</p><p class="l-tit">Contrarrazões ao recurso do INSS</p><p class="l-sub">João Batista (fictício) · <span class="mono">5001234-56.2026.4.03.6100</span></p></div></li>
+          <li class="hoje"><p class="dia">01/12<small>hoje</small></p><div><p class="l-est"><svg class="ic ic-p" aria-hidden="true"><use href="#i-triangle-exclamation-point"/></svg>Vence hoje</p><p class="l-tit">Cumprir exigência do INSS</p><p class="l-sub">Maria Aparecida (fictício)</p></div></li>
+          <li><p class="dia">05/12<small>sex.</small></p><div><p class="l-est suave-txt"><svg class="ic ic-p" aria-hidden="true"><use href="#i-clock"/></svg>Em 4 dias</p><p class="l-tit">Manifestação sobre o laudo</p><p class="l-sub">Antônio Carlos (fictício) · <span class="mono">5009876-12.2026.4.03.6100</span></p></div></li>
+          <li><p class="dia">08/12<small>ter.</small></p><div><p class="l-est suave-txt"><svg class="ic ic-p" aria-hidden="true"><use href="#i-clock"/></svg>Em 7 dias</p><p class="l-tit">Recurso à Junta de Recursos</p><p class="l-sub">Lúcia Fernandes (fictício)</p></div></li>
+        </ol>
+        <p class="nota"><svg class="ic ic-p" aria-hidden="true"><use href="#i-info"/></svg>Estimados pelo ADV. Confira feriado local e portarias.</p>
+      </section>
+      <section id="documentos" class="docs-caso" aria-labelledby="t-docs">
+        <h2 class="tit" id="t-docs">Documentos <span class="n">o que falta</span></h2>
+        <h3 style="font-size:1rem">Antônio Carlos <span class="fict">(fictício)</span> · 3 de 5</h3>
+        <div class="progresso" aria-hidden="true"><span class="cheio"></span><span class="cheio"></span><span class="cheio"></span><span></span><span></span></div>
+        <ul class="lista-docs">
+          <li><svg class="ic ic-p" aria-hidden="true"><use href="#i-circle-dashed"/></svg><span class="falta">Falta: PPP da empresa</span></li>
+          <li><svg class="ic ic-p" aria-hidden="true"><use href="#i-circle-dashed"/></svg><span class="falta">Falta: carteira de trabalho, páginas de contrato</span></li>
+          <li><svg class="ic ic-p" aria-hidden="true"><use href="#i-check"/></svg><span>Recebidos: RG e CPF, CNIS (hoje), comprovante de residência (hoje)</span></li>
+        </ul>
+        <h3 style="font-size:1rem;margin-top:1rem">Rosa Helena <span class="fict">(fictício)</span></h3>
+        <ul class="lista-docs">
+          <li><svg class="ic ic-p" aria-hidden="true"><use href="#i-file-plus"/></svg><span>Novo: carta do INSS, 2 fotos, às 09:05</span></li>
+        </ul>
+      </section>
+      <section id="sistemas" aria-labelledby="t-sist">
+        <h2 class="tit" id="t-sist">Assinatura e backup</h2>
+        <ul class="sist">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-signature"/></svg><div><p class="s-tit">Contrato · Maria Aparecida (fictício)</p><p class="s-est ok-txt">Assinado ontem, 18:42 · 2 de 2</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><div><p class="s-tit">Pacote · Lúcia Fernandes (fictício)</p><p class="s-est"><strong>Aguardando a cliente há 2 dias</strong> · 1 de 2</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-cloud-check"/></svg><div><p class="s-tit">Backup do escritório</p><p class="s-est"><span class="ok-txt">Concluído hoje, 03:00</span> <span class="suave-txt">· próximo 02/12, 03:00</span></p></div></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="rodape">
+  <p>Protótipo do conceito 3, Quadro. Todos os dados são fictícios.</p>
+  <button class="btn btn-contorno" type="button" data-tema aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>Tema escuro</button>
+</footer>
+
+<dialog id="dlg-conversa" aria-labelledby="conversa-nome">
+  <div class="dlg-cab">
+    <h2 id="conversa-nome">Conversa</h2>
+    <p id="conversa-caso"></p>
+    <div id="conversa-estado"></div>
+    <button class="btn btn-contorno btn-fechar" type="button" id="btn-fechar" aria-label="Fechar conversa"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dlg-corpo">
+    <ol id="conversa" aria-label="Mensagens da conversa"></ol>
+    <div class="acoes">
+      <button class="btn btn-primaria" type="button" id="btn-assumir"><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>Assumir conversa</button>
+      <button class="btn btn-contorno" type="button" id="btn-devolver"><svg class="ic" aria-hidden="true"><use href="#i-undo-2"/></svg>Devolver ao assistente</button>
+    </div>
+    <p class="nota"><svg class="ic ic-p" aria-hidden="true"><use href="#i-info"/></svg>O painel não envia mensagens. Responda pelo WhatsApp do escritório.</p>
+    <p class="aviso-dlg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<script>
+let origem = null;
+window.CONCEITO = {
+  som: { timbre: 'sine', decaimento: 0.55, volume: 0.36, transpor: 1.5 },
+  seloCurto: true,
+  aoAbrirConversa() {
+    const d = document.getElementById('dlg-conversa');
+    origem = document.activeElement;
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  },
+  depois() {
+    const d = document.getElementById('dlg-conversa');
+    document.getElementById('btn-fechar').addEventListener('click', () => d.close());
+    d.addEventListener('close', () => { if (origem) origem.focus(); });
+  },
+};
+/*JS-COMUM*/
+</script>
+</body>
+</html>

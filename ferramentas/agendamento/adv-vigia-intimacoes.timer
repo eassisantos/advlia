@@ -1,0 +1,10 @@
+[Unit]
+Description=ADV: intimações no DJEN de hora em hora (dias úteis, 7h–20h)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 07..20:05:00
+Persistent=true
+Unit=adv-vigia@intimacoes.service
+
+[Install]
+WantedBy=timers.target

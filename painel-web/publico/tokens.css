@@ -1,0 +1,53 @@
+/* Tokens do painel web do ADV: PROVISÓRIOS (placeholder). A identidade virá do EDM: troque só este arquivo.
+   Neutros frios com contraste entre as áreas (trilho escuro, coluna clara, fundo cinza, cartões brancos) e uma
+   primária azul petróleo provisória (pedido do dono, 02/12/2026: "parece um quadro branco"). Nenhuma cor do LíderHub.
+   Estados: 4 variações cada (ink = texto e ícone, tint = selo, line = filete, soft = fundo de linha), sempre
+   misturadas sobre --painel (cor opaca, não depende do fundo de quem as contém). Contraste conferido pelo teste
+   painel-web-prototipo (ink sobre tint e soft ≥ 4,5:1 nos dois temas). */
+:root {
+  --fundo: #e8eaee; --casca: #ffffff; --painel: #ffffff; --elevado: #f0f2f5; --selecionado: #dbe7f1;
+  --texto: #121820; --texto-suave: #4a5260; --borda: #cfd4db; --borda-forte: #7a828e;
+  --primaria: #1d5b87; --primaria-hover: #154869; --sobre-primaria: #ffffff; --foco: #1d5b87;
+  --coluna-fundo: #f5f6f8; --quadro: #dce0e6; --cabeca-tabela: #e3e7ec;
+  --trilho-fundo: #18222d; --trilho-texto: #b9c3ce; --trilho-hover: #24313f; --trilho-ativo: #2f4a63; --trilho-texto-ativo: #ffffff;
+  --urgente-ink: #b42318; --pendente-ink: #8a5a00; --assinado-ink: #1f6b45; --novo-ink: #2257a0;
+  --sombra-flutuante: 0 8px 28px rgb(16 24 40 / .16), 0 1px 3px rgb(16 24 40 / .10);
+  --sombra-cartao: 0 1px 2px rgb(16 24 40 / .08), 0 1px 3px rgb(16 24 40 / .06);
+  --veu: rgb(16 24 40 / .42);
+  color-scheme: light;
+}
+:root[data-tema="escuro"] {
+  --fundo: #0f1317; --casca: #161b21; --painel: #1b2128; --elevado: #232a32; --selecionado: #233a4d;
+  --texto: #eef1f4; --texto-suave: #aab4bf; --borda: #2c343d; --borda-forte: #7d8793;
+  --primaria: #8cc6ef; --primaria-hover: #b5dbf6; --sobre-primaria: #0b1620; --foco: #8cc6ef;
+  --coluna-fundo: #13181d; --quadro: #151a20; --cabeca-tabela: #20272f;
+  --trilho-fundo: #090c0f; --trilho-texto: #96a1ad; --trilho-hover: #161d24; --trilho-ativo: #1f3447; --trilho-texto-ativo: #ffffff;
+  --urgente-ink: #ff8a7a; --pendente-ink: #f0c062; --assinado-ink: #7fd1a2; --novo-ink: #8db8f2;
+  --sombra-flutuante: 0 8px 28px rgb(0 0 0 / .55), 0 1px 3px rgb(0 0 0 / .4);
+  --sombra-cartao: 0 1px 2px rgb(0 0 0 / .35);
+  --veu: rgb(0 0 0 / .6);
+  color-scheme: dark;
+}
+:root {
+  --urgente-tint: color-mix(in srgb, var(--urgente-ink) 15%, var(--painel));
+  --urgente-line: color-mix(in srgb, var(--urgente-ink) 35%, var(--painel));
+  --urgente-soft: color-mix(in srgb, var(--urgente-ink) 6%, var(--painel));
+  --pendente-tint: color-mix(in srgb, var(--pendente-ink) 15%, var(--painel));
+  --pendente-line: color-mix(in srgb, var(--pendente-ink) 35%, var(--painel));
+  --pendente-soft: color-mix(in srgb, var(--pendente-ink) 6%, var(--painel));
+  --assinado-tint: color-mix(in srgb, var(--assinado-ink) 15%, var(--painel));
+  --assinado-line: color-mix(in srgb, var(--assinado-ink) 35%, var(--painel));
+  --assinado-soft: color-mix(in srgb, var(--assinado-ink) 6%, var(--painel));
+  --novo-tint: color-mix(in srgb, var(--novo-ink) 15%, var(--painel));
+  --novo-line: color-mix(in srgb, var(--novo-ink) 35%, var(--painel));
+  --novo-soft: color-mix(in srgb, var(--novo-ink) 6%, var(--painel));
+
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --t-texto: 14px; --t-pequeno: 13px; --t-selo: 12px; --t-titulo: 15px; --t-grande: 20px;
+  --raio-p: 8px; --raio: 10px; --raio-g: 14px;
+  --trilho: 72px; --coluna: 248px; /* 04/12/2026: 224 → 248, o título mais longo ("Acima da meta da etapa") cabe numa linha com folga */ --cabecalho: 48px; --barra: 49px;
+  --alvo: 32px;
+  --dur: 120ms;
+}
+@media (pointer: coarse), (max-width: 47.99rem) { :root { --alvo: 44px; --cabecalho: 52px; } }

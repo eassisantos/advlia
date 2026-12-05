@@ -1,0 +1,16 @@
+{
+  "name": "adv-whatsapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serviço B do ADV: atendimento por WhatsApp (Cloud API da Meta + Claude), com as regras do plugin.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node servidor.mjs",
+    "simular": "node simulador.mjs",
+    "lembretes": "node lembretes.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}

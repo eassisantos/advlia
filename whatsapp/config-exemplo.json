@@ -1,0 +1,90 @@
+{
+  "escritorio": {
+    "nome": "Escritório Exemplo (fictício)",
+    "advogada": "a Dra. Maria Exemplo (fictícia)",
+    "cidade_uf": "Cidade Exemplo/UF",
+    "endereco": "Rua Fictícia, 100, Centro",
+    "email": "",
+    "horario_texto": "de segunda a sexta, das 8h às 18h",
+    "link_privacidade": "",
+    "consulta_texto": "",
+    "beneficios": [
+      "aposentadoria",
+      "BPC/LOAS",
+      "aposentadoria rural",
+      "salário-maternidade",
+      "auxílio por incapacidade",
+      "pensão por morte"
+    ]
+  },
+  "horario": {
+    "dias": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "inicio": "08:00",
+    "fim": "18:00"
+  },
+  "consultas": {
+    "dias": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "horarios": [
+      "09:00",
+      "10:30",
+      "14:00",
+      "15:30"
+    ],
+    "modalidades": [
+      "presencial",
+      "video"
+    ],
+    "antecedencia_dias": 1,
+    "janela_dias": 10
+  },
+  "modelo": {
+    "id": "claude-sonnet-5-5",
+    "esforco": "medium",
+    "fallbacks": true
+  },
+  "voz": {
+    "tratamento": "trata por \"o senhor\" e \"a senhora\" quem tem mais de 60 anos e pelo primeiro nome os demais (exemplo fictício)",
+    "estilo": "acolhedora e direta; frases curtas; explica o porquê antes de pedir um documento; nunca usa tom de cobrança (exemplo fictício)",
+    "expressoes": [
+      "fique tranquilo(a)",
+      "vamos olhar isso com cuidado",
+      "qualquer dúvida, me chame"
+    ],
+    "evitar": [
+      "infelizmente você perdeu",
+      "sem dúvida",
+      "garanto",
+      "prezado cliente"
+    ],
+    "exemplos": [
+      {
+        "situacao": "cliente aflito com carta do INSS",
+        "mensagem": "Entendo a preocupação. Fique tranquila: carta de indeferimento tem prazo para recurso e é por isso que preciso saber a data em que ela chegou. Vamos olhar isso com cuidado."
+      }
+    ]
+  },
+  "contratado": {
+    "nome": "Maria Exemplo (fictícia)",
+    "oab": "123456/UF",
+    "cpf": "",
+    "endereco": "Rua Fictícia, 100, Centro, Cidade Exemplo/UF",
+    "email": "contato@exemplo.invalid",
+    "foro": "Cidade Exemplo/UF",
+    "guarda_dados": "5 anos",
+    "despesas": "",
+    "validade_procuracao": "",
+    "encarregado": "contato@exemplo.invalid"
+  }
+}

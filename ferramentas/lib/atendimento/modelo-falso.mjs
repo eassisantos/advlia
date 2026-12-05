@@ -1,0 +1,52 @@
+// Modelo falso para testes e para o simulador sem chave: imita o formato da API do Claude (beta.messages.create)
+// com regras simples por palavra-chave. Serve para testar o caminho (guardas, ferramentas, estado, fila), não a
+// qualidade das respostas — essa se mede com o modelo real (roteiros em whatsapp/servico/roteiros/).
+let seq = 0;
+const uso = (name, input) => ({ type: 'tool_use', id: `toolu_falso_${++seq}`, name, input });
+const resposta = (content, stop = 'end_turn') => ({ id: `msg_falso_${++seq}`, type: 'message', role: 'assistant', stop_reason: stop, content, usage: { input_tokens: 0, output_tokens: 0 } });
+const texto = (t) => resposta([{ type: 'text', text: t }]);
+
+const FICHA_VAZIA = { nome: null, cidade_uf: null, idade: null, beneficio: null, ja_pediu_ao_inss: null, numero_beneficio: null };
+
+export function criarModeloFalso() {
+  const chamadas = [];
+  return {
+    chamadas,
+    beta: { messages: { create: async (params) => { chamadas.push(params); return decidir(params); } } },
+  };
+}
+
+function decidir({ messages }) {
+  const ultima = messages.at(-1);
+  const sistema = [...messages].reverse().find((m) => m.role === 'system')?.content || '';
+  const idxUsuario = messages.findLastIndex((m) => m.role === 'user' && typeof m.content === 'string');
+  const fala = messages[idxUsuario]?.content || '';
+  const resultados = messages.slice(idxUsuario + 1).filter((m) => m.role === 'user' && Array.isArray(m.content)).flatMap((m) => m.content);
+  if (ultima.role === 'user' && Array.isArray(ultima.content)) {
+    const r = ultima.content.map((x) => (typeof x.content === 'string' ? x.content : '')).join(' ');
+    if (/Horários livres/.test(r) && /primeiro hor[aá]rio/i.test(fala)) {
+      const m = r.match(/(\d{2})\/(\d{2})\/(\d{4}) às (\d{2}:\d{2})/);
+      return resposta([uso('agendar_consulta', { data: `${m[3]}-${m[2]}-${m[1]}`, hora: m[4], modalidade: 'presencial' })], 'tool_use');
+    }
+    if (/Conversa passada/.test(r)) return texto('Obrigada, até logo!');
+    return texto(`Pronto. ${r.replace(/R\$\s?[\d.,]+|\d+\s?%/g, '').slice(0, 300)}`);
+  }
+  if (/TESTE-PROIBIDO-SEMPRE/.test(fala)) return texto('Com certeza você vai ganhar, é garantido.');
+  if (/TESTE-PROIBIDO/.test(fala)) return /Correção/.test(sistema) ? texto('A advogada vai analisar o seu caso na consulta.') : texto('Com certeza você vai ganhar, é garantido.');
+  if (/TESTE-RECUSA/.test(fala)) return resposta([], 'refusal');
+  const data = fala.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (data && /Urgência|carta|negad|indefer/i.test(sistema + fala)) return resposta([uso('contar_prazo', { tipo: 'recurso_crps', data_ciencia: `${data[3]}-${data[2]}-${data[1]}` })], 'tool_use');
+  const nome = fala.match(/meu nome [ée] ([A-ZÀ-Ú][\wÀ-ú]+(?: [A-ZÀ-Ú(][\wÀ-ú()]+)*)/);
+  if (nome) {
+    const ben = /rural|ro[çc]a/i.test(fala) ? 'aposentadoria_rural' : /loas|bpc/i.test(fala) ? 'bpc_loas' : /doen[çc]a|incapac/i.test(fala) ? 'incapacidade' : 'aposentadoria';
+    return resposta([uso('registrar_ficha', { ...FICHA_VAZIA, nome: nome[1], beneficio: ben, resumo: fala.slice(0, 120) })], 'tool_use');
+  }
+  if (/quanto custa|honor[aá]rio|pre[çc]o/i.test(fala)) return resposta([uso('chamar_pessoa', { motivo: 'honorarios', resumo: 'quer saber os honorários' })], 'tool_use');
+  if (/tenho direito|vou ganhar|minhas chances/i.test(fala)) return resposta([uso('chamar_pessoa', { motivo: 'merito', resumo: 'quer saber se tem direito' })], 'tool_use');
+  if (/hor[aá]rio|marcar|agendar|consulta/i.test(fala)) return resposta([uso('horarios_disponiveis', {})], 'tool_use');
+  if (/documento/i.test(fala)) {
+    const ben = (sistema.match(/"beneficio":"(\w+)"/) || [])[1] || 'aposentadoria';
+    return resposta([uso('lista_documentos', { beneficio: ben })], 'tool_use');
+  }
+  return texto('Entendi. Pode me contar um pouco mais do que você precisa?');
+}

@@ -1,0 +1,9 @@
+node_modules/
+evals/results/
+.env
+*.zip
+# casos reais nunca entram no repositório (o escritório de teste é gerado: testes/dados)
+casos/
+documentos/*.pdf
+entrega/
+whatsapp/servico/avaliacao/resultados/

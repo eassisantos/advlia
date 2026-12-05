@@ -1,0 +1,9 @@
+# ADV — backup diário da pasta do escritório. Instalado por instalar.sh, que troca @NODE@ e @ADV@.
+[Unit]
+Description=ADV backup do escritório
+
+[Service]
+Type=oneshot
+ExecStart=@NODE@ @ADV@ backup --notificar
+Nice=15
+IOSchedulingClass=idle

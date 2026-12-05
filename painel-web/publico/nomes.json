@@ -1,0 +1,69 @@
+{
+  "_fonte": "Repete ETAPAS, BENEFICIOS, TIPOS_AGENDA e DESFECHOS (lib/escritorio/caso.mjs), FASES, MOTIVOS_FECHAMENTO e CATEGORIAS_FECHAMENTO (lib/atendimento/regras.mjs) os portões de referencias/escritorio.md e PRAZOS_COMUNS (lib/escritorio/prazos.mjs) em PRAZOS. O teste painel-web-prototipo compara.",
+  "DESFECHOS": {
+    "concedido": { "nome": "Concedido", "tipo": "favoravel" }, "procedente": { "nome": "Procedente", "tipo": "favoravel" },
+    "acordo": { "nome": "Acordo", "tipo": "favoravel" }, "parcial": { "nome": "Parcial", "tipo": "parcial" },
+    "indeferido": { "nome": "Indeferido", "tipo": "desfavoravel" }, "improcedente": { "nome": "Improcedente", "tipo": "desfavoravel" },
+    "desistencia": { "nome": "Desistência", "tipo": "neutro" }, "arquivado": { "nome": "Arquivado", "tipo": "neutro" }
+  },
+  "ETAPAS": {
+    "contato": "Contato", "triagem": "Triagem", "viabilidade": "Viabilidade", "contratacao": "Contratação",
+    "documentos": "Documentos", "calculo": "Cálculo", "estrategia": "Estratégia", "pesquisa": "Pesquisa",
+    "redacao": "Redação", "revisao": "Revisão", "protocolo": "Protocolo", "acompanhamento": "Acompanhamento",
+    "pagamento": "Pagamento", "encerrado": "Encerrado"
+  },
+  "BLOCOS": [
+    { "id": "entrada", "nome": "Entrada", "etapas": ["contato", "triagem", "viabilidade", "contratacao"] },
+    { "id": "preparacao", "nome": "Preparação", "etapas": ["documentos", "calculo", "estrategia", "pesquisa", "redacao", "revisao"] },
+    { "id": "processo", "nome": "Processo", "etapas": ["protocolo", "acompanhamento", "pagamento"] },
+    { "id": "encerrado", "nome": "Encerrado", "etapas": ["encerrado"], "recolhido": true }
+  ],
+  "PORTOES": {
+    "viabilidade": { "numero": 1, "nome": "Portão 1", "o_que": "a advogada decide aceitar, recusar ou planejar" },
+    "estrategia": { "numero": 2, "nome": "Portão 2", "o_que": "a advogada aprova via e pedidos" },
+    "revisao": { "numero": 3, "nome": "Portão 3", "o_que": "a advogada lê e assina" }
+  },
+  "BENEFICIOS": {
+    "aposentadoria": "Aposentadoria", "aposentadoria_especial": "Aposentadoria especial", "aposentadoria_rural": "Aposentadoria rural",
+    "bpc_loas": "BPC/LOAS", "incapacidade": "Auxílio por incapacidade", "pensao_por_morte": "Pensão por morte",
+    "salario_maternidade": "Salário-maternidade", "auxilio_acidente": "Auxílio-acidente", "revisao": "Revisão",
+    "planejamento": "Planejamento", "outro": "Outro assunto"
+  },
+  "FASES_WA": {
+    "novo": "Novo", "qualificacao": "Qualificação", "agendado": "Agendado", "documentos": "Documentos",
+    "consulta_feita": "Consulta feita", "proposta": "Proposta", "contrato": "Contrato", "cliente": "Cliente", "encerrado": "Encerrado"
+  },
+  "COMPROMISSOS": {
+    "atendimento": "Atendimento", "retorno": "Retorno", "pericia_medica": "Perícia médica", "avaliacao_social": "Avaliação social",
+    "audiencia": "Audiência", "entrevista_rural": "Entrevista rural", "outro": "Compromisso"
+  },
+  "MOTIVOS": {
+    "prazo_correndo": "prazo correndo", "pedido_de_pessoa": "quer falar com a advogada", "merito": "pergunta se tem direito",
+    "honorarios": "pergunta valores", "negociacao": "quer negociar", "reclamacao": "reclamação", "processo_em_curso": "já tem processo",
+    "vulnerabilidade": "situação delicada", "documento_sensivel": "documento sem autorização", "nao_sabe": "agente não soube responder", "fora_do_perfil": "fora do perfil do escritório",
+    "audio": "mandou áudio", "mensagem_nova": "mensagem nova", "assumido": "com a equipe"
+  },
+  "CATEGORIAS_FECHAMENTO": { "informacao": "Informação", "andamento": "Andamento do caso", "contratacao": "Contratação", "triagem": "Triagem", "sem_retorno": "Sem retorno" },
+  "MOTIVOS_FECHAMENTO": {
+    "duvida_respondida": { "nome": "Dúvida respondida", "categoria": "informacao" },
+    "documentos_recebidos": { "nome": "Documentos recebidos", "categoria": "andamento" },
+    "andamento_informado": { "nome": "Andamento informado", "categoria": "andamento" },
+    "consulta_agendada": { "nome": "Consulta agendada", "categoria": "contratacao" },
+    "caso_aberto": { "nome": "Caso aberto", "categoria": "contratacao" },
+    "sem_direito": { "nome": "Sem direito aparente", "categoria": "triagem" },
+    "fora_da_area": { "nome": "Fora da área do escritório", "categoria": "triagem" },
+    "sem_resposta": { "nome": "A pessoa não respondeu", "categoria": "sem_retorno" },
+    "desistiu": { "nome": "A pessoa desistiu", "categoria": "sem_retorno" }
+  },
+  "PRAZOS": {
+    "recurso_crps": { "nome": "Recurso ao CRPS", "dias": 30, "contagem": "corridos", "justica": "administrativo", "fonte": "Decreto 3.048/99, art. 305 §1º" },
+    "contrarrazoes_crps": { "nome": "Contrarrazões no CRPS", "dias": 30, "contagem": "corridos", "justica": "administrativo", "fonte": "Decreto 3.048/99, art. 305 §2º" },
+    "cumprimento_exigencia_inss": { "nome": "Exigência do INSS", "dias": 30, "contagem": "corridos", "justica": "administrativo", "fonte": "IN PRES/INSS 128/2022 — conferir a exigência" },
+    "recurso_inominado_jef": { "nome": "Recurso inominado (JEF)", "dias": 10, "contagem": "uteis", "justica": "federal", "fonte": "Lei 9.099/95, art. 42, c/c Lei 10.259/01, art. 1º" },
+    "embargos_declaracao_jef": { "nome": "Embargos de declaração (JEF)", "dias": 5, "contagem": "uteis", "justica": "federal", "fonte": "Lei 9.099/95, art. 49" },
+    "apelacao": { "nome": "Apelação", "dias": 15, "contagem": "uteis", "justica": "federal", "fonte": "CPC, art. 1.003 §5º" },
+    "embargos_declaracao": { "nome": "Embargos de declaração", "dias": 5, "contagem": "uteis", "justica": "federal", "fonte": "CPC, art. 1.023" },
+    "replica": { "nome": "Réplica", "dias": 15, "contagem": "uteis", "justica": "federal", "fonte": "CPC, arts. 350 e 351" },
+    "manifestacao_generica": { "nome": "Manifestação", "dias": 5, "contagem": "uteis", "justica": "federal", "fonte": "CPC, art. 218 §3º (sem prazo fixado)" }
+  }
+}

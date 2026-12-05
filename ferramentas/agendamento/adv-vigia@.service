@@ -1,0 +1,9 @@
+# ADV — vigia (%i = intimacoes | movimentos | prazos). Instalado por instalar.sh, que troca @NODE@ e @ADV@.
+[Unit]
+Description=ADV vigia: %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=@NODE@ @ADV@ vigia %i --notificar
+Nice=10

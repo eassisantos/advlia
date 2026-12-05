@@ -1,0 +1,40 @@
+                                                                                                                         Página 1 de 2
+                                     INSS - INSTITUTO NACIONAL DO SEGURO SOCIAL
+                                      CNIS - Cadastro Nacional de Informações Sociais
+                                                   Extrato Previdenciário                                   20/11/2026 10:15:00
+
+        Identificação do Filiado
+NIT: 123.45678.90-1                     CPF: 000.000.000-00            Nome: SEGURADA FICTICIA DE TESTE
+Data de nascimento: 10/05/1968                                         Nome da mãe: MAE FICTICIA
+
+        Relações Previdenciárias
+
+  Seq.   NIT              Código Emp.          Origem do Vínculo                    Data Início   Data Fim     Tipo Filiado no Vínculo   Últ. Remun.   Indicadores
+   1     123.45678.90-1   12.345.678/0001-90   HOSPITAL FICTICIO LTDA               01/02/1988    28/04/1995   Empregado ou Agente Público  04/1995     IEAN
+
+       Competência   Remuneração   Indicadores     Competência   Remuneração   Indicadores     Competência   Remuneração   Indicadores
+       07/1994       180,00                        08/1994       180,00                        09/1994       195,00
+       10/1994       195,00                        11/1994       195,00        PREM-EXT        12/1994       195,00
+
+  Seq.   NIT              NB            Origem do Vínculo   Espécie                                 Data Início   Data Fim     Situação
+   2     123.45678.90-1   1234567890    Benefício           31 - AUXILIO DOENCA PREVIDENCIARIO      10/05/1993    30/09/1993   CESSADO
+
+  Seq.   NIT              Código Emp.          Origem do Vínculo                    Data Início   Data Fim     Tipo Filiado no Vínculo   Últ. Remun.   Indicadores
+   3     123.45678.90-1   98.765.432/0001-10   COMERCIO EXEMPLO S.A.                01/06/1995                 Empregado ou Agente Público  12/2012     PADM-EMPR
+
+       Competência   Remuneração   Indicadores     Competência   Remuneração   Indicadores     Competência   Remuneração   Indicadores
+       06/1995       320,00                        07/1995       320,00                        08/1995       320,00
+
+  Seq.   NIT              Código Emp.          Origem do Vínculo                    Data Início   Data Fim     Tipo Filiado no Vínculo   Últ. Remun.   Indicadores
+   4     123.45678.90-1                        RECOLHIMENTO                         01/01/2014    31/10/2026   Contribuinte Individual                 IREC-LC123
+
+       Competência   Data Pgto.   Contribuição   Salário Contribuição   Indicadores
+       01/2014       14/02/2014   144,10         1.310,00
+       02/2014       20/03/2014   144,10         1.310,00
+       05/2017       15/06/2017   80,00          800,00                 PREC-MENOR-MIN
+       12/2019       15/01/2020   110,00         1.000,00               PSC-MEN-SM-EC103
+
+  Seq.   NIT              NB            Origem do Vínculo   Espécie                                 Data Início   Data Fim     Situação
+   5     123.45678.90-1   9876543210    Benefício           80 - SALARIO MATERNIDADE                01/03/2016    28/06/2016   CESSADO
+
+                   O INSS poderá rever a qualquer tempo as informações constantes deste extrato, conforme art. 19, § 3° do Decreto 3.048/99.

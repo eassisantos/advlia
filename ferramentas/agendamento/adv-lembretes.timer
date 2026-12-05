@@ -1,0 +1,10 @@
+[Unit]
+Description=ADV: lembretes ao cliente pelo WhatsApp todo dia às 9h
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+Unit=adv-lembretes.service
+
+[Install]
+WantedBy=timers.target

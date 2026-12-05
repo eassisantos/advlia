@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Entrar · ADV</title>
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/entrar.css">
+</head>
+<body>
+<main class="entrar">
+  <form method="post" action="/entrar" class="entrar-cartao" data-slot="card">
+    <div class="entrar-marca" data-slot="rail-marca" aria-hidden="true">ADV</div>
+    <h1>Painel do escritório</h1>
+    <!--AVISO-->
+    <label>Usuário <input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32"></label>
+    <label>Senha <input name="senha" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <button data-slot="button" data-variante="primario" type="submit">Entrar</button>
+    <p class="suave peq">Sem conta? Peça à advogada responsável. A sessão dura 12 horas.</p>
+  </form>
+</main>
+</body>
+</html>

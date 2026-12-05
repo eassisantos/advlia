@@ -1,0 +1,10 @@
+[Unit]
+Description=ADV: backup do escritório todo dia às 22h30
+
+[Timer]
+OnCalendar=*-*-* 22:30:00
+Persistent=true
+Unit=adv-backup.service
+
+[Install]
+WantedBy=timers.target

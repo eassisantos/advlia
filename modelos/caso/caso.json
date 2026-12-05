@@ -1,0 +1,48 @@
+{
+  "id": "",
+  "apelido": "",
+  "beneficio_alvo": "aposentadoria",
+  "fase": "administrativa",
+  "etapa": "contato",
+  "decisao_viabilidade": null,
+  "desfecho": null,
+  "responsavel": "",
+  "proxima_acao": {
+    "descricao": "",
+    "data": "",
+    "responsavel": ""
+  },
+  "cliente": {
+    "nome": "",
+    "cpf": "",
+    "rg": "",
+    "nascimento": "",
+    "nacionalidade": "",
+    "estado_civil": "",
+    "profissao": "",
+    "endereco": "",
+    "telefone": "",
+    "email": "",
+    "cidade_uf": "",
+    "contato_confianca": "",
+    "canal_preferido": "whatsapp",
+    "origem": "",
+    "consentimento_lgpd": false,
+    "consentimento_em": ""
+  },
+  "contrato": {
+    "modelo": "",
+    "honorarios_percentual": null,
+    "honorarios_outros": "",
+    "assinado_em": "",
+    "meio_assinatura": ""
+  },
+  "processos": [],
+  "prazos": [],
+  "agenda": [],
+  "documentos_pendentes": [],
+  "etapas_puladas": [],
+  "historico": [],
+  "criado_em": "",
+  "atualizado_em": ""
+}

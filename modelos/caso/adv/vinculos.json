@@ -1,0 +1,10 @@
+{
+  "segurado": {
+    "sexo": "",
+    "nascimento": ""
+  },
+  "der": "",
+  "fonte": "CNIS emitido em AAAA-MM-DD",
+  "periodos": [],
+  "salarios": []
+}

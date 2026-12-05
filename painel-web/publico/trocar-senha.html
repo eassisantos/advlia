@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Senha · ADV</title>
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/entrar.css">
+</head>
+<body>
+<main class="entrar">
+  <form method="post" action="/trocar-senha" class="entrar-cartao" data-slot="card">
+    <div class="entrar-marca" data-slot="rail-marca" aria-hidden="true">ADV</div>
+    <h1><!--TITULO--></h1>
+    <p class="suave peq"><!--EXPLICA--></p>
+    <!--AVISO-->
+    <input type="hidden" name="csrf" value="<!--CSRF-->">
+    <input type="text" name="usuario" autocomplete="username" value="<!--LOGIN-->" hidden readonly>
+    <label><!--ATUAL--> <input name="atual" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <label>Nova senha <input name="nova" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+    <label>Repita a nova senha <input name="repetir" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+    <button data-slot="button" data-variante="primario" type="submit">Gravar a senha</button>
+    <p class="suave peq">10 caracteres ou mais. Uma frase longa vale mais que símbolos. Ninguém do escritório vê a sua senha.</p>
+    <!--VOLTAR-->
+  </form>
+</main>
+</body>
+</html>

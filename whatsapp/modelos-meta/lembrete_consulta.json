@@ -1,0 +1,12 @@
+{
+  "name": "lembrete_consulta",
+  "category": "UTILITY",
+  "language": "pt_BR",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Olá, {{1}}! Passando para lembrar da sua consulta com {{2}} amanhã, {{3}}, às {{4}}. Se precisar remarcar, é só responder esta mensagem.",
+      "example": { "body_text": [["Maria", "Dra. Maria Exemplo", "03/12/2026", "09:00"]] }
+    }
+  ]
+}

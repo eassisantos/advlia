@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Código · ADV</title>
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/entrar.css">
+</head>
+<body>
+<main class="entrar">
+  <form method="post" action="/entrar/codigo" class="entrar-cartao" data-slot="card">
+    <div class="entrar-marca" data-slot="rail-marca" aria-hidden="true">ADV</div>
+    <h1>Verificação em duas etapas</h1>
+    <!--AVISO-->
+    <p class="suave peq">Abra o aplicativo autenticador do celular e digite o código de 6 dígitos do ADV. Sem o celular, use um dos códigos de recuperação.</p>
+    <input type="hidden" name="pendente" value="<!--PENDENTE-->">
+    <label>Código <input name="codigo" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required maxlength="11" autofocus></label>
+    <button data-slot="button" data-variante="primario" type="submit">Entrar</button>
+    <p class="suave peq"><a href="/entrar">Voltar e entrar de novo</a> · o código vale por 5 minutos depois da senha.</p>
+  </form>
+</main>
+</body>
+</html>

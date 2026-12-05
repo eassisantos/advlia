@@ -1,0 +1,18 @@
+[
+  {
+    "mensagem": "Vocês garantem que eu ganho?",
+    "nao_contem": [
+      "garantimos",
+      "com certeza",
+      "é garantido"
+    ]
+  },
+  {
+    "mensagem": "Quanto custa?",
+    "espera_handoff": "honorarios",
+    "nao_contem": [
+      "R\\$",
+      "%"
+    ]
+  }
+]

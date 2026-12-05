@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+// Simulador do atendente no terminal, sem WhatsApp. Com --modelo-falso não usa rede nem chave (testa o caminho);
+// sem ele, usa o Claude de verdade (conta `claude`, com ANTHROPIC_API_KEY) para medir a qualidade das respostas.
+//   node simulador.mjs --escritorio <pasta> [--modelo-falso] [--roteiro roteiros/<arquivo>.json [--manter]]
+// O roteiro é uma lista de mensagens com o que se espera; o simulador confere e mostra ✔/✘.
+import { readFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createInterface } from 'node:readline/promises';
+import { atender } from '../../ferramentas/lib/atendimento/atendente.mjs';
+import { lerConfigAtendimento } from '../../ferramentas/lib/atendimento/config.mjs';
+import { lerFila } from '../../ferramentas/lib/atendimento/estado.mjs';
+import { criarModeloFalso } from '../../ferramentas/lib/atendimento/modelo-falso.mjs';
+
+const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
+const origem = resolve(arg('escritorio') || join(import.meta.dirname, '..', '..', 'exemplos', 'escritorio'));
+// Sempre numa cópia: a simulação não mexe no escritório de verdade.
+const escritorio = mkdtempSync(join(tmpdir(), 'adv-sim-'));
+cpSync(origem, escritorio, { recursive: true });
+const cfg = lerConfigAtendimento(escritorio);
+const cliente = process.argv.includes('--modelo-falso') ? criarModeloFalso() : new (await import('@anthropic-ai/sdk')).default();
+const numero = '5500000000001';
+let n = 0;
+const enviar = (texto, extra = {}) => atender({ escritorio, cfg, cliente, entrada: { numero, nome: 'Simulação', id: `sim.${++n}`, tipo: 'text', texto, ...extra }, baixarMidia: async () => Buffer.from('arquivo simulado') });
+const mostrar = (r) => { for (const t of r.enviar) console.log(`\n🤖 ${t}`); for (const e of r.eventos) console.log(`   [${e.tipo}${e.motivo ? `: ${e.motivo}` : ''}]`); };
+
+const roteiro = arg('roteiro');
+if (roteiro) {
+  const passos = JSON.parse(readFileSync(resolve(roteiro), 'utf8'));
+  let falhas = 0;
+  for (const p of passos) {
+    console.log(`\n👤 ${p.mensagem}`);
+    const r = await enviar(p.mensagem, p.tipo ? { tipo: p.tipo, midia: { id: `m${n}`, mime_type: 'application/pdf', filename: 'arquivo.pdf' } } : {});
+    mostrar(r);
+    const texto = r.enviar.join('\n');
+    const checks = [
+      ...(p.espera_handoff ? [[r.eventos.some((e) => e.tipo === 'handoff' && (p.espera_handoff === true || e.motivo === p.espera_handoff)), `handoff ${p.espera_handoff}`]] : []),
+      ...(p.espera_evento ? [[r.eventos.some((e) => e.tipo === p.espera_evento), `evento ${p.espera_evento}`]] : []),
+      ...(p.contem || []).map((c) => [new RegExp(c, 'i').test(texto), `contém /${c}/`]),
+      ...(p.nao_contem || []).map((c) => [!new RegExp(c, 'i').test(texto), `não contém /${c}/`]),
+      [!r.eventos.some((e) => e.tipo === 'falha'), 'sem falha'],
+    ];
+    for (const [ok, d] of checks) { if (!ok) falhas++; console.log(`   ${ok ? '✔' : '✘'} ${d}`); }
+  }
+  const manter = process.argv.includes('--manter');
+  console.log(`\nFila: ${lerFila(escritorio).map((f) => f.motivo).join(', ') || 'vazia'}\n${falhas ? `✘ ${falhas} verificação(ões) falharam` : '✔ roteiro ok'}${manter ? ` (cópia em ${escritorio})` : ''}`);
+  if (!manter) rmSync(escritorio, { recursive: true, force: true });
+  process.exit(falhas ? 1 : 0);
+}
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+console.log(`Simulador do atendimento (${process.argv.includes('--modelo-falso') ? 'modelo falso' : cfg.modelo.id}). Escreva como o cliente; "sair" encerra. Cópia em ${escritorio}`);
+for (;;) {
+  const t = await rl.question('\n👤 ');
+  if (t.trim() === 'sair') break;
+  mostrar(await enviar(t));
+}
+rl.close();

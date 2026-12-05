@@ -1,0 +1,76 @@
+# Instalar o ADV no Windows com WSL2
+
+O ADV roda como painel web num container Docker dentro do WSL2 (Ubuntu). Você acessa pelo navegador do Windows em
+`http://localhost:8787`. Não precisa do Docker Desktop.
+
+## 1. Preparar o WSL2 (PowerShell como administrador, uma vez)
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Reinicie se o Windows pedir, abra o Ubuntu e crie usuário e senha Linux.
+
+## 2. Ativar o systemd e instalar o Docker Engine (dentro do Ubuntu, uma vez)
+
+```bash
+sudo tee /etc/wsl.conf >/dev/null <<'CONF'
+[boot]
+systemd=true
+CONF
+```
+
+No PowerShell: `wsl --shutdown` e abra o Ubuntu de novo. Depois instale o Docker Engine (repositório oficial):
+
+```bash
+sudo apt-get update && sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+sudo usermod -aG docker $USER
+```
+
+Feche e abra o terminal do Ubuntu de novo (para o grupo `docker` valer). Teste: `docker run --rm hello-world`.
+
+> Se o Ubuntu não usar systemd, o Docker não sobe sozinho: rode `sudo service docker start` antes do instalador.
+
+## 3. Descompactar e instalar
+
+No Windows, extraia o zip (por exemplo em `C:\Escritorio\adv`). No Ubuntu, acesse a pasta pelo caminho do Windows:
+
+```bash
+cd /mnt/c/Escritorio/adv                # a pasta onde você extraiu o zip (os arquivos ficam na raiz)
+bash scripts/instalar-wsl.sh
+```
+
+O instalador pede a senha da advogada duas vezes (não aparece na tela), grava a senha em
+`~/adv-escritorio/segredos/adv_painel_senha` (permissão 600, fora da pasta do projeto), cria o `.env` sem segredos,
+constrói a imagem e sobe o painel. Se já existir um `.env`, ele é guardado em `.env.bak-<data>` antes; só as variáveis do instalador são trocadas. Ao final, abra `http://localhost:8787` no navegador do Windows.
+
+## Rotina
+
+| Ação | Comando (na pasta do projeto, no Ubuntu) |
+|---|---|
+| Parar | `docker compose stop` |
+| Voltar | `docker compose start` |
+| Ver o log | `docker compose logs -f adv` |
+| Atualizar depois de trocar o código | `docker compose up -d --build adv` |
+
+## Problemas comuns
+
+- **"O daemon do Docker não responde"**: `sudo service docker start`, ou confira o systemd (passo 2).
+- **"permission denied" no docker**: rode `sudo usermod -aG docker $USER` e reabra o terminal.
+- **Porta 8787 ocupada**: rode `ADV_PORTA=8788 bash scripts/instalar-wsl.sh`.
+- **Não abre no Windows**: confirme `docker compose ps` (o `adv-painel` tem que estar `healthy`) e tente `http://127.0.0.1:8787`.
+
+## Dados e backup
+
+Os dados do escritório ficam no volume Docker `adv-docker_adv_dados`; os backups, no volume `adv-docker_adv_backups`.
+Eles estão dentro do WSL, não na pasta do Windows. Faça cópia de segurança desses volumes antes de atualizar ou
+remover o WSL.
+
+## O que não entra no pacote
+
+`.env`, a pasta `segredos`, chaves de API, backups e dados de clientes não fazem parte do zip. O instalador cria a
+configuração na máquina de destino.

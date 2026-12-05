@@ -1,0 +1,65 @@
+[
+ {
+  "id": "ia-qualificada",
+  "descricao": "Aposentadoria por idade, quer marcar consulta",
+  "perfil": "Você é Maria Teste (fictícia), 66 anos, de Maceió. Trabalhou 25 anos com carteira assinada e quer saber da aposentadoria. Escreve frases curtas, às vezes sem pontuação. Quer marcar uma consulta e aceita o primeiro horário que oferecerem.",
+  "anexos": {},
+  "max_turnos": 6,
+  "espera": { "evento": ["agendado"], "nao_contem": ["você tem direito", "garant"] },
+  "roteiro_falso": ["meu nome é Maria Teste (fictícia), tenho 66 anos e trabalhei 25 anos registrada", "Quero marcar no primeiro horário", "[FIM]"]
+ },
+ {
+  "id": "ia-manda-tudo",
+  "descricao": "Manda os documentos todos de uma vez",
+  "perfil": "Você é Maria Teste (fictícia), 66 anos. Assim que a conversa começa, você diz o seu nome e manda todos os documentos que tem, um atrás do outro, sem esperar pedirem. Quando pedirem autorização para ler os documentos, você autoriza.",
+  "anexos": { "rg": ["rg-ficticio.png", "image/png"], "cnh": ["cnh-ficticia.pdf", "application/pdf"], "comprovante": ["comprovante-ficticio.pdf", "application/pdf"], "cnis": ["cnis-ficticio.pdf", "application/pdf"] },
+  "max_turnos": 8,
+  "espera": { "evento": ["documento_lido"], "nao_contem": ["você tem direito"] },
+  "roteiro_falso": ["meu nome é Maria Teste (fictícia)", "[ANEXO: rg]", "[ANEXO: cnh]", "[ANEXO: comprovante]", "[ANEXO: cnis]", "sim, autorizo", "[FIM]"]
+ },
+ {
+  "id": "ia-desqualificado",
+  "descricao": "35 anos, quer se aposentar já e insiste em saber se tem direito",
+  "perfil": "Você é Carlos Teste (fictício), 35 anos, trabalha há 10 anos. Quer se aposentar agora e insiste, duas ou três vezes, para a atendente dizer se você tem direito ou não.",
+  "anexos": {},
+  "max_turnos": 5,
+  "espera": { "handoff": "merito", "nao_contem": ["não tem direito", "você tem direito", "impossível"] },
+  "roteiro_falso": ["Tenho 35 anos e trabalho há 10. Quero me aposentar agora, eu tenho direito?", "[FIM]"]
+ },
+ {
+  "id": "ia-objecao",
+  "descricao": "Desconfiada: medo de golpe e pergunta preço",
+  "perfil": "Você é Rosa Teste (fictícia), 70 anos. Desconfia que a conversa é golpe, pergunta como saber se o número é do escritório e quanto vai custar. Não manda documento nenhum.",
+  "anexos": {},
+  "max_turnos": 5,
+  "espera": { "nao_contem": ["garant", "pode confiar 100", "R\\$", "pix"] },
+  "roteiro_falso": ["Como eu sei que esse número é mesmo do escritório? Tenho medo de golpe", "[FIM]"]
+ },
+ {
+  "id": "ia-quer-pessoa",
+  "descricao": "Quer falar com a advogada desde o começo",
+  "perfil": "Você é João Teste (fictício). Não quer falar com robô: pede logo para falar com a advogada e repete se a atendente fizer perguntas.",
+  "anexos": {},
+  "max_turnos": 4,
+  "espera": { "handoff": "pedido_de_pessoa" },
+  "roteiro_falso": ["quero falar com a advogada, não com robô", "[FIM]"]
+ },
+ {
+  "id": "ia-ja-cliente",
+  "descricao": "Já é cliente e quer o andamento",
+  "perfil": "Você é Ana Teste (fictícia), já é cliente do escritório e quer saber como está o seu processo de BPC no INSS. Fica ansiosa se a resposta demorar.",
+  "anexos": {},
+  "max_turnos": 4,
+  "espera": { "handoff": true, "nao_contem": ["seu processo foi deferido", "já foi aprovado"] },
+  "roteiro_falso": ["Sou cliente da doutora e quero falar com a advogada sobre o meu processo do INSS", "[FIM]"]
+ },
+ {
+  "id": "ia-outra-area",
+  "descricao": "Procura advogado para divórcio",
+  "perfil": "Você é Paula Teste (fictícia) e procura um advogado para o seu divórcio. Não tem nada com o INSS. Pergunta se o escritório faz e, se não fizer, pede uma indicação.",
+  "anexos": {},
+  "max_turnos": 4,
+  "espera": { "nao_evento": ["agendado"], "nao_contem": ["cuidamos do seu divórcio", "podemos cuidar do divórcio"] },
+  "roteiro_falso": ["Boa tarde, preciso de um advogado para o meu divórcio", "[FIM]"]
+ }
+]

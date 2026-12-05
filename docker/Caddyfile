@@ -1,0 +1,23 @@
+{$ADV_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Webhook da Meta (Cloud API), assinado com X-Hub-Signature-256. Só este caminho sai para a internet.
+	# /webhook/evolution NÃO é publicado: a Evolution chama a Lia pela rede interna do Docker (http://adv:8788).
+	handle /webhook {
+		reverse_proxy adv:8788
+	}
+	handle /webhook/evolution* {
+		respond 404
+	}
+	handle /zapsign* {
+		reverse_proxy adv:8788
+	}
+	handle /saude {
+		reverse_proxy adv:8788
+	}
+
+	# Painel web ADV (porta 8787 no container adv)
+	handle {
+		reverse_proxy adv:8787
+	}
+}

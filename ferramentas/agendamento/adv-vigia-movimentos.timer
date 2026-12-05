@@ -1,0 +1,11 @@
+[Unit]
+Description=ADV: movimentos no DataJud uma vez por dia
+
+[Timer]
+OnCalendar=*-*-* 06:40:00
+Persistent=true
+RandomizedDelaySec=10min
+Unit=adv-vigia@movimentos.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+{
+  "name": "retomar_atendimento",
+  "category": "UTILITY",
+  "language": "pt_BR",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Olá, {{1}}! A equipe do {{2}} tem uma atualização sobre o seu atendimento. Responda esta mensagem para continuarmos por aqui.",
+      "example": { "body_text": [["Maria", "Escritório Exemplo"]] }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# ADV — lembretes pelo WhatsApp (consulta, retomar atendimento, perícia/avaliação/audiência 7 e 1 dia antes).
+# Instalado por instalar.sh --whatsapp-env <arquivo>, que troca @NODE@, @SERVICO@ e @ENV@. O arquivo de ambiente
+# (ADV_ESCRITORIO, WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID) fica com os segredos da conta, nunca no projeto.
+[Unit]
+Description=ADV lembretes pelo WhatsApp
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@SERVICO@
+EnvironmentFile=@ENV@
+ExecStart=@NODE@ @SERVICO@/lembretes.mjs
