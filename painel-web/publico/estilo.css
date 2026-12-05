@@ -2737,3 +2737,6 @@ mark[data-slot="campo-folha"][data-atual] { outline: 2px solid var(--primaria); 
 [data-slot="card-recolhivel"] > summary:focus-visible { outline: 2px solid var(--foco, currentColor); outline-offset: 2px; }
 [data-slot="card-recolhivel"] > [data-slot="card-corpo"] { display: grid; gap: 10px; padding-top: 10px; }
 @media (prefers-reduced-motion: reduce) { [data-slot="card-recolhivel"] > summary > .ic:last-child { transition: none; } }
+
+/* Texto da mensagem com dados mascarados (06/12/2026): mantém as quebras de linha do original. */
+[data-slot="message-texto"] { white-space: pre-wrap; overflow-wrap: anywhere; }

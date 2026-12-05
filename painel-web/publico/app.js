@@ -20,6 +20,36 @@
   const raiz = document.getElementById('app');
 
   // ---------- utilidades ----------
+  // MASCARA:INICIO
+  /** Mascara dados sensíveis no texto da tela (LGPD; item 1 da revisão da página Conversas, 06/12/2026). Só troca o texto
+   *  mostrado: não grava nada e não muda o que foi enviado. CPF (fica o final), telefone (fica o final), e-mail (fica a
+   *  primeira letra e o domínio) e valor depois de "senha", "password", "pwd" ou "pin". Pode errar para mais: é
+   *  preferível mascarar de menos a deixar passar. */
+  function mascararDadosSensiveis(texto) {
+    let t = String(texto ?? '');
+    t = t.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?(\d{2})\b/g, '***.***.***-$1');
+    t = t.replace(/(\+?\d{2,3}\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g, (m) => '••••' + m.replace(/\D/g, '').slice(-4));
+    t = t.replace(/\b([A-Za-z0-9._+-])[A-Za-z0-9._+-]*@([A-Za-z0-9-]+\.[A-Za-z0-9.-]+)/g, '$1•••@$2');
+    t = t.replace(/\b(senha|password|pwd|pin)\b([^\n:=]{0,20}?)(\s*[:=]\s*|\s+(?:é|e)\s+)(\S+)/gi, (m, k, meio, sep) => `${k}${meio}${sep}••••`);
+    return t;
+  }
+  /** Nó da bolha: texto mascarado, com "Mostrar dados" para quem precisa ler (não fica salvo). */
+  function textoDaMensagem(texto) {
+    const original = String(texto ?? '');
+    const mascarado = mascararDadosSensiveis(original);
+    if (mascarado === original) return document.createTextNode(original);
+    const span = el('span', { slot: 'message-texto', text: mascarado });
+    const botao = el('button', { type: 'button', 'aria-pressed': 'false', class: 'peq', style: 'margin-left:6px;text-decoration:underline;background:none;border:0;color:inherit;cursor:pointer' }, 'Mostrar dados');
+    botao.addEventListener('click', () => {
+      const mostrando = botao.getAttribute('aria-pressed') === 'true';
+      botao.setAttribute('aria-pressed', String(!mostrando));
+      span.textContent = mostrando ? mascarado : original;
+      botao.textContent = mostrando ? 'Mostrar dados' : 'Ocultar dados';
+    });
+    return el('span', {}, span, botao);
+  }
+  // MASCARA:FIM
+
   function el(tag, attrs, ...filhos) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -3148,7 +3178,7 @@
           sel ? null : el('span', { slot: 'platform-badge', role: 'img', 'aria-label': 'WhatsApp' }, icone('message-circle'))),
         el('span', { slot: 'conversation-item-nome' }, fixada(c) ? el('span', { class: 'ic-fixa', title: 'Fixada por você' }, icone('pin'), el('span', { class: 'sr', text: 'Fixada. ' })) : null, ...fict(c.nome)),
         el('span', { slot: 'conversation-item-meta', text: c.ultima || '' }),
-        el('span', { slot: 'conversation-item-previa', text: c.previa }),
+        el('span', { slot: 'conversation-item-previa', text: mascararDadosSensiveis(c.previa) }),
         nl ? el('span', { slot: 'conversation-item-badge', 'data-estado': est, 'data-ponto': c.nao_lidas ? null : '', 'aria-label': 'Não lida', text: c.nao_lidas ? String(c.nao_lidas) : '' }) : el('span'),
         el('span', { slot: 'conversation-item-selos' }, selo(N.FASES_WA[c.fase] || c.fase),
           c.motivo && c.estado !== 'ia' ? selo(N.MOTIVOS[c.motivo] || c.motivo, est, c.urgente ? 'triangle-exclamation-point' : (c.estado === 'equipe' ? 'user-check' : 'hand')) : null,
@@ -3393,7 +3423,7 @@
     const conteudoMsg = m.documento
       ? el('div', { slot: 'message-document', 'data-borrado': docSensivel || null, title: docSensivel ? 'Privacidade ativa (LGPD): abra o caso para revelar se precisar' : null }, icone(m.documento.tipo === 'PDF' ? 'file-text' : 'image'), el('span', { text: m.documento.nome }), el('small', { class: 'suave', text: m.documento.tipo }))
       : m.audio ? el('div', { slot: 'message-audio' }, icone('play'), el('i', { 'aria-hidden': 'true' }), el('span', { class: 'peq suave', text: m.audio }), el('span', { class: 'sr', text: 'Áudio sem transcrição' }))
-        : document.createTextNode(m.texto);
+        : textoDaMensagem(m.texto);
     const meta = el('div', { slot: 'message-meta' }, el('span', { class: 'sr', text: { cliente: 'Cliente', assistente: 'Assistente', equipe: 'Equipe', nota: 'Nota interna' }[m.tipo] }),
       el('span', { class: 'linha', title: origemDica }, icone(origem)), m.hora,
       saida && m.tipo !== 'nota' && 'lida' in m ? el('span', { 'data-lida': m.lida || null, class: 'linha', title: m.lida ? 'Lida no WhatsApp' : 'Entregue ao WhatsApp' }, icone(m.lida ? 'check-check' : 'check'), el('span', { class: 'sr', text: m.lida ? 'lida' : 'entregue' })) : null);
