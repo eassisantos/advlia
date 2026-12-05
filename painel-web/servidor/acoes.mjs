@@ -167,6 +167,14 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
       },
     },
     /** Soneca (item 155): some da lista até a data (1 hora a 30 dias) ou até a pessoa escrever; `ate` vazio tira. */
+    /** "Mostrar dados" (LGPD): registra quem abriu a conversa sem máscara; o front só pede a conversa depois disso. */
+    whatsapp_revelar: {
+      async executar(c, s) {
+        const id = await leitor.contato(c.contato);
+        await leitor.escrever(['whatsapp', 'revelar', '--contato', id, '--por', s.nome, '--escritorio', esc]);
+        return { mensagem: 'Revelação registrada.', resultado: { contato: id } };
+      },
+    },
     whatsapp_soneca: {
       async executar(c, s) {
         const id = await leitor.contato(c.contato);

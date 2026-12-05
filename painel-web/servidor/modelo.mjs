@@ -2,6 +2,7 @@
 // nada de CPF, nascimento, número de telefone ou nome completo da ficha do cliente nas listas. Na ficha do caso, a
 // advogada vê os campos pessoais (Lote B, 03/12/2026); para a equipe, só "preenchido" ou os 2 últimos dígitos.
 import { chaveDoItem } from '../../ferramentas/lib/escritorio/edicao.mjs';
+import { mascararDadosSensiveis } from '../../ferramentas/lib/nucleo/mascara.mjs';
 import { GRUPOS_EDITAVEIS } from './acoes.mjs';
 import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -34,7 +35,9 @@ function desde(data, hoje) {
 }
 
 /** Contato do WhatsApp → linha da caixa de entrada. */
-function contatoDaTela(e, fila, hoje) {
+function contatoDaTela(e, fila, hoje, mascarar = true) {
+  // Máscara de dados sensíveis (LGPD): só texto que sai para a tela; o registro no disco não muda.
+  const M = mascarar ? mascararDadosSensiveis : (x) => x;
   const naFila = fila.filter((f) => f.contato === e.id && !f.resolvido);
   const espera = naFila.find((f) => f.motivo !== 'assumido');
   const f = espera || naFila[0];
@@ -49,7 +52,7 @@ function contatoDaTela(e, fila, hoje) {
     caso: e.caso ? basename(e.caso) : null,
     ultima: quandoCurto(ultimaEm, hoje),
     ultima_em: ultimaEm,
-    previa: f?.resumo || '',
+    previa: M(f?.resumo || ''),
     com: e.pessoa_no_controle ? (e.controle?.por || /assumido por (.+)$/.exec(naFila.find((x) => x.motivo === 'assumido')?.resumo || '')?.[1] || 'a equipe') : '',
     // Dono da conversa (05/12/2026): só ele assume, devolve, resolve e envia; a advogada pode tomar. Sem dono: conversa antiga.
     com_dono: Boolean(e.pessoa_no_controle && e.controle?.por), com_desde: e.pessoa_no_controle ? e.controle?.em || '' : '',
@@ -57,14 +60,14 @@ function contatoDaTela(e, fila, hoje) {
     // Lida/não lida (item 153) é do navegador de cada pessoa; o painel recebe só quando a pessoa e o escritório escreveram.
     ultima_entrada: e.ultima_entrada || '', ultima_saida: e.ultima_saida || '',
     // Notas internas da conversa (item 160): nunca vão ao cliente; @ são nomes da equipe.
-    notas: (e.notas || []).slice(-50).map((n) => ({ id: n.id, em: n.em, por: n.por || '', texto: String(n.texto || '').slice(0, 1000), mencoes: n.mencoes || [] })),
+    notas: (e.notas || []).slice(-50).map((n) => ({ id: n.id, em: n.em, por: n.por || '', texto: M(String(n.texto || '').slice(0, 1000)), mencoes: n.mencoes || [] })),
     // Soneca (item 155): some da lista até a data ou até a pessoa escrever depois de posta.
     soneca: e.soneca?.ate && Date.parse(e.soneca.ate) > Date.now() && !(e.ultima_entrada && e.ultima_entrada > e.soneca.em) ? { ate: e.soneca.ate, por: e.soneca.por || '' } : null,
-    sugestao: e.sugestao?.texto || '',
+    sugestao: M(e.sugestao?.texto || ''),
     // Envio pela equipe: até quando a janela de 24 h vale e o que está na fila do serviço (sem o número do cliente).
     janela_ate: e.ultima_entrada ? new Date(Date.parse(e.ultima_entrada) + 24 * 3_600_000).toISOString() : '',
     parou: Boolean(e.parou),
-    envios: (e.envios_pendentes || []).filter((x) => !x.enviado_em).map((x) => ({ id: x.id, tipo: x.tipo, texto: ['resposta', 'avaliacao'].includes(x.tipo) ? x.texto : '', por: x.aprovado_por || '', em: x.aprovado_em || '', liberar_em: x.liberar_em || '', agendada: Boolean(x.agendada) })),
+    envios: (e.envios_pendentes || []).filter((x) => !x.enviado_em).map((x) => ({ id: x.id, tipo: x.tipo, texto: ['resposta', 'avaliacao'].includes(x.tipo) ? M(x.texto) : '', por: x.aprovado_por || '', em: x.aprovado_em || '', liberar_em: x.liberar_em || '', agendada: Boolean(x.agendada) })),
     // Item 173: quando saíram as agendadas (só a data), para o desempenho de 7, 30 e 90 dias.
     agendadas_enviadas: (e.envios_pendentes || []).filter((x) => x.agendada && x.enviado_em).map((x) => x.enviado_em).slice(-200),
     // Avaliação ao encerrar (item 96): as notas que a pessoa deu e se há uma pedida sem resposta.
@@ -96,12 +99,12 @@ function aprovacaoDaTela(a, hoje) {
 }
 
 /** Saída do `adv painel --web --json` → dados da tela. */
-export function modeloDoPainel(d, { usuario, usuarios = [] } = {}) {
+export function modeloDoPainel(d, { usuario, usuarios = [], mascarar = true } = {}) {
   const hoje = d.dia?.data || d.painel?.data;
   const web = d.web || { casos: {}, aprovacoes: [] };
   const metas = d.producao?.regras?.metas || {};
   const urgentes = new Set((d.dia?.urgentes || []).map((p) => `${p.caso}|${p.descricao}|${p.vencimento}`));
-  const contatos = (d.contatos || []).map((e) => contatoDaTela(e, d.fila || [], hoje)).sort((a, b) => b.ultima_em.localeCompare(a.ultima_em));
+  const contatos = (d.contatos || []).map((e) => contatoDaTela(e, d.fila || [], hoje, mascarar)).sort((a, b) => b.ultima_em.localeCompare(a.ultima_em));
   const aprovacoes = web.aprovacoes.map((a) => aprovacaoDaTela(a, hoje));
   const casos = (d.painel?.casos || []).map((c) => {
     const x = web.casos[c.id] || {};
@@ -187,7 +190,7 @@ function modeloDaProducao(p, apelido) {
 }
 
 /** Conversa (`adv whatsapp conversa`) → mensagens da tela, com separador de dia e o encaminhamento da fila. */
-export function modeloDaConversa(registro, { fila = [], contato, hoje }) {
+export function modeloDaConversa(registro, { fila = [], contato, hoje, mascarar = true }) {
   const eventos = [
     ...registro.map((m) => ({ em: m.em, m })),
     ...fila.filter((f) => f.contato === contato && f.motivo !== 'assumido').map((f) => ({ em: f.em, sistema: `Encaminhada para uma pessoa: ${NOMES.MOTIVOS[f.motivo] || f.motivo}${f.resolvido ? ' (resolvido)' : ''}` })),
@@ -207,7 +210,7 @@ export function modeloDaConversa(registro, { fila = [], contato, hoje }) {
     const msg = { tipo, hora: hora(m.em), em: m.em, id: String(m.id || m.em) };
     if (m.tipo === 'image' || m.tipo === 'document' || m.tipo === 'video') msg.documento = { nome: m.midia || (m.tipo === 'image' ? 'imagem' : 'documento'), tipo: m.tipo === 'image' ? 'Imagem' : m.tipo === 'video' ? 'Vídeo' : 'Documento' };
     else if (m.tipo === 'audio' && !m.transcricao) msg.audio = 'áudio';
-    else msg.texto = String(m.texto ?? '');
+    else msg.texto = mascarar ? mascararDadosSensiveis(String(m.texto ?? '')) : String(m.texto ?? '');
     if (m.tipo === 'audio' && m.transcricao) msg.autor = 'Áudio transcrito';
     if (m.aprovado_por) msg.autor = m.tipo === 'resposta' ? `Enviada por ${m.aprovado_por}` : `${m.tipo === 'contrato' ? 'Contrato' : 'Proposta'} aprovada por ${m.aprovado_por}`;
     if (m.quem === 'equipe') msg.equipe = true;

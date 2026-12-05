@@ -33,22 +33,32 @@
     t = t.replace(/\b(senha|password|pwd|pin)\b([^\n:=]{0,20}?)(\s*[:=]\s*|\s+(?:é|e)\s+)(\S+)/gi, (m, k, meio, sep) => `${k}${meio}${sep}••••`);
     return t;
   }
-  /** Nó da bolha: texto mascarado, com "Mostrar dados" para quem precisa ler (não fica salvo). */
-  function textoDaMensagem(texto) {
-    const original = String(texto ?? '');
-    const mascarado = E.lgpdMascarar ? mascararDadosSensiveis(original) : original;
-    if (mascarado === original) return document.createTextNode(original);
-    const span = el('span', { slot: 'message-texto', text: mascarado });
-    const botao = el('button', { type: 'button', 'aria-pressed': 'false', class: 'peq', style: 'margin-left:6px;text-decoration:underline;background:none;border:0;color:inherit;cursor:pointer' }, 'Mostrar dados');
-    botao.addEventListener('click', () => {
-      const mostrando = botao.getAttribute('aria-pressed') === 'true';
-      botao.setAttribute('aria-pressed', String(!mostrando));
-      span.textContent = mostrando ? mascarado : original;
-      botao.textContent = mostrando ? 'Mostrar dados' : 'Ocultar dados';
+  /** Nó da bolha. Com a máscara ligada o servidor já manda o texto mascarado; se houver marca de máscara, "Mostrar dados"
+   *  pede a conversa inteira sem máscara (um clique, só nesta tela; some ao atualizar o painel). */
+  function textoDaMensagem(texto, contatoId) {
+    const t = String(texto ?? '');
+    if (!E.lgpdMascarar || !contatoId || !/\*\*\*|••••|•••@/.test(t)) return document.createTextNode(t);
+    const botao = el('button', { type: 'button', class: 'peq', style: 'margin-left:6px;text-decoration:underline;background:none;border:0;color:inherit;cursor:pointer' }, 'Mostrar dados');
+    botao.addEventListener('click', async () => {
+      botao.disabled = true;
+      try {
+        // Primeiro o registro de quem revelou (LGPD); só depois a conversa sem máscara.
+        await fazer(`adv whatsapp revelar --contato ${contatoId} --por "${D.usuario.nome}"`, { acao: 'whatsapp_revelar', contato: contatoId });
+        REVELADOS.add(contatoId);
+        const r = await api(urlConversa(contatoId));
+        const c = contato(contatoId);
+        if (c) c.mensagens = r.mensagens;
+        conteudo(rota());
+      } catch (e) { avisar(e.message, null, null, true); botao.disabled = false; }
     });
-    return el('span', {}, span, botao);
+    return el('span', {}, t, botao);
   }
   // MASCARA:FIM
+  /** Parâmetro que pede ao servidor o dado mascarado (interruptor ligado) ou inteiro (desligado). LGPD, 06/12/2026. */
+  const parametroMascara = () => `mascara=${E.lgpdMascarar ? 1 : 0}`;
+  /** Conversa revelada nesta tela ("Mostrar dados"): fica sem máscara até recarregar a página ou mudar o interruptor. */
+  const REVELADOS = new Set();
+  const urlConversa = (id) => `/api/conversa?contato=${encodeURIComponent(id)}&mascara=${E.lgpdMascarar && !REVELADOS.has(id) ? 1 : 0}`;
 
   function el(tag, attrs, ...filhos) {
     const e = document.createElement(tag);
@@ -3036,7 +3046,7 @@
   };
   function gavetaAtendimento(c, aba) {
     if (!['eventos', 'atendimentos', 'arquivos', 'mensagens'].includes(aba)) aba = 'eventos';
-    if ((aba === 'mensagens' || aba === 'arquivos') && !c.mensagens && MODO_API) carregar(`conversa:${c.id}`, `/api/conversa?contato=${encodeURIComponent(c.id)}`, (r) => { c.mensagens = r.mensagens; });
+    if ((aba === 'mensagens' || aba === 'arquivos') && !c.mensagens && MODO_API) carregar(`conversa:${c.id}`, urlConversa(c.id), (r) => { c.mensagens = r.mensagens; });
     const arquivos = (c.mensagens || []).filter((m) => m.documento);
     const ev = (relWA().eventos || {})[c.id] || [];
     const ult = (c.resolucoes || []).at(-1);
@@ -3097,7 +3107,7 @@
       if (arquivos.length && c.caso) corpo = [corpo, el('p', { class: 'peq suave', style: 'padding:0 16px 12px' }, 'Para juntar ao caso, organize em ', el('a', { href: `#/casos/${encodeURIComponent(c.caso)}/documentos`, on: { click: () => { E.gavetaWA = null; } } }, 'Documentos do caso'), '.')];
     } else {
       corpo = el('div', { slot: 'conversation-thread-messages', role: 'log', 'aria-label': 'Mensagens', 'aria-busy': c.mensagens || !MODO_API ? null : 'true', style: 'padding:12px 16px' },
-        c.mensagens ? (c.mensagens.length ? c.mensagens.map(mensagem) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : MODO_API ? esqueleto('Lendo a conversa…', 5) : el('div', { slot: 'message-log', text: 'Abra a conversa para ler as mensagens.' }));
+        c.mensagens ? (c.mensagens.length ? c.mensagens.map((m) => mensagem(m, c)) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : MODO_API ? esqueleto('Lendo a conversa…', 5) : el('div', { slot: 'message-log', text: 'Abra a conversa para ler as mensagens.' }));
     }
     // Item 163: cada campo diz de onde vem o dado.
     const DE_ONDE = {
@@ -3366,9 +3376,9 @@
           else { E.painelWAOculto = !E.painelWAOculto; try { E.painelWAOculto ? localStorage.setItem('adv-inbox-painel-oculto', '1') : localStorage.removeItem('adv-inbox-painel-oculto'); } catch {} }
           conteudo(rota());
         } } }, icone('panel-right')));
-    if (!c.mensagens) carregar(`conversa:${c.id}`, `/api/conversa?contato=${encodeURIComponent(c.id)}`, (r) => { c.mensagens = r.mensagens; });
+    if (!c.mensagens) carregar(`conversa:${c.id}`, urlConversa(c.id), (r) => { c.mensagens = r.mensagens; });
     const msgs = el('div', { slot: 'conversation-thread-messages', role: 'log', 'aria-label': 'Mensagens', 'aria-busy': c.mensagens ? null : 'true' },
-      c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map(mensagem) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));
+      c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map((m) => mensagem(m, c)) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));
     const comp = compositor(c);
     // Busca dentro da conversa (item 51): destaca os trechos e vai de um a outro.
     let barraBusca = null;
@@ -3447,7 +3457,7 @@
       pedido: () => ({ acao: 'whatsapp', sub: 'resolver', contato: c.id, ...(motivo.value ? { motivo: motivo.value } : {}), avaliar: Boolean(marca?.checked) }),
     });
   }
-  function mensagem(m) {
+  function mensagem(m, c) {
     if (m.tipo === 'dia') return el('div', { slot: 'message-day-divider', text: m.texto });
     if (m.tipo === 'sistema') return el('div', { slot: 'message-log' }, icone('info'), el('span', { text: `${m.texto} · ${m.hora}` }));
     const saida = m.tipo !== 'cliente';
@@ -3462,7 +3472,7 @@
     const conteudoMsg = m.documento
       ? el('div', { slot: 'message-document', 'data-borrado': docSensivel || null, title: docSensivel ? 'Privacidade ativa (LGPD): abra o caso para revelar se precisar' : null }, icone(m.documento.tipo === 'PDF' ? 'file-text' : 'image'), el('span', { text: m.documento.nome }), el('small', { class: 'suave', text: m.documento.tipo }))
       : m.audio ? el('div', { slot: 'message-audio' }, icone('play'), el('i', { 'aria-hidden': 'true' }), el('span', { class: 'peq suave', text: m.audio }), el('span', { class: 'sr', text: 'Áudio sem transcrição' }))
-        : textoDaMensagem(m.texto);
+        : textoDaMensagem(m.texto, c?.id);
     const meta = el('div', { slot: 'message-meta' }, el('span', { class: 'sr', text: { cliente: 'Cliente', assistente: 'Assistente', equipe: 'Equipe', nota: 'Nota interna' }[m.tipo] }),
       el('span', { class: 'linha', title: origemDica }, icone(origem)), m.hora,
       saida && m.tipo !== 'nota' && 'lida' in m ? el('span', { 'data-lida': m.lida || null, class: 'linha', title: m.lida ? 'Lida no WhatsApp' : 'Entregue ao WhatsApp' }, icone(m.lida ? 'check-check' : 'check'), el('span', { class: 'sr', text: m.lida ? 'lida' : 'entregue' })) : null);
@@ -6517,7 +6527,7 @@
             on: { click: () => { E.lgpdBorrar = !E.lgpdBorrar; try { E.lgpdBorrar ? localStorage.setItem('adv-lgpd-borrar', '1') : localStorage.removeItem('adv-lgpd-borrar'); } catch {} E.reveladosDoc.clear(); conteudo(rota()); } } }, el('i'))),
         linhaValor('shield-check', 'Mascarar dados pessoais na tela', E.lgpdMascarar ? 'Ligado (CPF, RG, telefone, e-mail e senhas mascarados na ficha e nas conversas)' : 'Desligado',
           el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdMascarar)), 'aria-label': 'Mascarar dados pessoais na tela',
-            on: { click: () => { E.lgpdMascarar = !E.lgpdMascarar; E.revelarPII = false; try { E.lgpdMascarar ? localStorage.setItem('adv-lgpd-mascarar', '1') : localStorage.removeItem('adv-lgpd-mascarar'); } catch {} conteudo(rota()); } } }, el('i')))),
+            on: { click: () => { E.lgpdMascarar = !E.lgpdMascarar; E.revelarPII = false; try { E.lgpdMascarar ? localStorage.setItem('adv-lgpd-mascarar', '1') : localStorage.removeItem('adv-lgpd-mascarar'); } catch {} REVELADOS.clear(); ASSINATURA = null; atualizar(true); conteudo(rota()); } } }, el('i')))),
       ...(MODO_API ? secoesDeSeguranca() : []));
   }
   /**
@@ -9319,7 +9329,7 @@
     const aberta = rt[0] === 'atendimento' ? rt[2] : (E.gavetaWA?.id || null);
     if (id && caso(id)?.detalhe) revalidar(`caso:${id}`, `/api/caso?id=${encodeURIComponent(id)}`, () => caso(id)?.detalhe, (x, so) => { if (!so) { const k = caso(id); if (k) k.detalhe = x; } return x; });
     if (id && Array.isArray(caso(id)?.execucoes)) revalidar(`execucoes:${id}`, `/api/execucoes?caso=${encodeURIComponent(id)}`, () => caso(id)?.execucoes, (x, so) => { if (!so) { const k = caso(id); if (k) k.execucoes = x.execucoes; } return x.execucoes; });
-    if (aberta && contato(aberta)?.mensagens) revalidar(`conversa:${aberta}`, `/api/conversa?contato=${encodeURIComponent(aberta)}`, () => contato(aberta)?.mensagens, (x, so) => { if (!so) { const c = contato(aberta); if (c) c.mensagens = x.mensagens; } return x.mensagens; });
+    if (aberta && contato(aberta)?.mensagens) revalidar(`conversa:${aberta}`, urlConversa(aberta), () => contato(aberta)?.mensagens, (x, so) => { if (!so) { const c = contato(aberta); if (c) c.mensagens = x.mensagens; } return x.mensagens; });
   }
   let ASSINATURA = null;
   async function atualizar(forcar) {
@@ -9328,7 +9338,7 @@
     let mudou = true;
     E.lendo = true;
     try {
-      const r = await api(`/api/painel${forcar ? '?fresco=1' : ''}`);
+      const r = await api(`/api/painel?${[forcar ? 'fresco=1' : '', parametroMascara()].filter(Boolean).join('&')}`);
       // `atualizado_em` muda a cada leitura: fica fora da comparação (senão toda releitura seria "novidade").
       const assinatura = JSON.stringify([{ ...r.dados, atualizado_em: null }, r.nomes, r.versao, r.executor, r.sessao?.nome, r.sessao?.papel]);
       mudou = assinatura !== ASSINATURA;
@@ -9347,7 +9357,7 @@
           const c0 = aberta && (anterior.contatos || []).find((x) => x.id === aberta); const c = aberta && contato(aberta);
           if (c0?.mensagens && c) c.mensagens = c0.mensagens;
         }
-        if (aberta && !contato(aberta)?.mensagens) carregar(`conversa:${aberta}`, `/api/conversa?contato=${encodeURIComponent(aberta)}`, (x) => { const c = contato(aberta); if (c) c.mensagens = x.mensagens; });
+        if (aberta && !contato(aberta)?.mensagens) carregar(`conversa:${aberta}`, urlConversa(aberta), (x) => { const c = contato(aberta); if (c) c.mensagens = x.mensagens; });
         conferirAlertas();
       } else {
         D.atualizado_em = r.dados.atualizado_em;

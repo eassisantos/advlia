@@ -383,7 +383,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
     const quem = { nome: sessao.nome, papel: sessao.papel, login: sessao.login, local: pedidoLocal(req, { https }) };
     if (caminho === '/api/painel') {
       const d = await leitor.painel({ fresco: url.searchParams.get('fresco') === '1' });
-      return responder(res, 200, { dados: modeloDoPainel(d, { usuario: quem, usuarios: lerUsuarios(escritorio) }), nomes: NOMES, sessao: { ...quem, csrf: sessao.csrf }, somente_leitura: false, versao: VERSAO, executor: executor.estado() });
+      return responder(res, 200, { dados: modeloDoPainel(d, { usuario: quem, usuarios: lerUsuarios(escritorio), mascarar: url.searchParams.get('mascara') !== '0' }), nomes: NOMES, sessao: { ...quem, csrf: sessao.csrf }, somente_leitura: false, versao: VERSAO, executor: executor.estado() });
     }
     if (caminho === '/api/equipe') return responder(res, 200, (EQUIPE ||= lerEquipe(RAIZ_PLUGIN, { versao: VERSAO })));
     if (caminho === '/api/equipe/referencia') {
@@ -425,7 +425,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
       const id = url.searchParams.get('contato') || '';
       const registro = await leitor.conversa(id);
       const d = await leitor.painel();
-      return responder(res, 200, { contato: id, mensagens: modeloDaConversa(registro, { fila: d.fila || [], contato: id, hoje: d.dia?.data }) });
+      return responder(res, 200, { contato: id, mensagens: modeloDaConversa(registro, { fila: d.fila || [], contato: id, hoje: d.dia?.data, mascarar: url.searchParams.get('mascara') !== '0' }) });
     }
     if (caminho === '/api/chaves') {
       const r = await leitor.chaves();

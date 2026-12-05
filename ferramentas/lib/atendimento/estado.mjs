@@ -147,6 +147,19 @@ export function anotarConversa(estado, { texto, por, mencoes = [], agora = Date.
  * Soneca (item 155): a conversa some da lista até a data (de 1 hora a 30 dias) ou até a pessoa escrever de novo.
  * `ate` vazio tira a soneca.
  */
+/**
+ * Registro de "Mostrar dados" (LGPD): quem abriu a conversa sem máscara, e quando. Não guarda o texto nem o número.
+ * Vai para acessos.jsonl da pasta do contato; é apagado junto com o contato (apagarContato).
+ */
+export function registrarRevelacao(escritorio, id, { por = '', agora = new Date() } = {}) {
+  const quem = String(por || '').trim().slice(0, 80);
+  if (!quem) throw new ErroAdv('Diga quem revelou (--por).');
+  const e = lerEstado(escritorio, id);
+  if (!e) throw new ErroAdv(`Contato ${id} não encontrado`);
+  appendFileSync(join(pastaDoContato(escritorio, id), 'acessos.jsonl'), JSON.stringify({ em: new Date(agora).toISOString(), acao: 'dados_revelados', por: quem }) + '\n');
+  return { contato: id, por: quem };
+}
+
 export function sonecaConversa(estado, { ate, por = '', agora = Date.now() } = {}) {
   if (!ate) { delete estado.soneca; return null; }
   const t = Date.parse(String(ate));

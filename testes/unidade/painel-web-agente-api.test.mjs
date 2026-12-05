@@ -19,8 +19,10 @@ const ADV = (...a) => JSON.parse(execFileSync(process.execPath, [join(RAIZ, 'fer
 const leitor = criarLeitor(ESC);
 const ADVOGADA = { nome: 'Advogada Teste', papel: 'advogada', login: 'advogada' };
 
+// Limite por tempo (30 s), não por número de tentativas: sob carga da suíte inteira, 5 s não bastavam (06/12/2026).
 const esperar = async (ex, id) => {
-  for (let i = 0; i < 200; i++) {
+  const limite = Date.now() + 30_000;
+  while (Date.now() < limite) {
     const x = ex.execucao(id);
     if (['concluida', 'erro', 'cancelada'].includes(x.estado)) return x;
     await new Promise((ok) => setTimeout(ok, 25));

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.125.0 — 06/12/2026
+
+**Dados sensíveis e validação de campos (LGPD):**
+- **Máscara no servidor.** CPF, telefone, e-mail e senhas saem mascarados no `/api/painel` e no `/api/conversa`, na prévia, nas notas, na sugestão, nos envios e no texto das mensagens. O registro em disco não muda. Regra única em `ferramentas/lib/nucleo/mascara.mjs`; `mascara-servidor` confere que é igual à da tela.
+- **Interruptor controla o servidor.** A tela pede `mascara=1` (ligado) ou `mascara=0` (desligado). Ao mudar o interruptor, o painel é lido de novo.
+- **"Mostrar dados" registrado.** Antes de mostrar o texto sem máscara, o painel grava quem revelou e quando (`adv whatsapp revelar`, arquivo `acessos.jsonl` do contato). O registro não guarda o texto nem o número. Só depois disso a conversa é lida sem máscara; ela fica assim até recarregar a página.
+- **Validação de CPF, telefone e e-mail** (versão 0.124.x): recusada com formato inválido quando a pessoa digita; a caixa de edição fica aberta com a mensagem.
+- **Título da gaveta** sem moldura de campo ao abrir.
+
+**Outras correções:**
+- Tabela de preços dos agentes atualizada com a página oficial da API (Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 até 100 mil tokens). O Haiku acima de 100 mil tokens não está modelado.
+- Teste `painel-web-agente-api`: a espera da execução passou a ter limite de 30 s (antes, 5 s, e falhava sob carga).
+
+**Não feito nesta versão:** validação de OAB e CNJ (não há campo editável no painel); validação de contratado e benefício; HTTPS real; token da Evolution com instância real; instalação WSL em Ubuntu; shellcheck; controle de concorrência entre processos; sessões em memória.
+
 ## 0.124.0 — 05/12/2026
 
 **Versão Docker e WSL (build do adv-docker; o plugin continua na linha 0.123):**

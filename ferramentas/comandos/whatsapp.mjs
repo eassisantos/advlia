@@ -10,7 +10,7 @@ import { carregarConfig } from '../lib/fontes/apis.mjs';
 import { lerConfigAtendimento, alterarConfigAtendimento, alterarCamposAtendimento, arquivoConfig, camposConfig, diasEmTexto } from '../lib/atendimento/config.mjs';
 import { gravarMeta } from '../lib/atendimento/meta.mjs';
 import { FASES, MOTIVOS_FECHAMENTO } from '../lib/atendimento/regras.mjs';
-import { filaComNomes, resolverFila, listarContatos, lerEstado, gravarEstado, lerConversa, entrarNaFila, registrarResolucao, apagarContato, anotarConversa, sonecaConversa } from '../lib/atendimento/estado.mjs';
+import { filaComNomes, resolverFila, listarContatos, lerEstado, gravarEstado, lerConversa, entrarNaFila, registrarResolucao, apagarContato, anotarConversa, sonecaConversa, registrarRevelacao } from '../lib/atendimento/estado.mjs';
 import { atender } from '../lib/atendimento/atendente.mjs';
 import { garantirCaso, listarMensagens } from '../lib/atendimento/ferramentas.mjs';
 import { criarModeloFalso } from '../lib/atendimento/modelo-falso.mjs';
@@ -256,6 +256,11 @@ export default {
       const s = sonecaConversa(e, { ate: op.limpar ? '' : op.ate, por: op.por });
       gravarEstado(esc, e);
       return json(op, { contato: e.id, soneca: s }, () => (s ? `Conversa ${e.id} em soneca até ${s.ate.slice(0, 16).replace('T', ' ')}: volta antes se a pessoa escrever.` : `Conversa ${e.id} fora da soneca.`));
+    }
+    if (sub === 'revelar') {
+      // "Mostrar dados" (LGPD): registra quem abriu a conversa sem máscara. Não grava o texto.
+      const r = registrarRevelacao(esc, contato(esc, op).id, { por: op.por });
+      return json(op, r, () => `Revelação registrada para ${r.contato} (${r.por}).`);
     }
     if (sub === 'apagar') {
       // A pedido da pessoa (referencias/whatsapp.md, "Apagar um contato"). Sem --confirmar, só mostra o que seria apagado.

@@ -756,7 +756,8 @@ dialog[data-slot="sheet"]::backdrop { background: var(--veu); }
 [data-slot="sheet-cabecalho"] { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; }
 [data-slot="sheet-titulo"] { flex: 1; min-width: 0; display: grid; gap: 6px; }
 [data-slot="sheet-titulo"] h2 { font-size: var(--t-grande); line-height: 1.2; }
-[data-slot="sheet-titulo"] h2:focus:not(:focus-visible) { outline: none; }
+/* O título recebe o foco ao abrir a gaveta (é o alvo de leitura de tela). Não é controle: sem moldura de campo (06/12/2026). */
+[data-slot="sheet-titulo"] h2:focus { outline: none; }
 dialog[data-slot="sheet"] > [data-slot="stage-ruler"] { padding: 0 16px 10px; border-bottom: 1px solid var(--borda); }
 dialog[data-slot="sheet"] [data-slot="stage-step"] { min-width: 0; flex: 1 1 0; }
 dialog[data-slot="sheet"] [data-slot="stage-step"] span { display: block; overflow: hidden; text-overflow: ellipsis; }

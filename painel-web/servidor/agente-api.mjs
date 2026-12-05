@@ -15,10 +15,13 @@ export const MODELOS_API = {
   sonnet: process.env.ADV_MODELO_API_SONNET || 'claude-sonnet-5-5',
   opus: process.env.ADV_MODELO_API_OPUS || 'claude-opus-5-5',
 };
+// Preços padrão da API (USD por milhão de tokens), página oficial platform.claude.com/docs/en/about-claude/pricing,
+// lida em 06/12/2026. O Haiku 5.5 cobra $0.50 / $2.50 quando o prompt passa de 100 mil tokens; esta tabela NÃO modela
+// essa faixa, então subestima o custo desses prompts longos.
 const PRECOS_USD_MILHAO = {
-  haiku: { in: 0.8, out: 4 },
-  sonnet: { in: 3, out: 15 },
-  opus: { in: 15, out: 75 },
+  haiku: { in: 0.1, out: 0.5 },
+  sonnet: { in: 2, out: 10 },
+  opus: { in: 4, out: 20 },
 };
 const MAX_VOLTAS = 12;
 const MAX_ARQUIVO_CHARS = 32_000;
