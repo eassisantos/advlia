@@ -1,0 +1,88 @@
+/* ---------- Lista de casos: os quatro ajustes do LíderHub (referencia-ui/22, decisão do dono, 04/12/2026) ---------- */
+/* 1. Cabeçalho sem caixa alta: 12 px, peso 600, na cor do texto. */
+table[data-lista-casos] th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; color: var(--texto); }
+@media (min-width: 48rem) {
+  /* 2. A sombra da coluna fixa só aparece depois de rolar para o lado (o app.js marca data-rola-esq no quadro). */
+  [data-slot="record-table-frame"][data-rola-esq] > table[data-lista-casos] :is(th, td):nth-child(2) { box-shadow: 1px 0 0 0 var(--borda), 8px 0 12px -6px rgb(16 24 40 / .18); }
+  /* 3. Abrir fixo à direita, com largura 0: o botão flutua sobre a última coluna; ela ganha folga para não ser coberta. */
+  table[data-lista-casos] :is(th, td)[data-slot="abrir-celula"] { position: sticky; right: 0; z-index: 2; width: 0; min-width: 0; max-width: 0; padding: 0; border-right: 0; }
+  table[data-lista-casos] td[data-slot="abrir-celula"]:has(> [data-slot="acoes-linha"]) { position: sticky; overflow: visible; }
+  table[data-lista-casos] :is(th, td):nth-last-child(2) { padding-right: 44px; }
+  /* Sem barra de rolagem: o degradê à direita (antes uma máscara no quadro, que apagava o Abrir) fica atrás do botão. */
+  [data-slot="record-table-frame"][data-rola-dir] > table[data-lista-casos] :is(th, td)[data-slot="abrir-celula"]::before { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 36px; pointer-events: none; background: linear-gradient(to right, transparent, var(--painel)); }
+  [data-slot="record-table-frame"][data-rola-dir] > table[data-lista-casos] th[data-slot="abrir-celula"]::before { background: linear-gradient(to right, transparent, var(--cabeca-tabela)); }
+  [data-slot="record-table-frame"][data-rola-dir] > table[data-lista-casos] tbody tr:hover td[data-slot="abrir-celula"]::before { background: linear-gradient(to right, transparent, var(--elevado)); }
+  /* 4. Na densidade compacta, bordas verticais leves entre as colunas (a seleção e o Caso ficam juntos, como uma coluna só). */
+  table[data-lista-casos]:not([data-confortavel]) :is(th, td):not(:first-child, :nth-last-child(-n+2)) { border-right: 1px solid color-mix(in srgb, var(--borda) 60%, transparent); }
+}
+
+/* ---------- Lista de casos: acabamento do quadro e foco pelo teclado (referencia-ui/22, 04/12/2026) ---------- */
+/* A moldura é o quadro que rola, não a tabela (mais larga que a tela): cantos arredondados e borda nos quatro lados,
+   o conteúdo recortado por dentro. A tabela fica sem borda própria. */
+[data-slot="record-table-frame"] > table[data-lista-casos] { border: 0; border-radius: 0; }
+/* Folga embaixo só quando a barra de ações dos marcados está na tela, para a última linha não ficar atrás dela. */
+/* Barra de ações dos marcados na tela: a folga vai FORA da moldura (margem), não dentro (padding). Dentro, a moldura
+   de uma lista curta crescia 72 px e a borda de baixo "descia" ao marcar (05/12/2026). Fora, a lista curta não se mexe
+   e a longa encolhe (flex 0 1 auto) para terminar acima da barra, sem linha escondida atrás dela. No celular vale a
+   folga própria de 96 px (bloco max-width: 47.99rem). */
+@media (min-width: 48rem) {
+  #conteudo:has([data-slot="bulk-actions-bar"]) [data-slot="record-table-frame"]:has(> table[data-lista-casos]) { margin-bottom: 72px; }
+}
+/* Linha com o foco do teclado: contorno visível (o LíderHub esconde; aqui quem usa o teclado vê onde está). */
+table[data-lista-casos] tbody tr:focus-visible { outline: none; }
+table[data-lista-casos] tbody tr:focus-visible > td { background-color: color-mix(in srgb, var(--foco) 10%, var(--painel)); box-shadow: inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco); }
+table[data-lista-casos] tbody tr:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--foco), inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco); }
+table[data-lista-casos] tbody tr:focus-visible > td:nth-last-child(2) { box-shadow: inset -2px 0 0 var(--foco), inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco); }
+@media (min-width: 48rem) {
+  [data-slot="record-table-frame"][data-rola-esq] > table[data-lista-casos] tbody tr:focus-visible > td:nth-child(2) { box-shadow: inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco), 1px 0 0 0 var(--borda), 8px 0 12px -6px rgb(16 24 40 / .18); }
+}
+
+/* ---------- Colunas ajustáveis em todas as tabelas (ajustarColunas, referencia-ui/22, 04/12/2026) ---------- */
+/* A alça fica presa à borda direita do cabeçalho: nas tabelas em que o cabeçalho não é fixo (Ajustes), ele vira a referência. */
+[data-slot="settings-section-content"] table[data-ajustavel] th { position: relative; }
+table[data-ajustavel][data-redimensionando] { cursor: col-resize; user-select: none; }
+/* Cada cabeçalho fixo é desenhado por cima do anterior: a alça fica inteira dentro da própria coluna para não ser coberta. */
+table[data-ajustavel] th [data-slot="record-table-resize-handle"] { right: 0; }
+table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; }
+@media (min-width: 48rem) {
+  /* Depois do primeiro ajuste: larguras fixas; a tabela ocupa ao menos o quadro e rola para o lado se passar dele. */
+  table[data-ajustavel][data-larguras-fixas] { table-layout: fixed; width: max(100%, var(--largura-tabela)); }
+  table[data-ajustavel][data-larguras-fixas] th { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 47.99rem) { table[data-ajustavel] [data-slot="record-table-resize-handle"] { display: none; } }
+
+/* ---------- Acabamento dos outros quadros de tabela (04/12/2026; o mesmo da Lista de casos, 0.101.0) ---------- */
+/* A moldura (borda e cantos) fica no quadro que rola, não na tabela: quando uma coluna é alargada além do quadro, a tabela
+   rola por dentro e a borda continua fechada nos quatro lados. O quadro acompanha a altura da tabela. A barra de rolagem
+   fica fina e visível (só a Lista de casos a esconde, com o degradê); também dá para arrastar a tabela com o mouse. */
+@media (min-width: 48rem) {
+  [data-slot="record-table-frame"]:has(> table[data-ajustavel]) { border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); scrollbar-width: thin; }
+  [data-slot="record-table-frame"] > table[data-ajustavel] { border: 0; border-radius: 0; }
+  [data-slot="record-table-frame"]:has(> table[data-ajustavel]):not(:is([data-slot="settings-section-content"], [data-slot="report-corpo"]) *) { flex: 0 1 auto; min-height: 0; margin: 12px 16px 16px; padding: 0; }
+  #conteudo:has([data-slot="bulk-actions-bar"]) [data-slot="record-table-frame"]:has(> table[data-ajustavel]) { margin-bottom: 72px; } /* fora da moldura: ver a Lista de casos */
+  [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]):has(> table[data-ajustavel]) tbody tr { cursor: grab; }
+  [data-slot="record-table-frame"][data-arrastando]:has(> table[data-ajustavel]) { cursor: grabbing; user-select: none; }
+}
+
+/* Listas numa linha só (pedido do dono, 04/12/2026): no computador, nenhuma célula quebra linha; o texto longo corta com …
+   e o inteiro aparece na dica (app.js) e na gaveta. No celular as listas continuam em cartões. */
+@media (min-width: 48rem) {
+  table[data-lista-casos][data-compacta] td { height: 44px; }
+  table[data-lista-casos][data-compacta][data-confortavel] td { height: 52px; }
+  /* Caso: nome e benefício na mesma linha; o benefício é o que corta primeiro. */
+  table[data-lista-casos] :is([data-slot="caso-nome"], [data-slot="caso-beneficio"]) { display: inline; }
+  table[data-lista-casos] [data-slot="caso-beneficio"]::before { content: ' · '; }
+  /* Próxima ação: quando · o que fazer. A data vem antes e nunca corta; o texto corta com …. */
+  table[data-lista-casos] [data-slot="acao-celula"] { display: flex; align-items: baseline; gap: 6px; min-width: 0; max-width: none; line-height: 1.25; } /* a largura vem da coluna (400 px por padrão), não do teto antigo de 280 */
+  table[data-lista-casos] [data-slot="acao-data"] { flex: none; }
+  table[data-lista-casos] [data-slot="acao-data"]::after { content: '·'; margin-left: 6px; color: var(--texto-suave); font-weight: 400; }
+  table[data-lista-casos] [data-slot="acao-texto"] { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table[data-lista-casos] [data-slot="celula-editar"] > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* As outras tabelas: uma linha por registro, cortada com …. */
+  table[data-ajustavel] td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; vertical-align: middle; }
+  table[data-ajustavel][data-larguras-fixas] td { max-width: none; }
+  /* O detalhe que ficava embaixo do nome (benefício, descrição da campanha) segue na mesma linha, depois de um ·. */
+  table[data-ajustavel] td div.peq { display: inline; }
+  table[data-ajustavel] td div.peq::before { content: ' · '; }
+}
+

@@ -1,0 +1,171 @@
+/* ---------- Caso aberto em painel lateral (LíderHub: sheet 880 à direita, abas à esquerda, campos 296 à direita) ---------- */
+dialog[data-slot="sheet"] { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(880px, 100vw); max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; border-left: 1px solid var(--borda); background: var(--painel); color: var(--texto); box-shadow: var(--sombra-flutuante); display: none; flex-direction: column; overflow: hidden; }
+dialog[data-slot="sheet"][open] { display: flex; }
+dialog[data-slot="sheet"]::backdrop { background: var(--veu); }
+[data-slot="sheet-cabecalho"] { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; }
+[data-slot="sheet-titulo"] { flex: 1; min-width: 0; display: grid; gap: 6px; }
+[data-slot="sheet-titulo"] h2 { font-size: var(--t-grande); line-height: 1.2; }
+/* O título recebe o foco ao abrir a gaveta (é o alvo de leitura de tela). Não é controle: sem moldura de campo (06/12/2026). */
+[data-slot="sheet-titulo"] h2:focus { outline: none; }
+dialog[data-slot="sheet"] > [data-slot="stage-ruler"] { padding: 0 16px 10px; border-bottom: 1px solid var(--borda); }
+dialog[data-slot="sheet"] [data-slot="stage-step"] { min-width: 0; flex: 1 1 0; }
+dialog[data-slot="sheet"] [data-slot="stage-step"] span { display: block; overflow: hidden; text-overflow: ellipsis; }
+dialog[data-slot="sheet"] [data-slot="stage-step"] span .ic { display: none; }
+[data-slot="sheet-corpo"] { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 296px; }
+/* Gaveta do atendimento (item 136; LíderHub: attendance drawer, saídas no pé). */
+[data-slot="sheet-rodape"] { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--borda); background: var(--painel); }
+dialog[data-gaveta] [data-slot="timeline"] { padding: 14px 16px; }
+dialog[data-gaveta] [data-slot="timeline-item"][data-estado] b { background: var(--e-ink); }
+dialog[data-gaveta] [data-slot="timeline-item"] .linha .ic { width: 14px; height: 14px; color: var(--texto-suave); }
+[data-slot="sheet-principal"] { min-width: 0; overflow-y: auto; }
+[data-slot="sheet-principal"] [data-slot="tabs"] { scrollbar-width: thin; scrollbar-color: var(--borda) transparent; padding: 0 8px 4px; }
+[data-slot="sheet-principal"] [data-slot="tabs"] button { padding: 0 9px; }
+[data-slot="sheet-principal"] [data-slot="case-grid"] { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; }
+[data-slot="sheet-campos"] { border-left: 1px solid var(--borda); overflow-y: auto; padding: 14px 12px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; background: var(--fundo); } /* minmax: sem ele a trilha media o conteúdo (362 px numa coluna de 300) e os botões saíam da tela (auditoria de 06/12/2026) */
+[data-slot="sheet-campos-acoes"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+[data-slot="sheet-campos-acoes"] > * { width: 100%; justify-content: flex-start; min-width: 0; }
+[data-slot="sheet-campos-acoes"] > [data-slot="button"]:first-child { grid-column: 1 / -1; }
+[data-slot="sheet-campos"] dl { margin: 0; display: grid; gap: 2px; }
+[data-slot="panel-row"] { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: 8px; min-height: 28px; padding: 4px 0; font-size: var(--t-pequeno); }
+[data-slot="panel-row"] dt { display: flex; align-items: center; gap: 6px; color: var(--texto-suave); min-height: 20px; }
+[data-slot="panel-row"] dt .ic { width: 14px; height: 14px; }
+[data-slot="panel-row"] dd { margin: 0; min-height: 20px; display: flex; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+[data-slot="panel-row"] [data-estado] { color: var(--e-ink); font-weight: 600; }
+
+/* ---------- Movimento (só o necessário) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-slot="dialog"][open] { animation: entra 140ms ease-out; }
+  dialog[data-slot="sheet"][data-entrando][open] { animation: desliza 180ms ease-out; }
+  [data-slot="toast"] { animation: sobe 160ms ease-out; }
+  [data-slot="message-row"][data-chegou] { animation: sobe 200ms ease-out; }
+  [data-slot="contagem"][data-alerta] { animation: pulso 1.6s ease-in-out 2; }
+}
+@keyframes entra { from { opacity: 0; scale: .97; } }
+@keyframes desliza { from { translate: 24px 0; opacity: .6; } }
+@keyframes sobe { from { opacity: 0; translate: 0 8px; } }
+@keyframes pulso { 50% { box-shadow: 0 0 0 4px var(--urgente-tint); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Telas médias ---------- */
+@media (max-width: 80rem) {
+  [data-slot="inbox-shell"] { grid-template-columns: var(--lista-wa) minmax(0, 1fr); }
+  [data-slot="inbox-shell"] [data-slot="contact-panel"] { display: none; }
+  [data-slot="inbox-shell"][data-painel-aberto] { grid-template-columns: var(--lista-wa) minmax(0, 1fr) 320px; }
+  [data-slot="inbox-shell"][data-painel-aberto] [data-slot="contact-panel"] { display: block; }
+}
+.so-celular { display: none !important; }
+
+/* ---------- Celular: trilho vira barra inferior, coluna da seção vira abas, uma coluna por vez ---------- */
+@media (max-width: 47.99rem) {
+  dialog[data-slot="sheet"] { width: 100vw; border-left: 0; }
+  dialog[data-slot="sheet"] [data-slot="stage-step"] { min-width: 64px; flex: 1 0 auto; }
+  [data-slot="sheet-corpo"] { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  [data-slot="sheet-principal"] { overflow: visible; }
+  [data-slot="sheet-campos"] { border-left: 0; border-bottom: 1px solid var(--borda); overflow: visible; }
+  [data-slot="app-frame"], [data-slot="app-frame"][data-sem-coluna] { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--cabecalho) auto minmax(0, 1fr) auto; }
+  [data-slot="app-header"] { grid-column: 1; grid-row: 1; padding: 0 8px 0 12px; }
+  [data-slot="header-busca"], [data-slot="header-data"] { display: none; }
+  [data-slot="section-column"] { display: none; }
+  [data-slot="tabs-secao"] { grid-row: 2; grid-column: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; padding: 6px 8px; background: var(--fundo); border-bottom: 1px solid var(--borda); scrollbar-width: none; }
+  [data-slot="tabs-secao"] a { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borda); font-weight: 500; color: var(--texto-suave); }
+  [data-slot="tabs-secao"] a[aria-current="page"] { background: var(--selecionado); color: var(--texto); border-color: var(--borda-forte); }
+  /* Há mais abas escondidas: degradê na borda do lado em que existe conteúdo (o app.js marca data-rola-*). */
+  [data-slot="tabs-secao"][data-rola-dir] { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  [data-slot="tabs-secao"][data-rola-esq] { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+  [data-slot="tabs-secao"][data-rola-esq][data-rola-dir] { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+  [data-slot="conteudo"] { grid-column: 1; grid-row: 3; }
+  [data-slot="app-rail"] { grid-column: 1; grid-row: 4; position: relative; z-index: 10; flex-direction: row; justify-content: space-around; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--borda); }
+  [data-slot="rail-marca"], [data-slot="rail-footer"], [data-slot="rail-item"][data-so-largo] { display: none; }
+  [data-slot="rail-item"] { width: auto; flex: 1; min-height: 52px; }
+  /* Revisão de celular (0.96.1): 11 itens não cabem em 390 px com rótulo; a barra rola na horizontal, com itens de largura fixa. */
+  [data-slot="app-rail"] { justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  [data-slot="app-rail"][data-rola-dir] { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  [data-slot="app-rail"][data-rola-esq] { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+  [data-slot="app-rail"][data-rola-esq][data-rola-dir] { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+  [data-slot="app-rail"]::-webkit-scrollbar { display: none; }
+  /* Grupo de botões mais largo que a tela (Equipe de IA › Especialistas, auditoria de 05/12/2026) quebra a linha em vez de
+     empurrar a página para o lado. Só age quando não cabe. */
+  [data-slot="toggle-group"] { max-width: 100%; flex-wrap: wrap; }
+  /* Há mais seções escondidas na barra de baixo: o mesmo degradê das abas (auditoria de 05/12/2026). */
+  [data-slot="app-rail"][data-rola-dir] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  [data-slot="app-rail"][data-rola-esq] { mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+  [data-slot="app-rail"][data-rola-esq][data-rola-dir] { mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+  [data-slot="app-rail"] > * { flex: 0 0 auto; }
+  [data-slot="rail-item"] { flex: 0 0 64px; width: 64px; min-width: 0; padding: 0 2px; }
+  [data-slot="rail-item"] > span:not([data-slot="contagem"]) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-slot="kanban-board"] { scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 120px; }
+  [data-slot="kanban-bloco"] { scroll-snap-align: start; }
+  [data-slot="kanban-column"] { width: 82vw; max-height: none; }
+  [data-slot="bulk-actions-bar"] { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  [data-slot="inbox-shell"], [data-slot="inbox-shell"][data-painel-aberto], [data-slot="approvals-shell"] { grid-template-columns: minmax(0, 1fr); }
+  [data-slot="inbox-shell"] { grid-template-rows: auto minmax(0, 1fr); }
+  [data-slot="inbox-shell"][data-vista="lista"] > [data-slot="inbox-scope-row"] { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 0; }
+  [data-slot="inbox-shell"] > *, [data-slot="approvals-shell"] > * { display: none !important; }
+  [data-slot="inbox-shell"][data-vista="lista"] > [data-slot="inbox-scope-row"],
+  [data-slot="inbox-shell"][data-vista="lista"] > [data-slot="conversation-list-pane"],
+  [data-slot="inbox-shell"][data-vista="conversa"] > [data-slot="conversation-thread"],
+  [data-slot="inbox-shell"][data-vista="painel"] > [data-slot="contact-panel"],
+  [data-slot="approvals-shell"][data-vista="lista"] > [data-slot="approvals-list"],
+  [data-slot="approvals-shell"][data-vista="detalhe"] > [data-slot="approval-detail"] { display: flex !important; flex-direction: column; }
+  [data-slot="approval-detail"] { display: grid !important; }
+  [data-slot="approvals-shell"][data-vista="lista"] > [data-slot="approval-detail"] { display: none !important; }
+  [data-slot="voltar"] { display: inline-flex; }
+  [data-alternar-lista-wa], [data-slot="inbox-painel-alca"] { display: none; }
+  [data-botao-painel] { display: inline-flex; }
+  .so-celular { display: inline-flex !important; }
+  [data-slot="message-row"] { max-width: 88%; }
+  [data-slot="toolbar"] { padding: 8px 12px; gap: 8px; }
+  [data-slot="toolbar"] h1 { flex-basis: 100%; }
+  [data-tem-abas] [data-slot="toolbar"] h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-slot="toolbar"] [data-slot="select"] { flex: 1 1 140px; max-width: none; }
+  [data-slot="toolbar"] .espaco { display: none; }
+  [data-slot="saved-views-tabs"] { padding: 6px 12px; }
+  [data-slot="header-chip"] { display: none; }
+  [data-slot="app-header"] { min-width: 0; }
+  [data-slot="header-acoes"] { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  [data-slot="header-acoes"] [aria-label="Ajuda desta tela"] { display: none; }
+  [data-slot="case-card-botoes"] { right: 34px; }
+  [data-slot="agenda-grade"] { margin: 0 8px 96px; overflow-x: auto; }
+  [data-slot="agenda-grade-semana"], [data-slot="agenda-grade-linha"] { grid-template-columns: repeat(7, minmax(96px, 1fr)); min-width: 672px; }
+  [data-slot="agenda-grade-cabecalho"] .peq { margin-left: 0; }
+  [data-slot="settings-page"] { padding: 14px 12px 96px; }
+  [data-slot="settings-row"] { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  [data-slot="settings-etapas"] li { grid-template-columns: 24px minmax(0, 1fr) auto auto; }
+  [data-slot="settings-etapas"] li > span:last-child { grid-column: 2 / -1; }
+  [data-slot="settings-evento"] { grid-template-columns: 24px minmax(0, 1fr); }
+  [data-slot="settings-evento-controles"] { grid-column: 1 / -1; justify-content: flex-start; }
+  [data-slot="settings-pe"] { flex-wrap: wrap; position: static; }
+  [data-slot="report-toolbar"] { flex-wrap: wrap; padding: 0 12px 6px 0; }
+  [data-slot="report-corpo"] { padding: 12px 12px 96px; }
+  [data-slot="report-stat-row"], [data-slot="report-stat-row"][data-nivel] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-slot="report-stat-row"][data-nivel="principal"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  [data-slot="report-heatmap"] { grid-template-columns: 30px repeat(24, minmax(0, 1fr)); gap: 1px; }
+  [data-slot="heatmap-hora"] { font-size: 9px; }
+  dialog[data-gaveta] [data-slot="sheet-corpo"] { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  dialog[data-gaveta] [data-slot="sheet-campos"] { border-left: 0; border-top: 1px solid var(--borda); }
+  [data-slot="dica"] [role="tooltip"] { width: min(288px, 80vw); }
+  [data-slot="toast"] { bottom: calc(76px + env(safe-area-inset-bottom)); right: 12px; }
+  [data-slot="case-grid"] { padding: 12px; grid-template-columns: minmax(0, 1fr); }
+  [data-slot="panel-row"] { grid-template-columns: 104px 1fr; }
+}
+[data-slot="contact-panel"] { overflow-x: hidden; }
+[data-slot="panel-row"] > span { min-width: 0; overflow-wrap: anywhere; }
+[data-slot="panel-row"] [data-slot="badge"], [data-slot="card"] [data-slot="badge"] { height: auto; min-height: 22px; padding: 2px 8px; white-space: normal; border-radius: var(--raio-p); }
+[data-slot="conteudo"]:focus { outline: none; }
+.carregando { padding: 24px; color: var(--texto-suave); }
+/* Faixas que rolam na horizontal seguram os textos só para leitor de tela (.sr), que senão alargam a página. */
+[data-slot="tabs-secao"], [data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="kanban-board"], [data-slot="record-table-frame"], [data-slot="conversation-status-pills"] { position: relative; }
+
+/* ---------- Agenda e prazos ---------- */
+[data-slot="agenda-frame"] { flex: 1; overflow-y: auto; }
+[data-slot="agenda-lista"] { padding: 12px 16px; display: grid; gap: 16px; max-width: 980px; }
+[data-slot="agenda-dia"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: 12px 16px; }
+[data-slot="agenda-dia-titulo"] { display: flex; align-items: center; gap: 8px; font-size: var(--t-texto); margin-bottom: 8px; }
+[data-slot="agenda-dia-titulo"][data-estado] { color: var(--e-ink); }
+[data-slot="agenda-item"] { display: grid !important; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+
+[data-slot="agenda-item"] > .ic { margin-top: 3px; }
+[data-slot="agenda-acoes"] { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.link-caso { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--borda-forte); }
+@media (max-width: 47.99rem) { [data-slot="agenda-lista"] { padding: 10px; } [data-slot="agenda-item"] { grid-template-columns: 18px minmax(0, 1fr); } [data-slot="agenda-item"] > [data-slot="badge"] { grid-column: 2; justify-self: start; } }
+

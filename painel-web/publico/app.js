@@ -5365,6 +5365,7 @@
     hoje: ['Hoje', 'O que tem consequência hoje, na ordem: prazos urgentes, clientes esperando, decisões da advogada, ações vencidas e datas a confirmar. Nada aqui é gravado sozinho.'],
     funil: ['Funil dos casos', 'Cada caso numa etapa, do contato ao encerramento. A equipe de IA trabalha as etapas e para nos portões; mover de etapa grava no caso e fica no histórico.'],
     conversas: ['Conversas', 'As conversas do WhatsApp. O atendente do WhatsApp (IA) responde até onde pode e chama uma pessoa; quem assume responde pelo painel, e o serviço envia. A fase da conversa não é a etapa do caso.'],
+    modelos: ['Modelos de peças', 'Os modelos que o adv usa para montar as peças e o pacote de contratação. Uma cópia do escritório vale no lugar do original do plugin; o original nunca muda. Só a advogada edita.'],
     aprovacoes: ['Aprovações', 'O que espera a decisão da advogada: portões do caso, pacote de contratação, propostas e mensagens ao cliente. Toda aprovação grava o hash do que foi lido.'],
   };
   function sobreTela(chave, slot = null) {
@@ -7318,6 +7319,7 @@
       el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Etiqueta', on: { change: (e) => { E.etiquetaModelo = e.target.value; conteudo(rota()); } } }, [['', etiquetas.length ? 'Todas as etiquetas' : 'Sem etiquetas ainda'], ...etiquetas.map((t) => [t, t])].map(([v, t]) => el('option', { value: v, text: t, selected: eSel === v }))),
       el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Visão' }, [['grade', 'Cartões', 'layout-grid'], ['lista', 'Lista', 'list']].map(([v, t, ic]) => el('button', { type: 'button', 'aria-pressed': String((E.visaoModelo || 'grade') === v), on: { click: () => { E.visaoModelo = v; conteudo(rota()); } } }, icone(ic), t))),
       el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:220px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar modelo', 'aria-label': 'Buscar modelo', value: E.buscaModelo || '', on: { input: (e) => { E.buscaModelo = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const n = document.querySelector('[aria-label="Buscar modelo"]'); n?.focus(); n?.setSelectionRange(pos, pos); } } })),
+      sobreTela('modelos'),
       ehAdvogada() ? botao('Novo modelo', { variante: 'primario', icone: 'plus', escrita: true, on: { click: (e) => menuNovoModelo(e.currentTarget) } }) : null),
       el('p', { slot: 'tela-descricao', text: 'Os modelos que o adv usa para montar as peças e o pacote de contratação. O que é do escritório vale no lugar do original do plugin.' }),
       todos.length ? el('div', { slot: 'report-corpo' },
@@ -7821,7 +7823,7 @@
     ed.previa = previa;
     const corpo = el('div', { slot: 'editor-modelo', 'data-modo': ed.modo }, el('div', { slot: 'editor-modelo-escrita' }, barra, localizar, escrita, el('div', { slot: 'editor-rodape', class: 'peq suave' }, ed.rodape = el('span'), el('span', { text: naFolha() ? 'Ctrl+K ou {{ insere campo · Ctrl+F localiza · Ctrl+S salva' : 'Markdown: # título, ## cláusula, **negrito**, {{campo}}' }))), previa);
     queueMicrotask(() => { atualizarPreviaModelo(ed); if (ed.localizando) abrirLocalizar(); });
-    return [topo, d0.do_pacote ? el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px', text: 'Este modelo faz parte do pacote de contratação: o pacote novo já sai com este texto; os pacotes aprovados não mudam.' }) : null, corpo];
+    return [topo, d0.do_pacote ? el('div', { slot: 'callout', 'data-estado': 'pendente', class: 'aviso-pacote' }, icone('package'), el('div', {}, el('strong', { text: 'Este modelo faz parte do pacote de contratação' }), el('div', { class: 'peq', text: 'O pacote novo já sai com este texto; os pacotes aprovados não mudam.' }))) : null, corpo];
   }
   /** Botões da barra que mostram o estado do cursor (negrito, itálico, estilo do parágrafo). */
   function marcarBarra(ed) {
@@ -7895,7 +7897,9 @@
       andar(doc.blocos, 0);
       conteudoAba = itens.length ? el('ol', { slot: 'estrutura-modelo' }, itens) : el('p', { class: 'peq suave', text: 'Sem títulos ainda. Use o estilo Título ou Cláusula na barra.' });
     }
-    ed.previa.replaceChildren(abas, el('div', { slot: 'previa-aba' }, conteudoAba));
+    // 06/12/2026 (LíderHub, medido): cada aba do painel diz para que serve, no topo, antes da lista.
+    const AJUDA_ABA = { estrutura: 'Títulos e trechos condicionais, na ordem do texto. Clique para ir até o trecho.', campos: 'Os dados que entram no texto. O caso e o escritório preenchem; clique para ver cada um na folha.' };
+    ed.previa.replaceChildren(abas, el('div', { slot: 'previa-aba' }, AJUDA_ABA[aba] ? el('p', { class: 'peq suave', text: AJUDA_ABA[aba] }) : null, conteudoAba));
   }
   /**
    * Papel timbrado (pedido do dono, 06/12/2026; lib/escritorio/timbrado.mjs, `adv peca timbrado`): uma imagem da página A4

@@ -413,7 +413,7 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-slot="notif-item"] > button:hover { background: var(--painel); color: var(--texto); }
 [data-slot="header-acoes"] [aria-label^="Notificações"] { position: relative; }
 .sino-contagem { position: absolute; top: -2px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; }
-[data-slot="conversation-busca"] { display: flex; align-items: center; gap: 6px; margin: 4px 10px; padding: 0 8px; min-height: 32px; border: 1px solid var(--borda); border-radius: var(--raio-p); background: var(--fundo); color: var(--texto-suave); }
+[data-slot="conversation-busca"] { display: flex; align-items: center; gap: 6px; margin: 4px 10px; padding: 0 8px; min-height: 32px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo); color: var(--texto-suave); }
 [data-slot="conversation-busca"] input { flex: 1; min-width: 0; border: 0; background: none; color: var(--texto); min-height: 30px; }
 [data-slot="conversation-busca"] input:focus { outline: none; }
 [data-slot="conversation-busca"]:focus-within { box-shadow: 0 0 0 2px var(--foco); }
@@ -2941,3 +2941,41 @@ dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left:
 [data-slot="como-funciona"] { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; counter-reset: none; }
 [data-slot="como-funciona"] > li { padding: 12px 16px; display: grid; gap: 6px; }
 [data-slot="como-funciona"] > li p { margin: 0; }
+/* 06/12/2026, medido no LíderHub: título da tela 19 px, peso 600; grade de cartões com 8 px entre eles. */
+[data-slot="toolbar"] h1 { font-size: 19px; font-weight: 600; }
+[data-slot="modelos-grade"] { gap: 8px; }
+[data-slot="modelos-grade"] { grid-template-columns: repeat(auto-fill, minmax(352px, 1fr)); } /* 06/12/2026: cartões de 352 px em 3 colunas, como no LíderHub (nomes não cortam tanto) */
+
+/* Editor do modelo como o LíderHub (06/12/2026, medido em Jurídico › Modelos de contrato): coluna lateral de 352 px,
+   abas segmentadas e sem caixa; folha de 689 px com margem de 48 px; campos como chips azuis de 12,8 px (o desconhecido
+   continua vermelho). A barra fica com 32 px: é a área mínima de toque do painel (--alvo). */
+[data-slot="editor-modelo"] { grid-template-columns: minmax(0, 1fr) 352px; }
+[data-slot="folha-modelo"] { max-width: 689px; }
+[data-slot="folha-editor"] { padding: 48px; }
+[data-slot="folha-editor"] [data-ficha="campo"]:not([data-desconhecido]) { background: color-mix(in srgb, var(--primaria) 10%, transparent); border: 0; color: var(--primaria); font-size: .8em; font-weight: 400; padding: 0 4px; }
+[data-slot="editor-modelo-previa"] { border: 0; background: none; padding: 0; max-height: none; }
+[data-slot="editor-modelo-previa"] [data-slot="tabs"] { position: static; background: var(--elevado); border: 0; border-radius: var(--raio); padding: 4px; gap: 2px; margin-bottom: 12px; }
+[data-slot="editor-modelo-previa"] [data-slot="tabs"] > button { min-height: 32px; border: 0; border-radius: var(--raio-p); color: var(--texto-suave); }
+[data-slot="editor-modelo-previa"] [data-slot="tabs"] > button[aria-selected="true"] { background: var(--casca); color: var(--texto); border-bottom: 0; box-shadow: var(--sombra-cartao); }
+
+/* Correções da revisão visual de 06/12/2026 (depois de trilho 64 px e coluna 224 px):
+   rótulo do trilho com folga (Documentos ocupava 62 de 64 px); nome longo na coluna lateral quebra em vez de cortar;
+   colunas da agenda de largura fixa (o avatar não anda com a largura do selo e dos botões). */
+[data-slot="rail-item"] { font-size: 10px; }
+[data-slot="section-item-nome"] { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; }
+@media (min-width: 48rem) {
+  [data-slot="agenda-linha"] { grid-template-columns: 16px 64px minmax(0, 1fr) 128px 24px 100px; }
+  [data-slot="agenda-pend"] { justify-content: flex-end; }
+  [data-slot="agenda-linha"] [data-slot="acoes-linha"] { justify-self: end; }
+}
+
+/* Revisão do editor de modelo (06/12/2026, página real contrato-honorarios):
+   ficha de campo/lacuna é um bloco compacto de uma linha (texto longo corta com reticências, o inteiro fica na dica),
+   não quebra no meio e não herda o espaçamento do parágrafo justificado; aviso do pacote em destaque. */
+[data-slot="folha-editor"] [data-ficha] { display: inline-block; max-width: min(100%, 26em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: -3px; text-align: left; word-spacing: normal; letter-spacing: 0; line-height: 1.5; }
+[data-slot="folha-editor"] [data-ficha] > span { display: inline; }
+[data-slot="folha-editor"] [data-ficha="campo"] { max-width: min(100%, 20em); }
+.aviso-pacote { margin: 8px 16px 0; }
+/* Na edição o parágrafo fica alinhado à esquerda: com fichas de uma linha, o justificado abre buracos. A impressão segue justificada. */
+[data-slot="folha-editor"] p { text-align: left; hyphens: manual; }
+@media print { [data-slot="folha-editor"] p { text-align: justify; } }

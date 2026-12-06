@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.135.0 — 06/12/2026
+
+**Painel: tema e estrutura do LíderHub, editor de modelo e CSS modular** (teste novo `css-modular`).
+- **Tema claro com os valores medidos no LíderHub** (`tokens.css`): trilho de 64 px, coluna de 224 px, raio 10, cores,
+  título de 19 px, grade de modelos de 352 px. O tema escuro não mudou. Medidas e comportamento do editor em
+  `docs/ux-editor-wysiwyg-liderhub.md`.
+- **Editor de modelo:** folha de 689 px, coluna lateral de 352 px com abas segmentadas e ajuda, chips azuis; a ficha de
+  campo ou lacuna é de uma linha (texto longo com reticências, inteiro na dica), a folha de edição alinha à esquerda
+  (a impressão segue justificada) e o aviso do pacote de contratação ganhou destaque. ⓘ "Sobre esta tela" em Modelos de peças.
+- **Revisão visual:** rótulos do trilho com folga, nome longo na coluna lateral quebra em vez de cortar, colunas fixas
+  na agenda (avatares alinhados).
+- **CSS em pedaços** (`painel-web/css/NN-*.css`, `npm run css` monta o `publico/estilo.css`, que segue sendo o arquivo
+  servido): lote 1 do plano de modularização, sem mudar nenhum pixel (a junção é idêntica ao arquivo anterior).
+
 ## 0.134.0 — 06/12/2026
 
 **Painel: Lote 5 do plano dos dois WhatsApps, a documentação no painel** (teste novo `whatsapp-lote5`).

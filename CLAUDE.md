@@ -198,5 +198,8 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   painel não envia ao cliente), Todos (`adv documentos todos` = `documentosDoEscritorio`, rota `/api/documentos/todos`,
   sem conteúdo), Modelos de peças e Contratos (vieram de Casos; `#/casos/documentos|contratos|modelos` troca de lugar).
   Testes `documentos` e `painel-web-prototipo`.
+- CSS do painel em pedaços (decisão do dono, 06/12/2026; `painel-web/css/LEIA-ME.md`, teste `css-modular`): edite
+  `painel-web/css/NN-*.css` e rode `npm run css`, que monta o `publico/estilo.css` (servido, embutido no protótipo e lido
+  pelos testes; nunca edite ele direto). A ordem é a cascata: regra nova vai no pedaço da tela, não no fim do último.
 - Nunca torne visível outra skill além da `adv`. Método novo: `metodos/<nome>.md`, linha na tabela da porta, atalho
   `skills/<nome>/SKILL.md` (oculto) e linha no `COMECE-AQUI.md` (o teste `coerencia` confere).

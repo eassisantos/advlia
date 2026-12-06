@@ -1,0 +1,131 @@
+/* ---------- Contraste entre as áreas (pedido do dono, 02/12/2026: "parece um quadro branco") ----------
+   Trilho escuro, coluna da seção clara, cabeçalho e barras brancas sobre o fundo cinza, cartões brancos com sombra,
+   colunas do Kanban num cinza mais fundo e a primária marcando o que está selecionado. Só tokens de tokens.css. */
+[data-slot="app-rail"] { background: var(--trilho-fundo); border-right-color: var(--trilho-fundo); }
+[data-slot="app-rail"] [data-slot="rail-marca"] { color: var(--trilho-texto-ativo); border-color: var(--trilho-texto); } /* só no trilho escuro: no login (fundo claro) o "ADV" ficava branco no branco (auditoria de 06/12/2026) */
+[data-slot="rail-item"] { color: var(--trilho-texto); }
+[data-slot="rail-item"]:hover { background: var(--trilho-hover); color: var(--trilho-texto-ativo); }
+[data-slot="rail-item"][aria-current="page"] { background: var(--trilho-ativo); color: var(--trilho-texto-ativo); }
+[data-slot="rail-footer"] [data-slot="button"] { color: var(--trilho-texto); }
+[data-slot="rail-footer"] [data-slot="button"]:hover { background: var(--trilho-hover); color: var(--trilho-texto-ativo); }
+[data-slot="rail-footer"] :focus-visible, [data-slot="rail-item"]:focus-visible { outline-color: var(--trilho-texto-ativo); }
+[data-slot="app-header"] { background: var(--casca); box-shadow: 0 1px 0 var(--borda); }
+[data-slot="section-column"] { background: var(--coluna-fundo); }
+[data-slot="section-item"][aria-current="page"] { background: var(--selecionado); color: var(--texto); }
+[data-slot="section-item"][aria-current="page"] > .ic { color: var(--primaria); }
+[data-slot="toolbar"] { background: var(--painel); }
+[data-slot="kanban-column"] { background: var(--quadro); border-color: transparent; }
+[data-slot="case-card"], [data-slot="card"], [data-slot="report-stat-card"] { box-shadow: var(--sombra-cartao); }
+[data-slot="case-card"]:hover { border-color: var(--borda-forte); }
+[data-slot="record-table"] th { background: var(--cabeca-tabela); color: var(--texto); }
+[data-slot="record-table-frame"] { background: var(--painel); }
+.link-caso { color: var(--primaria); text-decoration-color: currentColor; }
+button[data-slot="link"] { color: var(--primaria); }
+[data-slot="toggle-group"] button[aria-pressed="true"] { color: var(--primaria); }
+[data-slot="filter-chip"] { background: var(--selecionado); border-color: var(--primaria); }
+@media (max-width: 47.99rem) {
+  [data-slot="app-rail"] { border-top-color: var(--trilho-fundo); }
+}
+/* O cartão não cresce com texto longo (chip de prontidão com o nome do documento): corta com reticências. */
+[data-slot="case-card"] { grid-template-columns: minmax(0, 1fr); }
+[data-slot="case-card"] > [data-slot="prontidao"] { width: fit-content; max-width: 100%; min-width: 0; }
+
+/* Cartão do Kanban enxuto (02/12/2026): ação em até 2 linhas com a data à parte (nunca cortada), selos curtos,
+   "Falta N documentos" e o portão como selo curto com ⓘ. O texto inteiro fica na dica e no caso. */
+[data-slot="case-card-acao"] { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 6px; }
+[data-slot="case-card-acao-texto"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+[data-slot="case-card-acao-data"] { grid-column: 2; white-space: nowrap; font-weight: 600; }
+[data-slot="case-card-selos"] [data-slot="badge"] { max-width: 100%; }
+[data-slot="kanban-column-portao"] { display: flex; align-items: center; gap: 4px; }
+[data-slot="kanban-column-portao"] [data-slot="badge"] { white-space: nowrap; }
+[data-slot="ajuda-curta"] { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; margin-top: -4px; }
+[data-slot="ajuda-curta"] [data-slot="contador"] { flex: none; font-variant-numeric: tabular-nums; }
+[data-slot="ajuda-curta"] [data-slot="contador"][data-estado="pendente"] { color: var(--pendente-ink); font-weight: 600; }
+
+/* Drawer do caso proporcional à tela (02/12/2026): era 880 px fixos e cortava abas, régua e campos em telas largas.
+   Cresce com a tela até 1280 px; [Ampliar] ocupa tudo menos o trilho. Conteúdo de leitura limitado a ~80 caracteres. */
+dialog[data-slot="sheet"] { width: min(100vw, max(880px, 64vw)); max-width: 1280px; transition: width 160ms ease-out; }
+:root[data-folha-ampliada] dialog[data-slot="sheet"] { width: calc(100vw - var(--trilho)); max-width: none; }
+[data-slot="sheet-corpo"] { grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 440px); }
+:root[data-folha-ampliada] [data-slot="sheet-corpo"] { grid-template-columns: minmax(0, 1fr) clamp(340px, 28%, 560px); }
+[data-slot="sheet-cabecalho"] [data-ampliar] { flex: none; }
+[data-slot="sheet-principal"] [data-slot="case-grid"] > * { max-width: 920px; }
+:root[data-folha-ampliada] [data-slot="sheet-principal"] [data-slot="case-grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items: start; }
+:root[data-folha-ampliada] [data-slot="sheet-principal"] [data-slot="case-grid"] > * { max-width: none; }
+@media (max-width: 47.99rem) {
+  dialog[data-slot="sheet"], :root[data-folha-ampliada] dialog[data-slot="sheet"] { width: 100vw; max-width: none; }
+  [data-slot="sheet-corpo"] { grid-template-columns: minmax(0, 1fr); }
+  dialog[data-slot="sheet"] [data-ampliar] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { dialog[data-slot="sheet"] { transition: none; } }
+
+/* Execuções da equipe (claude -p pelo painel, 02/12/2026): andamento ao vivo. */
+[data-slot="exec-topo"] { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+[data-slot="exec-log"] { list-style: none; margin: 0; padding: 0; max-height: min(56vh, 520px); overflow-y: auto; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--elevado); font-size: var(--t-pequeno); }
+[data-slot="exec-log"] li { display: grid; grid-template-columns: 64px 16px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 10px; border-bottom: 1px solid var(--borda); overflow-wrap: anywhere; }
+[data-slot="exec-log"] li:last-child { border-bottom: 0; }
+[data-slot="exec-log"] li[data-sub] { padding-left: 28px; }
+[data-slot="exec-log"] li[data-tipo="texto"] { background: var(--painel); }
+[data-slot="exec-log"] li[data-tipo="recusa"] { color: var(--urgente-ink); }
+[data-slot="exec-log"] li[data-tipo="fim"] { font-weight: 600; }
+[data-slot="exec-final"] { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--raio); background: var(--assinado-soft); white-space: pre-wrap; }
+[data-slot="exec-resumo"] [data-estado="urgente"] { color: var(--urgente-ink); font-weight: 500; }
+
+/* Revisão visual (02/12/2026): estado vazio com ícone (as linhas tracejadas pareciam carregamento travado); conversas
+   sem conversa aberta não deixam a terceira coluna em branco; select que se ajusta ao texto. */
+[data-slot="empty-icone"] { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--elevado); color: var(--texto-suave); border: 1px solid var(--borda); }
+[data-slot="empty-icone"] .ic { width: 20px; height: 20px; }
+@media (min-width: 80.0625rem) { [data-slot="inbox-shell"][data-sem-conversa] { grid-template-columns: var(--lista-wa) minmax(0, 1fr); } }
+[data-slot="select"][data-largura="auto"] { width: auto; max-width: none; field-sizing: content; padding-right: 28px; }
+
+/* Pedido do dono (02/12/2026): a agenda (como Tarefas do LíderHub: lista de uma coluna na largura toda) e o detalhe da
+   aprovação usam a largura da tela. No celular (o LíderHub não foi medido no celular): o painel do caso mostra a aba
+   antes dos dados, e as tabelas de casos e de contatos viram cartões; no computador continuam tabelas. */
+[data-slot="agenda-lista"] { max-width: none; }
+[data-slot="approval-detail"] { max-width: none; }
+@media (max-width: 47.99rem) {
+  [data-slot="sheet-campos"] { order: 1; border-bottom: 0; border-top: 1px solid var(--borda); }
+  [data-slot="record-table-frame"]:has(> table[data-cartoes]) { border: 0; background: transparent; box-shadow: none; overflow: visible; }
+  table[data-cartoes], table[data-cartoes] tbody { display: block; width: 100%; min-width: 0 !important; }
+  table[data-cartoes] thead { display: none; }
+  table[data-cartoes] colgroup { display: none; }
+  table[data-cartoes] tr { display: grid; gap: 6px; padding: 12px; margin-bottom: 10px;
+    background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra-cartao); }
+  table[data-cartoes] td { display: flex; align-items: baseline; gap: 10px; padding: 0; border: 0; min-width: 0; white-space: normal; }
+  table[data-cartoes] td::before { content: attr(data-rotulo); flex: 0 0 92px; color: var(--texto-suave); font-size: var(--t-pequeno); }
+  table[data-cartoes] td:not([data-rotulo]), table[data-cartoes] td[data-sem-valor], table[data-cartoes] td[data-slot="abrir-celula"] { display: none; }
+  table[data-cartoes] [data-slot="celula-valor"] { min-width: 0; }
+  table[data-lista-casos] [data-slot="acao-celula"] { min-width: 0; }
+  [data-slot="record-table-frame"]:has(> table[data-lista-casos]) { margin: 0; padding: 12px 12px 96px; background: transparent; mask-image: none; border: 0; border-radius: 0; }
+  table[data-lista-casos] th, table[data-lista-casos] td { position: static; box-shadow: none; width: auto; min-width: 0; max-width: none; }
+}
+
+/* Conversa com um especialista (aba Equipe do caso), no padrão do painel do assistente do LíderHub. */
+[data-slot="esp-chat"] { border: 1px solid var(--borda); border-radius: var(--raio); background: var(--painel); box-shadow: var(--sombra-cartao); display: grid; gap: 10px; padding: 12px 14px; }
+[data-slot="esp-cab"] { display: flex; align-items: flex-start; gap: 6px; }
+[data-slot="esp-cab"] h3 { margin: 0; font-size: var(--t-corpo); }
+[data-slot="esp-fio"] { display: grid; gap: 14px; max-height: min(60vh, 560px); overflow-y: auto; }
+[data-slot="esp-escolha"] { display: grid; gap: 6px; }
+[data-slot="esp-escolha"] select { width: 100%; max-width: none; }
+[data-slot="esp-turno"] { display: grid; gap: 8px; }
+[data-slot="esp-pergunta"] { justify-self: end; max-width: 85%; background: var(--selecionado); border-radius: var(--raio); padding: 8px 12px; }
+[data-slot="esp-pergunta"] p, [data-slot="esp-resposta"] p { margin: 0; white-space: pre-wrap; }
+[data-slot="esp-resposta"] { display: grid; gap: 6px; max-width: 100%; }
+[data-slot="esp-texto"] { white-space: pre-wrap; line-height: 1.5; }
+[data-slot="esp-resposta"] .ic { vertical-align: -3px; }
+[data-slot="esp-resposta"][data-estado="rodando"] .ic { animation: girar 1s linear infinite; }
+@keyframes girar { to { rotate: 360deg; } }
+[data-slot="esp-rodape"] { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+[data-slot="esp-pensou"] { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-pequeno); color: var(--texto-suave); background: none; border: 0; padding: 2px 0; cursor: pointer; }
+[data-slot="esp-pensou"][aria-expanded="true"] .ic { rotate: 90deg; }
+[data-slot="esp-passos"] { flex-basis: 100%; margin: 0; padding-left: 20px; font-size: var(--t-pequeno); color: var(--texto-suave); display: grid; gap: 2px; }
+[data-slot="esp-passos"] li[data-tipo="recusa"] { color: var(--urgente-ink); }
+[data-slot="esp-proposta"] { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--pendente-line); background: var(--pendente-soft); border-radius: var(--raio); }
+[data-slot="esp-proposta"] p { margin: 2px 0 0; }
+[data-slot="esp-composer"] { display: flex; gap: 8px; align-items: flex-end; }
+[data-slot="esp-composer"] textarea { flex: 1; min-height: 40px; resize: vertical; }
+[data-slot="esp-historico"] { width: 360px; max-height: 420px; overflow-y: auto; padding: 10px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--painel); box-shadow: var(--sombra-flutuante); }
+[data-slot="esp-historico"] ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+[data-slot="esp-historico"] button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 8px; border: 0; background: none; border-radius: var(--raio); cursor: pointer; color: inherit; }
+[data-slot="esp-historico"] button:hover { background: var(--elevado); }
+

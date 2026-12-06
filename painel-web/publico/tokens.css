@@ -1,15 +1,16 @@
 /* Tokens do painel web do ADV: PROVISÓRIOS (placeholder). A identidade virá do EDM: troque só este arquivo.
-   Neutros frios com contraste entre as áreas (trilho escuro, coluna clara, fundo cinza, cartões brancos) e uma
-   primária azul petróleo provisória (pedido do dono, 02/12/2026: "parece um quadro branco"). Nenhuma cor do LíderHub.
+   Tema claro com os valores medidos no LíderHub em 06/12/2026 (pedido do dono: "aplique em todas as telas, com os valores
+   medidos"): fundo #f9fafc, texto #060809, primária #2563eb, borda #dcdee0, trilho claro, raio 10 px, botão de 32 px.
+   A identidade final ainda vem do EDM.
    Estados: 4 variações cada (ink = texto e ícone, tint = selo, line = filete, soft = fundo de linha), sempre
    misturadas sobre --painel (cor opaca, não depende do fundo de quem as contém). Contraste conferido pelo teste
    painel-web-prototipo (ink sobre tint e soft ≥ 4,5:1 nos dois temas). */
 :root {
-  --fundo: #e8eaee; --casca: #ffffff; --painel: #ffffff; --elevado: #f0f2f5; --selecionado: #dbe7f1;
-  --texto: #121820; --texto-suave: #4a5260; --borda: #cfd4db; --borda-forte: #7a828e;
-  --primaria: #1d5b87; --primaria-hover: #154869; --sobre-primaria: #ffffff; --foco: #1d5b87;
-  --coluna-fundo: #f5f6f8; --quadro: #dce0e6; --cabeca-tabela: #e3e7ec;
-  --trilho-fundo: #18222d; --trilho-texto: #b9c3ce; --trilho-hover: #24313f; --trilho-ativo: #2f4a63; --trilho-texto-ativo: #ffffff;
+  --fundo: #f9fafc; --casca: #ffffff; --painel: #ffffff; --elevado: #f3f6f8; --selecionado: #dbeafe;
+  --texto: #060809; --texto-suave: #616466; --borda: #dcdee0; --borda-forte: #8a8e92;
+  --primaria: #2563eb; --primaria-hover: #1d4ed8; --sobre-primaria: #ffffff; --foco: #2563eb;
+  --coluna-fundo: #f3f6f8; --quadro: #eef1f4; --cabeca-tabela: #e2e5e7;
+  --trilho-fundo: #f9fafc; --trilho-texto: #616466; --trilho-hover: #e2e5e7; --trilho-ativo: #e2e5e7; --trilho-texto-ativo: #060809;
   --urgente-ink: #b42318; --pendente-ink: #8a5a00; --assinado-ink: #1f6b45; --novo-ink: #2257a0;
   --sombra-flutuante: 0 8px 28px rgb(16 24 40 / .16), 0 1px 3px rgb(16 24 40 / .10);
   --sombra-cartao: 0 1px 2px rgb(16 24 40 / .08), 0 1px 3px rgb(16 24 40 / .06);
@@ -45,8 +46,8 @@
   --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
   --t-texto: 14px; --t-pequeno: 13px; --t-selo: 12px; --t-titulo: 15px; --t-grande: 20px;
-  --raio-p: 8px; --raio: 10px; --raio-g: 14px;
-  --trilho: 72px; --coluna: 248px; /* 04/12/2026: 224 → 248, o título mais longo ("Acima da meta da etapa") cabe numa linha com folga */ --cabecalho: 48px; --barra: 49px;
+  --raio-p: 10px; --raio: 10px; --raio-g: 10px; /* 06/12/2026: 14 → 10, medido nos cartões do LíderHub (352×72, raio 10px) */
+  --trilho: 64px; --coluna: 224px; /* 06/12/2026: 248 → 224 e 72 → 64, medidos no LíderHub. O título mais longo ("Acima da meta da etapa") pode quebrar em duas linhas: conferido nas telas */ --cabecalho: 48px; --barra: 49px;
   --alvo: 32px;
   --dur: 120ms;
 }

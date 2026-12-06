@@ -258,7 +258,7 @@ test('Acabamento dos quadros de tabela (04/12/2026): moldura no quadro que rola,
   assert.doesNotMatch(css, /\[data-slot="abrir-celula"\] > :not\(/);
   assert.match(css, /\[data-slot="abrir-celula"\] > \[data-slot="acoes-linha"\] \{ width: auto; position: absolute;/);
   // a coluna de seção cabe o título mais longo ("Acima da meta da etapa", 233 px medidos) numa linha, com folga
-  assert.match(readFileSync(join(RAIZ, 'painel-web', 'publico', 'tokens.css'), 'utf8'), /--coluna: 248px;/);
+  assert.match(readFileSync(join(RAIZ, 'painel-web', 'publico', 'tokens.css'), 'utf8'), /--coluna: 224px;/);
   // a última coluna da Lista soma 44 px à largura escolhida, a reserva do Abrir que flutua por cima
   assert.match(app, /const reserva = \(id\) => \(id === ultima \? 44 : 0\);/);
   assert.match(app, /width:\$\{largura\(id\) \+ reserva\(id\)\}px/);
