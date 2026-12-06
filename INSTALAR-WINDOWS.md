@@ -1,4 +1,9 @@
-# Instalar o ADV no Windows
+# Instalar o ADV no Windows (instalação nativa do plugin)
+
+> **Atenção (este repositório):** o `adv-docker` roda no Windows **pelo WSL2 com Docker**, em `INSTALAR-WSL.md`.
+> Os instaladores `.ps1` abaixo são da **instalação nativa do plugin** e só funcionam a partir do pacote do repositório
+> `plugin-claude/adv` (que tem `.claude-plugin/marketplace.json`). Não rode `scripts\instalar-windows.ps1` a partir daqui.
+
 
 Windows 10 ou 11. Regras e diferenças em `referencias/windows.md`.
 
