@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.131.0 — 06/12/2026
+
+**WhatsApp: Lote 2 do plano dos dois WhatsApps, o canal como conceito** (teste novo `whatsapp-lote2`, com teste HTTP de
+um serviço com dois números).
+- **Registro de canais** em `atendimento/config.json` (`lib/atendimento/canais.mjs`): id, provedor (Meta ou Evolution),
+  função (atendimento ou marketing), `phone_number_id` ou instância, número e nome. `adv whatsapp canais` lista e
+  `adv whatsapp canal` grava ou tira (`--remover`). As credenciais continuam as mesmas variáveis do arquivo das chaves;
+  sem canais, o serviço funciona como antes (um número, "principal").
+- **Um serviço para N números:** a Meta pelo `phone_number_id`, a Evolution pela instância; o que não é canal é ignorado.
+  A resposta sai pelo canal em que a pessoa escreveu.
+- **Canal gravado:** no contato (`canal` e, por canal, a primeira e a última mensagem), em cada linha da conversa e em cada
+  envio (resposta da equipe, avaliação, proposta e contrato aprovados).
+- **Identidade:** uma pessoa continua um contato só (pelo telefone) e um caso só nos dois números; a **janela de 24 h é de
+  cada número**.
+- **`adv servidor` e lembretes** exigem as credenciais de todos os provedores em uso; os lembretes saem pelo canal do
+  contato, com ritmo próprio para cada número da Evolution.
+- **Marketing:** a campanha nova já vem com o número do canal de marketing; o pacote leva `whatsapp.canal`.
+- `adv chaves --situacao` devolve os canais (id, provedor, função; nada secreto) e o painel os recebe em `/api/chaves`
+  (`canais_do_escritorio`), para os cartões por canal do Lote 5.
+- Fica para a decisão da advogada: passar a pessoa do número de marketing para o de atendimento (recomendação: link `wa.me`).
+
 ## 0.130.0 — 06/12/2026
 
 **WhatsApp: Lote 1 do plano dos dois WhatsApps** (`docs/plano-dois-whatsapps-e-atendimento.md`, os 14 bugs conferidos no

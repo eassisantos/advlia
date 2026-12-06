@@ -92,7 +92,8 @@ O tipo da mídia é conferido pelo conteúdo do arquivo (não pelo nome nem pelo
       campanha.json                      o que o painel edita (versão a cada gravação)
       midias/ADS.001.IMG.BPC.png         a mídia de cada anúncio (código = número · formato · tema)
       equipe/                            o que a equipe do EMA entregou (texto.json, peca-<anúncio>.json, auditoria.md)
-      pacote/pacote.json, PUBLICAR.md    o pacote: SHA-256 do JSON canônico (chaves em ordem, sem o campo hash)
+      pacote/pacote.json, PUBLICAR.md    o pacote: SHA-256 do JSON canônico (chaves em ordem, sem o campo hash);
+                                         whatsapp.canal = o canal do atendimento com esse número (referencias/whatsapp.md, "Canais")
 ```
 
 Toda mudança confere a versão que a tela mostrou (`--versao`): se outra pessoa gravou antes, o adv recusa e a tela pede

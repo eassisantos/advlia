@@ -92,6 +92,7 @@ export function lerMensagensEvolution(payload, { instanciaEsperada = '' } = {}) 
     const base = {
       numero,
       remoteJid: jid,
+      instancia: String(payload.instance || ''),
       nome: d.pushName || '',
       id: key.id || '',
       timestamp: ts ? (ts < 1e12 ? ts * 1000 : ts) : Date.now(),

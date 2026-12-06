@@ -115,6 +115,29 @@ qualquer menção a senha que não seja para dizer que nunca se passa a senha.
 | A equipe assume enquanto o modelo responde | A resposta da IA não sai (evento `assumido_durante`); o atendimento grava só o que ele mudou, sem desfazer o "assumido", a fila de envios ou o que o painel gravou no meio-tempo (`gravarMudancas`) |
 | Outra pessoa no mesmo número diz outro nome | O titular não troca (`mesmoTitular`: mesmo primeiro nome e as palavras do nome curto no longo); o modelo pergunta se fala pelo titular ou passa à equipe |
 
+### Canais: mais de um número (Lote 2, 0.131.0)
+
+Cada número do escritório é um **canal** (`canais` em `atendimento/config.json`; `lib/atendimento/canais.mjs`, teste
+`whatsapp-lote2`), gravado só por `adv whatsapp canal` e conferido ao ler: `id` (minúsculas, até 24), `provedor`
+(`meta`|`evolution`), `funcao` (`atendimento`|`marketing`), o endereço no provedor (`phone_number_id` na Meta,
+`instancia` na Evolution, sem repetir) e, opcionais, `numero` e `nome`; no máximo 6. Nada é segredo.
+
+- **Um serviço para todos:** a Meta pelo `phone_number_id` da mensagem, a Evolution pela instância; o que não é canal é
+  ignorado. Sem `canais`, um canal só ("principal"), do arquivo das chaves (como antes).
+- **A resposta sai pelo canal em que a pessoa escreveu.** Envio aprovado, resposta da equipe e avaliação levam o canal da
+  última mensagem da pessoa; canal que saiu da configuração cai no padrão (o primeiro de `atendimento`).
+- **Uma pessoa, um contato, um caso:** o contato continua um por telefone. Ficha, consentimento, origem e caso valem nos
+  dois números; o contato guarda o canal da última mensagem (`canal`) e, por canal, a primeira e a última mensagem
+  (`canais`). Cada linha da conversa e cada envio gravam o canal.
+- **Janela de 24 h por número** (Meta): vale a última mensagem da pessoa naquele canal; contato de antes dos canais usa a
+  última mensagem geral. Os lembretes saem pelo canal do contato (o aviso de compromisso de quem não tem contato, pelo
+  canal padrão), com ritmo próprio para cada número da Evolution.
+- **`adv servidor` e lembretes** exigem as credenciais dos provedores em uso (`variaveisExigidas`).
+- **Marketing:** a campanha nova já vem com o número do canal de função `marketing`, e o pacote leva `whatsapp.canal` (o
+  canal com aquele número; `null` = as conversas não chegam à IA do escritório).
+- **Ainda não:** passar a pessoa do número de marketing para o de atendimento (decisão da advogada pendente; a
+  recomendação é o link `wa.me` e a pessoa escrever) e um cartão por canal no painel (Lote 5).
+
 ### Provedor e as diferenças entre a Meta e a Evolution
 
 Regra única (`lib/atendimento/provedor.mjs`, vale para o serviço, os lembretes, o `adv servidor` e o cartão do painel, que

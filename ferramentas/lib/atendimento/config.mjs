@@ -1,6 +1,7 @@
 // Configuração do atendimento por WhatsApp de um escritório: <escritorio>/atendimento/config.json.
 // Nada aqui é segredo: tokens e chaves ficam só em variáveis de ambiente do serviço (whatsapp/servico/LEIA-ME.md).
 import { ROTEIROS } from './roteiros.mjs';
+import { normalizarCanais } from './canais.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { ErroAdv } from '../nucleo/erro.mjs';
@@ -101,6 +102,8 @@ export function lerConfigAtendimento(escritorio, { exigir = true } = {}) {
   const cfg = mesclar(PADRAO, dados);
   cfg.voz = normalizarVoz(dados.voz, arq);
   cfg.contratado = normalizarContratado(dados.contratado, arq);
+  // Canais do WhatsApp (Lote 2): lista conferida; editada só por `adv whatsapp canal` (fora de camposConfig).
+  cfg.canais = normalizarCanais(dados.canais, arq);
   if (exigir) {
     const faltam = ['nome', 'advogada', 'cidade_uf'].filter((k) => !cfg.escritorio[k]);
     if (faltam.length) throw new ErroAdv(`Preencha em ${arq}: escritorio.${faltam.join(', escritorio.')} (modelo: whatsapp/config-exemplo.json)`);

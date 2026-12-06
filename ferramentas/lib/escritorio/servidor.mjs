@@ -27,6 +27,16 @@ export const ESPERA_MAXIMA_MS = 60_000;
 export const ESTAVEL_MS = 5 * 60_000;
 export const ARQUIVO_ESTADO = join('.painel-web', 'servidor.json');
 
+/**
+ * Variáveis exigidas para os provedores em uso. Com `canais` na configuração (Lote 2), o phone_number_id e a instância
+ * de cada número estão lá: o arquivo das chaves só precisa das credenciais de cada provedor.
+ */
+export function variaveisExigidas({ chaves = {}, canais = [], base = { meta: VARIAVEIS_LIA, evolution: VARIAVEIS_EVOLUTION } } = {}) {
+  const provedores = canais.length ? [...new Set(canais.map((c) => c.provedor))] : [provedorWhatsApp(chaves)];
+  const porCanal = new Set(canais.length ? ['WHATSAPP_PHONE_NUMBER_ID', 'EVOLUTION_INSTANCE'] : []);
+  return [...new Set(provedores.flatMap((p) => base[p] || []))].filter((v) => !porCanal.has(v));
+}
+
 export const esperaDoReinicio = (falhasSeguidas) => Math.min(1000 * 2 ** Math.max(0, falhasSeguidas - 1), ESPERA_MAXIMA_MS);
 
 /**
@@ -35,7 +45,7 @@ export const esperaDoReinicio = (falhasSeguidas) => Math.min(1000 * 2 ** Math.ma
  * Devolve { partes: [{ nome, argv, env, porta }], fora: [{ nome, motivo }] }.
  */
 export function planoDoServidor({ escritorio, porta = PORTA_PAINEL, portaLia = PORTA_LIA, lia = 'auto', rede = false, https = false, executor = true,
-  chaves = {}, ambiente = {}, raiz = RAIZ_PLUGIN, existe = existsSync } = {}) {
+  chaves = {}, canais = [], ambiente = {}, raiz = RAIZ_PLUGIN, existe = existsSync } = {}) {
   if (!escritorio) throw new ErroAdv('Escritório não configurado: "adv config --escritorio <pasta>"');
   const esc = resolve(escritorio);
   if (!existe(join(esc, 'casos'))) throw new ErroAdv(`Não parece a pasta do escritório (sem casos/): ${esc}`);
@@ -49,8 +59,7 @@ export function planoDoServidor({ escritorio, porta = PORTA_PAINEL, portaLia = P
   const fora = [];
   if (lia !== 'nao') {
     const servico = join(raiz, 'whatsapp', 'servico');
-    const provedor = provedorWhatsApp(chaves);
-    const exigidas = provedor === 'evolution' ? VARIAVEIS_EVOLUTION : VARIAVEIS_LIA;
+    const exigidas = variaveisExigidas({ chaves, canais });
     const faltam = exigidas.filter((v) => !chaves[v]);
     let motivo = '';
     if (!existe(join(servico, 'node_modules', '@anthropic-ai', 'sdk'))) motivo = 'falta instalar a dependência da Lia (npm ci em whatsapp/servico)';
@@ -74,13 +83,12 @@ export const VARIAVEIS_LEMBRETES_EVOLUTION = ['EVOLUTION_API_URL', 'EVOLUTION_AP
  * Lembretes do WhatsApp (whatsapp/servico/lembretes.mjs), 1 vez por dia: o mesmo ambiente da Lia, montado do arquivo das
  * chaves (no Windows não há o EnvironmentFile do systemd). `seco`: só mostra o que sairia, sem precisar das chaves.
  */
-export function planoDosLembretes({ escritorio, chaves = {}, ambiente = {}, seco = false, raiz = RAIZ_PLUGIN, existe = existsSync } = {}) {
+export function planoDosLembretes({ escritorio, chaves = {}, canais = [], ambiente = {}, seco = false, raiz = RAIZ_PLUGIN, existe = existsSync } = {}) {
   if (!escritorio) throw new ErroAdv('Escritório não configurado: "adv config --escritorio <pasta>"');
   const esc = resolve(escritorio);
   const servico = join(raiz, 'whatsapp', 'servico');
   if (!existe(join(servico, 'node_modules', '@anthropic-ai', 'sdk'))) throw new ErroAdv('Falta instalar a dependência do serviço do WhatsApp (npm ci em whatsapp/servico)');
-  const prov = provedorWhatsApp(chaves);
-  const exigidas = prov === 'evolution' ? VARIAVEIS_LEMBRETES_EVOLUTION : VARIAVEIS_LEMBRETES;
+  const exigidas = variaveisExigidas({ chaves, canais, base: { meta: VARIAVEIS_LEMBRETES, evolution: VARIAVEIS_LEMBRETES_EVOLUTION } });
   const faltam = seco ? [] : exigidas.filter((v) => !chaves[v]);
   if (faltam.length) throw new ErroAdv(`Faltam no arquivo das chaves: ${faltam.join(', ')}`);
   const env = { ...ambiente, ADV_ESCRITORIO: esc };

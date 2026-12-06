@@ -50,6 +50,11 @@ export function configWhatsApp(env = process.env) {
   };
 }
 
+/** A configuração de envio de um canal (Lote 2): as credenciais do ambiente e o endereço do canal no provedor. */
+export function configDoCanal(base, canal) {
+  return { ...base, provedor: canal.provedor, phoneNumberId: canal.phone_number_id || base.phoneNumberId, evolutionInstance: canal.instancia || base.evolutionInstance, canal: canal.id };
+}
+
 const MODELOS_META = join(dirname(fileURLToPath(import.meta.url)), '..', 'modelos-meta');
 /** O corpo do modelo aprovado na Meta (whatsapp/modelos-meta/<nome>.json), ou '' se não houver. */
 function corpoDoModelo(nome) {

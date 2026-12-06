@@ -4,7 +4,8 @@
 //   - avisos de perícia, avaliação social, audiência e entrevista rural (7 e 1 dia antes): casos do escritório.
 // --seco: só mostra o que sairia.
 import { resolve } from 'node:path';
-import { configWhatsApp, provedorDe, enviarModelo, criarRitmo, RITMO_EVOLUTION } from './whatsapp-api.mjs';
+import { configWhatsApp, configDoCanal, enviarModelo, criarRitmo, RITMO_EVOLUTION } from './whatsapp-api.mjs';
+import { canaisDoEscritorio, canalParaEnviar, provedoresDosCanais } from '../../ferramentas/lib/atendimento/canais.mjs';
 import { lembretesDevidos, avisosDeCompromisso, registrarAvisoEnviado } from '../../ferramentas/lib/atendimento/lembretes.mjs';
 import { lerConfigAtendimento } from '../../ferramentas/lib/atendimento/config.mjs';
 import { listarContatos, gravarEstado, registrar } from '../../ferramentas/lib/atendimento/estado.mjs';
@@ -13,31 +14,38 @@ import { alertar } from '../../ferramentas/lib/escritorio/vigia.mjs';
 const exigir = (n) => { if (!process.env[n]) { console.error(`Falta a variável ${n}`); process.exit(2); } return process.env[n]; };
 const ESCRITORIO = resolve(exigir('ADV_ESCRITORIO'));
 const seco = process.argv.includes('--seco');
-const WA = seco ? null : configWhatsApp(process.env);
+const cfg = lerConfigAtendimento(ESCRITORIO);
+// Canais (Lote 2): cada lembrete sai pelo canal do contato (o da última mensagem dele); o aviso de compromisso de quem
+// não tem contato no WhatsApp, pelo canal padrão de atendimento. Ritmo próprio para cada número da Evolution.
+const BASE = configWhatsApp(process.env);
+const CANAIS = canaisDoEscritorio(cfg, process.env);
+const PROVEDORES = provedoresDosCanais(CANAIS);
 if (!seco) {
-  if (provedorDe(WA) === 'evolution') {
+  if (PROVEDORES.includes('evolution')) {
     exigir('EVOLUTION_API_URL');
     exigir('EVOLUTION_API_KEY');
-    exigir('EVOLUTION_INSTANCE');
-  } else {
+    if (!cfg.canais.length) exigir('EVOLUTION_INSTANCE');
+  }
+  if (PROVEDORES.includes('meta')) {
     exigir('WHATSAPP_TOKEN');
-    exigir('WHATSAPP_PHONE_NUMBER_ID');
+    if (!cfg.canais.length) exigir('WHATSAPP_PHONE_NUMBER_ID');
   }
 }
-const cfg = lerConfigAtendimento(ESCRITORIO);
 const estados = listarContatos(ESCRITORIO);
 const falhas = [];
-// Na Evolution, pausa entre envios e teto por execução (RITMO_EVOLUTION); o que passar do teto vira alerta.
-const ritmo = criarRitmo(seco ? 'meta' : provedorDe(WA));
+const canalDe = (estado, item) => canalParaEnviar(CANAIS, estado || {}, item || {});
+// Na Evolution, pausa entre envios e teto por execução (RITMO_EVOLUTION), por número; o que passar do teto vira alerta.
+const ritmos = new Map(CANAIS.map((c) => [c.id, criarRitmo(seco ? 'meta' : c.provedor)]));
 const semVez = (oque) => falhas.push(`${oque}: passou do teto de ${RITMO_EVOLUTION.maximo_por_execucao} envios por execução (ritmo da Evolution)`);
 
-for (const l of lembretesDevidos(estados, cfg, new Date(), { provedor: seco ? 'meta' : provedorDe(WA) })) {
+for (const l of lembretesDevidos(estados, cfg, new Date(), { provedor: (e, i) => canalDe(e, i).provedor, canal: (e, i) => canalDe(e, i).id })) {
   if (seco) { console.log('[seco]', l.estado.id, l.modelo, l.parametros.join(' | ')); continue; }
-  if (!(await ritmo.antes())) { semVez(`${l.modelo} para ${l.estado.id}`); continue; }
+  const canal = canalDe(l.estado);
+  if (!(await ritmos.get(canal.id).antes())) { semVez(`${l.modelo} para ${l.estado.id}`); continue; }
   try {
-    await enviarModelo(WA, l.estado.numero, l.modelo, l.parametros);
+    await enviarModelo(configDoCanal(BASE, canal), l.estado.numero, l.modelo, l.parametros);
     l.estado.lembretes = { ...(l.estado.lembretes || {}), [l.marca]: new Date().toISOString() };
-    registrar(ESCRITORIO, l.estado.id, 'atendente', `[modelo ${l.modelo}] ${l.parametros.join(' | ')}`);
+    registrar(ESCRITORIO, l.estado.id, 'atendente', `[modelo ${l.modelo}] ${l.parametros.join(' | ')}`, { canal: canal.id });
     gravarEstado(ESCRITORIO, l.estado);
     // O lembrete de consulta conta como o aviso de 1 dia do compromisso no caso.
     const [, data] = l.marca.split(':');
@@ -50,12 +58,13 @@ const { devidos, sem_canal: semCanal } = avisosDeCompromisso(ESCRITORIO, estados
 for (const a of devidos) {
   const quem = a.estado?.id || a.pasta.split('/').pop();
   if (seco) { console.log('[seco]', quem, a.modelo, a.quando, a.parametros.join(' | ')); continue; }
-  if (!(await ritmo.antes())) { semVez(`aviso de ${a.evento.tipo} para ${quem}`); continue; }
+  const canalA = canalDe(a.estado);
+  if (!(await ritmos.get(canalA.id).antes())) { semVez(`aviso de ${a.evento.tipo} para ${quem}`); continue; }
   try {
-    await enviarModelo(WA, a.numero, a.modelo, a.parametros);
+    await enviarModelo(configDoCanal(BASE, canalA), a.numero, a.modelo, a.parametros);
     registrarAvisoEnviado(a.pasta, a.evento, a.quando);
     if (a.estado) {
-      registrar(ESCRITORIO, a.estado.id, 'atendente', `[modelo ${a.modelo}] ${a.parametros.join(' | ')}`);
+      registrar(ESCRITORIO, a.estado.id, 'atendente', `[modelo ${a.modelo}] ${a.parametros.join(' | ')}`, { canal: canalA.id });
       gravarEstado(ESCRITORIO, a.estado);
     }
     console.log(new Date().toISOString(), 'enviado', quem, a.modelo, a.quando);

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { ErroAdv } from '../lib/nucleo/erro.mjs';
 import { carregarConfig, DIR_CACHE } from '../lib/fontes/apis.mjs';
 import { acharChaves, lerVariaveis } from '../lib/atendimento/chaves.mjs';
+import { lerConfigAtendimento } from '../lib/atendimento/config.mjs';
 import { planoDoServidor, planoDosLembretes, criarSupervisor, lerEstado, gravarEstado, processoVivo, PORTA_PAINEL, PORTA_LIA, VARIAVEIS_LIA, VARIAVEIS_EVOLUTION, VARIAVEIS_LIA_OPCIONAIS } from '../lib/escritorio/servidor.mjs';
 import { ambienteMinimo, motivoParaNaoLigar, quemResponde } from '../ganchos/abrir-painel-web.mjs';
 import { json } from './_comum.mjs';
@@ -27,6 +28,10 @@ function chavesDaLia(esc) {
   try { const r = acharChaves({ escritorio: esc }); if (r.existe) arquivo = r.caminho; } catch { /* sem arquivo: só o ambiente */ }
   return lerVariaveis([...VARIAVEIS_LIA, ...VARIAVEIS_EVOLUTION, ...VARIAVEIS_LIA_OPCIONAIS], { arquivo });
 }
+/** Canais do WhatsApp da configuração do atendimento (Lote 2); sem configuração ou com erro, nenhum (o ambiente decide). */
+function canaisDe(esc) {
+  try { return lerConfigAtendimento(esc, { exigir: false }).canais; } catch { return []; }
+}
 function montarPlano(op, esc) {
   return planoDoServidor({
     escritorio: esc,
@@ -35,6 +40,7 @@ function montarPlano(op, esc) {
     lia: op.lia === undefined || op.lia === true ? 'auto' : String(op.lia),
     rede: Boolean(op.rede), https: Boolean(op.https), executor: !op['sem-executor'],
     chaves: op.lia === 'nao' ? {} : chavesDaLia(esc),
+    canais: canaisDe(esc),
     ambiente: ambienteMinimo(),
   });
 }
@@ -135,7 +141,7 @@ As rotinas (vigia, backup) continuam no agendador do sistema. Estado em <escrit�
     if (sub === 'lembretes') {
       // A tarefa "lembretes" do Agendador (Windows) roda isto às 9h; o resultado vai para o log do servidor.
       const esc = escritorioDe(op);
-      const p = planoDosLembretes({ escritorio: esc, chaves: chavesDaLia(esc), ambiente: ambienteMinimo(), seco: Boolean(op.seco) });
+      const p = planoDosLembretes({ escritorio: esc, chaves: chavesDaLia(esc), canais: canaisDe(esc), ambiente: ambienteMinimo(), seco: Boolean(op.seco) });
       const r = spawnSync(process.execPath, p.argv, { cwd: p.cwd, env: p.env, encoding: 'utf8', windowsHide: true, timeout: 10 * 60_000 });
       const saida = `${r.stdout || ''}${r.stderr || ''}`.trim();
       if (!op.seco) escreverLog('lembretes', saida || `terminou (código ${r.status})`);

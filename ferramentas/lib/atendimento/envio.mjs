@@ -49,9 +49,10 @@ export function registrarResposta(estado, { texto, por, papel = 'equipe', agora 
     if (liberar - em < AGENDAR.minimo_min * 60_000) throw new ErroAdv(`Agende para pelo menos ${AGENDAR.minimo_min} minutos à frente (ou envie agora)`);
     if (liberar - em > AGENDAR.maximo_dias * 86_400_000) throw new ErroAdv(`Agende para no máximo ${AGENDAR.maximo_dias} dias à frente`);
   }
-  const item = { id: randomUUID(), tipo: 'resposta', texto: t, aprovado_por: String(por).trim().slice(0, 80), papel, aprovado_em: em.toISOString(), liberar_em: liberar.toISOString(), ...(quando ? { agendada: true } : {}) };
+  // Sai pelo canal em que a pessoa escreveu por último (Lote 2).
+  const item = { id: randomUUID(), tipo: 'resposta', texto: t, aprovado_por: String(por).trim().slice(0, 80), papel, aprovado_em: em.toISOString(), liberar_em: liberar.toISOString(), ...(quando ? { agendada: true } : {}), ...(estado.canal ? { canal: estado.canal } : {}) };
   estado.envios_pendentes = [...(estado.envios_pendentes || []), item];
-  return { item, janela_aberta: janelaAberta(estado, quando ? liberar : em, provedor) };
+  return { item, janela_aberta: janelaAberta(estado, quando ? liberar : em, provedor, item.canal || '') };
 }
 
 /**
@@ -61,11 +62,11 @@ export function registrarResposta(estado, { texto, por, papel = 'equipe', agora 
 export function pedirAvaliacao(estado, { por, escritorio = '', agora = new Date(), provedor = 'meta' }) {
   if (!String(por || '').trim()) throw new ErroAdv('Informe quem pede (--por)');
   if (estado.parou) throw new ErroAdv('A pessoa pediu para não receber mais mensagens');
-  if (!janelaAberta(estado, agora, provedor)) throw new ErroAdv('A janela de 24 h está fechada: a avaliação só sai com a conversa recente');
+  if (!janelaAberta(estado, agora, provedor, estado.canal || '')) throw new ErroAdv('A janela de 24 h está fechada: a avaliação só sai com a conversa recente');
   const p = estado.avaliacao_pendente;
   if (p && new Date(agora) - new Date(p.pedida_em) < AVALIACAO_VALE_DIAS * 86_400_000) throw new ErroAdv('Já há uma avaliação pedida e sem resposta');
   const em = new Date(agora);
-  const item = { id: randomUUID(), tipo: 'avaliacao', texto: textoAvaliacao(escritorio), aprovado_por: String(por).trim().slice(0, 80), aprovado_em: em.toISOString(), liberar_em: new Date(em.getTime() + LIBERAR_EM_S * 1000).toISOString() };
+  const item = { id: randomUUID(), tipo: 'avaliacao', texto: textoAvaliacao(escritorio), aprovado_por: String(por).trim().slice(0, 80), aprovado_em: em.toISOString(), liberar_em: new Date(em.getTime() + LIBERAR_EM_S * 1000).toISOString(), ...(estado.canal ? { canal: estado.canal } : {}) };
   estado.envios_pendentes = [...(estado.envios_pendentes || []), item];
   estado.avaliacao_pendente = { id: item.id, pedida_em: em.toISOString(), por: item.aprovado_por };
   return item;

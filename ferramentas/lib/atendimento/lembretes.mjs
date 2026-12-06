@@ -15,7 +15,11 @@ const br = (iso) => iso.split('-').reverse().join('/');
 const amanha = (agora) => new Date(new Date(agora).getTime() + 86_400_000).toISOString().slice(0, 10);
 
 /** Devolve [{ estado, modelo, parametros, marca }]; quem envia grava `estado.lembretes[marca]` depois. */
-export function lembretesDevidos(estados, cfg, agora = new Date(), { provedor = 'meta' } = {}) {
+export function lembretesDevidos(estados, cfg, agora = new Date(), { provedor = 'meta', canal = null } = {}) {
+  // Com vários canais (Lote 2), `provedor` e `canal` são funções do contato: o convite vale para o número por onde o
+  // pendente vai sair.
+  const prov = typeof provedor === 'function' ? provedor : () => provedor;
+  const can = typeof canal === 'function' ? canal : () => canal;
   const r = [];
   for (const estado of estados) {
     if (estado.parou) continue;
@@ -31,7 +35,7 @@ export function lembretesDevidos(estados, cfg, agora = new Date(), { provedor = 
     }
     const pendente = (estado.envios_pendentes || []).find((x) => !x.enviado_em && x.tipo !== 'avaliacao' && (!x.liberar_em || new Date(x.liberar_em) <= new Date(agora)));
     // Sem janela (Evolution), o envio pendente sai pelo serviço; o convite só existe na Meta.
-    if (pendente && !janelaAberta(estado, agora, provedor) && !feitos[`retomar:${pendente.id}`]) {
+    if (pendente && !janelaAberta(estado, agora, prov(estado, pendente), can(estado, pendente) || '') && !feitos[`retomar:${pendente.id}`]) {
       r.push({ estado, modelo: 'retomar_atendimento', parametros: [nome, cfg.escritorio.nome], marca: `retomar:${pendente.id}` });
     }
   }

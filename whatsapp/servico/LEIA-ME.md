@@ -61,6 +61,26 @@ Modelos de mensagem (para lembretes e para retomar fora da janela de 24 h): envi
 `../modelos-meta/` (categoria Utilidade). Lembretes (consulta, retomar e, com `lembrete_compromisso`, perícia/avaliação/audiência 7 e 1 dia antes):
 `node lembretes.mjs --seco` para ver, depois o timer `adv-lembretes` (`ferramentas/agendamento/`) ou cron diário.
 
+## Dois números (canais)
+
+Desde a 0.131.0 (Lote 2 do plano dos dois WhatsApps), um serviço atende vários números. Cada número é um **canal** em
+`atendimento/config.json`, gravado por `adv whatsapp canal` (lista: `adv whatsapp canais`):
+
+```bash
+adv whatsapp canal --id marketing --provedor meta --funcao marketing --phone-number-id <id do número na Meta> --numero "+55 …"
+adv whatsapp canal --id atendimento --provedor evolution --funcao atendimento --instancia <instância da Evolution> --numero "+55 …"
+```
+
+- **Credenciais:** as mesmas variáveis de sempre. Um app da Meta (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`,
+  `WHATSAPP_VERIFY_TOKEN`) para os números oficiais e um servidor da Evolution (`EVOLUTION_API_URL`, `EVOLUTION_API_KEY`,
+  `EVOLUTION_WEBHOOK_TOKEN`) para os não oficiais. Com canais, `WHATSAPP_PHONE_NUMBER_ID` e `EVOLUTION_INSTANCE` saem do
+  arquivo das chaves: cada número tem o seu na configuração.
+- **Webhooks:** a Meta chama `/webhook` (o mesmo para todos os números do app; o canal sai do `phone_number_id`) e a
+  Evolution chama `/webhook/evolution/<EVOLUTION_WEBHOOK_TOKEN>` em cada instância (o canal sai da instância). Mensagem de
+  número ou instância que não é canal é ignorada.
+- **Sem canais**, o serviço funciona como antes: um número só ("principal"), pelo arquivo das chaves.
+- Mudou um canal: reinicie o serviço (ou o `adv servidor`).
+
 ## Áudio e documentos
 
 - **Áudio:** instale `ffmpeg` e o whisper.cpp (`whisper-cli`) e um modelo multilíngue (`ggml-small.bin` é um bom

@@ -2,6 +2,8 @@
 // Só confere a existência: nunca lê nem mostra o conteúdo do arquivo.
 import { carregarConfig } from '../lib/fontes/apis.mjs';
 import { provedorWhatsApp, VARIAVEIS_DO_PROVEDOR } from '../lib/atendimento/provedor.mjs';
+import { canaisDoEscritorio, canalPadrao } from '../lib/atendimento/canais.mjs';
+import { lerConfigAtendimento } from '../lib/atendimento/config.mjs';
 import { acharChaves, lerVariaveis, VARIAVEIS_DO_SERVICO, modeloDasChaves, situacaoDasChaves, gravarChave, APIS_DO_ARQUIVO, APIS_SEM_CHAVE, APIS_SEM_VARIAVEL } from '../lib/atendimento/chaves.mjs';
 import { ErroAdv } from '../lib/nucleo/erro.mjs';
 
@@ -24,8 +26,13 @@ export default {
       }
       const sit = situacaoDasChaves(r0.existe ? r0.caminho : '');
       // Só o nome do provedor que o serviço vai usar (regra única, provedor.mjs); nunca um valor.
-      const provedor = provedorWhatsApp(lerVariaveis(VARIAVEIS_DO_PROVEDOR, { arquivo: r0.existe ? r0.caminho : '' }));
-      return json(op, { arquivo: r0.caminho, existe: r0.existe, provedor_whatsapp: provedor, apis: sit }, () => `WhatsApp: ${provedor === 'evolution' ? 'Evolution API' : 'Meta Cloud API'}\n` + sit.map((a) => `${a.api}: ${a.variaveis.map((v) => `${v.nome} ${v.preenchida ? (v.origem === 'ambiente' ? '✓ (ambiente)' : '✓') : '—'}`).join(', ')}`).join('\n'));
+      // Com canais (Lote 2), o provedor do canal padrão de atendimento e a lista dos canais (id, provedor, função; nada secreto).
+      const vars = lerVariaveis(VARIAVEIS_DO_PROVEDOR, { arquivo: r0.existe ? r0.caminho : '' });
+      let cfgCanais = [];
+      try { cfgCanais = lerConfigAtendimento(op.escritorio || config.escritorio || '', { exigir: false }).canais; } catch { /* sem configuração do atendimento */ }
+      const canais = canaisDoEscritorio({ canais: cfgCanais }, vars).map(({ id, provedor: p, funcao, nome, numero, implicito }) => ({ id, provedor: p, funcao, nome: nome || '', numero: numero || '', implicito: Boolean(implicito) }));
+      const provedor = canalPadrao(canais)?.provedor || provedorWhatsApp(vars);
+      return json(op, { arquivo: r0.caminho, existe: r0.existe, provedor_whatsapp: provedor, canais_whatsapp: canais, apis: sit }, () => `WhatsApp: ${provedor === 'evolution' ? 'Evolution API' : 'Meta Cloud API'}\n` + sit.map((a) => `${a.api}: ${a.variaveis.map((v) => `${v.nome} ${v.preenchida ? (v.origem === 'ambiente' ? '✓ (ambiente)' : '✓') : '—'}`).join(', ')}`).join('\n'));
     }
     if (op.apis) {
       const apis = { com_chave: APIS_DO_ARQUIVO, sem_chave: APIS_SEM_CHAVE, sem_variavel: APIS_SEM_VARIAVEL };

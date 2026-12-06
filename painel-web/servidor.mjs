@@ -461,7 +461,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
     if (caminho === '/api/chaves') {
       const r = await leitor.chaves();
       // Guias de configuração (06/12/2026): texto e links públicos do módulo guias-de-apis, nunca um valor de chave.
-      return responder(res, 200, { existe: Boolean(r.existe), local: quem.local, provedor_whatsapp: r.provedor_whatsapp === 'evolution' ? 'evolution' : 'meta', canais_whatsapp: CANAIS_WHATSAPP, links_conferidos_em: LINKS_CONFERIDOS_EM,
+      return responder(res, 200, { existe: Boolean(r.existe), local: quem.local, provedor_whatsapp: r.provedor_whatsapp === 'evolution' ? 'evolution' : 'meta', canais_do_escritorio: (r.canais_whatsapp || []).map((c) => ({ id: c.id, provedor: c.provedor, funcao: c.funcao, nome: c.nome, numero: c.numero, implicito: c.implicito })), canais_whatsapp: CANAIS_WHATSAPP, links_conferidos_em: LINKS_CONFERIDOS_EM,
         apis: (r.apis || []).map((a) => ({ secao: a.secao, api: a.api, situacao: a.situacao, guia: GUIAS_APIS[a.api] || null, variaveis: (a.variaveis || []).map((v) => ({ nome: v.nome, preenchida: Boolean(v.preenchida), origem: ['ambiente', 'arquivo'].includes(v.origem) ? v.origem : '' })) })) });
     }
     // Roteiros do atendimento (lote 5): só a advogada (traz as conversas marcadas fora do perfil).

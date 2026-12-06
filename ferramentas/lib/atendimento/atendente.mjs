@@ -118,6 +118,12 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
   if (entrada.id && estado.mensagens_processadas.includes(entrada.id)) return { enviar: [], eventos: [{ tipo: 'repetida' }], estado };
   if (entrada.id) estado.mensagens_processadas = [...estado.mensagens_processadas, entrada.id].slice(-50);
   estado.ultima_entrada = new Date(agora).toISOString();
+  // Canal da mensagem (Lote 2): o último em que a pessoa escreveu e a janela de 24 h de cada um.
+  const comCanal = entrada.canal ? { canal: entrada.canal } : {};
+  if (entrada.canal) {
+    estado.canal = entrada.canal;
+    estado.canais = { ...(estado.canais || {}), [entrada.canal]: { ...(estado.canais?.[entrada.canal] || {}), ultima_entrada: estado.ultima_entrada, ...(estado.canais?.[entrada.canal]?.primeira_entrada ? {} : { primeira_entrada: estado.ultima_entrada }) } };
+  }
   if (entrada.nome && !estado.nome_perfil) estado.nome_perfil = entrada.nome;
   // Origem do contato: a primeira que chegar (anúncio ou publicação, pelo referral da Meta); sem referral, WhatsApp direto.
   if (!estado.origem) estado.origem = entrada.referral ? { canal: entrada.referral.tipo === 'ad' ? 'anuncio' : 'publicacao', ...entrada.referral, em: hojeLocal(agora) } : { canal: 'whatsapp', em: hojeLocal(agora) };
@@ -127,7 +133,7 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
   const e = cfg.escritorio;
   const fora = !dentroDoHorario(agora, cfg.horario);
   let texto = (entrada.texto || '').trim();
-  registrar(escritorio, estado.id, 'cliente', texto || `[${entrada.tipo}]`, { tipo: entrada.tipo, midia: entrada.midia?.filename || entrada.midia?.mime_type });
+  registrar(escritorio, estado.id, 'cliente', texto || `[${entrada.tipo}]`, { tipo: entrada.tipo, midia: entrada.midia?.filename || entrada.midia?.mime_type, ...comCanal });
 
   const fim = () => {
     // Uma pessoa assumiu enquanto o modelo pensava: a resposta da IA não sai (o aviso de risco à vida sai sempre).
@@ -136,7 +142,7 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
       enviar.length = 0;
       eventos.push({ tipo: 'assumido_durante' });
     }
-    for (const t of enviar) registrar(escritorio, estado.id, 'atendente', t);
+    for (const t of enviar) registrar(escritorio, estado.id, 'atendente', t, comCanal);
     if (enviar.length) estado.ultima_saida = new Date(agora).toISOString();
     try { if (gravarPreConsulta(escritorio, estado, agora)) eventos.push({ tipo: 'pre_consulta' }) } catch { /* o resumo nunca derruba o atendimento */ }
     const g = gravarMudancas(escritorio, estado, antes);
@@ -152,7 +158,7 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
       if (t) {
         texto = t;
         entrada = { ...entrada, tipo: 'text', transcrito: true };
-        registrar(escritorio, estado.id, 'cliente', t, { tipo: 'audio', transcricao: true });
+        registrar(escritorio, estado.id, 'cliente', t, { tipo: 'audio', transcricao: true, ...comCanal });
         notas.push('A mensagem veio em ÁUDIO e foi transcrita automaticamente: pode haver erro de transcrição em nomes, datas e números. Confirme com a pessoa o que for importante (ex.: a data da carta) antes de usar.');
         eventos.push({ tipo: 'audio_transcrito' });
       }
@@ -360,9 +366,12 @@ async function salvarMidia({ escritorio, estado, midia, baixarMidia, agora }) {
  * Envios aprovados pela advogada (proposta, contrato) que o servidor pode mandar agora: só com a janela de 24 h aberta.
  * Devolve [{ estado, item, textos }]; o servidor chama `confirmarEnvio` depois de enviar.
  */
-export function enviosLiberados(estados, agora = new Date(), { provedor = 'meta' } = {}) {
+export function enviosLiberados(estados, agora = new Date(), { provedor = 'meta', canal = null } = {}) {
+  // `provedor` e `canal` podem ser funções (estado, item) => …: com vários canais, cada envio tem o seu (Lote 2).
+  const prov = typeof provedor === 'function' ? provedor : () => provedor;
+  const can = typeof canal === 'function' ? canal : () => canal;
   return estados.flatMap((estado) => (estado.envios_pendentes || [])
-    .filter((item) => !item.enviado_em && janelaAberta(estado, agora, provedor) && (!item.liberar_em || new Date(item.liberar_em) <= new Date(agora)))
+    .filter((item) => !item.enviado_em && janelaAberta(estado, agora, prov(estado, item), can(estado, item) || '') && (!item.liberar_em || new Date(item.liberar_em) <= new Date(agora)))
     .map((item) => ({ estado, item, textos: dividirMensagem(item.texto) })));
 }
 /**
@@ -375,14 +384,16 @@ export function envioAindaPendente(escritorio, idContato, idItem) {
   return x && !x.enviado_em && !atual.parou ? x : null;
 }
 /** Marca o envio como feito no estado do DISCO (nunca num retrato antigo) e registra na conversa. */
-export function confirmarEnvio(escritorio, estado, item, agora = new Date()) {
+export function confirmarEnvio(escritorio, estado, item, agora = new Date(), { canal = '' } = {}) {
   const atual = lerEstado(escritorio, estado.id) || estado;
   const alvo = (atual.envios_pendentes || []).find((x) => x.id === item.id);
   if (!alvo || alvo.enviado_em) return atual;
   alvo.enviado_em = new Date(agora).toISOString();
   if (item.tipo === 'proposta') atual.fase = 'proposta';
   if (item.tipo === 'contrato') atual.fase = 'contrato';
-  registrar(escritorio, atual.id, item.tipo === 'resposta' ? 'equipe' : 'atendente', item.texto, { aprovado_por: item.aprovado_por, tipo: item.tipo });
+  const porCanal = canal || item.canal || '';
+  registrar(escritorio, atual.id, item.tipo === 'resposta' ? 'equipe' : 'atendente', item.texto, { aprovado_por: item.aprovado_por, tipo: item.tipo, ...(porCanal ? { canal: porCanal } : {}) });
+  if (porCanal) alvo.canal = porCanal;
   atual.ultima_saida = alvo.enviado_em;
   gravarEstado(escritorio, atual);
   return atual;

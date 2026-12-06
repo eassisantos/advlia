@@ -62,7 +62,7 @@ Auditoria de 06/12/2026, sobre a versão 0.128.0, feita só lendo o código e ro
 - `contrato_assinado` em `nomes.json` (13) e o escritório padrão do simulador (14).
 - Testes HTTP do serviço.
 
-**Lote 2: canal como conceito (G).**
+**Lote 2: canal como conceito (G).** Feito na 0.131.0 (06/12/2026; teste `whatsapp-lote2`). Credenciais: as mesmas variáveis (um app da Meta, um servidor da Evolution); o endereço de cada número fica na configuração. Identidade: um contato por telefone, com a janela de 24 h por canal.
 - **Registro de canais** em `atendimento/config.json`: id, provedor, função (`marketing|atendimento`) e as credenciais no arquivo das chaves, por canal.
 - **Um `WA` por canal:** roteamento pelo `phone_number_id` na Meta e pela instância na Evolution.
 - **Canal gravado:** no estado, em cada linha da conversa e nos envios, e a resposta sai sempre pelo canal de entrada.

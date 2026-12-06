@@ -51,10 +51,14 @@ export function dentroDoHorario(agora, horario) {
  * Mensagem livre só até 24 h depois da última mensagem do cliente: regra da Meta (Cloud API). Na Evolution a janela
  * não existe (bug 8 do plano dos dois WhatsApps): a guarda ali é o ritmo de envio e "nunca para quem não escreveu".
  */
-export function janelaAberta(estado, agora, provedor = 'meta') {
+export function janelaAberta(estado, agora, provedor = 'meta', canal = '') {
   if (!temJanela24h(provedor)) return true;
-  if (!estado.ultima_entrada) return false;
-  return new Date(agora) - new Date(estado.ultima_entrada) < LIMITES.janela_horas * 3_600_000;
+  // A janela é de cada número (Lote 2): com canal, vale a última mensagem da pessoa NAQUELE canal. Contato de antes dos
+  // canais (sem `canais`) usa a última mensagem geral.
+  const porCanal = estado.canais && Object.keys(estado.canais).length;
+  const ultima = canal && porCanal ? estado.canais[canal]?.ultima_entrada : estado.ultima_entrada;
+  if (!ultima) return false;
+  return new Date(agora) - new Date(ultima) < LIMITES.janela_horas * 3_600_000;
 }
 
 /** Divide um texto em mensagens de até 4.096 caracteres, quebrando em parágrafo ou frase. */

@@ -20,6 +20,7 @@ import { json } from './_comum.mjs';
 import { anotar } from '../lib/escritorio/caso.mjs';
 import { sha256, conferirHash } from '../lib/nucleo/hash.mjs';
 import { provedorWhatsApp, VARIAVEIS_DO_PROVEDOR } from '../lib/atendimento/provedor.mjs';
+import { canaisDoEscritorio, definirCanal, removerCanal } from '../lib/atendimento/canais.mjs';
 import { lerDasChaves } from '../lib/atendimento/chaves.mjs';
 import { situacaoDasPropostas, definirProposta, aprovarProposta, retirarProposta, MODELOS_PROPOSTA } from '../lib/atendimento/propostas.mjs';
 /** Provedor que o serviço usa (regra única): decide se a janela de 24 h vale. Nenhum valor sai daqui. */
@@ -57,6 +58,8 @@ export default {
     'adv whatsapp fila [--todos]             (conversas esperando uma pessoa)',
     'adv whatsapp mensagens [--ver <nome>]   (mensagens-modelo de modelos/mensagens/, só leitura)',
     'adv whatsapp contatos | conversa --contato <id>',
+    'adv whatsapp canais   (os números do escritório: id, provedor, função; sem canais, o "principal" do arquivo das chaves)',
+    'adv whatsapp canal --id <id> --provedor meta|evolution --funcao atendimento|marketing (--phone-number-id <n> | --instancia <nome>) [--numero "+55 …"] [--nome "…"] | --remover',
     'adv whatsapp assumir|devolver|resolver|caso --contato <id> [--por <nome>] [--forcar]   (assumida é de quem assumiu; --forcar: a advogada toma)',
     'adv whatsapp resolver --contato <id> [--motivo <motivo de fechamento>]   (lista fechada: referencias/whatsapp.md)',
     'adv whatsapp sugestao --contato <id> --texto "<resposta>" | --limpar',
@@ -121,6 +124,24 @@ export default {
       const m = op.ver ? l.find((x) => x.nome === String(op.ver)) : null;
       if (op.ver && !m) throw new ErroAdv(`Mensagem "${op.ver}" não existe`, { mensagens: l.map((x) => x.nome) });
       return json(op, m || l, () => (m ? `${m.nome}${m.quando ? ` — ${m.quando}` : ''}\n\n${m.texto}` : l.map((x) => `${x.nome}${x.quando ? ` — ${x.quando}` : ''}`).join('\n')));
+    }
+    if (sub === 'canais' || sub === 'canal') {
+      // Canais do WhatsApp (Lote 2; lib/atendimento/canais.mjs): nada é segredo; as credenciais ficam no arquivo das chaves.
+      let lista;
+      if (sub === 'canal') {
+        const id = String(op.id || '').trim();
+        if (!id) throw new ErroAdv('Informe --id <canal>');
+        lista = op.remover ? removerCanal(esc, id) : definirCanal(esc, {
+          id, provedor: op.provedor != null ? String(op.provedor) : undefined, funcao: op.funcao != null ? String(op.funcao) : undefined,
+          phone_number_id: op['phone-number-id'] != null ? String(op['phone-number-id']) : undefined, instancia: op.instancia != null ? String(op.instancia) : undefined,
+          numero: op.numero != null ? String(op.numero) : undefined, nome: op.nome != null ? String(op.nome) : undefined,
+        });
+      }
+      const canais = canaisDoEscritorio({ canais: lista ?? lerConfigAtendimento(esc, { exigir: false }).canais }, lerDasChaves(VARIAVEIS_DO_PROVEDOR, { escritorio: esc }));
+      return json(op, canais, () => [
+        ...canais.map((c) => `${c.id.padEnd(14)} ${c.provedor === 'meta' ? 'Meta (oficial)' : 'Evolution (não oficial)'} · ${c.funcao}${c.numero ? ` · ${c.numero}` : ''}${c.implicito ? ' (do arquivo das chaves; sem canais na configuração)' : ''}`),
+        ...(sub === 'canal' ? ['Gravado. Reinicie o serviço do WhatsApp (ou o adv servidor) para valer.'] : []),
+      ].join('\n'));
     }
     if (sub === 'contatos') {
       const cs = listarContatos(esc);
@@ -213,7 +234,7 @@ export default {
       if (/\[lacuna|\{\{|\[\[/.test(texto)) throw new ErroAdv('O texto ainda tem marcador ([lacuna], {{…}} ou [[…]])');
       const promessa = conferirSaida(texto, { permitidos: [texto] });
       if (!promessa.ok) throw new ErroAdv(`O texto tem o que o atendimento não pode dizer: ${promessa.motivos.join('; ')}`);
-      const item = { id: randomUUID(), tipo, texto, sha256: sha256(bytes), aprovado_por: String(op.por), aprovado_em: new Date().toISOString() };
+      const item = { id: randomUUID(), tipo, texto, sha256: sha256(bytes), aprovado_por: String(op.por), aprovado_em: new Date().toISOString(), ...(e.canal ? { canal: e.canal } : {}) };
       e[tipo] = { texto, sha256: item.sha256, aprovado_por: item.aprovado_por, aprovado_em: item.aprovado_em };
       e.envios_pendentes = [...(e.envios_pendentes || []), item];
       gravarEstado(esc, e);

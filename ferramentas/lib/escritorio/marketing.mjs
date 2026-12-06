@@ -15,6 +15,13 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rename
 import { join, resolve, basename, extname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ErroAdv } from '../nucleo/erro.mjs';
+import { lerConfigAtendimento } from '../atendimento/config.mjs';
+import { canalDoNumero } from '../atendimento/canais.mjs';
+
+/** Canais do WhatsApp do escritório (Lote 2): a campanha manda as conversas para o canal de função marketing. */
+function canaisDoAtendimento(esc) {
+  try { return lerConfigAtendimento(esc, { exigir: false }).canais; } catch { return []; }
+}
 import { GERADOR_IMAGEM, gerarImagemFal } from '../fontes/fal.mjs';
 
 /**
@@ -186,6 +193,8 @@ export function criarCampanha(esc, { servico, outro = '', por = '', nomeEscritor
   const c = { formato: 1, id, versao: 1, estado: 'rascunho', servico, servico_outro: servico === 'outro' ? limpar(outro, 60).slice(0, 60) : '',
     publico: { onde: 'brasil', ...s.publico }, titulo: '', anuncios: [], whatsapp: { numero: '', mensagem: '', saudacao: SAUDACAO_PADRAO },
     verba_dia_centavos: VERBAS_PRONTAS[0], nome: '', criada_em: em, criada_por: por, atualizada_em: em, atualizada_por: por, pacote: null, historico: [] };
+  // O número do canal de marketing, se houver (a pessoa troca na tela).
+  c.whatsapp.numero = canaisDoAtendimento(esc).find((x) => x.funcao === 'marketing' && x.numero)?.numero || '';
   c.titulo = tituloPadrao(c);
   const codigo = codigoDoAnuncio(1, 'imagem', servico);
   c.anuncios.push({ codigo, texto: s.texto, midia: null });
@@ -410,7 +419,8 @@ export function gerarPacote(esc, id, { versao, por = '', conferi = false } = {})
   const conteudo = {
     formato: 1, campanha: c.id, nome: c.nome, servico: nomeServico(c), objetivo: 'conversas no WhatsApp (Meta: OUTCOME_ENGAGEMENT, destino WhatsApp)',
     publico: { ...c.publico, pais: 'BR' }, verba_dia_centavos: c.verba_dia_centavos, titulo: c.titulo,
-    whatsapp: { numero: c.whatsapp.numero, mensagem_pronta: c.whatsapp.mensagem, saudacao: c.whatsapp.saudacao },
+    // O canal do atendimento que recebe estas conversas (pelo número); sem canal, a conversa não chega à IA do escritório.
+    whatsapp: { numero: c.whatsapp.numero, mensagem_pronta: c.whatsapp.mensagem, saudacao: c.whatsapp.saudacao, canal: canalDoNumero(canaisDoAtendimento(esc), c.whatsapp.numero)?.id || null },
     anuncios: c.anuncios.map((a) => ({ codigo: a.codigo, texto: a.texto, midia: { arquivo: `midias/${a.midia.arquivo}`, tipo: a.midia.tipo, sha256: a.midia.sha256, bytes: a.midia.bytes, origem: a.midia.origem || 'enviada', ...(a.midia.geracao ? { gerada_por: a.midia.geracao.modelo } : {}) } })),
     conferencia_oab: { itens: CONFERENCIA_OAB, por, em: agora(), alertas: alertasDaCampanha(c) },
     // A auditoria da equipe do EMA, se houver: vai como informação (o veredito é dela; quem decide é a advogada).
