@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.135.2 — 06/12/2026
+
+**Painel: lote 3 da modularização, o JavaScript em pedaços** (teste novo `js-modular`). O `publico/app.js` (10.331
+linhas) passou a ser montado de 17 pedaços por tela em `painel-web/js/NN-*.js` (`npm run js`). Sem mudança de
+comportamento: o `app.js` montado é idêntico, byte a byte, ao anterior. Os pedaços não são módulos ES (o estado é
+compartilhado num único bloco); o mapa e o próximo passo estão em `painel-web/js/LEIA-ME.md`.
+
 ## 0.135.1 — 06/12/2026
 
 **Painel: lote 2 da modularização do CSS.** Saíram 61 declarações mortas e 14 regras inteiras (as que uma regra

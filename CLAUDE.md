@@ -198,6 +198,9 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   painel não envia ao cliente), Todos (`adv documentos todos` = `documentosDoEscritorio`, rota `/api/documentos/todos`,
   sem conteúdo), Modelos de peças e Contratos (vieram de Casos; `#/casos/documentos|contratos|modelos` troca de lugar).
   Testes `documentos` e `painel-web-prototipo`.
+- JavaScript do painel em pedaços (lote 3, 06/12/2026; `painel-web/js/LEIA-ME.md`, teste `js-modular`): edite
+  `painel-web/js/NN-*.js` e rode `npm run js`, que monta o `publico/app.js` (nunca edite ele direto). Os pedaços não são
+  módulos: juntos são um só bloco `(() => { … })()` com o estado compartilhado; o primeiro abre e o último fecha.
 - CSS do painel em pedaços (decisão do dono, 06/12/2026; `painel-web/css/LEIA-ME.md`, teste `css-modular`): edite
   `painel-web/css/NN-*.css` e rode `npm run css`, que monta o `publico/estilo.css` (servido, embutido no protótipo e lido
   pelos testes; nunca edite ele direto). A ordem é a cascata: regra nova vai no pedaço da tela, não no fim do último.

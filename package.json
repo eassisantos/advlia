@@ -1,6 +1,6 @@
 {
   "name": "adv",
-  "version": "0.135.1",
+  "version": "0.135.2",
   "private": true,
   "type": "module",
   "description": "ADV — equipe de advocacia previdenciária: plugin do Claude Code. Ferramentas e servidor MCP em Node, sem dependências.",
@@ -12,6 +12,7 @@
     "test:unidade": "node --test \"testes/unidade/*.test.mjs\"",
     "test:fumaca": "bash testes/fumaca/fumaca.sh",
     "css": "node painel-web/css/montar.mjs",
+    "js": "node painel-web/js/montar.mjs",
     "indice": "node ferramentas/manutencao/indice-referencias.mjs",
     "pacote": "node ferramentas/manutencao/pacote.mjs",
     "pacote:windows": "node ferramentas/manutencao/pacote.mjs --windows"
