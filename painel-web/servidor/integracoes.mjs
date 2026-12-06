@@ -1,5 +1,6 @@
 // Testes ao vivo das integrações e pareamento da Evolution API (QR Code), sem nunca expor chaves ao navegador.
 import { acharChaves, lerVariaveis } from '../../ferramentas/lib/atendimento/chaves.mjs';
+import { lerConfigAtendimento } from '../../ferramentas/lib/atendimento/config.mjs';
 import { DATAJUD_URL, carregarConfig } from '../../ferramentas/lib/fontes/apis.mjs';
 import { VARIAVEIS_GOOGLE, faltamCredenciais, testarGoogle } from '../../ferramentas/lib/fontes/google.mjs';
 import { HOSTS as ZAPSIGN_HOSTS } from '../../ferramentas/lib/fontes/zapsign.mjs';
@@ -20,11 +21,24 @@ export function lerVarsIntegracao(escritorio, nomes) {
   return lerVariaveis(nomes, { arquivo });
 }
 
-function evoConfig(escritorio) {
-  const v = lerVarsIntegracao(escritorio, ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE']);
-  const faltam = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE'].filter((k) => !String(v[k] || '').trim());
+/**
+ * Servidor e chave da Evolution (arquivo das chaves) e a instância: a do canal pedido (Lote 5 do plano dos dois
+ * WhatsApps: um cartão por número em Integrações), senão EVOLUTION_INSTANCE. Canal desconhecido ou da Meta: recusa.
+ */
+export function evoConfig(escritorio, canal = '') {
+  let instancia = '';
+  if (canal) {
+    let canais = [];
+    try { canais = lerConfigAtendimento(escritorio, { exigir: false }).canais || []; } catch { /* sem configuração */ }
+    const c = canais.find((x) => x.id === canal);
+    if (!c || c.provedor !== 'evolution') throw erro(404, 'canal', `Canal "${canal}" da Evolution não está em atendimento/config.json.`);
+    instancia = c.instancia;
+  }
+  const nomes = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', ...(instancia ? [] : ['EVOLUTION_INSTANCE'])];
+  const v = lerVarsIntegracao(escritorio, nomes);
+  const faltam = nomes.filter((k) => !String(v[k] || '').trim());
   if (faltam.length) throw erro(409, 'configuracao', `Evolution API não configurada: faltam ${faltam.join(', ')} nas chaves.`);
-  return { url: barraFim(v.EVOLUTION_API_URL), key: v.EVOLUTION_API_KEY.trim(), instancia: v.EVOLUTION_INSTANCE.trim() };
+  return { url: barraFim(v.EVOLUTION_API_URL), key: v.EVOLUTION_API_KEY.trim(), instancia: instancia || v.EVOLUTION_INSTANCE.trim() };
 }
 
 async function pedirEvolution(cfg, caminho, { metodo = 'GET', corpo, fetchFn = fetch } = {}) {
@@ -47,7 +61,7 @@ async function pedirEvolution(cfg, caminho, { metodo = 'GET', corpo, fetchFn = f
 }
 
 /** Testa conexão real de uma integração (DataJud, Google Agenda, ZapSign ou Evolution API). Nunca retorna tokens. */
-export async function testarIntegracao(tipo, { escritorio, fetchFn = fetch } = {}) {
+export async function testarIntegracao(tipo, { escritorio, fetchFn = fetch, canal = '' } = {}) {
   if (!TIPOS_INTEGRACAO.includes(tipo)) throw erro(400, 'tipo', `Integração desconhecida: ${tipo}`);
 
   if (tipo === 'datajud') {
@@ -135,7 +149,7 @@ export async function testarIntegracao(tipo, { escritorio, fetchFn = fetch } = {
   }
 
   // evolution
-  const cfg = evoConfig(escritorio);
+  const cfg = evoConfig(escritorio, canal);
   const st = await pedirEvolution(cfg, 'instance/connectionState/{instance}', { fetchFn });
   if (st.status === 404) {
     return { tipo: 'evolution', ok: true, conectado: false, estado: 'nao_criada', instancia: cfg.instancia, mensagem: `Evolution API acessível, mas a instância "${cfg.instancia}" ainda não foi criada. Clique em "Conectar QR Code".` };
@@ -156,8 +170,8 @@ export async function testarIntegracao(tipo, { escritorio, fetchFn = fetch } = {
 }
 
 /** Garante a instância na Evolution API e devolve o estado + QR Code em base64 (ou pairingCode) para exibir na tela. */
-export async function evolutionConectar({ escritorio, fetchFn = fetch } = {}) {
-  const cfg = evoConfig(escritorio);
+export async function evolutionConectar({ escritorio, fetchFn = fetch, canal = '' } = {}) {
+  const cfg = evoConfig(escritorio, canal);
   const st = await pedirEvolution(cfg, 'instance/connectionState/{instance}', { fetchFn });
   if (st.status === 404) {
     const cri = await pedirEvolution(cfg, 'instance/create', {

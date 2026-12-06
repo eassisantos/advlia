@@ -28,7 +28,9 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   (Lote 3: `lib/atendimento/cliente.mjs` = "Quem já é cliente" em `referencias/whatsapp.md`, teste `whatsapp-lote3`; contato ligado ao caso
   pelo telefone, `situacao_do_caso` só leitura, `ETAPA_PARA_O_CLIENTE` cobre todas as `ETAPAS`, data na resposta só da ferramenta); fechamento (Lote 4: `lib/atendimento/fechamento.mjs` = "Até o fechamento" em
   `referencias/whatsapp.md`, teste `whatsapp-lote4`; proposta aceita em `contrato.proposta_aceita`, aviso `preparar_contrato`,
-  a automação gera o pacote e para, contrato assinado = fase `cliente`; ações `whatsapp_aprovar` (prévia + hash) e `whatsapp_fase`); `COMPROMISSOS_AVISO`
+  a automação gera o pacote e para, contrato assinado = fase `cliente`; ações `whatsapp_aprovar` (prévia + hash) e `whatsapp_fase`);
+  painel (Lote 5, teste `whatsapp-lote5`): Início › Como funciona e o glossário (`PASSOS_DO_ESCRITORIO`/`GLOSSARIO` em `app.js`
+  repetem as referências: mudou o fluxo, mude a página), "Sobre esta tela", passos dos canais e um cartão por canal em Integrações; `COMPROMISSOS_AVISO`
   (`lib/atendimento/lembretes.mjs` = `referencias/whatsapp.md` e `whatsapp/modelos-meta/lembrete_compromisso.json`);
   `ROTEIROS`/`CRITERIOS_PADRAO` (`lib/atendimento/roteiros.mjs` = `referencias/roteiros-de-atendimento.md`, teste `roteiros-atendimento`;
   inteligência dos agentes do LíderHub reescrita para o ADV, decisão do dono de 04/12/2026, plano em `docs/plano-roteiros-de-atendimento.md`;

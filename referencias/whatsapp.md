@@ -133,6 +133,12 @@ qualquer menção a senha que não seja para dizer que nunca se passa a senha.
 - **Guarda de datas:** na fase `cliente`, a resposta só leva data que veio de ferramenta, da conversa ou que é hoje.
 - Simulação: `node whatsapp/servico/simulador.mjs --modelo-falso --roteiro whatsapp/servico/roteiros/cliente.json`.
 
+### No painel (Lote 5, 0.134.0)
+
+Início › Como funciona explica o caminho do anúncio ao acompanhamento e o glossário (a Lia é só a assistente do painel;
+quem conversa com clientes é o atendente do WhatsApp). Ajustes › Integrações tem um cartão por canal: o teste e o QR da
+Evolution usam a instância do canal (`evoConfig(escritorio, canal)` em `painel-web/servidor/integracoes.mjs`).
+
 ### Até o fechamento (Lote 4, 0.133.0)
 
 `lib/atendimento/fechamento.mjs` (teste `whatsapp-lote4`).

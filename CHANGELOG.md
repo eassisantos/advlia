@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.134.0 — 06/12/2026
+
+**Painel: Lote 5 do plano dos dois WhatsApps, a documentação no painel** (teste novo `whatsapp-lote5`).
+- **Início › Como funciona** (`#/escritorio/como-funciona`): do anúncio ao acompanhamento, quem age em cada passo (IA,
+  equipe, advogada), onde a IA para, a tela e a fase da conversa × etapa do caso; e o **glossário** (Lia, atendente do
+  WhatsApp, equipe de IA, equipe, portão, canal, fase × etapa, janela de 24 h, conta de publicação).
+- **Sobre esta tela** (ⓘ) em Hoje, Funil, Conversas e Aprovações.
+- **Primeiros passos** com os canais e a IA: chave do Claude, WhatsApp de atendimento, WhatsApp oficial dos anúncios,
+  atendimento e roteiros, proposta padrão, ZapSign no sandbox e executor (o que ainda não foi conferido não conta como
+  pendente).
+- **Integrações: um cartão por canal**, com o papel do número, o provedor e o estado real pelo teste (conectado, QR Code
+  pendente, fora do ar); o teste e o QR da Evolution usam a instância do canal (`canal` em `integracao_testar` e
+  `evolution_conectar`).
+- **Textos corrigidos:** "A Lia no WhatsApp" virou "Atendente do WhatsApp (IA)", sem o "túnel seguro" (a Evolution não
+  precisa de endereço público); o executor não exige HTTPS; "Nome de quem contrata" era o contratado; "conta claude"
+  virou "conta de publicação"; sem "LíderHub" na tela.
+- **Correção do Lote 4:** a seção Fechamento ficava escondida na aba Caso do resumo da conversa; agora fica em Atendimento.
+
 ## 0.133.0 — 06/12/2026
 
 **WhatsApp: Lote 4 do plano dos dois WhatsApps, conduzir até o fechamento** (teste novo `whatsapp-lote4`).

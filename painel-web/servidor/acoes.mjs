@@ -51,6 +51,12 @@ function idsDeCasos(v) {
   return [...new Set(ids.map(String))];
 }
 
+/** Canal do WhatsApp de um pedido (id da configuração; vazio = o do ambiente). O id segue a regra de canais.mjs. */
+function canalDoPedido(c) {
+  const id = String(c?.canal || '');
+  if (id && !/^[a-z][a-z0-9_-]{0,23}$/.test(id)) throw recusa(400, 'canal', 'Canal inválido.');
+  return id;
+}
 /** O que só a advogada faz, por ação: a recusa à equipe diz exatamente isto ("Só a advogada …"). */
 const RECUSA_PAPEL = {
   aprovar: 'aprova e decide', devolver: 'devolve o que espera a decisão dela', contato_apagar: 'apaga um contato',
@@ -895,15 +901,15 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
     async executar(c) {
       const tipo = String(c.tipo || '');
       if (!TIPOS_INTEGRACAO.includes(tipo)) throw recusa(400, 'tipo', 'Integração desconhecida.');
-      const r = await testarIntegracao(tipo, { escritorio: esc, fetchFn });
+      const r = await testarIntegracao(tipo, { escritorio: esc, fetchFn, canal: canalDoPedido(c) });
       return { mensagem: r.mensagem, resultado: r };
     },
   };
   /** Gerar QR Code / conferir pareamento da instância Evolution API no painel (só a advogada). */
   ACOES.evolution_conectar = {
     papel: 'advogada',
-    async executar() {
-      const r = await evolutionConectar({ escritorio: esc, fetchFn });
+    async executar(c) {
+      const r = await evolutionConectar({ escritorio: esc, fetchFn, canal: canalDoPedido(c) });
       return { mensagem: r.mensagem, resultado: r };
     },
   };

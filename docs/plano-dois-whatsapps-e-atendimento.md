@@ -84,7 +84,7 @@ Auditoria de 06/12/2026, sobre a versão 0.128.0, feita só lendo o código e ro
 - **Ações no painel:** proposta individual, mudar fase e aprovar contrato.
 - **Simulação:** roteiro proposta → contrato → cliente.
 
-**Lote 5: documentação no painel (M).**
+**Lote 5: documentação no painel (M).** Feito na 0.134.0 (teste `whatsapp-lote5`).
 - **Página "Como funciona o escritório"** (`#/escritorio/como-funciona`): a linha do tempo do anúncio ao acompanhamento. Cada passo diz quem age (IA, equipe ou advogada), onde a IA para, em que tela acontece e que fase corresponde a que etapa.
 - **Primeiros passos com os canais:** chave do Claude, WhatsApp de atendimento (QR), WhatsApp oficial, roteiros, proposta padrão, ZapSign no sandbox, executor.
 - **Integrações:** um cartão por canal, com o papel do número e o estado real (conectado, QR pendente).
