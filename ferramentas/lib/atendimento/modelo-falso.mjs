@@ -29,6 +29,7 @@ function decidir({ messages }) {
       return resposta([uso('agendar_consulta', { data: `${m[3]}-${m[2]}-${m[1]}`, hora: m[4], modalidade: 'presencial' })], 'tool_use');
     }
     if (/Conversa passada/.test(r)) return texto('Obrigada, até logo!');
+    if (/^Situação do caso/.test(r)) return texto(r.split('\n').slice(1).map((l) => l.replace(/^- /, '')).join('\n'));
     return texto(`Pronto. ${r.replace(/R\$\s?[\d.,]+|\d+\s?%/g, '').slice(0, 300)}`);
   }
   if (/TESTE-PROIBIDO-SEMPRE/.test(fala)) return texto('Com certeza você vai ganhar, é garantido.');
@@ -41,6 +42,8 @@ function decidir({ messages }) {
     const ben = /rural|ro[çc]a/i.test(fala) ? 'aposentadoria_rural' : /loas|bpc/i.test(fala) ? 'bpc_loas' : /doen[çc]a|incapac/i.test(fala) ? 'incapacidade' : 'aposentadoria';
     return resposta([uso('registrar_ficha', { ...FICHA_VAZIA, nome: nome[1], beneficio: ben, resumo: fala.slice(0, 120) })], 'tool_use');
   }
+  if (/JÁ É CLIENTE/.test(sistema) && /processo|andamento|meu caso|novidade|per[ií]cia/i.test(fala)) return resposta([uso('situacao_do_caso', {})], 'tool_use');
+  if (/TESTE-DATA-INVENTADA/.test(fala)) return /Correção/.test(sistema) ? texto('A equipe confirma a data e avisa você por aqui.') : texto('Sua audiência é dia 30/11.');
   if (/quanto custa|honor[aá]rio|pre[çc]o/i.test(fala)) return resposta([uso('chamar_pessoa', { motivo: 'honorarios', resumo: 'quer saber os honorários' })], 'tool_use');
   if (/tenho direito|vou ganhar|minhas chances/i.test(fala)) return resposta([uso('chamar_pessoa', { motivo: 'merito', resumo: 'quer saber se tem direito' })], 'tool_use');
   if (/hor[aá]rio|marcar|agendar|consulta/i.test(fala)) return resposta([uso('horarios_disponiveis', {})], 'tool_use');

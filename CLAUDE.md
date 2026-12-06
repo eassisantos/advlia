@@ -24,7 +24,9 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   teste `backup-e-lembretes`); provedor do WhatsApp (`lib/atendimento/provedor.mjs`, regra única do serviço, lembretes,
   `adv servidor` e painel = "Provedor" em `referencias/whatsapp.md`, teste `whatsapp-lote1`); canais do WhatsApp
   (`FUNCOES_CANAL`/`MAXIMO_CANAIS`, `lib/atendimento/canais.mjs` = "Canais" em `referencias/whatsapp.md`, teste `whatsapp-lote2`;
-  só `adv whatsapp canal` grava; a resposta sai pelo canal de entrada; um contato por telefone, janela de 24 h por canal); `COMPROMISSOS_AVISO`
+  só `adv whatsapp canal` grava; a resposta sai pelo canal de entrada; um contato por telefone, janela de 24 h por canal); quem já é cliente
+  (Lote 3: `lib/atendimento/cliente.mjs` = "Quem já é cliente" em `referencias/whatsapp.md`, teste `whatsapp-lote3`; contato ligado ao caso
+  pelo telefone, `situacao_do_caso` só leitura, `ETAPA_PARA_O_CLIENTE` cobre todas as `ETAPAS`, data na resposta só da ferramenta); `COMPROMISSOS_AVISO`
   (`lib/atendimento/lembretes.mjs` = `referencias/whatsapp.md` e `whatsapp/modelos-meta/lembrete_compromisso.json`);
   `ROTEIROS`/`CRITERIOS_PADRAO` (`lib/atendimento/roteiros.mjs` = `referencias/roteiros-de-atendimento.md`, teste `roteiros-atendimento`;
   inteligência dos agentes do LíderHub reescrita para o ADV, decisão do dono de 04/12/2026, plano em `docs/plano-roteiros-de-atendimento.md`;

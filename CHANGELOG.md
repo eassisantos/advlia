@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.132.0 — 06/12/2026
+
+**WhatsApp: Lote 3 do plano dos dois WhatsApps, ligar ao caso e acompanhar o cliente** (teste novo `whatsapp-lote3`).
+- **Contato ligado ao caso pelo telefone** (`lib/atendimento/cliente.mjs`): um caso com o número, a conversa vira dele
+  (nome, autorização LGPD, anotação no caso) e o atendimento não abre caso duplicado; mais de um, fila "escolher o caso" e
+  `adv whatsapp vincular` (ação do painel `contato_vincular`).
+- **Fase `cliente`** para caso da contratação em diante: a assistente conta o andamento pela ferramenta nova
+  **`situacao_do_caso`** (só leitura: etapa em palavras simples, próximo passo, compromissos por vir, prazos conferidos,
+  documentos que faltam). Sem resumo pré-consulta para quem já é cliente.
+- **Guarda de datas:** na fase `cliente`, resposta com data que não veio de ferramenta, da conversa ou de hoje é barrada.
+- Roteiro de simulação `whatsapp/servico/roteiros/cliente.json` (o simulador aceita `preparar`, que monta o caso).
+
 ## 0.131.0 — 06/12/2026
 
 **WhatsApp: Lote 2 do plano dos dois WhatsApps, o canal como conceito** (teste novo `whatsapp-lote2`, com teste HTTP de

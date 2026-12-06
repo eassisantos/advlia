@@ -242,6 +242,19 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
       },
     },
     /**
+     * Ligar a conversa a um caso já cadastrado (Lote 3 do plano dos dois WhatsApps): o telefone está em mais de um caso
+     * (fila "escolher o caso") ou o cliente escreveu de outro número. Equipe e advogada; quem liga é quem está logado.
+     */
+    contato_vincular: {
+      async executar(c, s) {
+        const id = await leitor.contato(c.contato);
+        const pasta = await leitor.pastaDoCaso(String(c.caso || ''));
+        const caso = pasta.split(/[\\/]/).pop();
+        const r = await leitor.escrever(['whatsapp', 'vincular', '--contato', id, '--caso', caso, '--por', s.nome, ...(c.trocar ? ['--forcar'] : []), '--escritorio', esc]);
+        return { mensagem: `Conversa ligada ao caso ${caso}.${r.fase === 'cliente' ? ' A assistente passa a contar o andamento pelo caso.' : ''}`, resultado: { contato: id, caso, fase: r.fase } };
+      },
+    },
+    /**
      * Novo caso (decisão do dono, 03/12/2026): pelo `adv caso novo`, que recusa caso parecido (mesmo nome ou telefone)
      * sem `mesmo_assim`. A equipe abre até antes do primeiro portão; a advogada, em qualquer etapa. Com `contato`, o caso
      * nasce ligado à conversa do WhatsApp (o número vem do contato, não do navegador).

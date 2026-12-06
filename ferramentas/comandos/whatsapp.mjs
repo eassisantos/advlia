@@ -21,6 +21,8 @@ import { anotar } from '../lib/escritorio/caso.mjs';
 import { sha256, conferirHash } from '../lib/nucleo/hash.mjs';
 import { provedorWhatsApp, VARIAVEIS_DO_PROVEDOR } from '../lib/atendimento/provedor.mjs';
 import { canaisDoEscritorio, definirCanal, removerCanal } from '../lib/atendimento/canais.mjs';
+import { ligarAoCaso } from '../lib/atendimento/cliente.mjs';
+import { listarCasos } from '../lib/escritorio/caso.mjs';
 import { lerDasChaves } from '../lib/atendimento/chaves.mjs';
 import { situacaoDasPropostas, definirProposta, aprovarProposta, retirarProposta, MODELOS_PROPOSTA } from '../lib/atendimento/propostas.mjs';
 /** Provedor que o serviço usa (regra única): decide se a janela de 24 h vale. Nenhum valor sai daqui. */
@@ -58,6 +60,7 @@ export default {
     'adv whatsapp fila [--todos]             (conversas esperando uma pessoa)',
     'adv whatsapp mensagens [--ver <nome>]   (mensagens-modelo de modelos/mensagens/, só leitura)',
     'adv whatsapp contatos | conversa --contato <id>',
+    'adv whatsapp vincular --contato <id> --caso <id do caso> --por <nome>   (liga a conversa a um caso já cadastrado; a fila "escolher o caso" sai)',
     'adv whatsapp canais   (os números do escritório: id, provedor, função; sem canais, o "principal" do arquivo das chaves)',
     'adv whatsapp canal --id <id> --provedor meta|evolution --funcao atendimento|marketing (--phone-number-id <n> | --instancia <nome>) [--numero "+55 …"] [--nome "…"] | --remover',
     'adv whatsapp assumir|devolver|resolver|caso --contato <id> [--por <nome>] [--forcar]   (assumida é de quem assumiu; --forcar: a advogada toma)',
@@ -124,6 +127,19 @@ export default {
       const m = op.ver ? l.find((x) => x.nome === String(op.ver)) : null;
       if (op.ver && !m) throw new ErroAdv(`Mensagem "${op.ver}" não existe`, { mensagens: l.map((x) => x.nome) });
       return json(op, m || l, () => (m ? `${m.nome}${m.quando ? ` — ${m.quando}` : ''}\n\n${m.texto}` : l.map((x) => `${x.nome}${x.quando ? ` — ${x.quando}` : ''}`).join('\n')));
+    }
+    if (sub === 'vincular') {
+      // Lote 3: a equipe escolhe o caso da conversa (o telefone está em mais de um, ou o cliente escreveu de outro número).
+      const e = contato(esc, op);
+      if (!op.por) throw new ErroAdv('Informe --por <nome de quem ligou>');
+      const id = String(op.caso || '').split(/[\\/]/).filter(Boolean).pop() || '';
+      const pasta = listarCasos(esc).find((p) => p.split(/[\\/]/).pop() === id);
+      if (!pasta) throw new ErroAdv(`Caso "${id}" não encontrado no escritório`);
+      if (e.caso && e.caso !== pasta && !op.forcar) throw new ErroAdv(`Esta conversa já está ligada ao caso ${e.caso.split(/[\\/]/).pop()}: use --forcar para trocar`);
+      ligarAoCaso(esc, e, pasta, { por: String(op.por), como: 'pela equipe' });
+      gravarEstado(esc, e);
+      resolverFila(esc, e.id, String(op.por), { motivo: 'vincular_caso' });
+      return json(op, { contato: e.id, caso: id, fase: e.fase }, () => `Conversa ${e.id} ligada ao caso ${id}${e.fase === 'cliente' ? ' (fase cliente: a assistente conta o andamento pelo caso)' : ''}.`);
     }
     if (sub === 'canais' || sub === 'canal') {
       // Canais do WhatsApp (Lote 2; lib/atendimento/canais.mjs): nada é segredo; as credenciais ficam no arquivo das chaves.

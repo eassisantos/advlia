@@ -114,6 +114,24 @@ qualquer menção a senha que não seja para dizer que nunca se passa a senha.
 | Proposta e contrato aprovados | Enviados como a advogada escreveu; na Meta, só com a janela de 24 h aberta (na Evolution não há janela). Logo antes de sair, o contato é relido do disco: o que foi desfeito ou já enviado não sai, e cada item entra na fila de envio uma vez só |
 | A equipe assume enquanto o modelo responde | A resposta da IA não sai (evento `assumido_durante`); o atendimento grava só o que ele mudou, sem desfazer o "assumido", a fila de envios ou o que o painel gravou no meio-tempo (`gravarMudancas`) |
 | Outra pessoa no mesmo número diz outro nome | O titular não troca (`mesmoTitular`: mesmo primeiro nome e as palavras do nome curto no longo); o modelo pergunta se fala pelo titular ou passa à equipe |
+| Na fase `cliente`, data na resposta que não veio de ferramenta, da conversa nem é hoje | Barrada e refeita (`datasInventadas`, `lib/atendimento/cliente.mjs`) |
+
+### Quem já é cliente (Lote 3, 0.132.0)
+
+`lib/atendimento/cliente.mjs` (teste `whatsapp-lote3`).
+- **Contato e caso:** na primeira mensagem, o atendimento procura o telefone no cadastro dos casos (`cliente.telefone`,
+  normalizado para 55 + DDD). Um caso ativo: a conversa é ligada a ele (anotação no caso), o nome do cadastro vai à ficha e
+  a autorização LGPD do cadastro vale na conversa. Mais de um: fila "escolher o caso" (`vincular_caso`), e o atendimento
+  não abre caso novo às cegas. A equipe liga pelo painel (ação `contato_vincular`) ou por
+  `adv whatsapp vincular --contato --caso --por` (trocar de caso pede `--forcar`). Procura uma vez só por contato.
+- **Fase `cliente`:** caso da contratação em diante (ou com contrato assinado). Sem resumo pré-consulta.
+- **`situacao_do_caso`:** ferramenta só de leitura, só para a fase `cliente`, presa ao caso do contato. Devolve a etapa em
+  palavras simples (`ETAPA_PARA_O_CLIENTE`, uma frase por etapa), o próximo passo, os compromissos por vir (os "a
+  confirmar" marcados), os prazos **conferidos pela equipe** e os documentos que faltam. Nunca anotação interna,
+  estratégia, mérito ou valor.
+- **Instruções:** só dizer o que a ferramenta devolveu; mérito, chance e o que não estiver lá vão para uma pessoa.
+- **Guarda de datas:** na fase `cliente`, a resposta só leva data que veio de ferramenta, da conversa ou que é hoje.
+- Simulação: `node whatsapp/servico/simulador.mjs --modelo-falso --roteiro whatsapp/servico/roteiros/cliente.json`.
 
 ### Canais: mais de um número (Lote 2, 0.131.0)
 

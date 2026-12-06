@@ -14,6 +14,7 @@ import { cpfValido, faltaDoCliente } from '../escritorio/contratacao.mjs';
 import { ROTEIROS, CAMPOS_DOS_ROTEIROS, CRITERIOS_FORA_DO_PERFIL, registrarDados, conferirForaDoPerfil, estimarRendaBpc, estimarCoberturaInss, estimarMaternidade, estimarPrazoTrabalhista, ROTEIROS_TRABALHISTAS, PARENTESCOS, ESTADOS_CIVIS, TIPOS_RENDA, TIPOS_COBERTURA, FATOS_MATERNIDADE, CATEGORIAS_MATERNIDADE } from './roteiros.mjs';
 import { propostaVigente } from './propostas.mjs';
 import { anotar } from '../escritorio/caso.mjs';
+import { casosDoTelefone, ligarAoCaso, situacaoDoCaso, textoDaSituacao } from './cliente.mjs';
 
 const MENSAGENS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'modelos', 'mensagens');
 
@@ -142,6 +143,11 @@ export const DEFINICOES = [
     input_schema: esquema({ resposta: { type: 'string', enum: ['sim', 'nao'] } }),
   },
   {
+    name: 'situacao_do_caso',
+    description: 'Só para quem já é cliente (fase cliente): lê a situação do caso dela (etapa, próximo passo, compromissos, prazos conferidos, documentos que faltam). Responda só com o que voltar.',
+    input_schema: esquema({}),
+  },
+  {
     name: 'chamar_pessoa',
     description: 'Passa a conversa para a advogada ou a equipe. Use em qualquer gatilho da lista. Depois disso, você para de responder nesta conversa.',
     input_schema: esquema({ motivo: { type: 'string', enum: Object.keys(GATILHOS_HANDOFF) }, resumo: { type: 'string', description: 'O que a pessoa precisa, em uma frase, para quem vai assumir.' } }),
@@ -168,6 +174,11 @@ export function horariosLivres(escritorio, cfg, agora, quantos = 6) {
 /** Abre o caso do contato (etapa contato) na primeira vez que ele precisa existir. */
 export function garantirCaso(escritorio, estado) {
   if (estado.caso && existsSync(join(estado.caso, 'caso.json'))) return estado.caso;
+  // Já há um caso com este telefone (cadastrado pelo painel, por exemplo): é o dele, sem caso duplicado (Lote 3). Com mais
+  // de um, a equipe escolhe (vincular_caso) e um caso novo não é aberto às cegas.
+  const doTelefone = casosDoTelefone(escritorio, estado.numero).filter((x) => !x.arquivado);
+  if (doTelefone.length === 1) return ligarAoCaso(escritorio, estado, doTelefone[0].pasta);
+  if (doTelefone.length > 1) throw new ErroAdv('O telefone desta pessoa está em mais de um caso: chame uma pessoa (nao_sabe) para a equipe escolher o caso.');
   const beneficio = BENEFICIOS_ATENDIMENTO[estado.ficha.beneficio]?.caso || 'outro';
   // Pasta padrão do escritório: <ano>-<nº>-<nome>-<benefício> (o detalhe a equipe acrescenta, se quiser, ao abrir o caso).
   const pasta = pastaPadrao(escritorio, { nome: estado.ficha.nome || estado.nome_perfil || 'contato', beneficio });
@@ -368,6 +379,12 @@ export function executar(nome, entrada, ctx) {
       estado.consentimento_em = new Date(agora).toISOString();
       if (estado.caso) atualizarCampos(estado.caso, 'cliente', { consentimento_lgpd: estado.consentimento, consentimento_em: estado.consentimento_em.slice(0, 10) });
       return estado.consentimento ? 'Autorização registrada. A pessoa pode mandar os documentos de saúde por aqui.' : 'Recusa registrada. Não peça documentos de saúde; a advogada trata disso na consulta.';
+    }
+    case 'situacao_do_caso': {
+      if (estado.fase !== 'cliente' || !estado.caso) throw new ErroAdv('Só para quem já é cliente com caso ligado. Para leads, siga o roteiro; dúvida sobre processo de outra pessoa: chamar_pessoa (nao_sabe).');
+      const s = situacaoDoCaso(estado.caso, agora);
+      eventos.push({ tipo: 'situacao_do_caso', etapa: s.etapa });
+      return textoDaSituacao(s);
     }
     case 'chamar_pessoa': {
       estado.pessoa_no_controle = true;

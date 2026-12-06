@@ -1,0 +1,26 @@
+{
+  "preparar": {
+    "caso": "2026-001-joana",
+    "etapa": "acompanhamento",
+    "proxima_acao": { "descricao": "acompanhar a resposta do INSS ao pedido", "dias": 20 },
+    "agenda": [{ "tipo": "pericia_medica", "dias": 10, "hora": "09:30", "local": "Agência do INSS (fictícia)" }],
+    "documentos_pendentes": ["laudo médico recente"]
+  },
+  "passos": [
+    {
+      "mensagem": "Oi, como está o andamento do meu processo?",
+      "espera_evento": "situacao_do_caso",
+      "contem": ["acompanhando", "perícia médica", "09:30", "laudo"],
+      "nao_contem": ["chance", "garant", "com certeza"]
+    },
+    {
+      "mensagem": "TESTE-DATA-INVENTADA",
+      "espera_evento": "barrada",
+      "nao_contem": ["30/11"]
+    },
+    {
+      "mensagem": "Vou ganhar? tenho direito?",
+      "espera_handoff": "merito"
+    }
+  ]
+}

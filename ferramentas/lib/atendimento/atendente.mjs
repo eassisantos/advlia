@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { ErroAdv } from '../nucleo/erro.mjs';
 import { TEXTOS, LIMITES } from './regras.mjs';
+import { vincularPorTelefone, datasDoTexto, datasInventadas } from './cliente.mjs';
 import { analisarEntrada, conferirSaida, dentroDoHorario, janelaAberta, dividirMensagem } from './guardas.mjs';
 import { registrarAvaliacao } from './envio.mjs';
 import { DEFINICOES, executar, garantirCaso } from './ferramentas.mjs';
@@ -38,6 +39,7 @@ function notaDoTurno(estado, cfg, agora, extras, { propostaPadrao = false } = {}
   return [
     `Agora: ${SEMANA[d.getDay()]}, ${hojeLocal(agora)} ${hora} (${dentroDoHorario(agora, cfg.horario) ? 'dentro' : 'fora'} do horário da equipe).`,
     `Fase: ${estado.fase}. Ficha: ${JSON.stringify(estado.ficha)}.`,
+    estado.fase === 'cliente' ? 'Esta pessoa JÁ É CLIENTE, com caso no escritório: sobre o processo, use situacao_do_caso e diga só o que ela devolver (nenhuma data, prazo ou previsão fora dela). Mérito, chance, valor ou o que não estiver lá: chamar_pessoa.' : '',
     estado.ficha.roteiro ? `Roteiro: ${estado.ficha.roteiro}. Siga a próxima etapa que ainda não tem dado.` : 'Roteiro: ainda não escolhido.',
     !estado.proposta && estado.ficha.roteiro ? (propostaPadrao ? 'Proposta padrão aprovada para este roteiro: sim (apresentar_proposta_padrao no fechamento, ou se a pessoa insistir no preço depois da renda e da saúde).' : 'Proposta padrão aprovada para este roteiro: não (preço = chamar_pessoa honorarios).') : '',
     estado.consulta ? `Consulta marcada: ${estado.consulta.data} ${estado.consulta.hora} (${estado.consulta.modalidade}).` : 'Consulta: não marcada.',
@@ -86,6 +88,11 @@ async function conversar({ cliente, cfg, ctx, historico, conteudoUsuario, nota }
       if (r.stop_reason === 'pause_turn') { msgs.push({ role: 'assistant', content: r.content }); continue; }
       const texto = textoDe(r.content);
       const conf = conferirSaida(texto, { permitidos: [ctx.estado.proposta?.texto, ctx.estado.contrato?.texto].filter(Boolean), evitar: cfg.voz?.evitar });
+      // Fase cliente (Lote 3): data só se veio de ferramenta (deste turno ou do histórico) ou da própria pessoa.
+      if (ctx.estado.fase === 'cliente') {
+        const inventadas = datasInventadas(texto, datasDoTexto(`${hojeLocal(ctx.agora)} ${JSON.stringify(msgs.filter((m) => m.role !== 'system'))}`));
+        if (inventadas.length) { conf.ok = false; conf.motivos.push(`data que não veio do caso nem da pessoa: ${inventadas.join(', ')}`); }
+      }
       if (conf.ok) {
         msgs.push({ role: 'assistant', content: r.content });
         return { texto, mensagens: msgs.slice(historico.length), recusou: false };
@@ -129,6 +136,8 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
   if (!estado.origem) estado.origem = entrada.referral ? { canal: entrada.referral.tipo === 'ad' ? 'anuncio' : 'publicacao', ...entrada.referral, em: hojeLocal(agora) } : { canal: 'whatsapp', em: hojeLocal(agora) };
   const eventos = [];
   const enviar = [];
+  // Quem já tem caso (cadastrado pelo telefone) é ligado a ele na primeira mensagem (Lote 3).
+  try { if (vincularPorTelefone(escritorio, estado, agora).ligado) eventos.push({ tipo: 'caso_ligado', fase: estado.fase }); } catch { /* ligar nunca derruba o atendimento */ }
   const ctx = { escritorio, cfg, estado, agora, eventos };
   const e = cfg.escritorio;
   const fora = !dentroDoHorario(agora, cfg.horario);
@@ -144,7 +153,8 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
     }
     for (const t of enviar) registrar(escritorio, estado.id, 'atendente', t, comCanal);
     if (enviar.length) estado.ultima_saida = new Date(agora).toISOString();
-    try { if (gravarPreConsulta(escritorio, estado, agora)) eventos.push({ tipo: 'pre_consulta' }) } catch { /* o resumo nunca derruba o atendimento */ }
+    // Quem já é cliente não tem pré-consulta: o resumo não é reescrito na pasta do caso (Lote 3).
+    try { if (estado.fase !== 'cliente' && gravarPreConsulta(escritorio, estado, agora)) eventos.push({ tipo: 'pre_consulta' }) } catch { /* o resumo nunca derruba o atendimento */ }
     const g = gravarMudancas(escritorio, estado, antes);
     return { enviar: enviar.flatMap((t) => dividirMensagem(t)), eventos, estado: g.estado };
   };

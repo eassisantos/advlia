@@ -110,9 +110,9 @@ export function registrarResolucao(estado, { por = '', motivo = null, em = new D
   estado.resolucoes = [...(estado.resolucoes || []), { em, por: String(por || ''), motivo: motivo || null }].slice(-50);
   return estado.resolucoes.at(-1);
 }
-export function resolverFila(escritorio, id, por = '') {
+export function resolverFila(escritorio, id, por = '', { motivo = '' } = {}) {
   const fila = lerFila(escritorio);
-  for (const f of fila) if (f.contato === id && !f.resolvido) Object.assign(f, { resolvido: true, resolvido_por: por, resolvido_em: new Date().toISOString() });
+  for (const f of fila) if (f.contato === id && !f.resolvido && (!motivo || f.motivo === motivo)) Object.assign(f, { resolvido: true, resolvido_por: por, resolvido_em: new Date().toISOString() });
   gravarJ(arqFila(escritorio), fila);
   return fila;
 }

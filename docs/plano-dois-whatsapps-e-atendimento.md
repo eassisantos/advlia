@@ -69,7 +69,7 @@ Auditoria de 06/12/2026, sobre a versão 0.128.0, feita só lendo o código e ro
 - **Identidade:** uma pessoa com uma conversa por canal e um caso só.
 - **Serviço e campanha:** `adv servidor` e os lembretes com N canais; a campanha de marketing ligada ao canal de função `marketing`.
 
-**Lote 3: ligar ao caso e acompanhar o cliente (G).**
+**Lote 3: ligar ao caso e acompanhar o cliente (G).** Feito na 0.132.0 (`lib/atendimento/cliente.mjs`, teste `whatsapp-lote3`).
 - **Contato e caso:** ligar o contato a um caso existente pelo telefone, com confirmação da equipe quando houver mais de um.
 - **Ferramenta `situacao_do_caso`:** só leitura, presa ao caso do contato, com etapa, próximo passo, prazos conferidos, agenda futura e documentos pendentes.
 - **Instruções da fase `cliente`:** "só diga o que a ferramenta devolveu".

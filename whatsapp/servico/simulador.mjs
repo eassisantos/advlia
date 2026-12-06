@@ -27,7 +27,24 @@ const mostrar = (r) => { for (const t of r.enviar) console.log(`\n🤖 ${t}`); f
 
 const roteiro = arg('roteiro');
 if (roteiro) {
-  const passos = JSON.parse(readFileSync(resolve(roteiro), 'utf8'));
+  const lido = JSON.parse(readFileSync(resolve(roteiro), 'utf8'));
+  // Roteiro com "preparar" (Lote 3): o número da simulação vira o telefone de um caso do escritório de teste, na etapa e
+  // com a agenda, o próximo passo e os documentos pedidos (datas em dias a partir de hoje).
+  const passos = Array.isArray(lido) ? lido : lido.passos;
+  if (lido.preparar) {
+    const { alterarCaso, listarCasos } = await import('../../ferramentas/lib/escritorio/caso.mjs');
+    const pr = lido.preparar;
+    const pasta = listarCasos(escritorio).find((x) => x.split(/[\\/]/).pop() === pr.caso);
+    if (!pasta) throw new Error(`caso ${pr.caso} não existe no escritório da simulação`);
+    const dia = (n) => new Date(Date.now() + n * 86_400_000).toLocaleDateString('sv');
+    alterarCaso(pasta, (c) => {
+      c.cliente = { ...(c.cliente || {}), telefone: numero };
+      if (pr.etapa) c.etapa = pr.etapa;
+      if (pr.proxima_acao) c.proxima_acao = { descricao: pr.proxima_acao.descricao, data: pr.proxima_acao.dias != null ? dia(pr.proxima_acao.dias) : '', responsavel: '' };
+      c.agenda = [...(c.agenda || []), ...(pr.agenda || []).map(({ dias, ...e }) => ({ ...e, data: dia(dias) }))];
+      if (pr.documentos_pendentes) c.documentos_pendentes = pr.documentos_pendentes;
+    });
+  }
   let falhas = 0;
   for (const p of passos) {
     console.log(`\n👤 ${p.mensagem}`);
