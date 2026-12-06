@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.127.1 — 06/12/2026
+
+**Correções de layout da auditoria de UX/UI** (varredura de 44 telas em 1440, 1024, 768 e 390 px, temas claro e escuro).
+- Ficha do caso: a coluna da direita (Abrir conversa, Nova anotação, Editar dados, campos e "Registrar desfecho e
+  encerrar…") passava 75 a 81 px da borda da tela em 1280 e 1440 px. A trilha da grade media o conteúdo (362 px numa
+  coluna de 300): agora `minmax(0, 1fr)`, e o rodapé de estado quebra a linha.
+- Metas e limites: em 768 px a grade de cinco colunas encavalava nome, portão e campos. A troca para a versão empilhada
+  passa a decidir pela largura da página de ajustes (`@container`), não da janela; saíram regras sem uso
+  (`settings-etapa-campo`, `etapa-rotulo-cel`).
+- Menus ancorados (ações da conversa e os outros do `popoverEm`): o menu alto saía pelo topo ou pelo pé da tela; agora
+  a altura vai até a janela e o menu é empurrado para dentro.
+- Login: a marca "ADV" ficava branca no fundo branco (a cor do trilho escuro valia também ali).
+- Celular: o "Novo caso" fica preso na ponta da barra de Casos e do Funil (antes saía da tela), e o botão de editar a
+  célula não passa mais 6 px do cartão.
+
 ## 0.127.0 — 06/12/2026
 
 **Guias de configuração nas Integrações.** Cada API do arquivo das chaves ganhou "Como configurar": para que serve,

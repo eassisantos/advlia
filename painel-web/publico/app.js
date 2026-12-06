@@ -1081,6 +1081,15 @@
       alvo?.focus();
     });
     pop.showPopover();
+    // Cabe na tela: o menu alto (ações da conversa, ~480 px) aberto da metade de baixo saía pelo topo, e da de cima pelo
+    // pé (auditoria de 06/12/2026). Limita a altura à janela e empurra para dentro, sem trocar o lado escolhido.
+    const margem = 8;
+    pop.style.maxHeight = `${innerHeight - 2 * margem}px`;
+    const caixa = pop.getBoundingClientRect();
+    if (caixa.top < margem || caixa.bottom > innerHeight - margem) {
+      pop.style.bottom = 'auto';
+      pop.style.top = `${Math.round(Math.min(Math.max(margem, caixa.top), innerHeight - margem - caixa.height))}px`;
+    }
     pop.querySelector('button, a')?.focus();
   }
   /** Status da conta, como no LíderHub (Disponível, Em pausa, Offline). Só informa, nesta aba e neste navegador: não muda quem recebe a conversa. */
