@@ -230,7 +230,7 @@ dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left:
 [data-slot="folha-editor"] [data-ficha] { display: inline-block; max-width: min(100%, 26em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: -3px; text-align: left; word-spacing: normal; letter-spacing: 0; line-height: 1.5; }
 [data-slot="folha-editor"] [data-ficha] > span { display: inline; }
 [data-slot="folha-editor"] [data-ficha="campo"] { max-width: min(100%, 20em); }
-.aviso-pacote { margin: 8px 16px 0; }
+.aviso-pacote { margin: 8px 16px; }
 /* Na edição o parágrafo fica alinhado à esquerda: com fichas de uma linha, o justificado abre buracos. A impressão segue justificada. */
 [data-slot="folha-editor"] p { text-align: left; hyphens: manual; }
 @media print { [data-slot="folha-editor"] p { text-align: justify; } }

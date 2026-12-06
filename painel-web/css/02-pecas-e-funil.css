@@ -476,6 +476,7 @@ tr:hover [data-slot="abrir-celula"] > *, tr:focus-within [data-slot="abrir-celul
 [data-slot="integracao-cartao"] [data-slot="settings-row-comando"] { margin-top: auto; }
 [data-slot="integracao-cartao"] [data-slot="settings-row-comando"] code { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.4; }
 [data-slot="settings-section-content"] > [data-slot="aviso-conectar"] { margin: 0 12px 12px; }
+[data-slot="settings-section-content"] > [data-slot="integracao-acoes"] { margin-top: 0; padding: 0 12px 12px; }
 [data-slot="agenda-dia-titulo"] > button { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; }
 [data-slot="record-table"] td[data-estado="assinado"] { color: var(--assinado-ink); }
 @media print {

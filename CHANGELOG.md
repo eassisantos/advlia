@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.135.5 — 06/12/2026
+
+**Painel: Ajustes › Integrações e chaves › Comunicação.** A linha de botões da seção ("Oficial ou não oficial? Compare" e
+os guias das APIs) ficava colada na borda da caixa, sem o recuo de 12 px que o aviso logo abaixo já tinha. Agora tem o
+mesmo recuo (`css/02-pecas-e-funil.css`). Conferido no protótipo com a mesma estrutura de DOM.
+
+**Painel: editor de modelo do pacote de contratação.** O aviso "Este modelo faz parte do pacote de contratação" ficava
+colado no cartão do editor logo abaixo (espaço zero). Ganhou 8 px embaixo, igual ao de cima (`css/11-juridico-e-revisoes.css`).
+
 ## 0.135.4 — 06/12/2026
 
 **Painel: lote 5 da modularização.** (1) Os quatro pedaços acima de mil linhas (funil e relatório, atendimento, ajustes e
