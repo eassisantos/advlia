@@ -20,5 +20,11 @@ Os valores de cor, raio e medida ficam em `publico/tokens.css`.
 | 10-auditoria-de-ux | auditoria de UX de 04/12/2026 |
 | 11-juridico-e-revisoes | Jurídico, editor de modelo e as revisões visuais de 06/12/2026 |
 
-Próximo passo (lote 2): tirar das regras duplicadas as que se sobrescrevem (ex.: `agenda-lista` está em 4 lugares) e
-levar cada regra para o pedaço da sua tela.
+Lote 2 (feito na 0.135.1): saíram as declarações que uma regra posterior, com o mesmo seletor, já sobrescrevia (61
+declarações e 14 regras inteiras; 28 de 30 capturas de tela ficaram idênticas byte a byte e as outras 2 só variam por
+ruído de renderização) e os acréscimos soltos do fim do último pedaço foram fundidos nas regras de origem.
+
+Para achar o que ainda se sobrepõe: o mesmo `data-slot` aparece em vários pedaços (as regras de `@media` ficam de fora de
+propósito). Antes de mexer, tire capturas das telas e compare depois: a cascata não perdoa.
+
+Próximo (lote 3 em diante): dividir o `publico/app.js` por tela.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.135.1 — 06/12/2026
+
+**Painel: lote 2 da modularização do CSS.** Saíram 61 declarações mortas e 14 regras inteiras (as que uma regra
+posterior de mesmo seletor já sobrescrevia) e os acréscimos soltos foram fundidos nas regras de origem; o `estilo.css`
+passou de 2.981 para 2.967 linhas. Sem mudança visual: 28 de 30 capturas (claro, escuro e celular) são idênticas byte a
+byte e as outras 2 variam só por ruído de renderização.
+
 ## 0.135.0 — 06/12/2026
 
 **Painel: tema e estrutura do LíderHub, editor de modelo e CSS modular** (teste novo `css-modular`).

@@ -217,10 +217,7 @@ dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left:
 [data-slot="editor-modelo-previa"] [data-slot="tabs"] > button[aria-selected="true"] { background: var(--casca); color: var(--texto); border-bottom: 0; box-shadow: var(--sombra-cartao); }
 
 /* Correções da revisão visual de 06/12/2026 (depois de trilho 64 px e coluna 224 px):
-   rótulo do trilho com folga (Documentos ocupava 62 de 64 px); nome longo na coluna lateral quebra em vez de cortar;
    colunas da agenda de largura fixa (o avatar não anda com a largura do selo e dos botões). */
-[data-slot="rail-item"] { font-size: 10px; }
-[data-slot="section-item-nome"] { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; }
 @media (min-width: 48rem) {
   [data-slot="agenda-linha"] { grid-template-columns: 16px 64px minmax(0, 1fr) 128px 24px 100px; }
   [data-slot="agenda-pend"] { justify-content: flex-end; }

@@ -81,7 +81,6 @@ dialog[data-slot="sheet"] { width: min(100vw, max(880px, 64vw)); max-width: 1280
 /* Pedido do dono (02/12/2026): a agenda (como Tarefas do LíderHub: lista de uma coluna na largura toda) e o detalhe da
    aprovação usam a largura da tela. No celular (o LíderHub não foi medido no celular): o painel do caso mostra a aba
    antes dos dados, e as tabelas de casos e de contatos viram cartões; no computador continuam tabelas. */
-[data-slot="agenda-lista"] { max-width: none; }
 [data-slot="approval-detail"] { max-width: none; }
 @media (max-width: 47.99rem) {
   [data-slot="sheet-campos"] { order: 1; border-bottom: 0; border-top: 1px solid var(--borda); }
