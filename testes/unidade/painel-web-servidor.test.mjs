@@ -147,7 +147,7 @@ test('servidor: o log tem método, caminho, status e login, sem consulta nem nom
 });
 
 test('front: o mesmo app serve protótipo e servidor; todo botão que grava é marcado e o que só a advogada faz também', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   for (const rot of ['Remarcar ação', 'Nova anotação', 'Assumir', 'Resolver', 'Devolver à assistente', 'Devolver com observação', 'Organizar os novos', 'Confirmar']) {
     for (const m of app.matchAll(new RegExp(`botao\\('${rot}', \\{([^}]*)`, 'g'))) assert.match(m[1], /escrita: true/, `${rot} sem escrita: true`);
   }

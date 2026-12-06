@@ -27,7 +27,7 @@ test('equipe: FRENTES repete a tabela "Frentes da equipe" de referencias/roteame
 });
 
 test('equipe: cada método sugerido (lib e painel) existe em metodos/ e em skills/', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const doPainel = [...app.split('const METODOS_EQUIPE = [')[1].split('];')[0].matchAll(/\['([a-z-]+)'/g)].map((m) => m[1]);
   for (const m of new Set([...Object.values(METODO_DA_ETAPA), ...Object.values(METODO_DO_BENEFICIO_NO_CALCULO), ...doPainel])) {
     assert.ok(existsSync(join(RAIZ, 'metodos', `${m}.md`)), `metodos/${m}.md`);
@@ -60,7 +60,7 @@ test('equipe: entregas, chamadas e situação por frente; cálculo usa o método
 
 test('pedidos à equipe: registrar, listar abertos com o texto para a sessão, fechar uma vez só; lista igual à do painel web', async () => {
   const { registrarPedido, fecharPedido, pedidosAbertos, METODOS_DA_EQUIPE } = await import('../../ferramentas/lib/escritorio/equipe.mjs');
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const doPainel = [...app.split('const METODOS_EQUIPE = [')[1].split('];')[0].matchAll(/\['([a-z-]+)'/g)].map((m) => m[1]);
   assert.deepEqual(doPainel, METODOS_DA_EQUIPE);
   const esc = mkdtempSync(join(tmpdir(), 'adv-pedidos-'));
@@ -82,7 +82,7 @@ test('pedidos à equipe: registrar, listar abertos com o texto para a sessão, f
 
 test('pedidos: a equipe (método) ou um especialista por vez; lista de especialistas igual à do painel web', async () => {
   const { registrarPedido, textoDoPedido, AGENTES_DA_EQUIPE } = await import('../../ferramentas/lib/escritorio/equipe.mjs');
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const doPainel = [...app.split('const AGENTES_EQUIPE = [')[1].split('];')[0].matchAll(/\['([a-z-]+)'/g)].map((m) => m[1]);
   assert.deepEqual(doPainel, AGENTES_DA_EQUIPE);
   for (const a of AGENTES_DA_EQUIPE) assert.ok(existsSync(join(RAIZ, 'agents', `${a}.md`)), `agente ${a}`);

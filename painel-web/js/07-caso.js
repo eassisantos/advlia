@@ -1,5 +1,4 @@
   // ---------- T3: caso ----------
-  const ABAS_CASO = [['resumo', 'Resumo'], ['documentos', 'Documentos'], ['prazos', 'Prazos e agenda'], ['contrato', 'Contrato'], ['decisoes', 'Decisões'], ['equipe', 'Equipe'], ['arquivos', 'Arquivos'], ['linha', 'Linha do tempo']];
   /**
    * Caso aberto em painel lateral (880 px, como o card aberto do LíderHub): a tela de onde veio fica visível e inerte atrás.
    * À esquerda as abas; à direita a coluna de campos (rótulo com ícone + valor). Esc ou [x] voltam para a tela de trás.
@@ -88,36 +87,6 @@
     return d;
   }
   /**
-   * Métodos da equipe (atalhos /adv:<método>): o teste `painel-web-servidor` confere que cada um existe em metodos/.
-   * O painel não chama os agentes: "Pedir à equipe…" monta o pedido para colar no Claude Code (item 101, opção A).
-   */
-  const METODOS_EQUIPE = [
-    ['caso-completo', 'Caso completo (a equipe segue as etapas)'], ['primeiro-contato', 'Primeiro contato'], ['triagem', 'Triagem'],
-    ['contratacao', 'Contratação'], ['analisar-documentos', 'Analisar documentos'], ['planejamento', 'Planejamento e cálculo'],
-    ['bpc', 'BPC/LOAS'], ['rural', 'Rural'], ['maternidade', 'Salário-maternidade'], ['peca', 'Peça (pesquisa e redação)'],
-    ['revisar', 'Revisar a peça'], ['verificar', 'Verificar o caso'], ['acompanhar', 'Acompanhar o processo'],
-    ['pagamento-e-encerramento', 'Pagamento e encerramento'], ['pos-caso', 'Pós-caso'],
-  ];
-  const NOMES_AGENTE = { 'pesquisador-jurisprudencia': 'Pesquisador de jurisprudência', contratacao: 'Contratação', 'especialista-tempo-especial-rural': 'Especialista em tempo especial e rural',
-    'especialista-incapacidade-bpc': 'Especialista em incapacidade e BPC', 'especialista-salario-maternidade': 'Especialista em salário-maternidade', 'organizador-documental': 'Organizador documental', 'analista-documental': 'Analista documental' };
-  const nomeAgente = (a) => NOMES_AGENTE[a] || a.replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase());
-  /**
-   * Especialistas que se chamam sozinhos (= AGENTES_DA_EQUIPE de lib/escritorio/equipe.mjs, na ordem das frentes; teste
-   * `equipe`). Quem pede escolhe: a equipe, por um método, ou um especialista por vez (decisão do dono, 02/12/2026).
-   */
-  const AGENTES_EQUIPE = [
-    ['atendimento', 'Atendimento', 'primeiro contato, urgência e documentos a pedir'], ['triagem', 'Triagem', 'benefícios a investigar, prazos e riscos'],
-    ['estrategista', 'Estrategista', 'viabilidade e estratégia'], ['contratacao', 'Contratação', 'proposta, contrato, procurações e termo LGPD'],
-    ['organizador-documental', 'Organizador documental', 'organiza os documentos recebidos e diz o que falta'],
-    ['analista-documental', 'Analista documental', 'lê CNIS, CTPS, PPP e grava os vínculos'],
-    ['especialista-tempo-especial-rural', 'Especialista em tempo especial e rural', 'tempo especial e prova rural'],
-    ['especialista-incapacidade-bpc', 'Especialista em incapacidade e BPC', 'qualidade, carência, DII e BPC'],
-    ['especialista-salario-maternidade', 'Especialista em salário-maternidade', 'período, qualidade e valor'],
-    ['calculista', 'Calculista', 'regras da EC 103, data provável e RMI'], ['financeiro', 'Financeiro', 'atrasados, RPV, honorários e repasse'],
-    ['pesquisador-jurisprudencia', 'Pesquisador de jurisprudência', 'teses com link oficial'], ['redator', 'Redator', 'peças e parecer ao cliente'],
-    ['revisor', 'Revisor', 'revisão independente com veredito'], ['relacionamento', 'Relacionamento', 'mensagens de andamento ao cliente'],
-  ];
-  /**
    * Pedir à equipe (item 101 B): o pedido fica no caso até rodar ([Rodar agora] com o executor ligado, ou colado no
    * Claude Code). Quem pede escolhe a equipe inteira (um método, coordenado) ou um especialista só.
    */
@@ -155,38 +124,18 @@
       pedido: () => ({ acao: 'pedido', caso: k.id, ...(modo === 'equipe' ? { metodo: selMetodo.value } : { agente: selAgente.value }), texto: texto.value.trim() }),
     });
   }
-  const NOMES_METODO = Object.fromEntries(METODOS_EQUIPE);
-  const NOMES_ESPECIALISTA = Object.fromEntries(AGENTES_EQUIPE.map(([a, t]) => [a, t]));
-  /** Nome do pedido (ou da execução): o método da equipe ou "Especialista: <nome>". */
-  // Lote C: pedido para uma pessoa (devolução no portão) não vai para a IA; os da automação e da devolução levam a origem.
-  const ORIGEM_PEDIDO = { automacao: 'automação', devolucao: 'devolvido no portão' };
   const nomePedido = (p) => `${p.pessoa ? `Para ${semFict(p.pessoa)}` : p.agente ? `Especialista: ${NOMES_ESPECIALISTA[p.agente] || p.agente}` : NOMES_METODO[p.metodo] || p.metodo}${ORIGEM_PEDIDO[p.origem] ? ` (${ORIGEM_PEDIDO[p.origem]})` : ''}`;
-  const PEDIDO_CANCELADO = 'cancelado';
-  const PEDIDO_FEITO = 'feito';
   function fecharPedido(k, p, estado) {
     fazer(`adv caso pedido --caso casos/${k.id || k} --id ${p.id} --${estado === 'feito' ? 'feito' : 'cancelar'} --por "${D.usuario?.nome || ''}"`, { acao: 'pedido_fechar', caso: k.id || k, id: p.id, estado })
       .then(() => { if (k.detalhe) k.detalhe = null; }).catch(() => {});
   }
-  /**
-   * Executor da equipe (decisão do dono, 02/12/2026): o servidor roda o pedido da fila com o Claude CLI (`claude -p`) e o
-   * plugin ADV, um por vez, com ferramentas mínimas e limite de gasto e tempo. Só a advogada manda rodar e cancela. A tela
-   * mostra o andamento (o que a equipe lê, chama e grava), relendo a cada 1,5 s enquanto roda.
-   */
-  const EST_EXEC = { na_fila: ['Na fila', 'pendente', 'clock'], rodando: ['Rodando', 'novo', 'loader-circle'], concluida: ['Concluída', 'assinado', 'circle-check'],
-    erro: ['Parou com erro', 'urgente', 'circle-x'], cancelada: ['Cancelada', null, 'circle-x'], interrompida: ['Interrompida', 'pendente', 'circle-dashed'] };
-  // Item 169: cada selo de estado diz o que o termo quer dizer.
-  const DICA_EXEC = { na_fila: 'Esperando a vez: a equipe de IA roda um pedido por vez.', rodando: 'A equipe está trabalhando agora; o passo a passo mostra o que ela lê e faz.',
-    concluida: 'Terminou dentro dos limites de gasto e de tempo. O que ela gravou está na pasta do caso.', erro: 'Parou antes de terminar (limite de gasto, de tempo ou falha). O pedido continua aberto.',
-    cancelada: 'Alguém parou a execução. O pedido continua aberto.', interrompida: 'O servidor do painel foi desligado no meio. O pedido continua aberto para rodar de novo.' };
   const comDica = (no, texto) => el('span', { class: 'com-dica' }, no, dica(texto));
   const seloExec0 = (x, explicar = false) => { const [t, e, i] = EST_EXEC[x.estado] || [x.estado, null, null]; return explicar && DICA_EXEC[x.estado] ? comDica(selo(t, e, i), DICA_EXEC[x.estado]) : selo(t, e, i); };
   // Lote C: a execução automática leva o selo "Automática" ao lado do estado.
   const seloExec = (x, explicar = false) => (x.automatico ? el('span', { class: 'linha', style: 'gap:6px' }, seloExec0(x, explicar), comDica(selo('Automática', null, 'bot'), 'Rodou sozinha, pelas automações (Gestão › Automações). Conta no teto de gasto do dia.')) : seloExec0(x, explicar));
-  const DICA_HASH = 'Impressão digital (SHA-256) do que a advogada leu ao aprovar. Se o arquivo mudar depois, o número muda e a aprovação não vale para a versão nova.';
   // Item 170: o que roda no modelo maior (opus) gasta mais por pedido.
   const SELO_CREDITOS = () => comDica(selo('Usa mais créditos', 'pendente', 'coins'), 'Roda no modelo maior (opus), o de julgamento jurídico: custa mais por pedido. O limite de gasto por pedido vale do mesmo jeito.');
   const usaOpus = (agente) => EXECUTOR?.modelos?.[String(agente || '').replace(/^adv:/, '')] === 'opus';
-  const usd = (v) => (v == null ? '' : `US$ ${Number(v).toFixed(2).replace('.', ',')}`);
   function botaoRodar(k, p) {
     if (p.pessoa) return null;   // pedido para uma pessoa: ela faz e fecha
     if (!MODO_API) return botao('Rodar agora', { icone: 'play', on: { click: () => avisar('Protótipo: nada roda. No servidor ligado com --executor, a advogada manda rodar e isto acontece no computador do escritório:', `claude -p "ADV, pedido do painel web … ${p.agente ? `só o especialista adv:${p.agente}` : `método ${p.metodo}`} no caso casos/${k.id}" --plugin-dir <plugin> --permission-mode dontAsk --max-budget-usd 5`) } });
@@ -545,11 +494,6 @@
     return d;
   }
 
-  // Abas com o que o adv devolveu (modo servidor).
-  // Com hora, o dia é o local (antes: o dia em UTC com a hora local, e à noite aparecia o dia seguinte).
-  const dataBR = (iso) => (!iso ? '' : iso.length > 10 ? new Date(iso).toLocaleDateString('pt-BR') : iso.split('-').reverse().join('/'));
-  /** De onde veio cada arquivo (item 196): o texto do painel de detalhe. */
-  const ORIGEM_DOC = { whatsapp: ['message-circle', 'Chegou pelo WhatsApp'], painel: ['upload', 'Enviado pelo painel'], pasta: ['folder-open', 'Posto na pasta do caso'] };
   function documentosReais(k, x) {
     const d = x.documentos;
     const todos = [...d.a_organizar.map((a) => ({ ...a, novo: true, titulo: a.arquivo.split('/').pop() })), ...d.organizados.map((o) => ({ ...o, titulo: o.nome }))];
@@ -634,11 +578,6 @@
           el('code', { class: 'peq suave', title: `Impressão digital (SHA-256): ${v.sha256}`, text: v.arquivo.split('/').pop() }))))));
     })));
   }
-  /**
-   * Editar e excluir itens do caso (Lote B; referencias/caso.md, "Editar, excluir e a lixeira"): a tela manda a posição e a
-   * impressão do item que mostrou; se mudou depois, o adv recusa. Excluir vai para a lixeira (restaura em Gestão › Lixeira).
-   */
-  const NOME_ITEM = { anotacoes: 'anotação', prazos: 'prazo', agenda: 'compromisso' };
   function excluirItemTela(k, ref) {
     const motivo = el('input', { maxlength: '300', placeholder: 'Opcional' });
     dialogo({ titulo: `Excluir ${NOME_ITEM[ref.lista]}?`, descricao: 'Vai para a lixeira: dá para restaurar em Gestão › Lixeira. Fica no histórico do caso.', confirmar: 'Mandar para a lixeira',
@@ -735,11 +674,6 @@
               : el('p', { class: 'peq suave', text: pos > i ? 'Etapa pulada ou sem registro.' : 'Ainda não chegou nesta etapa.' }));
     }));
   }
-  /**
-   * Aba Contrato (LíderHub: detalhe do contrato — status, quem falta, histórico, documentos, PDFs).
-   * Só mostra: aprovar é nas Aprovações (com hash); enviar e consultar o ZapSign são no terminal, com --confirmar.
-   */
-  const STATUS_ZAPSIGN = { pending: ['Aguardando assinatura', 'pendente', 'clock'], signed: ['Assinado', 'assinado', 'circle-check'], refused: ['Recusado', 'urgente', 'x'], expired: ['Expirado', 'urgente', 'hourglass'] };
   function contratoDoCaso(k, x) {
     const ct = x?.contrato || (k.assinatura === 'assinado' ? { assinado_em: 'sim' } : null) || {};
     const ap = pendentes().find((a) => a.caso === k.id && a.tipo === 'contrato');
@@ -830,10 +764,7 @@
       aviso: 'Depois, o pacote aparece nas Aprovações para a advogada ler e aprovar. Lacunas ficam marcadas.',
       rodar: { rotulo: 'Gerar o pacote', icone: 'file-plus', pedido: () => ({ acao: 'contratacao_gerar', caso: k.id, ...(jud.checked ? { judicial: true } : {}), ...(data.value && data.value !== HOJE ? { data: data.value } : {}) }) } });
   }
-  /** Linha do tempo com filtro por tipo (item 67) e selo por evento. */
-  const TIPOS_LINHA = [['', 'Tudo'], ['etapa', 'Etapas'], ['nota', 'Anotações'], ['prazo', 'Prazos e agenda'], ['vigia', 'Intimações e movimentos'], ['edicao', 'Edições']];
   const ACAO_HISTORICO = { editar: 'Editou', campo: 'Mudou o cadastro', excluir: 'Mandou para a lixeira', restaurar: 'Restaurou', renomear: 'Renomeou', mover: 'Moveu', apagar: 'Apagou de vez' };
-  const resumoValor = (v) => { const t = typeof v === 'string' ? v : JSON.stringify(v); return t.length > 80 ? `${t.slice(0, 80)}…` : t; };
   function linhaReal(k, x) {
     const itens = [
       ...x.historico.map((h) => ({ data: h.data, tipo: 'etapa', ic: 'kanban', t: `Passou de ${nomeEtapa(h.de).toLowerCase()} para ${nomeEtapa(h.para).toLowerCase()}`, sub: h.nota })),

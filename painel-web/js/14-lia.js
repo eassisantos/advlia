@@ -8,13 +8,6 @@
   /** Anexos (referencias/lia.md; LíderHub: até 5 por mensagem, 15 MB somados; o servidor confere o tipo pelo conteúdo). */
   const LIA_ANEXOS = { max: 5, total: 15 * 1024 * 1024, aceitos: '.pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,application/pdf,image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,text/csv',
     limite: (nome) => (/\.pdf$/i.test(nome) ? 10 : /\.(txt|md|csv)$/i.test(nome) ? 0.2 : 3) * 1024 * 1024, dica: 'PDF (até 10 MB), imagem (até 3 MB) ou texto TXT, MD, CSV (até 200 KB). Até 5 por mensagem.' };
-  const LIA_DITADO_MAX_S = 120;
-  const ID_CONTATO_LIA = /^c-[0-9a-f]{12}$/;
-  const tamanhoLia = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.ceil(b / 1024))} KB`);
-  const iconeAnexo = (tipo) => (tipo === 'pdf' ? 'file-text' : ['png', 'jpg', 'webp', 'gif'].includes(tipo) ? 'image' : 'file');
-  const LIA_MIN = 340;
-  const LIA_MAX = 760;
-  const LIA_PADRAO = 396;
   const raizDoc = document.documentElement;
   const liaAberta = () => raizDoc.hasAttribute('data-lia-aberta');
   const liaLargura = () => { try { const v = Number(localStorage.getItem('adv-lia-largura')); return v >= LIA_MIN && v <= LIA_MAX ? v : LIA_PADRAO; } catch { return LIA_PADRAO; } };
@@ -22,8 +15,6 @@
   const motivoLia = () => (!MODO_API ? 'No protótipo a Lia não responde. No servidor ligado com --executor, a advogada conversa com ela aqui.'
     : !EXECUTOR?.ligado ? 'A Lia está desligada: o painel foi ligado sem a equipe de IA. Quem cuida do computador do escritório liga de novo com ela.'
       : SESSAO?.papel !== 'advogada' ? 'Só a advogada conversa com a Lia (cada resposta gasta).' : '');
-  const segLia = (ms) => (ms == null ? '—' : ms < 60000 ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : `${Math.round(ms / 60000)} min`);
-  const plural = (n, s, p = `${s}s`) => `${n} ${n === 1 ? s : p}`;
   /** Avatar da Lia (CSS, sem imagem): parado ou pensando; para de animar com "reduzir movimento". */
   const liaPensando = () => Boolean(LIA.conversa?.turnos?.some((t) => ['na_fila', 'rodando'].includes(t.estado)));
   const avatarLia = (t = 18, estado = 'parado') => el('span', { slot: 'lia-avatar', 'data-estado': estado, 'aria-hidden': 'true', style: `--t:${t}px` }, el('span', { text: 'L' }));
@@ -275,19 +266,6 @@
         recentes.length ? recentes.map((c) => el('button', { type: 'button', slot: 'lia-recente', on: { click: () => abrirConversaLia(c.id) } }, el('span', { text: c.titulo }), el('span', { class: 'suave', text: horaLia(c.ultima_em) })))
           : el('p', { class: 'peq suave', text: LIA.lista ? 'Nenhuma conversa ainda.' : 'Lendo…' })) : null);
   }
-  const diaLocal = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  function horaLia(iso) {
-    const d = diaLocal(iso);
-    const hoje = diaLocal(new Date().toISOString());
-    if (d === hoje) return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
-    return d === diaLocal(ontem.toISOString()) ? 'ontem' : d.slice(5).split('-').reverse().join('/');
-  }
-  function grupoLia(iso) {
-    const dias = Math.round((Date.parse(`${diaLocal(new Date().toISOString())}T12:00:00`) - Date.parse(`${diaLocal(iso)}T12:00:00`)) / 864e5);
-    return dias <= 0 ? 'Hoje' : dias === 1 ? 'Ontem' : dias <= 7 ? 'Últimos 7 dias' : 'Mais antigas';
-  }
-
   /** Markdown simples e seguro (sem HTML): parágrafos, títulos, listas, código, **negrito** e `código`. */
   function markdownLia(txt) {
     const inline = (s) => String(s).split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).map((p) => (p.startsWith('**') && p.endsWith('**') && p.length > 4 ? el('strong', { text: p.slice(2, -2) })

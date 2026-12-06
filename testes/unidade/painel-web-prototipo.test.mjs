@@ -38,7 +38,7 @@ test('painel web: os prazos comuns do "Lançar prazo" repetem PRAZOS_COMUNS da l
 });
 
 test('painel web: os cartões de benefício do Novo caso cobrem cada benefício da lib/ com ícone e "quando usar"', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const bloco = /const BEN_INFO = \{([\s\S]*?)\n {2}\};/.exec(app)[1];
   const chaves = [...bloco.matchAll(/(\w+): \['([a-z-]+)', '([^']+)'\]/g)].map((m) => m[1]);
   assert.deepEqual(chaves, BENEFICIOS);
@@ -126,11 +126,11 @@ for (const [nome, t] of Object.entries(TEMAS)) {
 test('painel web: servidor do protótipo só responde em 127.0.0.1, salvo --rede', () => {
   const s = ler('servir.mjs');
   assert.match(s, /const host = rede \? '0\.0\.0\.0' : '127\.0\.0\.1'/);
-  assert.doesNotMatch(readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), /innerHTML|outerHTML|insertAdjacentHTML/);
+  assert.doesNotMatch([readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n'), /innerHTML|outerHTML|insertAdjacentHTML/);
 });
 
 test('painel web: a régua "até onde a assistente vai" repete as fases e a lista de passagem para pessoa de referencias/whatsapp.md', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const bloco = /const DEGRAUS_ASSISTENTE = \[([\s\S]*?)\n  \];/.exec(app)[1];
   const fases = [...bloco.matchAll(/fases: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]));
   assert.deepEqual(fases, Object.keys(N.FASES_WA));
@@ -143,7 +143,7 @@ test('painel web: a régua "até onde a assistente vai" repete as fases e a list
 });
 
 test('painel web: todo ícone que a tela pede está em icones.json (senão o botão fica vazio, como o Reduzir em 02/12/2026)', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const icones = JSON.parse(readFileSync(join(RAIZ, 'painel-web', 'publico', 'icones.json'), 'utf8'));
   const pedidos = new Set([...app.matchAll(/icone\('([a-z0-9-]+)'/g), ...app.matchAll(/icone: '([a-z0-9-]+)'/g),
     // barra do editor de modelo: fer('Rótulo', 'ícone', …); selos: ['Texto', 'estado', 'ícone']
@@ -156,7 +156,7 @@ test('painel web: todo ícone que a tela pede está em icones.json (senão o bot
 });
 
 test('painel web: a releitura de 30 s só redesenha quando o escritório mudou (sem contar atualizado_em) e mantém a vista', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   // Conversas relê a cada 10 s (várias pessoas assumindo); as outras telas seguem em 30 s.
   assert.match(app, /if \(!conversas && Date\.now\(\) - ultimaLeitura < 29_000\) return;/);
   assert.match(app, /\}, 10_000\);/);
@@ -167,7 +167,7 @@ test('painel web: a releitura de 30 s só redesenha quando o escritório mudou (
 });
 
 test('painel web: clicar fora fecha a janela como o Esc (dispara o mesmo cancel; toque começa e termina fora; só modais)', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   assert.match(app, /const janelaModal = \(t\) => t instanceof HTMLDialogElement && t\.open && t\.matches\(':modal'\);/);
   assert.match(app, /document\.addEventListener\('pointerdown', \(e\) => \{ toqueFora = janelaModal\(e\.target\) && foraDaJanela\(e\.target, e\)/);
   assert.match(app, /if \(d\.dispatchEvent\(new Event\('cancel', \{ cancelable: true \}\)\)\) d\.close\(\);/, 'o cancel de cada janela decide (rascunho, gaveta)');
@@ -177,7 +177,7 @@ test('painel web: clicar fora fecha a janela como o Esc (dispara o mesmo cancel;
 });
 
 test('painel web: o sino avisa "Pedido para você" (devolução ou pedido no seu nome) e "Automação pausada" (só a advogada)', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   assert.match(app, /\{ id: 'pedido', nome: 'Pedido para você'/);
   assert.match(app, /\{ id: 'automacao', nome: 'Automação pausada'[^\n]*soAdvogada: true \}/);
   assert.match(app, /pedido: \(D\.pedidos \|\| \[\]\)\.filter\(\(p\) => p\.pessoa && semFict\(p\.pessoa\) === semFict\(D\.usuario\?\.nome\)\)/);
@@ -185,7 +185,7 @@ test('painel web: o sino avisa "Pedido para você" (devolução ou pedido no seu
 });
 
 test('painel web: toda peça (data-slot) tem estilo, menos os invólucros conhecidos (auditoria visual de 03/12/2026: a tabela das Rotinas não tinha nenhum)', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   const INVOLUCROS = ['topico-titulo', 'arquivo-json', 'exec-detalhe', 'lia-sugestoes-bloco', 'lia-recentes', 'lia-raciocinio', 'lia-anexo-nome', 'contador-vivo', 'alertas-vivo', 'textarea'];
   const sem = [...new Set([...app.matchAll(/slot: '([a-z0-9-]+)'/g)].map((m) => m[1]))].filter((s) => !css.includes(`"${s}"`) && !INVOLUCROS.includes(s));
@@ -198,7 +198,7 @@ test('painel web: toda peça (data-slot) tem estilo, menos os invólucros conhec
 });
 
 test('Operações (decisão do dono, 03/12/2026): seção no trilho com Agora, Rotinas, Execuções e Lixeira; saíram de Ajustes e o endereço antigo troca de lugar', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   assert.match(app, /\{ id: 'operacoes', nome: 'Gestão', soLargo: true, icone: 'activity'/);
   // Equipe de IA (04/12/2026): Especialistas, Execuções e Automações saíram de Gestão; o endereço antigo troca de lugar.
   assert.match(app, /\{ id: 'equipe', nome: 'Equipe de IA'/);
@@ -212,7 +212,7 @@ test('Operações (decisão do dono, 03/12/2026): seção no trilho com Agora, R
 });
 
 test('Documentos (decisão do dono, 03/12/2026): seção no trilho depois de Casos; Modelos e Contratos vieram de Casos e o endereço antigo troca de lugar', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   assert.match(app, /\{ id: 'documentos', nome: 'Documentos', icone: 'files'/);
   assert.ok(app.indexOf("{ id: 'documentos', nome: 'Documentos'") > app.indexOf("{ id: 'casos', nome: 'Casos'") && app.indexOf("{ id: 'documentos', nome: 'Documentos'") < app.indexOf("{ id: 'prazos', nome: 'Prazos'"));
   for (const id of ['organizar', 'faltando', 'todos', 'modelos', 'contratos']) assert.match(app, new RegExp(`\\{ id: '${id}', nome: '[^']+', icone:`));
@@ -222,7 +222,7 @@ test('Documentos (decisão do dono, 03/12/2026): seção no trilho depois de Cas
 });
 
 test('Lista de casos (04/12/2026, referencia-ui/22): teclado entre as linhas, foco volta à linha, alça anuncia limites, rolagem preservada, moldura no quadro', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   for (const tecla of ['ArrowDown', 'ArrowUp', 'Home', 'End']) assert.ok(app.includes(`${tecla}: tr`), `tecla ${tecla}`);
   assert.match(app, /E\.voltarAoCaso = k\.id/);
@@ -233,7 +233,7 @@ test('Lista de casos (04/12/2026, referencia-ui/22): teclado entre as linhas, fo
 });
 
 test('Colunas ajustáveis em todas as tabelas (04/12/2026): alça acessível, guardada por tela, clique duplo volta ao automático', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   assert.match(app, /function ajustarColunas\(raiz, tela\)/);
   assert.match(app, /ajustarColunas\(main, tela\);/);
@@ -245,7 +245,7 @@ test('Colunas ajustáveis em todas as tabelas (04/12/2026): alça acessível, gu
 });
 
 test('Acabamento dos quadros de tabela (04/12/2026): moldura no quadro que rola, tabela sem borda, quadro do tamanho da tabela', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   assert.match(css, /\[data-slot="record-table-frame"\]:has\(> table\[data-ajustavel\]\) \{ border: 1px solid var\(--borda\); border-radius: var\(--raio-g\);/);
   assert.match(css, /\[data-slot="record-table-frame"\] > table\[data-ajustavel\] \{ border: 0; border-radius: 0; \}/);
@@ -266,7 +266,7 @@ test('Acabamento dos quadros de tabela (04/12/2026): moldura no quadro que rola,
 });
 
 test('Listas numa linha só (04/12/2026): data antes da ação, detalhe na mesma linha, texto cortado com … e dica', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   // a data vem antes do texto: nunca é a parte cortada
   const celula = app.slice(app.indexOf("el('span', { slot: 'acao-celula' }"));
@@ -282,7 +282,7 @@ test('Listas numa linha só (04/12/2026): data antes da ação, detalhe na mesma
 });
 
 test('Próxima ação mais larga (04/12/2026): 400 px por padrão, com ou sem coluna redimensionada', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   assert.match(app, /const PADRAO = \{[^}]*acao: 400,/);
   assert.match(app, /fixas \? PADRAO\[id\] \|\| 140 : id === 'acao' \? PADRAO\.acao : null/, 'sem larguras guardadas a coluna também nasce com 400');
@@ -291,7 +291,7 @@ test('Próxima ação mais larga (04/12/2026): 400 px por padrão, com ou sem co
 });
 
 test('Auditoria de UX de 04/12/2026: um nome por seção, Prontidão curta na lista, selo de não lida legível', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   assert.match(app, /id: 'atendimento', nome: 'Conversas', curto: 'Conversas'/);
   assert.match(app, /id: 'config', nome: 'Ajustes', curto: 'Ajustes'/);
@@ -303,7 +303,7 @@ test('Auditoria de UX de 04/12/2026: um nome por seção, Prontidão curta na li
 });
 
 test('Auditoria de UX de 04/12/2026, segundo bloco: alvos, ficha sem repetição, aviso dispensável, pílulas com nome, pular', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   // alvos: o cabeçalho inteiro ordena, a célula inteira marca, toque com alvos maiores
   assert.match(css, /\[data-slot="ordenar"\]::after \{ content: ''; position: absolute; inset: -8px 0 -8px -10px; \}/);
@@ -325,7 +325,7 @@ test('Auditoria de UX de 04/12/2026, segundo bloco: alvos, ficha sem repetição
 });
 
 test('Item 203: toda pergunta de descarte abre com o foco no botão que não perde nada (Enter não descarta)', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   assert.match(app, /const abrirPergunta = \(d, seguro\) => \{ d\.showModal\(\); d\.querySelector\(`button\[value="\$\{seguro\}"\]`\)\?\.focus\(\); \};/);
   // rascunho, ajustes, editor de modelo, alertas e sons, campanha e descartar campanha, novo contrato
   assert.equal((app.match(/abrirPergunta\((q|d), 'ficar'\)/g) || []).length, 6);
@@ -338,7 +338,7 @@ test('Item 203: toda pergunta de descarte abre com o foco no botão que não per
 });
 
 test('Itens 198 e 204 (LíderHub doc 21): modelos com uso e miniatura na lista; contratos com filtro de modelo, ordenação nas datas e PDF na pasta', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const modelo = readFileSync(join(RAIZ, 'painel-web', 'servidor', 'modelo.mjs'), 'utf8');
   const lib = readFileSync(join(RAIZ, 'ferramentas', 'lib', 'escritorio', 'painel-web.mjs'), 'utf8');
   // 198
@@ -353,7 +353,7 @@ test('Itens 198 e 204 (LíderHub doc 21): modelos com uso e miniatura na lista; 
 });
 
 test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia, botão que aponta o quadro, contador no campo, números com fonte', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   // Lista de casos: o que falta vai sob o nome, antes do benefício, e só se a coluna Prontidão não está à mostra
   assert.match(app, /const p = cols\.some\(\(k\) => k\.id === 'prontidao'\) \? null : prontidao\(c, true\);/);
@@ -379,7 +379,7 @@ test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia
 });
 
 test('Cabeçalho (auditoria de 04/12/2026): hora da leitura à vista, seção da trilha clicável e o atalho / na busca', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   assert.match(app, /text: ` · \$\{l\.texto\}`/, 'a hora vai no texto, não só na dica');
   assert.match(app, /sem atualizar desde \$\{hhmm\(D\.atualizado_em\)\}/, 'falha de leitura aparece');
@@ -390,7 +390,7 @@ test('Cabeçalho (auditoria de 04/12/2026): hora da leitura à vista, seção da
 });
 
 test('Roteiros, lote 2: propostas padrão em Ajustes › Atendimento, só da advogada, aprovadas com o hash do texto mostrado', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const srv = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
   const acoes = readFileSync(join(RAIZ, 'painel-web', 'servidor', 'acoes.mjs'), 'utf8');
   assert.match(app, /if \(!MODO_API \|\| SESSAO\?\.papel !== 'advogada'\) return null;\n    if \(E\.propostasPadrao === undefined\)/);
@@ -401,7 +401,7 @@ test('Roteiros, lote 2: propostas padrão em Ajustes › Atendimento, só da adv
 });
 
 test('Roteiros, lote 5: ligar, ver e critérios em Ajustes › Atendimento, só da advogada; a triagem vai sempre na lista', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const srv = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
   assert.match(app, /function secaoRoteiros\(\) \{\n    if \(!MODO_API \|\| SESSAO\?\.papel !== 'advogada'\) return null;/);
   assert.match(app, /\(x\.id === r\.id \? ligado : x\.ligado\) \|\| x\.fixo/);
@@ -409,19 +409,19 @@ test('Roteiros, lote 5: ligar, ver e critérios em Ajustes › Atendimento, só 
 });
 
 test('menu aberto de dentro da folha do caso nasce nela (no corpo da página o diálogo modal o deixava sem clique)', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const corpo = app.slice(app.indexOf('function popoverEm('), app.indexOf('function popoverEm(') + 900);
   assert.match(corpo, /\(ancora\.closest\('dialog'\) \|\| document\.body\)\.append\(pop\)/);
 });
 
 test('painel web: nenhuma função do app.js repete o nome de outra no mesmo nível (a última apagava a primeira)', () => {
-  const fonte = readFileSync(new URL('../../painel-web/publico/app.js', import.meta.url), 'utf8');
+  const fonte = ['app.js', 'util.js'].map((n) => readFileSync(new URL(`../../painel-web/publico/${n}`, import.meta.url), 'utf8')).join('\n');
   const nomes = [...fonte.matchAll(/^  (?:async )?function (\w+)\(/gm)].map((m) => m[1]);
   assert.deepEqual(nomes.filter((n, i) => nomes.indexOf(n) !== i), []);
 });
 
 test('Casca (memória do trilho, grupos recolhíveis, scroll preservado, Ctrl+K e indicador da Lia)', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   assert.match(app, /sessionStorage\.getItem\(`adv-trilho:\$\{id\}`\)/);
   assert.match(app, /localStorage\.getItem\('adv-grupos-menu'\)/);

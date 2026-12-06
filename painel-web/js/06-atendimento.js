@@ -1,11 +1,4 @@
   // ---------- T2: atendimento ----------
-  const FILTROS_WA = [
-    ['pessoa', 'Precisa de pessoa', (c) => c.estado === 'pessoa'],
-    ['ia', 'Com a assistente', (c) => c.estado === 'ia'],
-    ['equipe', 'Com a equipe', (c) => c.estado === 'equipe'],
-    ['todas', 'Todas', (c) => c.fase !== 'encerrado'],
-    ['encerradas', 'Encerradas', (c) => c.fase === 'encerrado'],
-  ];
   /**
    * Lida/não lida e fixadas (itens 153 e 155; LíderHub: "Marcar como lida", "Fixar"): de cada pessoa, só neste navegador.
    * O escritório não grava quem leu: a conversa é não lida quando a pessoa escreveu depois da última leitura daqui.
@@ -23,8 +16,6 @@
   function marcarLida(c, lida = true) { const l = lerLocalWA('lidas'); l[c.id] = lida ? (c.ultima_entrada || new Date().toISOString()) : '0'; gravarLocalWA('lidas', l); }
   const fixada = (c) => Boolean(lerLocalWA('fixadas')[c.id]);
   function fixar(c) { const l = lerLocalWA('fixadas'); if (l[c.id]) delete l[c.id]; else l[c.id] = new Date().toISOString(); gravarLocalWA('fixadas', l); }
-  const DIA_MS = 86_400_000;
-  const desde = (iso) => (iso ? Date.now() - Date.parse(iso) : NaN);
   /** Filtro das Conversas em 2 níveis (LíderHub: Filtrar conversas): fase, motivo, caso ligado e não lidas. */
   const CAMPOS_WA = [
     { id: 'fase', nome: 'Fase', icone: 'milestone', opcoes: () => Object.entries(N.FASES_WA), casa: (c, v) => c.fase === v },
@@ -45,7 +36,6 @@
     { id: 'fechamento', nome: 'Motivo de fechamento', icone: 'circle-check', opcoes: () => [...Object.entries(N.MOTIVOS_FECHAMENTO || {}).map(([k, m]) => [k, m.nome]), ['sem', 'Resolvida sem motivo']],
       casa: (c, v) => { const r = (c.resolucoes || []).at(-1); return Boolean(r) && (v === 'sem' ? !r.motivo : r.motivo === v); } },
   ];
-  const ICONE_PILULA = { pessoa: 'hand', ia: 'bot', equipe: 'user-check', todas: 'circle-dot', encerradas: 'circle-check' };
   const chaveFiltrosWA = () => `adv-filtros-wa:${D.usuario?.login || 'demo'}`;
   function lerFiltrosWA() { try { const v = JSON.parse(localStorage.getItem(chaveFiltrosWA()) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
   /** Filtros salvos das Conversas (LíderHub: "Salvar filtro atual"): pílula, escopo, ordem, busca e filtros, com nome. */
@@ -82,13 +72,10 @@
   /** Relatório do atendimento (LíderHub: Atendimentos › Relatório), com o que o adv tem: estado, fase, motivo e espera. */
   /** Avaliação do atendimento (item 96): média, quantas, distribuição de 1 a 5 e os últimos comentários. */
   // ---------- Relatório do atendimento (itens 133 a 138; LíderHub: Atendimentos › Relatório, abas Visão geral · Satisfação · Motivos) ----------
-  const ABAS_REL_WA = [['geral', 'Visão geral'], ['satisfacao', 'Satisfação'], ['motivos', 'Motivos']];
-  const NOTAS = [[5, 'Muito satisfeito'], [4, 'Satisfeito'], [3, 'Neutro'], [2, 'Insatisfeito'], [1, 'Muito insatisfeito']];
   const relWA = () => D.relatorio_atendimento || { dias: 30, voltou_horas: 24, chegadas: Array.from({ length: 7 }, () => Array(24).fill(0)), resolucoes: [], eventos: {} };
   const nomeFechamento = (m) => (m ? N.MOTIVOS_FECHAMENTO?.[m]?.nome || m : 'Sem motivo');
   const categoriaDe = (m) => (m ? N.MOTIVOS_FECHAMENTO?.[m]?.categoria || null : null);
   const estrelas = (n) => el('span', { slot: 'estrelas', 'aria-label': `${n} de 5`, title: `${n} de 5` }, ...[1, 2, 3, 4, 5].map((i) => el('i', { 'data-cheia': i <= n || null, 'aria-hidden': 'true' }, icone('star'))));
-  const quandoCurtoWA = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
   /** Leva às Conversas com um filtro (o mesmo do botão Filtrar conversas). */
   const irConversasCom = (campo, valores) => () => { E.filtrosWA = { [campo]: valores }; E.escopoWA = 'todas'; E.buscaWA = ''; ir('atendimento/todas'); };
   /** Barra clicável (LíderHub: linha de distribuição com N e %, leva à lista filtrada); desligada quando é 0. */
@@ -152,12 +139,6 @@
           el('button', { type: 'button', slot: 'link-linha', on: { click: (e) => abrirGavetaWA(c.id, 'eventos', e.currentTarget) } }, ...fict(c.nome)), espera(c) == null ? null : selo(fmt(espera(c)), c.urgente ? 'urgente' : 'pendente'))))) : null,
     ];
   }
-  /**
-   * Tempos do atendimento (item 139; LíderHub: seletor de percentil P50 · P75 · P90 · P95 nos tempos). A média esconde
-   * quem esperou muito; o percentil diz até quanto esperaram 9 em cada 10 (P90). Calculado pelo adv sobre as horas das
-   * mensagens, arredondando para cima.
-   */
-  const MEDIDAS_TEMPO = [['media', 'Média'], ['p50', 'Mediana (P50)'], ['p75', 'P75'], ['p90', 'P90'], ['p95', 'P95']];
   function faixaDeTempos(R, fmt) {
     const med = MEDIDAS_TEMPO.some(([k]) => k === E.medidaWA) ? E.medidaWA : 'p50';
     const nome = MEDIDAS_TEMPO.find(([k]) => k === med)[1];
@@ -310,10 +291,6 @@
     if (rolagem != null) folha.querySelector('[data-slot="sheet-principal"]').scrollTop = rolagem;
     else folha._foco.focus({ preventScroll: true });
   }
-  const TIPOS_EVENTO = {
-    chegou: ['message-circle', null], consentimento: ['shield-check', null], passou: ['hand', 'pendente'], assumida: ['user-check', null],
-    fila_resolvida: ['circle-check', null], resolvida: ['circle-check', 'assinado'], resposta: ['send', null], avaliacao: ['star', 'novo'],
-  };
   function gavetaAtendimento(c, aba) {
     if (!['eventos', 'atendimentos', 'arquivos', 'mensagens'].includes(aba)) aba = 'eventos';
     if ((aba === 'mensagens' || aba === 'arquivos') && !c.mensagens && MODO_API) carregar(`conversa:${c.id}`, urlConversa(c.id), (r) => { c.mensagens = r.mensagens; });
@@ -537,14 +514,11 @@
     else { shell.dataset.semConversa = ''; shell.append(el('section', { slot: 'conversation-thread' }, vazio('Escolha uma conversa na lista.', null, 'a conversa com as notas internas. Botão direito numa conversa abre as ações (fixar, soneca, marcar como lida); Esc volta à lista.'))); }
     return [el('h1', { class: 'sr-only', text: 'Conversas do WhatsApp' }), shell];
   }
-  const LOTE_WA = 50;
   function alternarSelWA(id) {
     const sel = E.selWA instanceof Set ? E.selWA : new Set();
     if (sel.has(id)) sel.delete(id); else if (sel.size >= LOTE_WA) { avisar(`Até ${LOTE_WA} conversas de uma vez.`); return; } else sel.add(id);
     E.selWA = sel; conteudo(rota());
   }
-  /** Data local "AAAA-MM-DDTHH:MM" (o adv lê no fuso do escritório). */
-  const isoLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
   function sonecaWA(c, ate) {
     return fazer(ate ? `adv whatsapp soneca --contato ${c.id} --ate ${ate} --por "${D.usuario.nome}"` : `adv whatsapp soneca --contato ${c.id} --limpar --por "${D.usuario.nome}"`,
       { acao: 'whatsapp_soneca', contato: c.id, ate: ate || '' }).catch(() => {});
@@ -594,17 +568,6 @@
       await atualizar(true);
     });
     document.body.append(q); abrirPergunta(q, 'nao');
-  }
-  /** Notas internas (item 160) entram na conversa pela hora; as do protótipo, sem hora, vão para o fim. */
-  function comNotas(msgs, notas) {
-    if (!notas?.length) return msgs;
-    const out = [...msgs];
-    for (const n of [...notas].sort((a, b) => (a.em || '').localeCompare(b.em || ''))) {
-      const item = { tipo: 'nota', id: n.id, em: n.em, texto: n.texto, autor: n.por, mencoes: n.mencoes || [], hora: n.em ? new Date(n.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '' };
-      let j = -1; out.forEach((m, i) => { if (m.em && n.em && m.em <= n.em) j = i; });
-      out.splice(j >= 0 ? j + 1 : out.length, 0, item);
-    }
-    return out;
   }
   function conversa(c) {
     const situacao = c.estado === 'ia' ? selo('Com a assistente', null, 'bot') : c.estado === 'equipe' ? selo(comQuem(c), donoDe(c) ? 'pendente' : null, 'user-check') : selo('Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente', 'hand');
@@ -694,7 +657,6 @@
    * Devolve o nome de quem está com a conversa quando não é você (vazio se é sua, se ninguém assumiu ou se é antiga).
    */
   const donoDe = (c) => (c.estado === 'equipe' && c.com_dono && semFict(c.com) !== semFict(D.usuario?.nome || '') ? c.com : '');
-  const desdeDe = (c) => (c.com_desde ? new Date(c.com_desde).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
   const comQuem = (c) => `Com ${semFict(c.com)}${c.com_dono && desdeDe(c) ? ` desde ${desdeDe(c)}` : ''}`;
   function tomarConversa(c) {
     dialogo({ titulo: 'Tomar a conversa?', perigo: false, campos: [], confirmar: 'Tomar a conversa',
@@ -763,8 +725,6 @@
       k ? el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); anotar([k], `Mensagem de ${m.hora}: "${m.texto.slice(0, 400)}"`); } } }, icone('sticky-note'), 'Anotar no caso') : el('div', { slot: 'menu-item', class: 'suave', 'aria-disabled': 'true' }, icone('folder-open'), 'Sem caso para anotar'),
     ], 220);
   }
-  /** Variáveis das mensagens (as que aparecem em modelos/mensagens) e o que o painel sabe preencher. */
-  const VARIAVEIS = [['cliente.nome', 'nome do contato'], ['caso.beneficio', 'benefício do caso'], ['agenda.tipo', 'tipo do próximo compromisso'], ['agenda.data', 'data do próximo compromisso'], ['agenda.hora', 'hora'], ['agenda.local', 'local'], ['escritorio.advogada', 'advogada que assina'], ['escritorio.horario', 'horário de atendimento']];
   /** Troca {{…}} pelo que o painel sabe do contato e do caso; o que não sabe vira [campo] para a pessoa completar. */
   function resolverVariaveis(texto, c) {
     const k = c?.caso ? caso(c.caso) : null;
@@ -835,8 +795,6 @@
   const pessoasDaEquipe = () => [...new Set([...(D.equipe || []), D.usuario?.nome].filter(Boolean))];
   const atalhoMencao = (ta) => sugestoesNoTexto(ta, /(^|\s)@([\p{L}\w-]*)$/u, 'Chamar alguém da equipe',
     (t) => pessoasDaEquipe().filter((p) => semFict(p).toLowerCase().includes(t)).map((p) => ({ ic: 'at-sign', rotulo: semFict(p), desc: 'vê em Menções', p })), (x) => `@${semFict(x.p)} `);
-  /** Item 165: emojis do próprio painel (sem biblioteca nem rede), os que um escritório usa. */
-  const EMOJIS = ['🙂', '😊', '🙏', '👍', '👏', '🤝', '👋', '😉', '✅', '☑️', '📄', '📎', '📅', '⏰', '📍', '📞', '✍️', '⚖️', '💬', '❤️', '⚠️', '❗', '❓', '🎉'];
   function escolherEmoji(ancora, ta, depois) {
     popoverEm(ancora, 'emoji', 'Emoji', (r, fechar) => [
       el('div', { slot: 'menu-cabecalho' }, el('strong', { text: 'Emoji' })),
@@ -1034,20 +992,6 @@
         } } })));
     return comp;
   }
-  /**
-   * "Até onde a assistente vai" (LíderHub: régua do agente). Os degraus repetem as fases e os portões de
-   * referencias/whatsapp.md: a assistente faz os três primeiros; proposta e contrato só com aprovação; o resto é gente.
-   */
-  const DEGRAUS_ASSISTENTE = [
-    { fases: ['novo', 'qualificacao'], nome: 'Atende e qualifica', quem: 'ia', nota: 'até 5 perguntas; avisa na hora se há prazo correndo' },
-    { fases: ['agendado'], nome: 'Marca a consulta', quem: 'ia' },
-    { fases: ['documentos'], nome: 'Pede os documentos', quem: 'ia', nota: 'lista e CNIS; saúde só com consentimento' },
-    { fases: ['consulta_feita'], nome: 'Consulta com a advogada', quem: 'pessoa' },
-    { fases: ['proposta'], nome: 'Envia a proposta', quem: 'aprovacao', nota: 'só a proposta aprovada pela advogada, com o mesmo texto' },
-    { fases: ['contrato'], nome: 'Envia o contrato', quem: 'aprovacao', nota: 'só o pacote aprovado; o cliente assina pelo link' },
-    { fases: ['cliente', 'encerrado'], nome: 'Vira cliente', quem: 'pessoa', nota: 'contrato assinado conferido por uma pessoa' },
-  ];
-  const MOTIVOS_HANDOFF = ['prazo_correndo', 'pedido_de_pessoa', 'merito', 'honorarios', 'negociacao', 'reclamacao', 'processo_em_curso', 'vulnerabilidade', 'documento_sensivel', 'nao_sabe', 'fora_do_perfil'];
   function reguaAssistente(c) {
     const pos = DEGRAUS_ASSISTENTE.findIndex((d) => d.fases.includes(c.fase));
     const quem = { ia: ['bot', 'a assistente faz'], aprovacao: ['stamp', 'só com aprovação'], pessoa: ['user', 'fica com a equipe'] };
@@ -1265,10 +1209,6 @@
    */
   const ARQ_ABERTO = new Map(); // caso → { arquivo, visao }
   const ARQ_LIDO = new Map();   // `${caso}|${arquivo}|${sha}` → resposta do servidor
-  const NOME_AGENTE_ARQ = (a) => nomeAgente(a);
-  const quandoArq = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
-  const tamanhoArq = (b) => (b >= 1024 * 1024 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : b >= 1024 ? `${Math.ceil(b / 1024)} KB` : `${b} bytes`);
-  const iconeArq = (a) => (a.endsWith('.json') ? 'braces' : a.endsWith('.txt') ? 'file-text' : a.startsWith('adv/pecas/') ? 'gavel' : a.startsWith('adv/contratos/') ? 'signature' : 'file-text');
   const nomeArq = (a) => a.replace(/^adv\//, '');
   function abrirArquivoDoCaso(k, arquivo) { ARQ_ABERTO.set(k.id, { arquivo, visao: 'legivel' }); ir(`casos/${encodeURIComponent(k.id)}/arquivos`); if (rota()[2] === 'arquivos') conteudo(rota()); }
   function arquivosDoCaso(k, x) {
@@ -1313,8 +1253,6 @@
       lido?.cortado ? el('p', { slot: 'settings-nota' }, icone('scissors'), 'O arquivo passa de 512 KB: aqui aparece só o começo. O inteiro está na pasta do caso.') : null,
       el('div', { slot: 'arquivo-conteudo' }, corpo));
   }
-  /** JSON em forma legível: chave em português corrido, tabela para lista de registros, lista para lista simples. */
-  const rotuloJson = (k) => { const t = String(k).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
   function valorJson(v) {
     if (v == null || v === '') return el('span', { class: 'suave', text: '—' });
     if (typeof v === 'boolean') return document.createTextNode(v ? 'Sim' : 'Não');

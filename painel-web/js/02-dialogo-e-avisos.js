@@ -1,10 +1,5 @@
   // ---------- aviso flutuante e diálogo ----------
   let avisoTimer;
-  /**
-   * Item 203 (LíderHub doc 21): toda pergunta de descarte abre com o foco no botão que não perde nada ("Ficar",
-   * "Continuar editando", "Cancelar"), então Enter nunca descarta. Vale também com o autofocus do navegador falhando.
-   */
-  const abrirPergunta = (d, seguro) => { d.showModal(); d.querySelector(`button[value="${seguro}"]`)?.focus(); };
   /** Aviso flutuante. `acao` = [rótulo, função] mostra um botão (ex.: Desfazer), como o aviso do LíderHub. */
   function avisar(texto, comando, acao, erro) {
     document.querySelector('[data-slot="toast"]')?.remove();
@@ -111,11 +106,6 @@
     }
     conferir();
   }
-  /** Rótulo de um campo para a pendência: data-rotulo, o texto do <label> ou o aria-label. */
-  const rotuloDoCampo = (x) => x.dataset.rotulo || x.closest('label')?.childNodes[0]?.textContent?.trim() || x.getAttribute('aria-label') || 'um campo';
-  const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
-  /** "Falta: …" sem repetir quando o texto do adv já começa com "Falta" (antes saía "Falta: falta a imagem…"). */
-  const comFalta = (t) => { const x = String(t || '').replace(/\.$/, ''); return /^falta/i.test(x) ? x.charAt(0).toUpperCase() + x.slice(1) : `Falta: ${minuscula(x)}`; };
   /** Rascunhos dos diálogos (item 114): só nesta aba (sessionStorage), por pessoa; nada vai ao servidor. */
   const chaveRascunho = (k) => `adv-rascunho:${D.usuario?.login || 'demo'}:${k}`;
   function lerRascunho(k) { try { const v = JSON.parse(sessionStorage.getItem(chaveRascunho(k)) || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } }
@@ -346,7 +336,6 @@
     document.body.append(d); d.showModal(); atualizarCmd();
     d.querySelector('input, select, textarea')?.focus();
   }
-  const aspas = (v) => `"${String(v || '').replace(/"/g, "'")}"`;
   /**
    * Novo caso (item 35; decisão do dono, 03/12/2026): no servidor grava pela ação caso_novo (o adv recusa caso parecido,
    * mesmo nome ou telefone, sem "criar mesmo assim"); no protótipo monta o `adv caso novo`. A equipe abre até a Triagem;
@@ -409,13 +398,6 @@
       } : null,
     });
   }
-  /** Nomes dos campos editáveis do caso (= CAMPOS_* da lib; teste `nomes`). */
-  const NOMES_CAMPOS = {
-    cliente: { nome: 'Nome completo', cpf: 'CPF', rg: 'RG', nascimento: 'Nascimento', nacionalidade: 'Nacionalidade', estado_civil: 'Estado civil', profissao: 'Profissão', endereco: 'Endereço', telefone: 'Telefone', email: 'E-mail',
-      cidade_uf: 'Cidade/UF', contato_confianca: 'Contato de confiança', canal_preferido: 'Canal preferido', origem: 'Origem', consentimento_lgpd: 'Consentimento LGPD', consentimento_em: 'Consentimento em' },
-    beneficio: { nb: 'NB', especie: 'Espécie', der: 'DER', dib: 'DIB', primeira_prestacao: 'Primeira prestação', indeferido_em: 'Indeferido em', dcb: 'DCB', cadunico_atualizado_em: 'CadÚnico atualizado em', dispensa_revisao: 'Dispensa de revisão' },
-    contrato: { modelo: 'Modelo', honorarios_percentual: 'Honorários (%)', honorarios_outros: 'Outros honorários', assinado_em: 'Assinado em', meio_assinatura: 'Meio de assinatura', procuracao_em: 'Procuração em' },
-  };
   /** Máscara de digitação e regra de formato para CPF, telefone e e-mail (espelha ferramentas/lib/nucleo/validar.mjs;
    *  o servidor confere de novo e recusa). Item 1 da validação dos campos, 06/12/2026. */
   const MASCARAS_CAMPO = {
@@ -437,8 +419,6 @@
     if (c === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && t.length <= 254 ? '' : 'E-mail sem formato válido (falta @ ou domínio)';
     return '';
   }
-  const CAMPOS_DATA_TELA = ['nascimento', 'consentimento_em', 'der', 'dib', 'primeira_prestacao', 'indeferido_em', 'dcb', 'cadunico_atualizado_em', 'assinado_em', 'procuracao_em'];
-  const CAMPOS_SIM_NAO = ['consentimento_lgpd', 'dispensa_revisao'];
   /**
    * Editar os dados do caso (ação caso_campos). Só vai o que mudou. A advogada recebe e edita os campos pessoais (Lote B);
    * para a equipe, chegam como "preenchido" (ou com os 2 últimos dígitos): em branco, fica como está; escrito, substitui.
@@ -533,14 +513,6 @@
           el('td', { style: 'text-align:right' }, botao('Desarquivar', { escrita: true, advogada: true, variante: 'fantasma', icone: 'archive-arrow-up', on: { click: () => arquivarCaso(a, true) } })))))))
         : vazio('Nenhum caso arquivado.', null, 'os casos que a advogada arquivou (adv caso arquivar): saem do funil, dos prazos e da agenda e voltam na mesma etapa ao desarquivar.')];
   }
-  /** Ícone e "quando usar" de cada benefício (item 112). As chaves são as de nomes.json (= BENEFICIOS da lib). */
-  const BEN_INFO = {
-    aposentadoria: ['clock', 'Idade ou tempo de contribuição'], aposentadoria_especial: ['shield', 'Trabalho com agente nocivo (PPP)'],
-    aposentadoria_rural: ['sun', 'Trabalhador rural ou segurado especial'], bpc_loas: ['hand', 'Idoso ou pessoa com deficiência, de baixa renda'],
-    incapacidade: ['activity', 'Doença ou acidente que afasta do trabalho'], pensao_por_morte: ['users', 'Dependente de segurado que faleceu'],
-    salario_maternidade: ['user-plus', 'Parto, adoção ou guarda'], auxilio_acidente: ['triangle-exclamation-point', 'Sequela que reduz a capacidade'],
-    revisao: ['rotate-ccw', 'Benefício concedido, valor a rever'], planejamento: ['calendar-days', 'Quando e como se aposentar'], outro: ['ellipsis', 'Nenhum dos anteriores'],
-  };
   /**
    * Lançar prazo (item 113; LíderHub: predefinições + "Outra"): os prazos comuns (nomes.json PRAZOS = PRAZOS_COMUNS da
    * lib) em botões, e "Outro" com dias e contagem. Monta dois comandos: o adv prazo calcula o vencimento (dias úteis com

@@ -32,7 +32,6 @@
   async function copiar(texto, msg = 'Copiado.') {
     try { await navigator.clipboard.writeText(texto); avisar(msg); } catch { avisar('Não deu para copiar: selecione o texto e copie à mão.'); }
   }
-  const CMD_COPIADO = 'Comando copiado. Cole no terminal e ajuste o valor.';
   const notaSoLeitura = () => el('p', { slot: 'settings-nota' }, icone('lock'), 'Só leitura: o painel não grava a configuração do escritório. Copie o comando e rode no terminal.');
   const semConfig = (titulo) => paginaAjuste(titulo, 'A demonstração estática não traz a configuração.', vazio('Veja no servidor: node painel-web/servidor.mjs --demo.'));
 
@@ -59,8 +58,6 @@
       abrir && podeAjustar() ? botao('Editar', { variante: 'contorno', icone: 'pencil', on: { click: abrir } }) : null),
     el('div', { slot: 'settings-section-content' }, ...linhas));
   const gravarAjuste = (alvo, campos, comando) => fazer(comando, { acao: alvo === 'atendimento' ? 'ajuste_atendimento' : 'ajuste_escritorio', campos });
-  const comandoEscritorio = (campos) => `adv config ${Object.entries(campos).map(([k, v]) => `--${k.replace(/_/g, '-')} ${typeof v === 'object' && v && !Array.isArray(v) ? Object.entries(v).map(([e, x]) => `${e}=${x ?? 'sem'}`).join(',') : JSON.stringify(Array.isArray(v) ? v.join(',') : typeof v === 'boolean' ? (v ? 'sim' : 'nao') : v)}`).join(' ')}`;
-  const comandoAtendimento = (campos) => Object.entries(campos).map(([k, v]) => `adv whatsapp config --campo ${k} --valor ${JSON.stringify(Array.isArray(v) ? v.join(',') : typeof v === 'boolean' ? (v ? 'sim' : 'nao') : String(v))}`).join(' && ');
   /**
    * Painel lateral de edição (LíderHub: sheet de 448 com título, descrição, campos com asterisco, [Salvar] [Cancelar] e
    * "Descartar alterações?" ao sair com mudança). `ler()` devolve os campos; só os que mudaram vão para `salvar`.
@@ -118,15 +115,6 @@
     desenhar();
     return { no, valor: () => opcoes.map(([v]) => v).filter((v) => sel.has(v)) };
   }
-  const DIAS_SEMANA = [[1, 'seg'], [2, 'ter'], [3, 'qua'], [4, 'qui'], [5, 'sex'], [6, 'sáb'], [0, 'dom']];
-  /**
-   * Dados do escritório e de quem contrata (Lote B): endereço, e-mail, CPF, foro… vão no contrato, nas procurações e no
-   * termo LGPD. Só a advogada vê e muda; vêm por uma rota própria (/api/escritorio/dados), fora do painel relido a 30 s.
-   */
-  const CAMPOS_CONTRATADO = [['contratado.nome', 'Nome do contratado (advogada ou sociedade)'], ['contratado.oab', 'OAB (123456/UF)'], ['contratado.cpf', 'CPF'], ['contratado.cnpj', 'CNPJ (sociedade)'], ['contratado.endereco', 'Endereço'],
-    ['contratado.email', 'E-mail'], ['contratado.foro', 'Foro do contrato'], ['contratado.guarda_dados', 'Por quanto tempo guarda os dados'], ['contratado.despesas', 'Despesas (quem paga)'],
-    ['contratado.validade_procuracao', 'Validade da procuração'], ['contratado.encarregado', 'Encarregado de dados (LGPD)']];
-  const CAMPOS_DADOS_ESC = [['escritorio.endereco', 'Endereço do escritório'], ['escritorio.email', 'E-mail do escritório'], ...CAMPOS_CONTRATADO];
   function secaoDadosDoEscritorio() {
     if (!MODO_API || SESSAO?.papel !== 'advogada') return null;
     if (E.dadosEsc === undefined) { carregar('dados-escritorio', '/api/escritorio/dados', (r) => { E.dadosEsc = r; }); return secaoAjuste('Dados do escritório', null, esqueleto('Lendo…', 2)); }
@@ -227,7 +215,6 @@
         botao('Copiar', { icone: 'copy', on: { click: () => copiar(inp.value, 'Senha provisória copiada. Passe à pessoa pessoalmente.') } })),
       el('p', { class: 'peq suave', text: 'Copie agora e passe pessoalmente (não por e-mail ou grupo). O painel não mostra esta senha de novo; no primeiro acesso a pessoa cria a dela.' })) };
   }
-  const PODE_PAPEL = { advogada: 'Lê, assume e devolve conversas, anota, remarca, move casos e aprova (portões, contrato, envio ao Google). Cadastra pessoas.', equipe: 'Lê, assume e devolve conversas, anota, remarca e move casos (sem passar portão). Não aprova.' };
   const loginDoNome = (nome) => { const p = semFict(nome).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/).filter(Boolean); return (p.length > 1 ? `${p[0]}.${p.at(-1)}` : p[0] || '').slice(0, 32); };
   function escolhaPapel(atual) {
     const g = el('div', { slot: 'escolha-papel', role: 'radiogroup', 'aria-label': 'Papel' });
@@ -362,16 +349,6 @@
   }
 
   // ---------- Alertas e sons (LíderHub: Notificações com som por tipo de evento e ▶ Testar) ----------
-  /** Sons sintetizados no navegador (sem arquivo): cada um é uma lista de [frequência, início, duração, forma]. */
-  const SONS = {
-    '': { nome: 'Sem som', notas: [] },
-    sino: { nome: 'Sino', notas: [[880, 0, 0.6, 'sine'], [1320, 0, 0.45, 'sine']] },
-    bip: { nome: 'Bip', notas: [[1000, 0, 0.12, 'square']] },
-    estalo: { nome: 'Estalo', notas: [[1800, 0, 0.03, 'triangle'], [900, 0.03, 0.04, 'triangle']] },
-    toque: { nome: 'Toque', notas: [[660, 0, 0.14, 'sine'], [880, 0.16, 0.18, 'sine']] },
-    alerta: { nome: 'Alerta', notas: [[740, 0, 0.12, 'sawtooth'], [740, 0.18, 0.12, 'sawtooth'], [740, 0.36, 0.12, 'sawtooth']] },
-    suave: { nome: 'Suave', notas: [[523, 0, 0.5, 'sine'], [659, 0.12, 0.5, 'sine']] },
-  };
   /** Eventos que o painel percebe ao reler o escritório (a cada 30 s) e o som padrão de cada um. */
   const EVENTOS_ALERTA = [
     { id: 'prazo', nome: 'Prazo urgente', descricao: 'Um prazo do caso passou a ser urgente (vence em até 3 dias ou já venceu).', icone: 'hourglass', som: 'alerta' },
@@ -485,7 +462,6 @@
       pe);
   }
   // ---------- Ajustes novos (itens 59, 60, 61, 63, 74, 91) ----------
-  const diasSemana = (l) => (l || []).map((d) => ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d] ?? d).join(', ');
   /**
    * A Lia no WhatsApp está no ar? (Lote D; adv servidor no computador do escritório, túnel só para /webhook). Diz o
    * motivo quando está desligada e o que fazer. Sem chave nem pid: só o estado.
@@ -505,12 +481,6 @@
       linhaValor(ic, 'Situação', selo(t, est, ic)),
       oQue ? el('p', { class: 'peq suave', style: 'padding:0 16px 8px', text: oQue }) : null);
   }
-  /**
-   * Roteiros do atendimento (lote 5, 04/12/2026): ligar e desligar por assunto, ver o que cada um pergunta e quando passa
-   * à equipe, os critérios do BPC e as conversas marcadas fora do perfil. Só a advogada (rota /api/roteiros). A lista
-   * gravada sempre leva a triagem: lista vazia voltaria aos padrões do adv.
-   */
-  const AREAS_ROTEIRO = { atendimento: 'Entrada', previdenciario: 'Previdenciário', trabalhista: 'Trabalhista', bancario: 'Bancário', consumidor: 'Consumidor' };
   function secaoRoteiros() {
     if (!MODO_API || SESSAO?.papel !== 'advogada') return null;
     if (E.roteiros === undefined) { carregar('roteiros', '/api/roteiros', (r) => { E.roteiros = r; }); return secaoAjuste('Roteiros', null, esqueleto('Lendo os roteiros…', 3)); }
@@ -914,12 +884,6 @@
       secaoChaves());
   }
   /**
-   * Cartão do serviço do WhatsApp (achado do teste 8.3, 02/12/2026: dizia "Configurado" com as chaves vazias). Precisa
-   * da configuração do atendimento E das chaves do serviço B preenchidas. No modo Evolution API, permite parear por QR Code.
-   */
-  const CHAVES_WHATSAPP = ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN', 'ANTHROPIC_API_KEY'];
-  const CHAVES_EVOLUTION = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE', 'ANTHROPIC_API_KEY'];
-  /**
    * Provedor do WhatsApp: o servidor diz qual (regra única de lib/atendimento/provedor.mjs, `adv chaves --situacao`).
    * Sem essa resposta (protótipo), a mesma regra pelas chaves preenchidas; WHATSAPP_PROVEDOR fica de fora (o painel não lê valor).
    */
@@ -927,12 +891,6 @@
     if (E.chaves?.provedor_whatsapp) return E.chaves.provedor_whatsapp;
     return !tem('WHATSAPP_TOKEN') && !tem('WHATSAPP_PHONE_NUMBER_ID') && (tem('EVOLUTION_API_URL') || tem('EVOLUTION_API_KEY') || tem('EVOLUTION_INSTANCE')) ? 'evolution' : 'meta';
   }
-  /**
-   * Um cartão por número (Lote 5 do plano dos dois WhatsApps): o papel (atendimento ou anúncios), o provedor, o número e
-   * o estado real, pelo teste: Evolution conectada (open), QR pendente ou API fora; Meta, as chaves e o serviço no ar.
-   * Sem canais em atendimento/config.json, o cartão único de sempre.
-   */
-  const PAPEL_CANAL = { atendimento: 'Atendimento: conversa com quem procura o escritório', marketing: 'Anúncios: recebe quem clica no botão do WhatsApp' };
   function cartoesDosCanais(temVar, card) {
     const canais = (E.chaves?.canais_do_escritorio || []).filter((c) => !c.implicito);
     if (!canais.length) return [cartaoWhatsApp(card)];
@@ -1011,12 +969,6 @@
     sec.dataset.chavesSecao = '1';
     return sec;
   }
-  const PEDIDOS_MCP = [
-    ['Primeiros passos', 'Use o servidor adv-dados e me diga o que ele sabe consultar para o meu escritório previdenciário.'],
-    ['Prazo de uma intimação', 'Com o adv-dados, leia as intimações do DJEN da OAB e calcule o prazo de cada uma, dizendo a data e o fundamento.'],
-    ['Conferir um processo', 'Com o adv-dados, busque a capa e os movimentos do processo <número CNJ> no DataJud.'],
-    ['Simular BPC', 'Com o adv-dados, rode a análise de BPC para uma família de 3 pessoas com renda de R$ 800.'],
-  ];
   function telaConfigMcp() {
     const pedido = ([t, p]) => {
       const copiarBtn = botao(`Copiar o pedido de ${t}`, { variante: 'fantasma', soIcone: true, icone: 'copy', on: { click: () => copiar(p, 'Pedido copiado.') } });
@@ -1207,20 +1159,4 @@
         linhaAjuste('folder-open', 'Pasta do escritório', D.config?.escritorio || '', null),
         linhaAjuste('lock', 'Guardado no navegador', 'visualizações, filtros salvos, alertas, notificações e colunas (só referências, sem texto de cliente)', null)),
       secaoAjuste('Atalhos', null, el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('type'), 'Teclado'), el('div', { slot: 'settings-row-valor', class: 'suave', text: 'aperte ? em qualquer tela' }), el('span'))));
-  }
-  // ---------- Uso de IA (item 58, LíderHub: Créditos › Consumo) ----------
-  function telaUsoIA() {
-    const ia = D.producao?.ia;
-    const barra = el('div', { slot: 'toolbar' }, el('h1', { text: 'Uso de IA' }), D.producao ? el('span', { class: 'peq suave', text: `últimos ${D.producao.janela} dias` }) : null);
-    if (!ia) return [barra, vazio(MODO_API ? 'Sem chamadas de IA registradas no período.' : 'A demonstração estática não traz o uso de IA.')];
-    const mods = Object.entries(ia.por_modelo || {}).sort((a, b) => b[1] - a[1]);
-    const max = Math.max(1, ...mods.map(([, n]) => n));
-    return [barra, el('div', { slot: 'report-corpo' },
-      el('div', { slot: 'report-stat-row' },
-        cartaoNumero({ ic: 'cpu', rotulo: 'Chamadas', valor: ia.total, apoio: 'registradas pela equipe do adv', texto: 'Quantas vezes a equipe do adv chamou um modelo no período (cada agente registra a chamada).' }),
-        cartaoNumero({ ic: 'percent', rotulo: 'No modelo maior', valor: ia.pct_opus == null ? null : `${ia.pct_opus}%`, apoio: 'opus (julgamento jurídico)', semDado: 'nenhuma chamada registrada', estado: ia.pct_opus > 60 ? 'pendente' : null, texto: 'Parcela das chamadas no modelo mais caro. O roteamento manda para o opus só o julgamento jurídico (referencias/roteamento.md).' }),
-        cartaoNumero({ ic: 'list', rotulo: 'Modelos usados', valor: mods.length, apoio: 'no período', texto: 'Quantos modelos diferentes foram chamados.' })),
-      el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo' })),
-        mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado.' })),
-      el('p', { class: 'peq suave', text: 'O ADV não usa créditos: aqui é só o registro das chamadas, para conferir se o roteamento entre modelos está sendo seguido.' }))];
   }

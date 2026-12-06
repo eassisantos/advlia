@@ -201,6 +201,8 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
 - JavaScript do painel em pedaços (lote 3, 06/12/2026; `painel-web/js/LEIA-ME.md`, teste `js-modular`): edite
   `painel-web/js/NN-*.js` e rode `npm run js`, que monta o `publico/app.js` (nunca edite ele direto). Os pedaços não são
   módulos: juntos são um só bloco `(() => { … })()` com o estado compartilhado; o primeiro abre e o último fecha.
+  O que não depende de estado nem de DOM mora em `publico/util.js` (`AdvUtil`, testado no Node: teste `util-painel`); se a
+  função lê `D`, `N`, `E`, `LIA` ou o documento, fica nos pedaços.
 - CSS do painel em pedaços (decisão do dono, 06/12/2026; `painel-web/css/LEIA-ME.md`, teste `css-modular`): edite
   `painel-web/css/NN-*.css` e rode `npm run css`, que monta o `publico/estilo.css` (servido, embutido no protótipo e lido
   pelos testes; nunca edite ele direto). A ordem é a cascata: regra nova vai no pedaço da tela, não no fim do último.

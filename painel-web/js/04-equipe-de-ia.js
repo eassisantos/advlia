@@ -1,9 +1,4 @@
   // ---------- Equipe de IA (pedido do dono, 04/12/2026: a experiência da página de agentes do LíderHub) ----------
-  // Lista e tela de cada especialista: casca com trilho de tópicos (o estado vai no próprio item), Testar/Mapa,
-  // Respostas, Modelos e mensagens, Integrações, Ativação, Execuções e feedback e Avançado (Geral, Processos,
-  // Conhecimento, Propriedades). A ficha vem dos arquivos do PLUGIN (/api/equipe): o painel só mostra; as instruções
-  // mudam pelo Claude Code, com os testes do plugin.
-  const semPrefixo = (a) => String(a || '').replace(/^adv:/, '');
   const EQUIPE = () => (MODO_API ? E.equipe : window.ADV?.equipe) || null;
   // Servidor iniciado antes desta tela (o app.js novo vem do disco, a rota não): explica em vez de repetir "Não encontrado".
   const carregarFichas = () => {
@@ -18,14 +13,6 @@
     : esqueleto('Lendo a equipe…', 6));
   const carregarExecucoes = () => { if (MODO_API && E.execTodas === undefined) carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; }); };
   const fichaDe = (id) => EQUIPE()?.fichas.find((f) => f.id === id) || null;
-  const NOME_MODELO = { haiku: 'Haiku (rápido)', sonnet: 'Sonnet (padrão)', opus: 'Opus (julgamento jurídico)' };
-  const NOME_ESFORCO = { low: 'baixo', medium: 'médio', high: 'alto' };
-  const FERRAMENTAS = [
-    [['Read', 'Glob', 'Grep'], 'file-search', 'Lê arquivos', 'a pasta do caso e as referências do plugin'],
-    [['Write', 'Edit'], 'file-pen-line', 'Grava arquivos', 'só na pasta do caso (adv/…)'],
-    [['Bash'], 'square-terminal', 'Roda o adv', 'comandos do plugin: cálculo, prazos, consultas'],
-    [['WebSearch', 'WebFetch'], 'globe', 'Pesquisa na web', 'fontes oficiais, com link e data'],
-  ];
   function dadosEspecialista(id) {
     const execs = (E.execTodas || []).filter((x) => semPrefixo(x.agente) === id);
     const pedidos = (D.pedidos || []).filter((p) => semPrefixo(p.agente) === id);
@@ -37,11 +24,9 @@
     const situacao = rodando ? ['Rodando', 'rodando'] : pedidos.length ? ['Com pedido', 'pedido'] : ['Disponível', 'livre'];
     return { execs, pedidos, ia, correcoes, problema, ultima, situacao };
   }
-  const quandoFoi = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
   const avatarAgente = (f, g) => el('span', { slot: 'agent-avatar', 'data-cor': f?.cor || null, 'data-tamanho': g ? 'g' : null, 'aria-hidden': 'true' }, icone('bot'));
   const pilulaAgente = ([t, e]) => el('span', { slot: 'agent-pill', 'data-situacao': e, text: t });
   const pilulaVersao = () => el('span', { slot: 'agent-version-pill' }, el('i', { 'aria-hidden': 'true' }), `v${EQUIPE()?.versao || '—'}`);
-  const DICA_VERSAO = 'A versão do plugin ADV instalada no computador do escritório. Todos os especialistas mudam juntos, quando o plugin é atualizado; quem atende é sempre a versão instalada.';
   /** Estado de cada tópico em uma linha (como no LíderHub): o resumo vai no item do trilho; o grave pinta a linha. */
   function topicosDoEspecialista(f, a) {
     const metodos = f.ativacao.metodos.length;
@@ -84,8 +69,6 @@
     Promise.resolve(carregarTexto()).then((t) => corpo.replaceChildren(t == null ? el('p', { class: 'suave', text: 'A demonstração estática não traz este texto: abra no servidor do painel.' }) : markdownLia(t)))
       .catch((err) => corpo.replaceChildren(el('p', { text: `Não consegui ler: ${err.message}` })));
   }
-  const tamanhoTexto = (n) => (n >= 1000 ? `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil caracteres` : `${n} caracteres`);
-
   // --- lista ---
   /** Descrição do agente sem os comandos do terminal ("(adv rural)", "; adv bpc)"): a tela é para quem decide, não para quem roda. */
   const semComandos = (t) => String(t || '').replace(/\s*\((?:adv|via adv) [^)]*\)/g, '').replace(/;\s*adv [^)]*\)/g, ')').replace(/\bo adv\b/g, 'o sistema').replace(/\s{2,}/g, ' ');

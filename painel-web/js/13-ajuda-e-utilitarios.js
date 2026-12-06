@@ -1,12 +1,4 @@
   // ---------- Ajuda (item 21: o [Docs] do LíderHub vira uma explicação curta de cada tela e a referência do adv) ----------
-  const AJUDA = {
-    escritorio: ['O dia do escritório, o funil dos casos e a produção.', 'referencias/escritorio.md · referencias/producao.md'],
-    casos: ['Todos os casos, por benefício e o que pede atenção. Clique num caso para abrir o painel lateral.', 'referencias/caso.md'],
-    atendimento: ['Conversas do WhatsApp. O painel não envia mensagem ao cliente: assume, devolve, anota e sugere.', 'referencias/whatsapp.md'],
-    prazos: ['Agenda de 14 dias, prazos e intimações do DJEN. Prazo é estimativa até alguém conferir.', 'referencias/prazos.md · referencias/vigia.md'],
-    aprovacoes: ['O que espera a advogada. Aprovar grava o SHA-256 do que foi lido.', 'referencias/escritorio.md (portões)'],
-    config: ['Configuração do escritório (só leitura) e os alertas deste navegador.', 'adv config --ajuda'],
-  };
   function botaoAjuda(r) {
     const a = AJUDA[r[0]];
     if (!a) return null;
@@ -129,8 +121,6 @@
   }
 
   // ---------- Atalhos de teclado (item 70) e setas nas tabelas (item 92) ----------
-  const ATALHOS = [['/ ou Ctrl K', 'Buscar'], ['?', 'Ver os atalhos'], ['[', 'Recolher ou abrir o menu da seção'], ['Esc', 'Nas conversas: volta à lista ou sai da seleção'], ['g h', 'Hoje'], ['g f', 'Funil'], ['g a', 'Agenda'], ['g c', 'Conversas'], ['g p', 'Aprovações'], ['g n', 'Notificações'], ['g j', 'Ajustes'], ['↑ ↓', 'Linha anterior e próxima nas tabelas'], ['Ctrl I', 'Pergunte à Lia'], ['Esc', 'Fechar painel, diálogo ou menu']];
-  const DESTINOS_G = { h: 'escritorio/hoje', f: 'escritorio/funil', a: 'prazos/agenda', c: 'atendimento/pessoa', p: 'aprovacoes/pendentes', n: 'notificacoes', j: 'config/alertas' };
   let prefixoG = 0;
   document.addEventListener('keydown', (e) => {
     const alvo = e.target;

@@ -102,11 +102,6 @@
   }
 
   // ---------- casca ----------
-  /**
-   * Data e hora da última leitura à vista (auditoria do cabeçalho, 04/12/2026: a hora só aparecia ao passar o mouse).
-   * Releitura a cada 30 s: passou de 2 minutos ou a última falhou, a hora fica em laranja e diz desde quando.
-   */
-  const hhmm = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   function estadoDaLeitura() {
     if (!D.atualizado_em) return { texto: '', estado: null, dica: '' };
     const velho = Date.now() - new Date(D.atualizado_em).getTime() > 120_000;
@@ -277,8 +272,6 @@
     }
     pop.querySelector('button, a')?.focus();
   }
-  /** Status da conta, como no LíderHub (Disponível, Em pausa, Offline). Só informa, nesta aba e neste navegador: não muda quem recebe a conversa. */
-  const STATUS_CONTA = [['disponivel', 'Disponível', 'circle-check'], ['pausa', 'Em pausa', 'clock'], ['offline', 'Offline', 'circle-dashed']];
   const chavePresenca = () => `adv-presenca:${D.usuario?.login || semFict(D.usuario?.nome) || 'demo'}`;
   function presencaEscolhida() { try { const v = localStorage.getItem(chavePresenca()); return STATUS_CONTA.some(([k]) => k === v) ? v : 'disponivel'; } catch { return 'disponivel'; } }
   function gravarPresenca(v) { try { localStorage.setItem(chavePresenca(), v); } catch { /* sem armazenamento: vale só nesta aba */ } }

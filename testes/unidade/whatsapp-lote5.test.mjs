@@ -12,7 +12,7 @@ import { definirCanal } from '../../ferramentas/lib/atendimento/canais.mjs';
 import { evoConfig, testarIntegracao } from '../../painel-web/servidor/integracoes.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const APP = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+const APP = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
 /** Só o que vai à tela: os textos entre aspas, sem os comentários. */
 const VISIVEL = APP.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l)).join('\n');
 

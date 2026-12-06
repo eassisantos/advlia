@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 const aqui = dirname(fileURLToPath(import.meta.url));
 const fonte = readFileSync(join(aqui, '..', '..', 'painel-web', 'publico', 'app.js'), 'utf8');
 const ini = fonte.indexOf('  const MASCARAS_CAMPO = {');
-const fim = fonte.indexOf('  const CAMPOS_DATA_TELA');
+const fim = fonte.indexOf('  function editarDados(');
 assert.ok(ini > 0 && fim > ini, 'bloco de máscara de campos não encontrado');
 const { MASCARAS_CAMPO, erroCampoTela } = new Function(`${fonte.slice(ini, fim)}; return { MASCARAS_CAMPO, erroCampoTela };`)();
 

@@ -5,9 +5,6 @@
   //   servidor (fases 1 e 2): lê /api/painel, /api/conversa e /api/caso e grava por /api/acao (sempre um comando adv).
   // Texto de cliente é dado hostil: tudo entra por textContent, nunca como HTML.
   const MODO_API = !(window.ADV && window.ADV.dados);
-  const NAO_NO_PAINEL = 'Ainda não pelo painel: use o adv no terminal.';
-  /** Dica do botão que só a advogada usa: nomeia o botão (antes, "aprova, decide e devolve" para tudo). */
-  const SO_ADVOGADA = (rotulo) => `Só a advogada usa “${rotulo}”.`;
   let D = MODO_API ? null : window.ADV.dados;
   let N = MODO_API ? null : window.ADV.nomes;
   let HOJE = D ? D.hoje : '';
@@ -15,9 +12,8 @@
   let VERSAO = '';
   /** Executor da equipe no servidor (claude -p): { ligado, orcamento_usd, tempo_maximo_min, rodando, fila } ou null. */
   let EXECUTOR = null;
-  const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-  const SVG = 'http://www.w3.org/2000/svg';
   const raiz = document.getElementById('app');
+  const { NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal } = AdvUtil;
 
   // ---------- utilidades ----------
   // MASCARA:INICIO
@@ -137,7 +133,6 @@
   const iniciais = (nome) => { const p = semFict(nome).split(/\s+/).filter(Boolean); return (p.length > 1 ? p[0][0] + p[1][0] : (p[0] || '?').slice(0, 2)).toUpperCase(); };
   const avatar = (nome, opts = {}) => el('span', { slot: 'avatar', 'data-tamanho': opts.p ? 'p' : opts.g ? 'g' : null, 'data-ia': opts.ia || null, 'data-pessoa': !opts.ia && D?.equipe?.includes(nome) ? nome : null, title: opts.titulo || semFict(nome), 'aria-hidden': 'true' }, opts.ia ? icone('bot') : iniciais(nome));
   const diasAte = (iso) => Math.round((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${HOJE}T12:00:00Z`)) / 86_400_000);
-  const curta = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
   function quando(iso) {
     if (!iso) return '';
     const d = diasAte(iso);
@@ -151,19 +146,12 @@
   const caso = (id) => D.casos.find((c) => c.id === id);
   const contato = (id) => D.contatos.find((c) => c.id === id);
   const aprovacao = (id) => D.aprovacoes.find((a) => a.id === id);
-  const curtoHash = (h) => `${h.slice(0, 8)}…${h.slice(-6)}`;
   const nomeEtapa = (e) => N.ETAPAS[e] || e;
   const nomeBeneficio = (b) => N.BENEFICIOS[b] || b;
   const acaoVencida = (c) => c.proxima_acao?.data && diasAte(c.proxima_acao.data) < 0;
   const ativos = () => D.casos.filter((c) => c.etapa !== 'encerrado');
   /** Acima da meta de dias da etapa (adv producao); sem meta (protótipo), o limite fixo dos dados. */
   const acimaDaMeta = (c) => (c.meta != null ? c.parado_dias > c.meta : D.limite_parado_dias != null && c.parado_dias >= D.limite_parado_dias);
-  /**
-   * O que pede atenção no caso, um só e o mais grave (redesenho de 03/12/2026): vencido > aguarda você > falta documento
-   * ou documento novo > acima da meta > sem próxima ação. null = nada a fazer agora.
-   */
-  /** "1 dia", "12 dias": nunca "12 d" na tela. Sem número, só o traço. */
-  const emDias = (n) => (n === '—' ? n : `${n} ${String(n) === '1' ? 'dia' : 'dias'}`);
   function atencao(c) {
     if (c.etapa === 'encerrado') return null;
     // A data não entra aqui: fica na coluna Prazo (evita repetir a mesma informação na mesma linha).

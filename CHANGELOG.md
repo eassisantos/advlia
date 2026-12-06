@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.135.3 — 06/12/2026
+
+**Painel: lote 4 da modularização, o `util.js`** (teste novo `util-painel`). 176 declarações do `app.js` que não dependem
+de estado, de DOM nem de rede (formatadores, filtros da URL, tabelas de nomes e textos das telas) foram para
+`painel-web/publico/util.js` (`AdvUtil`), carregado antes do `app.js` no painel, no servidor e no protótipo. Rodam no
+Node. Sem mudança visual (28 de 30 capturas idênticas; as outras variam por ruído de contexto e pelo rótulo da versão) e
+sem erro de JavaScript em 26 telas do protótipo. Os testes que liam o `app.js` como texto leem agora `app.js` + `util.js`.
+
 ## 0.135.2 — 06/12/2026
 
 **Painel: lote 3 da modularização, o JavaScript em pedaços** (teste novo `js-modular`). O `publico/app.js` (10.331

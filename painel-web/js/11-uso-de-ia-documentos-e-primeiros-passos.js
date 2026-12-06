@@ -1,6 +1,21 @@
+  // ---------- Uso de IA (item 58, LíderHub: Créditos › Consumo) ----------
+  function telaUsoIA() {
+    const ia = D.producao?.ia;
+    const barra = el('div', { slot: 'toolbar' }, el('h1', { text: 'Uso de IA' }), D.producao ? el('span', { class: 'peq suave', text: `últimos ${D.producao.janela} dias` }) : null);
+    if (!ia) return [barra, vazio(MODO_API ? 'Sem chamadas de IA registradas no período.' : 'A demonstração estática não traz o uso de IA.')];
+    const mods = Object.entries(ia.por_modelo || {}).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(1, ...mods.map(([, n]) => n));
+    return [barra, el('div', { slot: 'report-corpo' },
+      el('div', { slot: 'report-stat-row' },
+        cartaoNumero({ ic: 'cpu', rotulo: 'Chamadas', valor: ia.total, apoio: 'registradas pela equipe do adv', texto: 'Quantas vezes a equipe do adv chamou um modelo no período (cada agente registra a chamada).' }),
+        cartaoNumero({ ic: 'percent', rotulo: 'No modelo maior', valor: ia.pct_opus == null ? null : `${ia.pct_opus}%`, apoio: 'opus (julgamento jurídico)', semDado: 'nenhuma chamada registrada', estado: ia.pct_opus > 60 ? 'pendente' : null, texto: 'Parcela das chamadas no modelo mais caro. O roteamento manda para o opus só o julgamento jurídico (referencias/roteamento.md).' }),
+        cartaoNumero({ ic: 'list', rotulo: 'Modelos usados', valor: mods.length, apoio: 'no período', texto: 'Quantos modelos diferentes foram chamados.' })),
+      el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo' })),
+        mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado.' })),
+      el('p', { class: 'peq suave', text: 'O ADV não usa créditos: aqui é só o registro das chamadas, para conferir se o roteamento entre modelos está sendo seguido.' }))];
+  }
   // ---------- Documentos (decisão do dono, 03/12/2026: seção própria; item 68, LíderHub: Arquivos) ----------
   const docsAOrganizar = () => ativos().reduce((t, c) => t + (c.documento_novo || 0), 0);
-  const ORIGEM_CURTA = { whatsapp: 'WhatsApp', painel: 'Painel', pasta: 'Pasta do caso' };
   const origemDoc = (o) => { const [ic, longo] = ORIGEM_DOC[o] || ['file', o || '—']; return el('span', { class: 'linha peq', title: longo }, icone(ic), ORIGEM_CURTA[o] || longo); };
   /** Pede ao Organizador documental (equipe de IA) que classifique o que chegou no caso; roda pelo executor da advogada. */
   const pedirOrganizar = (c) => botao('Pedir para organizar', { variante: 'contorno', compacto: true, icone: 'sparkles', escrita: true,
@@ -67,14 +82,6 @@
           el('td', { slot: 'abrir-celula' }, el('a', { href: `#/casos/${encodeURIComponent(d.caso)}/documentos`, tabindex: '-1', 'aria-label': `Abrir no caso ${semFict(d.apelido)}` }, icone('maximize-2'))))))))
         : vazio(todos.length ? 'Nenhum documento com esse filtro.' : 'Nenhum documento nas pastas dos casos ainda.', todos.length ? botao('Limpar os filtros', { on: { click: () => { E.buscaDocs = ''; E.tipoDocs = ''; E.sitDocs = ''; conteudo(rota()); } } }) : null)];
   }
-  /**
-   * Execuções (itens 168 e 180; LíderHub: Execuções com filtro por estado explicado e passo a passo). Lê o executor
-   * (.painel-web/execucoes/) e o estado da vigia e do backup. Só leitura: rodar e parar ficam no pedido do caso.
-   */
-  const FILTROS_EXEC = [['todas', 'Todas', 'Tudo o que a equipe rodou pelo painel, das mais novas para as mais antigas.', () => true],
-    ['concluidas', 'Concluídas', 'Terminaram dentro dos limites de gasto e de tempo.', (x) => x.estado === 'concluida'],
-    ['problema', 'Com problema', 'Pararam com erro, foram interrompidas ou tiveram uma ação recusada no caminho.', (x) => ['erro', 'interrompida'].includes(x.estado) || x.trilho?.recusas > 0],
-    ['canceladas', 'Canceladas', 'Alguém parou antes do fim. O pedido continua aberto.', (x) => x.estado === 'cancelada']];
   const TIPO_EXEC = { pedido: ['Pedido do caso', 'clipboard-list'], conversa: ['Conversa com especialista', 'message-square'], lia: ['Lia', 'sparkles'], marketing: ['Equipe de marketing', 'megaphone'] };
   function telaConfigExecucoes() {
     if (!MODO_API) return paginaAjuste('Execuções', 'O que a equipe e as rotinas rodaram.', secaoAjuste('Na demonstração', null, vazio('A demonstração estática não roda a equipe.', null, 'no servidor ligado com --executor, cada pedido rodado, com o estado, o custo e o passo a passo; e quando cada rotina (vigia, backup) rodou.')));

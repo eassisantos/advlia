@@ -116,16 +116,6 @@
       prazos: D.casos.filter((c) => c.prazo).map((c) => ({ caso: c.id, apelido: c.apelido, descricao: c.prazo.descricao, vencimento: c.prazo.data, interno: '', origem: '', conferido: c.prazo.conferido, faltam: diasAte(c.prazo.data), nivel: c.prazo.nivel })),
     };
   }
-  /** Aviso ao cliente que já devia ter saído (7 dias e 1 dia antes; referencias/whatsapp.md). */
-  const avisoDevido = (e) => (!e.avisado_7d && e.faltam <= 7 && e.faltam > 1 ? '7d' : !e.avisado_1d && e.faltam <= 1 && e.faltam >= 0 ? '1d' : '');
-  const FILTROS_PRAZO = {
-    agenda: { titulo: 'Agenda dos próximos 14 dias', fn: () => true },
-    urgentes: { titulo: 'Prazos vencidos e urgentes', fn: (i) => i.tipo === 'prazo' && i.p.nivel === 'urgente' },
-    proximos: { titulo: 'Próximos prazos', fn: (i) => i.tipo === 'prazo' && i.p.nivel !== 'urgente' },
-    'sem-conferencia': { titulo: 'Prazos sem conferência', fn: (i) => i.tipo === 'prazo' && !i.p.conferido },
-    // Avisos ao cliente (item 64, LíderHub: Mensagens agendadas): os de 7 e 1 dia que já deviam ter saído e as datas a confirmar.
-    avisos: { titulo: 'Avisos ao cliente', fn: (i) => i.tipo === 'compromisso' && (Boolean(avisoDevido(i.e)) || i.e.a_confirmar) },
-  };
   function telaAgenda(filtro) {
     const f = FILTROS_PRAZO[filtro] || FILTROS_PRAZO.agenda;
     const ag = dadosAgenda();

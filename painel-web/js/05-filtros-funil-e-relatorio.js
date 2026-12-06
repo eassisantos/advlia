@@ -1,8 +1,4 @@
   // ---------- filtros na URL (item 119; LíderHub: ?situacao=drafts) ----------
-  /** Visão e filtros vão para a URL (#/…?v=lista&f=etapa:triagem): recarregar e voltar no navegador mantêm. */
-  const URL_ESTADO = { f: 'filtros', fi: 'filtrosInt', fa: 'filtrosAprov' };
-  const codFiltros = (f) => Object.entries(f || {}).filter(([, v]) => v?.length).map(([k, v]) => `${k}:${v.map((x) => x || '~').join(',')}`).join(';');
-  const decFiltros = (s) => Object.fromEntries((s || '').split(';').filter(Boolean).map((p) => { const i = p.indexOf(':'); return [p.slice(0, i), p.slice(i + 1).split(',').filter(Boolean).map((x) => (x === '~' ? '' : x))]; }).filter(([k, v]) => k && v.length));
   function lerDaUrl() {
     const i = location.hash.indexOf('?');
     if (i < 0) return;
@@ -30,8 +26,6 @@
     if (r[1] === 'encerrados') return { titulo: 'Encerrados', fixo: (c) => c.etapa === 'encerrado', visao: 'lista' };
     return { titulo: 'Casos ativos', fixo: (c) => c.etapa !== 'encerrado', visao: 'lista' };
   }
-  /** Subpáginas de #/casos/…; o que não está aqui é id de caso (os existentes abrem a gaveta antes de chegar à tela). */
-  const SUBPAGINAS_CASOS = ['todos', 'beneficio', 'urgentes', 'parados', 'sem-acao', 'aguarda', 'encerrados', 'arquivados'];
   /**
    * Caso que não está no painel (link de aviso antigo, caso arquivado ou excluído). Auditoria de 05/12/2026: antes caía
    * na lista de casos ativos sem dizer nada.
@@ -48,15 +42,6 @@
 
   /** Esqueleto de carregamento (LíderHub: skeleton): linhas cinzas que pulsam enquanto o adv lê. */
   const esqueleto = (rotulo = 'Lendo…', linhas = 4) => el('div', { slot: 'skeleton', role: 'status', 'aria-label': rotulo }, Array.from({ length: linhas }, (_, i) => el('i', { style: `width:${[92, 76, 88, 60, 82][i % 5]}%` })), el('span', { class: 'sr', text: rotulo }));
-  /** Estado vazio. `explica` (item 118; LíderHub: "O que aparece aqui") diz o que vai aparecer e de onde vem. */
-  /** Tabela que vira cartões no celular: cada célula leva o nome da coluna (data-rotulo), lido do cabeçalho. */
-  /**
-   * Colunas ajustáveis em todas as tabelas do painel (LíderHub: alça de 8 px em cada cabeçalho; referencia-ui/22). A Lista de
-   * casos tem as suas (tabelaCasos). Arrastar a borda do cabeçalho, ou focar a alça e usar ← →, muda a largura; clique duplo
-   * volta ao automático. No primeiro ajuste as larguras de todas as colunas ficam fixas (a tabela passa a rolar para o lado
-   * se precisar). Guardado no navegador, por pessoa, tela e conjunto de colunas (mudou a coluna, começa do automático).
-   */
-  const LARGURA_MIN = 70; const LARGURA_MAX = 600;
   function ajustarColunas(raiz, tela) {
     const tabelas = [...raiz.querySelectorAll('table[data-slot="record-table"]:not([data-lista-casos]):not([data-ajustavel])')]
       .filter((t) => !t.closest('[data-slot="arquivo-conteudo"], [data-slot="lia-md"]'));
@@ -206,15 +191,6 @@
     { id: 'situacao', nome: 'Situação', icone: 'circle-dashed', opcoes: () => [['urgente', 'Urgente'], ['aguarda', aguardaQuem()], ['novo', 'Documento novo'], ['acima', 'Acima da meta da etapa'], ['sem-acao', 'Sem próxima ação']],
       casa: (c, v) => ({ urgente: () => estadoCaso(c) === 'urgente', aguarda: () => Boolean(c.aprovacao && pendentes().some((a) => a.id === c.aprovacao)), novo: () => Boolean(c.documento_novo), acima: () => acimaDaMeta(c), 'sem-acao': () => c.etapa !== 'encerrado' && !c.proxima_acao?.descricao })[v]?.() },
   ];
-  const textoDoValor = (f, v) => (f.opcoes().find(([x]) => x === v) || [v, v])[1];
-  /**
-   * Item 183 (LíderHub: condição em frase de chips — dado ▾ · operador pelo tipo ▾ · ×, "E mais uma regra"). O operador
-   * vem do tipo do campo: lista ("é", "é um de"), tempo ("há", "nos últimos") ou o que o campo disser em `operador`.
-   */
-  const operadorDoFiltro = (f, v) => (f.operador ? f.operador(v) : v.length > 1 ? 'é um de' : 'é');
-  const valorDoFiltro = (f, v) => (v.length > 2 ? `${textoDoValor(f, v[0])} e mais ${v.length - 1}` : v.map((x) => textoDoValor(f, x)).join(' ou '));
-  /** A frase inteira em texto (para o leitor de tela, o diálogo de salvar e a lista de filtros salvos). */
-  const fraseDosFiltros = (CAMPOS, filtros) => CAMPOS.filter((f) => filtros?.[f.id]?.length).map((f) => `${f.nome} ${operadorDoFiltro(f, filtros[f.id])} ${valorDoFiltro(f, filtros[f.id]).toLowerCase()}`).join(' e ');
   /** Botão "Filtrar" e a frase de chips (clicar no valor reabre o campo; o x tira a regra). */
   function barraDeFiltros(CAMPOS = CAMPOS_FILTRO, chave = 'filtros', rotulo = 'Filtrar casos', { semBotao = false } = {}) {
     E[chave] ||= {};
@@ -294,14 +270,9 @@
     pop.querySelector('input').focus();
   }
 
-  /** Visões salvas: filtros + Kanban/Lista/Relatório, guardadas só neste navegador, por usuário (o servidor não grava isto). */
-  const ICONES_VISAO = ['list', 'stamp', 'hourglass', 'clock', 'triangle-exclamation-point', 'briefcase', 'gavel', 'users', 'files', 'calendar'];
-  const NOMES_ICONE = { list: 'Lista', stamp: 'Carimbo', hourglass: 'Ampulheta', clock: 'Relógio', 'triangle-exclamation-point': 'Alerta', briefcase: 'Pasta', gavel: 'Martelo', users: 'Pessoas', files: 'Documentos', calendar: 'Calendário' };
   const chaveVisoes = () => `adv-visoes:${D.usuario?.login || semFict(D.usuario?.nome) || 'demo'}`;
   function lerVisoes() { try { const v = JSON.parse(localStorage.getItem(chaveVisoes()) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
   function gravarVisoes(v) { try { localStorage.setItem(chaveVisoes(), JSON.stringify(v)); return true; } catch { avisar('Este navegador não deixou guardar a visualização.'); return false; } }
-  const copiaFiltros = (f) => Object.fromEntries(Object.entries(f).filter(([, v]) => v?.length).map(([k, v]) => [k, [...v]]));
-  const mesmosFiltros = (a, b) => JSON.stringify(Object.entries(copiaFiltros(a)).sort()) === JSON.stringify(Object.entries(copiaFiltros(b)).sort());
   /** Move a visão salva `id` para a posição `para` (na coluna e nas abas, que seguem a mesma ordem). */
   function moverVisao(id, para) {
     const l = lerVisoes();
@@ -456,9 +427,6 @@
       el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(nomeEtapa(etapa)); } } }, icone('copy'), 'Copiar o nome'),
     ], 288);
   }
-  /** Rodapé da coluna com um agregado à escolha (como o Soma/Média/Contagem do LíderHub): vale para todas as colunas. */
-  const AGREGADOS = [['contagem', 'Contagem'], ['media', 'Média de dias'], ['acima', 'Acima da meta'], ['honorarios', 'Honorários estimados']];
-  const reaisCurto = (v) => (v >= 1000 ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }));
   function rodapeColuna(casos) {
     const media = Math.round(casos.reduce((t, c) => t + (c.parado_dias || 0), 0) / casos.length);
     const acima = casos.filter(acimaDaMeta).length;
@@ -614,28 +582,6 @@
         el('button', { type: 'button', slot: 'menu-item', on: { click: () => { try { localStorage.removeItem(`adv-colunas:${D.usuario?.login || 'demo'}`); } catch { /* nada */ } conteudo(rota()); redesenhar(); } } }, icone('rotate-ccw'), 'Restaurar padrão')];
     }, 240);
   }
-  /** Arrastar com o mouse para rolar de lado (não há barra visível). Toque e trackpad já rolam sozinhos. */
-  function arrastarParaRolar(quadro) {
-    let inicio = null; let arrastou = false;
-    quadro.addEventListener('pointerdown', (e) => {
-      arrastou = false;
-      if (e.pointerType !== 'mouse' || e.button !== 0 || quadro.scrollWidth <= quadro.clientWidth || e.target.closest('button, a, input, label, [role="separator"]')) return;
-      inicio = { x: e.clientX, rolagem: quadro.scrollLeft };
-    });
-    quadro.addEventListener('pointermove', (e) => {
-      if (!inicio) return;
-      if (!(e.buttons & 1)) { inicio = null; return; }
-      const andou = e.clientX - inicio.x;
-      if (!arrastou && Math.abs(andou) < 6) return;
-      if (!arrastou) { arrastou = true; quadro.setPointerCapture(e.pointerId); quadro.toggleAttribute('data-arrastando', true); }
-      quadro.scrollLeft = inicio.rolagem - andou;
-    });
-    const soltar = () => { inicio = null; quadro.removeAttribute('data-arrastando'); };
-    quadro.addEventListener('pointerup', soltar);
-    quadro.addEventListener('pointercancel', soltar);
-    // Quem arrastou não quis abrir o caso.
-    quadro.addEventListener('click', (e) => { if (arrastou) { e.stopPropagation(); e.preventDefault(); arrastou = false; } }, true);
-  }
   /* ---------- Edição na célula da Lista: o próprio valor é o botão; grava pelas mesmas ações da ficha ---------- */
   const celulaEditavel = (rotulo, valor, abrir) => {
     const valorTexto = typeof valor === 'string' ? valor : (valor?.textContent || '').trim();
@@ -748,8 +694,6 @@
 
 
   // ---------- Relatório (padrão do LíderHub: abas Visão geral · Equipe · Perda, cartões com dica e minigráfico, funil clicável) ----------
-  const ABAS_RELATORIO = [['geral', 'Visão geral'], ['equipe', 'Equipe'], ['desfechos', 'Desfechos']];
-  const ATALHOS_PERIODO = [['hoje', 'Hoje'], ['semana', 'Esta semana'], ['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 90 dias'], ['mes', 'Este mês'], ['personalizado', 'Personalizado']];
   /** Período do Funil (Kanban e Lista): o mesmo popover do Relatório, com estado próprio e "Todo o período" por padrão. */
   const PF = () => ({ periodo: E.periodoFunil || 'tudo', base: E.baseFunil || 'entrada', de: E.deFunil || '', ate: E.ateFunil || '' });
   function noPeriodoFunil(c) {
@@ -759,7 +703,6 @@
     const d = p.base === 'encerramento' ? c.encerrado_em : c.criado_em;
     return Boolean(d) && d >= de && d <= ate;
   }
-  const somaDias = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   /** Intervalo [de, até] do período escolhido (datas ISO, até hoje). */
   function intervaloDoPeriodo(p = E.periodo, pDe = E.periodoDe, pAte = E.periodoAte) {
     if (p === 'tudo') return ['0000-01-01', HOJE];
@@ -772,9 +715,6 @@
   const rotuloPeriodo = () => (E.periodo === 'personalizado' ? (([de, ate]) => `${dataBR(de).slice(0, 5)} a ${dataBR(ate).slice(0, 5)}`)(intervaloDoPeriodo()) : (ATALHOS_PERIODO.find(([v]) => v === E.periodo) || [0, 'Últimos 30 dias'])[1]);
   const noPeriodo = (iso) => { const [de, ate] = intervaloDoPeriodo(); return Boolean(iso) && iso >= de && iso <= ate; };
   const tipoDesfecho = (c) => N.DESFECHOS?.[c.desfecho?.resultado]?.tipo || null;
-  const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
-  const reais = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
   /** Dica no ícone de informação: aparece ao passar o mouse ou ao focar (Tab), como o rich tooltip do LíderHub. */
   function dica(texto) {
     const id = `dica-${Math.random().toString(36).slice(2, 9)}`;
@@ -797,11 +737,6 @@
     svg.append(pl);
     return svg;
   }
-  /**
-   * Cartão de número: ícone, rótulo com dica, número grande, linha de apoio e minigráfico opcional. Sem número (null ou
-   * "—"), o cartão diz por quê (item 130; LíderHub: "— sem registro", "nenhuma avaliação no período"): `semDado`.
-   */
-  const semNumero = (v) => v == null || v === '—';
   const cartaoNumero = ({ ic, rotulo, valor, apoio, texto, datas, estado, semDado }) => el('div', { slot: 'report-stat-card', 'data-estado': semNumero(valor) ? null : estado || null, 'data-vazio': semNumero(valor) || null },
     el('div', { slot: 'report-stat-topo' }, el('span', { slot: 'report-stat-icone' }, icone(ic)), el('span', { text: rotulo }), dica(texto)),
     el('strong', { text: semNumero(valor) ? '—' : String(valor) }),
@@ -1017,7 +952,6 @@
       el('div', { slot: 'report-chart-row' }, cargaDaEquipe(linhas), destaquesDaEquipe(linhas)),
       el('p', { class: 'peq suave', text: `A pessoa conta pelo responsável do caso. Dias na etapa: verde até a média do escritório (${mediaGeral != null ? emDias(Math.round(mediaGeral)) : '—'}), âmbar até 1,5×, vermelho acima.` })];
   }
-  const CORES_PESSOA = ['var(--primaria)', 'var(--assinado-ink)', 'var(--novo-ink)', 'var(--pendente-ink)', 'var(--urgente-ink)', '#7c6fd6', '#2f9e9e', '#b0743a'];
   /**
    * Distribuição da carga (item 131; LíderHub: "Quanto cada pessoa puxou do período"): os casos em andamento por
    * responsável, total no centro, "Sem responsável" à parte e cada linha leva à Lista filtrada.

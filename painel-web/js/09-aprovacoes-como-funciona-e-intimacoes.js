@@ -22,14 +22,6 @@
     return [el('h1', { class: 'sr-only', text: 'Aprovações' }), shell];
   }
   // ---------- Como funciona o escritório (Lote 5 do plano dos dois WhatsApps) ----------
-  /** O que cada tela é, em uma frase (botão ⓘ "Sobre esta tela"); o detalhe fica em Início › Como funciona. */
-  const DESCRICOES_TELA = {
-    hoje: ['Hoje', 'O que tem consequência hoje, na ordem: prazos urgentes, clientes esperando, decisões da advogada, ações vencidas e datas a confirmar. Nada aqui é gravado sozinho.'],
-    funil: ['Funil dos casos', 'Cada caso numa etapa, do contato ao encerramento. A equipe de IA trabalha as etapas e para nos portões; mover de etapa grava no caso e fica no histórico.'],
-    conversas: ['Conversas', 'As conversas do WhatsApp. O atendente do WhatsApp (IA) responde até onde pode e chama uma pessoa; quem assume responde pelo painel, e o serviço envia. A fase da conversa não é a etapa do caso.'],
-    modelos: ['Modelos de peças', 'Os modelos que o adv usa para montar as peças e o pacote de contratação. Uma cópia do escritório vale no lugar do original do plugin; o original nunca muda. Só a advogada edita.'],
-    aprovacoes: ['Aprovações', 'O que espera a decisão da advogada: portões do caso, pacote de contratação, propostas e mensagens ao cliente. Toda aprovação grava o hash do que foi lido.'],
-  };
   function sobreTela(chave, slot = null) {
     const [titulo, texto] = DESCRICOES_TELA[chave];
     return el('button', { type: 'button', ...(slot ? { slot } : { slot: 'button', 'data-variante': 'fantasma', 'data-icone': true }), 'aria-label': `Sobre esta tela: ${titulo}`, title: 'Sobre esta tela', 'aria-haspopup': 'dialog',
@@ -37,33 +29,6 @@
         el('a', { href: '#/escritorio/como-funciona', class: 'peq', on: { click: fechar } }, 'Como funciona o escritório', icone('arrow-right'))]); } } },
       icone('info'), slot ? el('span', { text: 'Sobre' }) : null);
   }
-  /**
-   * Do anúncio ao acompanhamento: quem age em cada passo, onde a IA para, a tela e a fase da conversa × etapa do caso.
-   * Repete as regras de referencias/whatsapp.md, referencias/escritorio.md e referencias/automacoes.md (só mostra).
-   */
-  const PASSOS_DO_ESCRITORIO = [
-    { titulo: 'Anúncio', quem: ['equipe', 'advogada'], faz: 'A equipe monta a campanha (os especialistas de Meta Ads sugerem textos; nada entra sem alguém escolher). A advogada confere a publicidade da OAB e gera o pacote; a conta de publicação sobe ao Meta, pausado.', para: 'A IA não publica nada.', tela: ['Marketing', '#/marketing'], fase: '—', etapa: '—' },
-    { titulo: 'Primeira mensagem', quem: ['ia'], faz: 'O atendente do WhatsApp (IA) acolhe, entende o assunto e segue o roteiro dele, uma pergunta por mensagem. Prazo correndo vira aviso na hora. Quem já tem caso pelo telefone é reconhecido.', para: 'Mérito, honorários sem proposta aprovada, reclamação, pedido de pessoa: chama a equipe.', tela: ['Conversas', '#/atendimento'], fase: 'novo → qualificação', etapa: 'sem caso (ou o caso do telefone)' },
-    { titulo: 'Consulta e documentos', quem: ['ia'], faz: 'Marca a consulta nos horários do escritório e pede os documentos do benefício (saúde só com autorização). O caso abre com o nome completo.', para: 'Não diz se há direito nem promete resultado.', tela: ['Conversas', '#/atendimento'], fase: 'agendado → documentos', etapa: 'contato' },
-    { titulo: 'Consulta com a advogada', quem: ['advogada'], faz: 'A advogada atende e decide a viabilidade (portão 1).', para: 'Portão 1: a IA prepara a triagem e a viabilidade e para.', tela: ['Aprovações', '#/aprovacoes'], fase: 'consulta feita', etapa: 'triagem → viabilidade' },
-    { titulo: 'Proposta', quem: ['advogada', 'ia'], faz: 'A advogada aprova a proposta: a padrão do assunto ou uma só desta pessoa (conversa › Fechamento). A IA repete o texto sem mudar uma palavra e responde objeção uma vez.', para: 'Negociação de valor vai para a equipe.', tela: ['Conversas › Fechamento', '#/atendimento'], fase: 'proposta', etapa: 'contratação' },
-    { titulo: 'Aceite e contrato', quem: ['ia', 'advogada'], faz: 'A IA colhe os dados do contrato. Completos, aparece "Preparar contrato"; com as automações ligadas, o especialista de contratação gera o pacote. A advogada aprova o pacote e envia ao ZapSign.', para: 'A IA não aprova nem envia contrato.', tela: ['Aprovações', '#/aprovacoes'], fase: 'contrato', etapa: 'contratação' },
-    { titulo: 'Assinatura', quem: ['equipe'], faz: 'O ZapSign avisa a assinatura (sandbox não conta); a conversa vira de cliente e a equipe confere e registra no caso.', para: 'A conferência é de uma pessoa.', tela: ['Casos', '#/casos'], fase: 'cliente', etapa: 'contratação → documentos' },
-    { titulo: 'Trabalho do caso', quem: ['ia', 'advogada', 'equipe'], faz: 'A equipe de IA faz cada etapa (documentos, cálculo, estratégia, pesquisa, redação, revisão), um pedido por vez e com teto de gasto. A advogada decide nos portões 2 (estratégia) e 3 (revisão). Protocolar é de pessoa.', para: 'Portões 2 e 3; o protocolo.', tela: ['Equipe de IA', '#/equipe/execucoes'], fase: 'cliente', etapa: 'documentos → protocolo' },
-    { titulo: 'Acompanhamento', quem: ['ia', 'equipe'], faz: 'A vigia lê o DJEN e abre os prazos (a equipe confere). No WhatsApp, a IA conta o andamento só com o que a pasta do caso diz: etapa, próximo passo, compromissos e prazos conferidos.', para: 'Data que não veio do caso é barrada; mérito vai para a equipe.', tela: ['Prazos', '#/prazos/intimacoes'], fase: 'cliente', etapa: 'acompanhamento → pagamento' },
-  ];
-  const QUEM_AGE = { ia: ['bot', 'IA'], equipe: ['users', 'Equipe'], advogada: ['stamp', 'Advogada'] };
-  const GLOSSARIO = [
-    ['Lia', 'A assistente do painel. Conversa com a equipe e a advogada sobre os casos; nunca fala com clientes.'],
-    ['Atendente do WhatsApp (IA)', 'A assistente que conversa com quem escreve ao escritório pelo WhatsApp, com as guardas do atendimento.'],
-    ['Equipe de IA', 'Os especialistas (triagem, cálculo, estratégia, redação, revisão…) que trabalham nos casos pelo executor, um pedido por vez.'],
-    ['Equipe', 'As pessoas do escritório, com login no painel.'],
-    ['Portão', 'Decisão da advogada que a IA não passa: viabilidade (1), estratégia (2), revisão (3) e o pacote de contratação.'],
-    ['Canal', 'Cada número de WhatsApp do escritório: o de atendimento e, se houver, o oficial dos anúncios. Cada um tem a própria janela de 24 h.'],
-    ['Fase × etapa', 'A fase é da conversa no WhatsApp (novo, proposta, cliente…); a etapa é do caso no funil (contato, triagem… encerrado).'],
-    ['Janela de 24 h', 'Na API oficial, depois de 24 h sem a pessoa escrever, só sai mensagem de modelo aprovado pela Meta.'],
-    ['Conta de publicação', 'O acesso do escritório, fora do painel, que sobe o pacote da campanha ao Meta, sempre pausado.'],
-  ];
   function telaComoFunciona() {
     const quem = (q) => el('span', { class: 'linha peq', style: 'gap:4px' }, ...q.flatMap((x) => [icone(QUEM_AGE[x][0]), el('span', { text: QUEM_AGE[x][1] })]));
     return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Como funciona o escritório' }), el('span', { class: 'peq suave', text: 'Do anúncio ao acompanhamento' })),

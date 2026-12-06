@@ -14,11 +14,6 @@
     emLeitura.add(chave);
     api(caminho).then((r) => { guardar(r); redesenharNoLugar('conteudo'); }).catch((e) => avisar(`Não consegui ler: ${e.message}`)).finally(() => emLeitura.delete(chave));
   }
-  /**
-   * Guarda a vista (rolagem e o que está aberto) para o redesenho não devolver a pessoa ao topo nem fechar o que ela abriu.
-   * A chave é o caminho do elemento (slot e posição); o que mudou de lugar com os dados novos só não é restaurado.
-   */
-  const trecho = (n) => `${n.tagName}.${n.getAttribute('slot') || ''}.${n.dataset?.caso || n.dataset?.gaveta || ''}:${n.parentElement ? [...n.parentElement.children].indexOf(n) : 0}`;
   function caminhoDe(no) {
     const p = [];
     for (let n = no; n && n !== document.body && n !== document.documentElement; n = n.parentElement) p.push(trecho(n));
@@ -133,15 +128,6 @@
     location.href = '/entrar';
   }
 
-  /**
-   * Clicar fora fecha (pedido do dono, 03/12/2026): gaveta do caso, gaveta do WhatsApp, diálogos e painéis de ajuste.
-   * O clique no fundo vale como o Esc: dispara o mesmo `cancel` da janela, que já sabe o que fazer (a gaveta volta à tela
-   * de trás; o diálogo com texto não salvo pergunta antes). Fechar por fora nunca confirma nada. Só conta se o toque
-   * começou e terminou fora (arrastar uma seleção de texto para fora não fecha) e só na janela de cima. Os menus e
-   * popups (popover="auto") já fecham sozinhos pelo navegador.
-   */
-  const foraDaJanela = (d, e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
-  const janelaModal = (t) => t instanceof HTMLDialogElement && t.open && t.matches(':modal');
   let toqueFora = null;
   document.addEventListener('pointerdown', (e) => { toqueFora = janelaModal(e.target) && foraDaJanela(e.target, e) ? e.target : null; }, true);
   document.addEventListener('click', (e) => {

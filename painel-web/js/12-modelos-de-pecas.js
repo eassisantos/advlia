@@ -1,14 +1,4 @@
   // ---------- Modelos de peças (item 18: lista do adv peca modelos, com o comando para usar num caso) ----------
-  /**
-   * Modelos de peças (itens 18, 43, 98 e os modelos editáveis: decisão do dono, 03/12/2026; LíderHub doc 21). O plugin
-   * traz os modelos; o escritório edita uma cópia que passa a valer (o original fica intacto), cria do zero ou a partir
-   * de outro, etiqueta e arquiva. Editar, etiquetar, arquivar e criar: só a advogada.
-   */
-  const ORIGEM_MODELO = { alterado: ['Alterado no escritório', 'novo', 'pencil'], escritorio: ['Do escritório', 'assinado', 'briefcase'] };
-  const GRUPOS_MODELO = { documentos: 'Documentos da contratação', comum: 'Comuns a todos', bpc: 'BPC/LOAS', maternidade: 'Salário-maternidade', rural: 'Aposentadoria rural', incapacidade: 'Auxílio por incapacidade', aposentadoria: 'Aposentadoria', escritorio: 'Criados pelo escritório' };
-  const PALAVRAS_MODELO = { jef: 'JEF', crps: 'CRPS', inss: 'INSS', lgpd: 'LGPD', avaliacao: 'avaliação', pericia: 'perícia', medica: 'médica', exigencia: 'exigência', replica: 'réplica', honorarios: 'honorários', declaracao: 'declaração', hipossuficiencia: 'hipossuficiência', procuracao: 'procuração', justificacao: 'justificação', ciencia: 'ciência', ficticio: '(fictício)' };
-  const nomeGrupoModelo = (g) => GRUPOS_MODELO[g] || g.charAt(0).toUpperCase() + g.slice(1);
-  const nomeModelo = (m) => m.split('/')[1].split('-').map((w) => PALAVRAS_MODELO[w] || w).join(' ').replace(/^./, (x) => x.toUpperCase());
   const detalheModelo = (m) => (D.modelos_detalhe || []).find((x) => x.id === m) || { id: m, grupo: m.split('/')[0], origem: 'plugin', etiquetas: [], arquivado: false, do_pacote: false };
   const ehAdvogada = () => !MODO_API || SESSAO?.papel === 'advogada';
   // Quem decide a aprovação é sempre a advogada: para a equipe, "você" vira "a advogada" (auditoria de 05/12/2026).
@@ -155,11 +145,6 @@
    */
   const GRUPO_CAMPO = { 'cliente': 'cliente', caso: 'caso', processo: 'processo', 'contrato': 'contrato', escritorio: 'escritório', calculo: 'cálculo', atrasados: 'atrasados',
     qualidade: 'qualidade de segurado', bpc: 'BPC', rural: 'prova rural', maternidade: 'salário-maternidade', agenda: 'agenda', vinculos: 'vínculos' };
-  const PALAVRA_CAMPO = { der: 'DER', dib: 'DIB', dii: 'DII', did: 'DID', nb: 'NB', rmi: 'RMI', cpf: 'CPF', cnpj: 'CNPJ', rg: 'RG', oab: 'OAB', uf: 'UF', ec: 'EC', cid: 'CID', cnis: 'CNIS',
-    referencia: 'referência', calculo: 'cálculo', beneficio: 'benefício', numero: 'número', endereco: 'endereço', carencia: 'carência', contribuicao: 'contribuição', inicio: 'início',
-    salario: 'salário', minimo: 'mínimo', periodo: 'período', periodos: 'períodos', ultimo: 'último', ultima: 'última', familia: 'família', deducoes: 'deduções', condicao: 'condição',
-    competencia: 'competência', previdenciario: 'previdenciário', especie: 'espécie', mae: 'mãe', nascimento: 'nascimento', exigencia: 'exigência', honorarios: 'honorários', cidade: 'cidade' };
-  const capitalizar = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   /** Nome legível do campo (LíderHub: a ficha mostra "Nome completo do cliente", não o código; o código vai na dica). */
   function nomeCampo(c) {
     if (NOME_CAMPO_CONTRATO[c]) return NOME_CAMPO_CONTRATO[c];
@@ -217,12 +202,6 @@
    */
   const blocoQuebra = () => el('div', { 'data-quebra': '', contentEditable: 'false', title: 'Quebra de página: o que vem depois começa na página seguinte' },
     el('span', { text: 'Quebra de página' }));
-  /**
-   * Lugar da assinatura (LíderHub: `lidsign-paper-signature`, "Arraste para mudar a assinatura de lugar"). No arquivo
-   * continua a linha de sempre ("______________________________ CONTRATANTE"); na folha, a linha com quem assina embaixo,
-   * que se arrasta para outro lugar e se renomeia ou tira pelo clique no nome.
-   */
-  const ASSINANTES = ['CONTRATANTE', 'CONTRATADO(A)', 'OUTORGANTE', 'DECLARANTE', 'TITULAR', 'TESTEMUNHA'];
   function blocoAssinatura(rotulo) {
     const b = el('div', { 'data-assinatura': '', 'data-rotulo': rotulo, contentEditable: 'false', draggable: 'true', title: 'Arraste para mudar a assinatura de lugar' },
       el('span', { 'data-assinatura-dica': '', 'aria-hidden': 'true', text: 'Arraste para mover' }), el('span', { 'data-assinatura-linha': '', 'aria-hidden': 'true' }),
@@ -261,55 +240,6 @@
     }, 320);
   }
 
-  /** Da folha de volta para os blocos do folha-md.js (o bloco lido guarda de onde veio, para sair igual se não mudou). */
-  function segsDoNo(no, f = { b: false, i: false }, out = []) {
-    for (const c of no.childNodes) {
-      if (c.nodeType === 3) { out.push({ t: 'texto', v: c.nodeValue.replace(/[ ​]/g, (x) => (x === ' ' ? ' ' : '')), ...f }); continue; }
-      if (c.nodeType !== 1) continue;
-      if (c.dataset.ficha) { out.push({ t: c.dataset.ficha, v: c.dataset.v || '', ...f }); continue; }
-      if (c.tagName === 'BR') { out.push({ t: 'texto', v: ' ', ...f }); continue; }
-      if (c.tagName === 'CODE') { out.push({ t: 'codigo', v: c.textContent, ...f }); continue; }
-      if (c.tagName === 'UL' || c.tagName === 'OL') continue;
-      const peso = parseInt(c.style?.fontWeight, 10);
-      segsDoNo(c, { b: f.b || ['STRONG', 'B'].includes(c.tagName) || peso >= 600 || c.style?.fontWeight === 'bold', i: f.i || ['EM', 'I'].includes(c.tagName) || c.style?.fontStyle === 'italic' }, out);
-    }
-    return out;
-  }
-  const mdDoNo = (n) => FolhaMd.textoParaMd(segsDoNo(n)).trim();
-  function itensDaLista(lista, recuo, out = []) {
-    const ol = lista.tagName === 'OL';
-    for (const li of lista.children) {
-      if (li.tagName === 'UL' || li.tagName === 'OL') { itensDaLista(li, recuo + 3, out); continue; }
-      if (li.tagName !== 'LI') continue;
-      const ord = li.dataset.ord === 'sim' ? true : li.dataset.ord === 'nao' ? false : ol;
-      const texto = mdDoNo(li);
-      if (texto) out.push({ recuo: li.dataset.recuo ? +li.dataset.recuo : recuo, marcador: ord ? '1.' : '-', antes: +(li.dataset.antes || 0), texto });
-      for (const sub of li.children) if (sub.tagName === 'UL' || sub.tagName === 'OL') itensDaLista(sub, (li.dataset.recuo ? +li.dataset.recuo : recuo) + 3, out);
-    }
-    return out;
-  }
-  function blocosDaFolha(cont) {
-    const out = [];
-    for (const n of cont.children) {
-      if ('seCabeca' in n.dataset) continue;
-      const o = n._bloco; const t = n.tagName; let b;
-      if (/^H[1-6]$/.test(t)) b = { tipo: 'titulo', nivel: +(n.dataset.nivel || t[1]), texto: mdDoNo(n) };
-      else if (t === 'UL' || t === 'OL') b = { tipo: 'lista', itens: itensDaLista(n, 0) };
-      else if (t === 'BLOCKQUOTE') b = { tipo: 'nota', paragrafos: ([...n.children].some((x) => x.tagName === 'P' || x.tagName === 'DIV') ? [...n.children].map(mdDoNo) : [mdDoNo(n)]).filter(Boolean) };
-      else if (t === 'TABLE') { const ls = [...n.querySelectorAll('tr')].map((tr) => [...tr.children].map(mdDoNo)); b = { tipo: 'tabela', cabecalho: ls[0] || [], separador: o?.separador, linhas: ls.slice(1) }; }
-      else if (t === 'HR') b = { tipo: 'linha' };
-      else if (t === 'DIV' && 'quebra' in n.dataset) b = { tipo: 'quebra' };
-      else if (t === 'DIV' && 'assinatura' in n.dataset) b = { tipo: 'assinatura', rotulo: n.dataset.rotulo || 'ASSINATURA' };
-      else if (t === 'SECTION' && 'condicional' in n.dataset) b = { tipo: 'condicional', condicao: n.dataset.condicao, abre: o?.abre, fecha: o?.fecha, antesFim: o?.antesFim, semFim: o?.semFim, filhos: blocosDaFolha(n) };
-      else if (t === 'PRE' && 'tecnico' in n.dataset) b = { tipo: 'tecnico', bruto: o?.bruto || n.textContent.split('\n') };
-      else b = { tipo: 'paragrafo', texto: mdDoNo(n) };
-      if ((b.tipo === 'paragrafo' || b.tipo === 'titulo') && !b.texto) continue;
-      if ((b.tipo === 'lista' && !b.itens.length) || (b.tipo === 'nota' && !b.paragrafos.length)) continue;
-      if (o) Object.assign(b, { antes: o.antes, bruto: o.tipo === b.tipo ? o.bruto : undefined, canonico: o.tipo === b.tipo ? o.canonico : undefined });
-      out.push(b);
-    }
-    return out;
-  }
   /** A folha mudou: passa para o Markdown (com pausa curta) e atualiza o painel ao lado e o botão Salvar. */
   function folhaMudou(ed, ja) {
     clearTimeout(ed.tFolha);
@@ -717,22 +647,6 @@
     const AJUDA_ABA = { estrutura: 'Títulos e trechos condicionais, na ordem do texto. Clique para ir até o trecho.', campos: 'Os dados que entram no texto. O caso e o escritório preenchem; clique para ver cada um na folha.' };
     ed.previa.replaceChildren(abas, el('div', { slot: 'previa-aba' }, AJUDA_ABA[aba] ? el('p', { class: 'peq suave', text: AJUDA_ABA[aba] }) : null, conteudoAba));
   }
-  /**
-   * Papel timbrado (pedido do dono, 06/12/2026; lib/escritorio/timbrado.mjs, `adv peca timbrado`): uma imagem da página A4
-   * e as margens (mm) de onde o texto começa e termina. A folha do editor mostra a primeira página como sai; o
-   * "Imprimir / salvar PDF" repete o timbrado em cada página (imagem fixa + cabeçalho e pé de tabela, que o navegador
-   * repete). Vale para peças e documentos, não para mensagens. O texto do modelo não muda.
-   */
-  const MARGENS_TIMBRADO = { topo: 40, direita: 20, base: 30, esquerda: 25 };
-  const MARGEM_TIMBRADO_MAX = { topo: 120, direita: 60, base: 120, esquerda: 60 };
-  const ROTULO_MARGEM = { topo: 'Começa a', base: 'Termina a', esquerda: 'Esquerda', direita: 'Direita' };
-  const DICA_MARGEM = { topo: 'Distância do topo da folha até a primeira linha do texto', base: 'Distância do pé da folha até a última linha do texto', esquerda: 'Margem esquerda do texto', direita: 'Margem direita do texto' };
-  // Onde a imagem fica (LíderHub, menu do "Papel timbrado"; lib/escritorio/timbrado.mjs POSICOES/TAMANHOS).
-  const POSICOES_TIMBRADO = [
-    ['cabecalho', 'Cabeçalho', 'panel-top', 'Fica no topo da página, acima do texto. É onde a logo costuma ir.'],
-    ['rodape', 'Rodapé', 'panel-bottom', 'Fica no pé da página, abaixo do texto. Bom para os contatos.'],
-    ['fundo', 'Fundo da página', 'file-image', 'Fica atrás do texto: a folha timbrada inteira ou uma marca-d\'água. A margem do texto se ajusta.']];
-  const TAMANHOS_TIMBRADO = { p: [30, 'Pequena'], m: [50, 'Média'], g: [100, 'Grande'] };
   const comTimbrado = (id) => !/^(mensagens|caso)\//.test(String(id || ''));
   function timbradoAtual(refazer) {
     const vazio_ = { ativo: false, margens: { ...MARGENS_TIMBRADO }, posicao: 'fundo', tamanho: 'm', carregado: !MODO_API };
@@ -745,9 +659,6 @@
     }
     return E.timbrado || vazio_;
   }
-  const urlTimbrado = (t) => `/api/timbrado/imagem?v=${encodeURIComponent(t.sha256 || '')}`;
-  const posicaoTimbrado = (t) => (POSICOES_TIMBRADO.some(([v]) => v === t.posicao) ? t.posicao : 'fundo');
-  const larguraTimbrado = (t) => (TAMANHOS_TIMBRADO[t.tamanho] || TAMANHOS_TIMBRADO.m)[0];
   /**
    * Fundo (ou faixa de cabeçalho/rodapé) e margens na folha do editor, sem redesenhar (o cursor fica onde estava). Tudo em
    * proporção da largura do papel (padding em % e a faixa em cqw): a folha encolhe e o timbrado acompanha.
@@ -898,12 +809,6 @@
     const imgs = [...caixa.querySelectorAll('img')].filter((i) => !i.complete);
     if (imgs.length) { let falta = imgs.length; const pronto = () => { if (--falta === 0) print(); }; imgs.forEach((i) => { i.addEventListener('load', pronto, { once: true }); i.addEventListener('error', pronto, { once: true }); }); } else print();
   }
-  /** A folha do editor para imprimir: as fichas viram texto marcado (o nome do campo), sem a faixa de condição editável. */
-  function folhaParaImprimir(ed) {
-    const c = ed.folha.cloneNode(true);
-    c.removeAttribute('contenteditable'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.style.padding = '0'; c.style.minHeight = '0';
-    return c;
-  }
   function sairDoEditorModelo(seguir) {
     const ed = E.editorModelo;
     descarregarFolha(ed);
@@ -951,16 +856,6 @@
         el('p', { class: 'peq suave', text: 'O que faltar no caso vira [lacuna] para a advogada completar.' }));
     } catch (e) { corpo.replaceChildren(vazio(`Não consegui ler: ${e.message}`)); }
   }
-  /**
-   * Novo contrato (LíderHub 05/12, `lidsign-new-contract`): tela de foco com barra de andamento, um passo por tela,
-   * [Voltar] e [Continuar] no pé e, ao lado, a prévia ao vivo do contrato: o campo que falta em âmbar com o nome
-   * legível, o já preenchido em verde com ✓. No adv, gerar não envia nada: o pacote vai para Aprovações.
-   */
-  const DOCS_PACOTE = [['contrato-honorarios', 'Contrato de honorários', 'O que o escritório faz e quanto cobra.'], ['procuracao-inss', 'Procuração do INSS', 'Para pedir e acompanhar no INSS.'],
-    ['declaracao-hipossuficiencia', 'Declaração de hipossuficiência', 'Para a gratuidade da justiça.'], ['termo-lgpd', 'Termo LGPD', 'O consentimento para tratar os dados.']];
-  const NOME_CAMPO_CONTRATO = { 'cliente.nome': 'Nome completo do cliente', 'cliente.cpf': 'CPF do cliente', 'cliente.email': 'E-mail do cliente', 'cliente.telefone': 'Telefone do cliente',
-    'cliente.nascimento': 'Data de nascimento', 'cliente.cidade_uf': 'Cidade e UF do cliente', 'cliente.endereco': 'Endereço do cliente', 'cliente.rg': 'RG do cliente', 'cliente.estado_civil': 'Estado civil', 'cliente.profissao': 'Profissão',
-    'caso.beneficio_alvo': 'Benefício', 'contrato.honorarios_percentual': 'Percentual dos honorários (ex.: 30)', 'contrato.honorarios_outros': 'Outros honorários', hoje: 'Data de hoje' };
   const NC = () => (E.novoContrato ||= { passo: 1, judicial: false, caso: '', data: HOJE, busca: '', gerado: null });
   /** Valor de um campo para a prévia: do caso (mascarado para a equipe), do escritório (Ajustes) ou a data de hoje. */
   const CAMPOS_SENSIVEIS = new Set(['cliente.cpf', 'cliente.rg', 'cliente.telefone', 'cliente.email', 'cliente.endereco', 'contratado.cpf']);
@@ -1216,10 +1111,6 @@
             el('td', { slot: 'abrir-celula' }, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, tabindex: '-1', 'aria-label': `Abrir a conversa de ${semFict(c.nome)}` }, icone('maximize-2'))));
         })))) : vazio('Nenhum contato com esse filtro.')];
   }
-  /** Atendimento › Mensagens (item 46): as mensagens-modelo do escritório, com busca, grupos e prévia no celular. */
-  const GRUPOS_MSG = [['', 'Todas'], ['aviso', 'Avisos de compromisso'], ['lista', 'Listas de documentos'], ['outras', 'Andamento e contato']];
-  const grupoMsg = (m) => (m.nome.startsWith('aviso') ? 'aviso' : m.nome.startsWith('lista') ? 'lista' : 'outras');
-  const nomeMsg = (m) => m.nome.split('-').map((w) => ({ bpc: 'BPC', pericia: 'perícia', audiencia: 'audiência' }[w] || w)).join(' ').replace(/^./, (x) => x.toUpperCase());
   function telaMensagens() {
     const l = D.mensagens || [];
     const q = (E.buscaMsg || '').toLowerCase();
@@ -1239,12 +1130,6 @@
             el('strong', { text: nomeMsg(m) }), el('code', { class: 'peq', text: `/${m.nome}` }), el('span', { class: 'peq suave', text: m.quando || ' ' }), el('span', { slot: 'mensagem-trecho', text: m.texto.slice(0, 140) }))))),
       el('p', { class: 'peq suave', style: 'padding:0 16px 24px', text: 'Os textos ficam em modelos/mensagens do plugin. O painel não envia: a mensagem entra na sugestão de resposta, e quem envia é a assistente ou a equipe, pelo WhatsApp.' })];
   }
-  /** Item 171: onde cada grupo de mensagem entra no processo (repete referencias/whatsapp.md e as fases do funil). */
-  const ONDE_ENTRA_MSG = {
-    aviso: ['Depois de marcar perícia, audiência ou consulta', 'Os lembretes saem 7 dias e 1 dia antes, pela rotina de lembretes, se ligada em Ajustes › Atendimento. A equipe também pode usar na resposta.'],
-    lista: ['Fase "Pede os documentos" do funil do WhatsApp', 'A assistente manda a lista do benefício depois da qualificação; saúde só com consentimento.'],
-    outras: ['Andamento do caso e contato com o cliente', 'A equipe usa na resposta (digite / na conversa). Nada sai sem alguém enviar.'],
-  };
   /**
    * Mensagens agendadas (item 173; LíderHub: lista + Desempenho 7/30/90 dias): as respostas com "Agendar" que ainda não
    * saíram, de todas as conversas, com cancelar (a mesma ação da conversa). Quem envia é o serviço do WhatsApp.

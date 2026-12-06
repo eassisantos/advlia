@@ -46,7 +46,7 @@ for (const [rotulo, fonte, chave] of FONTES) {
 
 test('campos editáveis do caso: cada campo de CAMPOS_CLIENTE/BENEFICIO/CONTRATO tem nome na tela (NOMES_CAMPOS do app.js)', async () => {
   const { CAMPOS_CLIENTE, CAMPOS_BENEFICIO, CAMPOS_CONTRATO } = await import('../../ferramentas/lib/escritorio/caso.mjs');
-  const js = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const js = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const bloco = js.slice(js.indexOf('const NOMES_CAMPOS = {'), js.indexOf('const CAMPOS_DATA_TELA'));
   const grupo = (g) => [...bloco.slice(bloco.indexOf(`${g}: {`)).split('}')[0].matchAll(/(\w+): '/g)].map((m) => m[1]).filter((k) => k !== g);
   assert.deepEqual(grupo('cliente'), CAMPOS_CLIENTE);

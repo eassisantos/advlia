@@ -1,33 +1,11 @@
   // ---------- Marketing › Anúncios (decisão do dono, 02/12/2026: o painel é o frontend do criador de campanhas) ----------
-  // Layout e comportamento do LíderHub (referencia-ui/12-gravacao-marketing.md): lista com abas e o assistente em 6 passos
-  // com a prévia ao vivo. Grava pelo `adv marketing`: cada [Continuar] salva o passo, com a versão que a tela mostrou.
-  // Nada publica: o fim é o pacote que a conta de publicação (fora do painel) sobe ao Meta, pausado. Diferente do LíderHub (falhas que não
-  // copiamos): sair com alteração não salva pergunta; tirar um anúncio pede confirmação; a verba não estoura.
-  const PASSOS_MKT = [
-    ['O que você quer anunciar?', 'Escolha o tema. O público e o texto vêm com ele.'],
-    ['Onde e para quem é o anúncio?', 'Já vem no padrão do tema. Mude só se precisar.'],
-    ['Qual imagem e texto vão no anúncio?', 'A imagem ou o vídeo, o texto e o título de cada anúncio.'],
-    ['Para qual WhatsApp vão as conversas?', 'O número que recebe as conversas e como elas começam.'],
-    ['Quanto investir por dia?', 'Você pausa quando quiser. A verba sai da conta de anúncios no Meta.'],
-    ['Tudo certo para gerar o pacote?', 'Nada vai para o Meta daqui: o pacote vai para a conta de publicação, que publica pausado.'],
-  ];
-  const SITUACOES_MKT = [['todas', 'Todas', 'layout-dashboard'], ['rascunhos', 'Rascunhos', 'file-pen-line'], ['pacote', 'Com pacote', 'package'], ['descartadas', 'Descartadas', 'trash']];
-  /** Ícones dos temas (vêm do adv marketing opcoes; listados aqui para entrarem no sprite). */
-  const ICONES_TEMAS = ['accessibility', 'baby', 'hourglass', 'stethoscope', 'bandage', 'users', 'file-search', 'plus'];
   const MK = () => (E.mkt ||= { lista: null, opcoes: null, ed: null, todas: null });
-  const reaisC = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const nAnuncio = (codigo) => Number(String(codigo).slice(4, 7));
   const qMkt = () => new URLSearchParams(location.hash.split('?')[1] || '');
-  const urlMidia = (id, a) => `/api/marketing/midia?campanha=${encodeURIComponent(id)}&arquivo=${encodeURIComponent(a.midia.arquivo)}&v=${a.midia.sha256.slice(0, 8)}`;
   const servicoMkt = (id) => MK().opcoes?.servicos.find((s) => s.id === id);
   const nomeDoTema = (m) => (m.servico === 'outro' ? (m.servico_outro || 'o seu direito') : servicoMkt(m.servico)?.nome || m.servico);
   const tituloPadraoMkt = (m) => `Dúvidas sobre ${nomeDoTema(m)}?`.slice(0, 40);
   const mensagemPadraoMkt = (m, codigo) => `Olá! Quero saber sobre ${m.servico === 'outro' ? (m.servico_outro || 'um serviço') : nomeDoTema(m)} (${codigo.slice(0, 7)})`.slice(0, 160);
   const nomePadraoMkt = (m) => `[CONVERSAS] [${nomeDoTema(m).toUpperCase().replace(/-/g, ' ').replace(/[^A-Z0-9À-Ú/ ]/g, '').slice(0, 40)}] [BRASIL]`;
-  const resumoMkt = (c) => ({ id: c.id, nome: c.nome, servico: c.servico, servico_nome: c.servico_nome, estado: c.estado, anuncios: c.anuncios.length, com_midia: c.anuncios.filter((a) => a.midia).length,
-    verba_dia_centavos: c.verba_dia_centavos, criada_em: c.criada_em, criada_por: c.criada_por, atualizada_em: c.atualizada_em, atualizada_por: c.atualizada_por,
-    pendencias: c.pendencias.length, primeira_pendencia: c.pendencias[0]?.texto || '', pacote: c.pacote ? { em: c.pacote.em, hash: c.pacote.hash, atual: c.pacote_atual } : null });
-
   function dadosMkt() {
     const m = MK();
     if (!MODO_API) {
@@ -44,18 +22,6 @@
     try { const r = await api('/api/marketing'); m.lista = r.campanhas; m.opcoes = r.opcoes; } catch (e) { m.lista ||= []; avisar(`Não consegui ler as campanhas: ${e.message}`, null, null, true); } finally { m.lendo = false; }
     if (rota()[0] === 'marketing') conteudo(rota());
   }
-  const camposEd = (c) => ({ servico: c.servico, servico_outro: c.servico_outro || '', publico: { ...c.publico }, titulo: c.titulo, anuncios: c.anuncios.map((a) => ({ codigo: a.codigo, texto: a.texto })), whatsapp: { ...c.whatsapp }, verba_dia_centavos: c.verba_dia_centavos, nome: c.nome });
-  const novoEd = (c) => ({ id: c.id, c, m: camposEd(c), sel: 0, previa: 'feed', erros: {}, conferidos: new Set() });
-  /** Só o que mudou desde o último salvo (o LíderHub manda `changes`). Textos de anúncio: só os que mudaram. */
-  function mudancasEd(ed) {
-    const a = camposEd(ed.c); const b = ed.m; const out = {};
-    for (const k of Object.keys(b)) {
-      if (k === 'anuncios') { const mud = b.anuncios.filter((x) => a.anuncios.find((y) => y.codigo === x.codigo)?.texto !== x.texto); if (mud.length) out.anuncios = mud; }
-      else if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) out[k] = b[k];
-    }
-    return out;
-  }
-  const sujoEd = (ed) => Boolean(ed?.c) && Object.keys(mudancasEd(ed)).length > 0;
   function trocarCampanha(ed, c) { ed.c = c; ed.m = camposEd(c); ed.sel = Math.min(ed.sel, c.anuncios.length - 1); MK().lista = MODO_API ? null : MK().lista; if (!MODO_API) { const i = MK().todas.findIndex((x) => x.id === c.id); if (i >= 0) MK().todas[i] = c; else MK().todas.unshift(c); } }
 
   async function abrirCampanha(id) {
@@ -257,7 +223,6 @@
     return Object.keys(e).length ? e : null;
   }
   const erroCampo = (ed, k) => (ed.erros?.[k] ? el('p', { slot: 'erro-campo', id: `erro-${k.replace(/[^a-z0-9]/gi, '-')}`, role: 'alert', text: ed.erros[k] }) : null);
-  const ariaErro = (ed, k) => (ed.erros?.[k] ? { 'aria-invalid': 'true', 'aria-describedby': `erro-${k.replace(/[^a-z0-9]/gi, '-')}` } : {});
   function contadorMkt(n, max, recomendado) {
     return el('span', { slot: 'contador', 'data-estado': n > max ? 'urgente' : recomendado && n > recomendado ? 'pendente' : null, title: recomendado && n > recomendado && n <= max ? `Acima de ${recomendado}, o celular pode cortar.` : null }, `${n.toLocaleString('pt-BR')}/${max.toLocaleString('pt-BR')}`);
   }
@@ -357,7 +322,6 @@
     try { const r = await acaoMkt({ acao: 'marketing_midia_tirar', campanha: ed.id, versao: ed.c.versao, anuncio: a.codigo }); trocarCampanha(ed, r.resultado); avisar(r.mensagem); } catch { /* aviso já mostrado */ }
     redesenharEd();
   }
-  const ACEITA_MIDIA = 'image/jpeg,image/png,video/mp4,video/quicktime';
   function escolherArquivo(cb) { const i = el('input', { type: 'file', accept: ACEITA_MIDIA, hidden: true, on: { change: () => { if (i.files[0]) cb(i.files[0]); i.remove(); } } }); document.body.append(i); i.click(); setTimeout(() => i.remove(), 60_000); }
   function miniaturaMidia(ed, a, tamanho) {
     if (!a?.midia) return null;
@@ -378,11 +342,6 @@
   }
   const listaAlertas = (achados) => (achados.length ? el('ul', { slot: 'alertas-oab', role: 'status' }, achados.map((a) => el('li', {}, icone('triangle-exclamation-point'), el('span', {}, el('strong', { text: `“${a.termo}”` }), `${a.onde ? ` no ${a.onde}` : ''}: ${a.motivo} (Provimento 205/2021, ${a.regra}).`)))) : null);
   // ---------- Equipe do EMA na campanha (lote 2) ----------
-  // A advogada chama um agente do EMA (executor do painel, `--agent ema:<nome>`); ele entrega em equipe/ da campanha e
-  // a pessoa escolhe o que usar. Nada da equipe entra na campanha sozinho: [Usar este texto] só põe nos campos, e o
-  // [Continuar] salva com a versão, como qualquer edição. Os blocos se atualizam no lugar (sem tirar o foco de quem digita).
-  const FIM_EXECUCAO = ['concluida', 'erro', 'cancelada', 'interrompida'];
-  const ICONE_TAREFA = { texto: 'pencil', peca: 'image', auditoria: 'shield-check' };
   function equipeMkt(ed) {
     if (!MODO_API) return (ed.equipe ||= structuredClone(D.marketing?.equipe?.[ed.id] || { execucoes: [], entregas: { texto: null, pecas: [], auditoria: null } }));
     if (!ed.equipe && !ed.lendoEquipe) carregarEquipe(ed);
@@ -402,11 +361,6 @@
     (ed.blocos ||= []).push({ caixa, desenhar });
     return caixa;
   }
-  function atualizarEquipe(ed) {
-    ed.blocos = (ed.blocos || []).filter((b) => b.caixa.isConnected);
-    for (const b of ed.blocos) b.caixa.replaceChildren(...[b.desenhar()].flat().filter(Boolean));
-  }
-  const ultimaDaTarefa = (ed, tarefa, anuncio = '') => (ed.equipe?.execucoes || []).find((x) => x.tarefa === tarefa && (x.anuncio || '') === anuncio);
   function botaoEquipe(ed, tarefa, anuncio = '') {
     const t = (MK().opcoes.tarefas_equipe || []).find((x) => x.id === tarefa);
     const x = ultimaDaTarefa(ed, tarefa, anuncio);

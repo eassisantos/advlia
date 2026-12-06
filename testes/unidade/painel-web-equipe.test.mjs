@@ -53,7 +53,7 @@ test('Equipe de IA: frontmatter com lista e corpo em partes', () => {
 });
 
 test('Equipe de IA: a tela segue o LíderHub (trilho com estado, Testar/Mapa, Avançado em 4 abas) e só lê', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const srv = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
   assert.match(srv, /caminho === '\/api\/equipe'/);
   assert.match(srv, /caminho === '\/api\/equipe\/referencia'/);
@@ -71,7 +71,7 @@ test('Equipe de IA: a tela segue o LíderHub (trilho com estado, Testar/Mapa, Av
 });
 
 test('Menus recolhíveis (pedido do dono, 04/12/2026): coluna da seção e trilho de tópicos viram faixa de ícones, guardado no navegador', () => {
-  const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
+  const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
   const css = readFileSync(join(RAIZ, 'painel-web', 'publico', 'estilo.css'), 'utf8');
   assert.match(app, /localStorage\.getItem\('adv-coluna-recolhida'\) === '1'/);
   assert.match(app, /localStorage\.getItem\('adv-topicos-recolhidos'\) === '1'/);

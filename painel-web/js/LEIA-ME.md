@@ -28,5 +28,18 @@ sozinho não é JavaScript válido. A divisão serve para achar e mexer no códi
 | 16-marketing | Marketing › Anúncios e a equipe do EMA |
 | 17-modo-servidor | ler, atualizar e sair no modo servidor |
 
-Próximo passo (lote 4): módulos ES de verdade, por tela, começando pelos pedaços que menos dependem do estado
-compartilhado (`15-desenho`, `13-ajuda-e-utilitarios`). Só vale se o estado compartilhado for isolado antes.
+## O que já é módulo de verdade (lote 4)
+
+`painel-web/publico/util.js` guarda as 176 declarações do painel que **não dependem de estado, de DOM nem de rede**
+(formatadores de data, dinheiro e texto, filtros da URL, tabelas de nomes, textos das telas). É um script clássico que
+expõe `AdvUtil` (mesmo padrão do `folha-md.js`) e o `app.js` o recebe numa desestruturação no começo do bloco. Por isso
+roda no Node: o teste `util-painel` carrega o arquivo sem `window` nem `document`, e falha se alguém puxar o estado
+(`D`, `N`, `E`, `LIA`) ou o navegador para dentro dele.
+
+Regra para decidir onde uma função mora: se ela lê ou grava `D`, `N`, `E`, `LIA` ou mexe no documento, fica nos pedaços do
+`app.js`; se só recebe valores e devolve valores, vai para o `util.js` (e entra na desestruturação do `app.js`).
+Ao criar um nome novo no `util.js`, exporte-o no fim do arquivo e inclua-o na linha `const { … } = AdvUtil;`.
+
+Os outros 633 itens (as telas) dependem do estado compartilhado. Torná-las módulos exigiria passar o estado por um objeto
+único (contexto) em vez de variáveis do bloco: é o próximo degrau, e só vale se um dia for preciso testar uma tela
+sozinha. Hoje o ganho de manutenção está nos pedaços por tela e no `util.js` testável.
