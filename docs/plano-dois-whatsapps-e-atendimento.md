@@ -76,7 +76,7 @@ Auditoria de 06/12/2026, sobre a versão 0.128.0, feita só lendo o código e ro
 - **Guarda de saída:** barra data que não veio da ferramenta.
 - **Simulação:** roteiro "cliente pergunta do processo".
 
-**Lote 4: conduzir até o fechamento (M).**
+**Lote 4: conduzir até o fechamento (M).** Feito na 0.133.0 (`lib/atendimento/fechamento.mjs`, teste `whatsapp-lote4`).
 - **Avisos:** aceite e dados completos viram aviso na fila e no sino, com "Preparar contrato".
 - **Pacote:** a automação pede o pacote ao especialista de contratação e para no portão da advogada.
 - **Assinatura:** o contrato assinado leva a fase a `cliente`.

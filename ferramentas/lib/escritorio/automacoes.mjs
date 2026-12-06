@@ -16,6 +16,7 @@ import { ARQUIVOS_DA_ETAPA, ETAPAS, ETAPAS_OPCIONAIS, lerCaso, listarCasos, muda
 import { metodoParaCaso, registrarPedido } from './equipe.mjs';
 import { etapaAssumida } from './portoes.mjs';
 import { organizarCasos, PASTA_ENTRADA } from './organizar-casos.mjs';
+import { faltaDoCliente } from './contratacao.mjs';
 
 /** O que a automação faz, um interruptor para cada (todos ligados quando a automação é ligada). */
 export const GATILHOS = [
@@ -262,7 +263,14 @@ export function passoDasAutomacoes(escritorio, { config: bruta = {}, seco = fals
       if (!revisouDepois && pecas.length && deixar(`rev:${id}:${hPecas}`, { metodo: 'revisar' }, 'A peça mudou depois da última revisão: revisar de novo.')) continue;
     }
 
-    // 5) Etapa sem entrega: o método da etapa (uma vez por estado da pasta; se nada mudar, não repete).
+    // 5) Fechamento pelo WhatsApp (Lote 4): aceitou a proposta e os dados do contrato estão completos, sem pacote ainda.
+    // O especialista de contratação gera o pacote e para: aprovar é da advogada (portão do contrato).
+    const aceita = caso.contrato?.proposta_aceita;
+    if (g.etapas && aceita && !caso.contrato?.pacote_aprovado_em && ETAPAS.indexOf(caso.etapa) <= ETAPAS.indexOf('contratacao')
+      && !listagem(join(pasta, 'adv', 'contratos')).some((x) => /^PACOTE-/.test(x.r)) && !faltaDoCliente(pasta).length
+      && deixar(`pacote:${id}:${aceita.sha256 || aceita.aceita_em}`, { agente: 'contratacao' }, 'O cliente aceitou pelo WhatsApp a proposta guardada em contrato.proposta_aceita e mandou os dados: gere o pacote (adv peca contratacao), cuide das [lacuna] com os honorários aceitos e pare. Não aprove: é da advogada.')) continue;
+
+    // 6) Etapa sem entrega: o método da etapa (uma vez por estado da pasta; se nada mudar, não repete).
     if (g.etapas && ETAPAS_DA_IA.includes(caso.etapa) && !entregaPronta(pasta, caso.etapa)) {
       const docs = listagem(join(pasta, 'documentos'));
       const adv = listagem(join(pasta, 'adv'));

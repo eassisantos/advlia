@@ -1131,7 +1131,7 @@
     const k = n.caso ? caso(n.caso) : null;
     if (n.tipo === 'prazo') return [`Prazo urgente${k?.prazo ? `: ${k.prazo.descricao}` : ''}`, k ? semFict(k.apelido) : '', n.caso ? `#/casos/${encodeURIComponent(n.caso)}/prazos` : '#/prazos/urgentes'];
     if (n.tipo === 'intimacao') return ['Intimação nova da vigia', k ? semFict(k.apelido) : 'sem caso ligado', '#/prazos/intimacoes'];
-    if (n.tipo === 'pessoa') { const c = contato(n.contato); return ['Conversa precisa de pessoa', c ? semFict(c.nome) : '', n.contato ? `#/atendimento/pessoa/${encodeURIComponent(n.contato)}` : '#/atendimento/pessoa']; }
+    if (n.tipo === 'pessoa') { const c = contato(n.contato); if (c?.motivo === 'preparar_contrato') return ['Preparar contrato', semFict(c.nome) || '', `#/atendimento/pessoa/${encodeURIComponent(n.contato)}`]; return ['Conversa precisa de pessoa', c ? semFict(c.nome) : '', n.contato ? `#/atendimento/pessoa/${encodeURIComponent(n.contato)}` : '#/atendimento/pessoa']; }
     if (n.tipo === 'aprovacao') { const a = aprovacao(n.aprovacao); return [`Aprovação esperando você${a ? `: ${a.titulo}` : ''}`, a ? semFict(a.quem) : '', n.aprovacao ? `#/aprovacoes/pendentes/${encodeURIComponent(n.aprovacao)}` : '#/aprovacoes/pendentes']; }
     if (n.tipo === 'pedido') { const p = (D.pedidos || []).find((x) => x.id === n.pedido); return [`Pedido para você${p?.texto ? `: ${p.texto}` : ''}`, k ? semFict(k.apelido) : '', n.caso ? `#/casos/${encodeURIComponent(n.caso)}/equipe` : '#/escritorio/hoje']; }
     if (n.tipo === 'automacao') return ['Automação pausada', n.motivo || 'teto de gasto atingido', '#/equipe/automacoes'];
@@ -3836,7 +3836,7 @@
         c.motivo ? linha('Motivo', 'hand', N.MOTIVOS[c.motivo] || c.motivo) : null,
         linha('Origem', 'megaphone', c.origem || 'WhatsApp do escritório'),
         linha('Última', 'clock', c.ultima)),
-      reguaAssistente(c));
+      reguaAssistente(c), secaoFechamento(c));
     if (k) {
       p.append(el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Caso' }),
         linha('Benefício', 'briefcase', nomeBeneficio(k.beneficio)),
@@ -3875,6 +3875,44 @@
             : el('p', { class: 'peq suave', text: 'Sem passagens, notas nem eventos registrados nesta conversa.' })));
     }
     return p;
+  }
+  /**
+   * Fechamento pela conversa (Lote 4 do plano dos dois WhatsApps): mudar a fase (equipe e advogada) e, só a advogada,
+   * aprovar a proposta individual ou a mensagem do contrato. Duas etapas: o servidor mostra o texto e o hash; a
+   * aprovação vai com esse hash. O serviço envia com a janela de 24 h aberta; o painel não envia.
+   */
+  function secaoFechamento(c) {
+    const fase = () => {
+      const sel = el('select', { required: true }, Object.entries(N.FASES_WA).map(([v, n]) => el('option', { value: v, selected: v === c.fase || null }, n)));
+      dialogo({ titulo: 'Mudar a fase da conversa', descricao: 'A fase muda o que a assistente faz (por exemplo, "cliente": conta o andamento pelo caso). Fica registrado quem mudou.',
+        campos: [campo('Fase', sel)], confirmar: 'Mudar fase',
+        comando: () => `adv whatsapp fase --contato ${c.id} --fase ${sel.value} --por "<seu nome>"`,
+        pedido: () => ({ acao: 'whatsapp_fase', contato: c.id, fase: sel.value }) });
+    };
+    const aprovar = (tipo) => {
+      const nome = tipo === 'proposta' ? 'proposta' : 'mensagem do contrato';
+      const ta = el('textarea', { required: true, rows: 9, maxlength: 4000, placeholder: tipo === 'proposta' ? 'Honorários e condições, como o cliente vai ler.' : 'Ex.: o contrato chegou no link de assinatura; confira os dados e assine pelo celular.' });
+      dialogo({ titulo: tipo === 'proposta' ? 'Proposta para esta pessoa' : 'Mensagem do contrato', rascunho: `aprovar:${tipo}:${c.id}`,
+        descricao: `A assistente repete a ${nome} sem mudar uma palavra. Sem promessa de resultado nem de prazo (o adv recusa).`,
+        campos: [campo('Texto', ta)], confirmar: 'Conferir…',
+        comando: () => `adv whatsapp aprovar --contato ${c.id} --${tipo} - --por "<seu nome>"`,
+        pedido: () => ({ acao: 'whatsapp_aprovar', contato: c.id, tipo, texto: ta.value, previa: true }),
+        depois: (r) => {
+          const pr = r?.resultado;
+          if (!pr?.previa) return;
+          dialogo({ titulo: `Aprovar a ${nome}?`, confirmar: 'Aprovar e pôr na fila',
+            descricao: 'É este texto, exatamente, que vai ao cliente quando a janela de 24 h estiver aberta. Mudou alguma coisa? Cancele e escreva de novo.',
+            campos: [el('pre', { class: 'peq', style: 'white-space:pre-wrap;max-height:40vh;overflow:auto', text: pr.texto }), el('p', { class: 'peq suave', text: `SHA-256 ${pr.sha256.slice(0, 12)}…` })],
+            comando: () => `adv whatsapp aprovar --contato ${c.id} --${tipo} - --hash ${pr.sha256} --por "<seu nome>"`,
+            pedido: () => ({ acao: 'whatsapp_aprovar', contato: c.id, tipo, texto: pr.texto, hash: pr.sha256 }) });
+        } });
+    };
+    return el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Fechamento' }),
+      c.motivo === 'preparar_contrato' ? el('p', { class: 'peq', 'data-estado': 'pendente', text: 'Aceitou a proposta e mandou os dados: preparar o contrato (pacote na ficha do caso).' }) : null,
+      el('div', { class: 'linha', style: 'flex-wrap:wrap;gap:6px' },
+        botao('Mudar fase…', { escrita: true, variante: 'contorno', icone: 'milestone', on: { click: fase } }),
+        botao('Proposta…', { escrita: true, advogada: true, variante: 'contorno', icone: 'file-pen-line', on: { click: () => aprovar('proposta') } }),
+        botao('Mensagem do contrato…', { escrita: true, advogada: true, variante: 'contorno', icone: 'stamp', on: { click: () => aprovar('contrato') } })));
   }
   /**
    * Apagar um contato a pedido (referencias/whatsapp.md, "Apagar um contato"): primeiro a prévia do que sai (o adv conta),

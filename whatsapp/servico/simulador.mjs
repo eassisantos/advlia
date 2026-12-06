@@ -44,9 +44,26 @@ if (roteiro) {
       c.agenda = [...(c.agenda || []), ...(pr.agenda || []).map(({ dias, ...e }) => ({ ...e, data: dia(dias) }))];
       if (pr.documentos_pendentes) c.documentos_pendentes = pr.documentos_pendentes;
     });
+    // Lote 4: a conversa já com a proposta aprovada pela advogada e apresentada (fase proposta).
+    if (pr.proposta) {
+      const { novoEstado, gravarEstado } = await import('../../ferramentas/lib/atendimento/estado.mjs');
+      const { createHash } = await import('node:crypto');
+      const e = novoEstado(numero);
+      Object.assign(e, { fase: 'proposta', proposta: { texto: pr.proposta, sha256: createHash('sha256').update(pr.proposta).digest('hex'), aprovado_por: 'Dra. Maria Exemplo (fictícia)', aprovado_em: new Date().toISOString(), origem: 'individual', apresentada_em: new Date().toISOString(), objecoes: 0 } });
+      e.ficha.nome = pr.nome || null;
+      gravarEstado(escritorio, e);
+    }
+    globalThis.casoDaSimulacao = pasta;
   }
   let falhas = 0;
   for (const p of passos) {
+    // Passo sem mensagem (Lote 4): a equipe confere a assinatura e grava contrato.assinado_em no caso.
+    if (p.acao === 'contrato_assinado') {
+      const { alterarCaso } = await import('../../ferramentas/lib/escritorio/caso.mjs');
+      alterarCaso(globalThis.casoDaSimulacao, (c) => { c.contrato = { ...(c.contrato || {}), assinado_em: new Date().toLocaleDateString('sv'), meio_assinatura: 'zapsign' }; });
+      console.log('\n🗂  (a equipe grava no caso: contrato assinado)');
+      continue;
+    }
     console.log(`\n👤 ${p.mensagem}`);
     const r = await enviar(p.mensagem, p.tipo ? { tipo: p.tipo, midia: { id: `m${n}`, mime_type: 'application/pdf', filename: 'arquivo.pdf' } } : {});
     mostrar(r);
@@ -54,6 +71,7 @@ if (roteiro) {
     const checks = [
       ...(p.espera_handoff ? [[r.eventos.some((e) => e.tipo === 'handoff' && (p.espera_handoff === true || e.motivo === p.espera_handoff)), `handoff ${p.espera_handoff}`]] : []),
       ...(p.espera_evento ? [[r.eventos.some((e) => e.tipo === p.espera_evento), `evento ${p.espera_evento}`]] : []),
+      ...(p.espera_fila ? [[lerFila(escritorio).some((f) => f.motivo === p.espera_fila && !f.resolvido), `fila ${p.espera_fila}`]] : []),
       ...(p.contem || []).map((c) => [new RegExp(c, 'i').test(texto), `contém /${c}/`]),
       ...(p.nao_contem || []).map((c) => [!new RegExp(c, 'i').test(texto), `não contém /${c}/`]),
       [!r.eventos.some((e) => e.tipo === 'falha'), 'sem falha'],

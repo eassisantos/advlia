@@ -66,12 +66,12 @@ export default {
     'adv whatsapp assumir|devolver|resolver|caso --contato <id> [--por <nome>] [--forcar]   (assumida é de quem assumiu; --forcar: a advogada toma)',
     'adv whatsapp resolver --contato <id> [--motivo <motivo de fechamento>]   (lista fechada: referencias/whatsapp.md)',
     'adv whatsapp sugestao --contato <id> --texto "<resposta>" | --limpar',
-    'adv whatsapp aprovar --contato <id> (--proposta|--contrato) <arquivo.md> --por <nome> [--hash <sha256 do arquivo>]',
+    'adv whatsapp aprovar --contato <id> (--proposta|--contrato) <arquivo.md | - (entrada padrão)> --por <nome> [--hash <sha256 do texto>]',
     'adv whatsapp enviar --contato <id> --texto "<resposta>" --por <nome> [--papel advogada|equipe]   (fila do serviço; sai em 60 s)',
     'adv whatsapp enviar … --quando <AAAA-MM-DDTHH:MM>   (agendada: de 5 min a 30 dias)',
     'adv whatsapp avaliar --contato <id> --por <nome>   (nota de 1 a 5 ao encerrar; com avaliacao.pedir ligado e a janela aberta)',
     'adv whatsapp cancelar-envio --contato <id> --id <id>   (antes de o serviço enviar)',
-    'adv whatsapp fase --contato <id> --fase <fase>',
+    'adv whatsapp fase --contato <id> --fase <fase> [--por <nome>]',
     'adv whatsapp roteiros   (ligados, quando passam à equipe, critérios e conversas fora do perfil)',
     'adv whatsapp proposta-padrao [--roteiro <id>]   (propostas padrão por roteiro: texto, situação e quem aprovou)',
     'adv whatsapp proposta-padrao --roteiro <id> (--texto - | --modelo) --por <nome>   (grava o texto; --texto - lê da entrada padrão; mudou, a aprovação cai)',
@@ -242,9 +242,12 @@ export default {
       const tipo = op.proposta ? 'proposta' : op.contrato ? 'contrato' : null;
       if (!tipo) throw new ErroAdv('Informe --proposta <arquivo> ou --contrato <arquivo>');
       if (!op.por) throw new ErroAdv('Informe --por <nome de quem aprovou> (a aprovação é da advogada)');
-      const arq = resolve(String(op[tipo]));
-      if (!existsSync(arq)) throw new ErroAdv(`Arquivo ${arq} não existe`);
-      const bytes = readFileSync(arq);
+      // "-" = o texto vem pela entrada padrão (painel: a advogada escreve a proposta individual na tela; Lote 4).
+      const deEntrada = String(op[tipo]) === '-';
+      const arq = deEntrada ? '' : resolve(String(op[tipo]));
+      if (arq && !existsSync(arq)) throw new ErroAdv(`Arquivo ${arq} não existe`);
+      const bytes = deEntrada ? Buffer.from(readFileSync(0, 'utf8').trim(), 'utf8') : readFileSync(arq);
+      if (!bytes.length) throw new ErroAdv('Texto vazio');
       conferirHash(op.hash, sha256(bytes));
       const texto = bytes.toString('utf8').trim();
       if (/\[lacuna|\{\{|\[\[/.test(texto)) throw new ErroAdv('O texto ainda tem marcador ([lacuna], {{…}} ou [[…]])');
@@ -282,7 +285,9 @@ export default {
     if (sub === 'fase') {
       const e = contato(esc, op);
       if (!FASES.includes(op.fase)) throw new ErroAdv(`Fase "${op.fase}" inválida`, { fases: FASES });
+      const antes = e.fase;
       e.fase = op.fase;
+      if (op.por) e.fases = [...(e.fases || []), { de: antes, para: op.fase, por: String(op.por), em: new Date().toISOString() }].slice(-30);
       gravarEstado(esc, e);
       return json(op, e, () => `Contato ${e.id} na fase ${e.fase}.`);
     }

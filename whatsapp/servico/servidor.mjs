@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Serviço B do ADV: recebe o webhook do WhatsApp (Meta Cloud API ou Evolution API v2) e do ZapSign (/zapsign),
 // atende com o Claude (regras e guardas do plugin) e envia a resposta.
+import { aoContratoAssinado } from '../../ferramentas/lib/atendimento/fechamento.mjs';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { responderVerificacao, assinaturaValida, lerMensagens, webhookEvolutionAutorizado, lerMensagensEvolution, segredoNoCaminhoAutorizado } from './webhook.mjs';
@@ -129,6 +130,8 @@ async function aoAssinar(payload) {
   if (!r) return log('zapsign: documento sem caso conhecido');
   log('zapsign', r.documento, r.finalizado ? 'assinado por todos' : 'assinatura parcial', r.sandbox ? '(sandbox)' : '');
   const contato = listarContatos(ESCRITORIO).find((c) => c.caso === r.caso);
+  const viraram = aoContratoAssinado(ESCRITORIO, r.caso, r);
+  if (viraram.length) log('zapsign: conversa(s) na fase cliente', viraram.length);
   if (contato) entrarNaFila(ESCRITORIO, contato, { motivo: 'contrato_assinado', resumo: `${r.documento}: ${r.finalizado ? 'assinado por todos' : `assinou ${r.quem}`}${r.sandbox ? ' (sandbox)' : ''}`, urgente: false });
 }
 

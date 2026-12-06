@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.133.0 — 06/12/2026
+
+**WhatsApp: Lote 4 do plano dos dois WhatsApps, conduzir até o fechamento** (teste novo `whatsapp-lote4`).
+- **Honorários aceitos chegam ao contrato:** a proposta aceita (texto e SHA-256) fica em `contrato.proposta_aceita`; o
+  percentual só preenche o campo vazio, e o pacote mostra a proposta para a advogada conferir.
+- **Aviso "Preparar contrato"** na fila, no sino e no caso quando a pessoa aceitou e mandou todos os dados.
+- **Automação:** o especialista de contratação gera o pacote e para no portão da advogada.
+- **Documentos recebidos antes do caso** migram para o caso.
+- **Contrato assinado** (ZapSign fora do sandbox, ou gravado pela equipe) leva a conversa à fase `cliente`.
+- **Painel:** seção "Fechamento" na conversa, com mudar fase (ações `whatsapp_fase`) e, só a advogada, proposta
+  individual e mensagem do contrato com prévia e hash (`whatsapp_aprovar`; `adv whatsapp aprovar` aceita `-`).
+- O nome da ficha preenche o caso cadastrado sem nome. Roteiro de simulação `fechamento.json` (o simulador aceita
+  `proposta` em `preparar`, o passo `acao: contrato_assinado` e `espera_fila`).
+
 ## 0.132.0 — 06/12/2026
 
 **WhatsApp: Lote 3 do plano dos dois WhatsApps, ligar ao caso e acompanhar o cliente** (teste novo `whatsapp-lote3`).

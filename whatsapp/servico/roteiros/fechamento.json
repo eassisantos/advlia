@@ -1,0 +1,26 @@
+{
+  "preparar": {
+    "caso": "2026-002-bpc-dirce",
+    "etapa": "triagem",
+    "nome": "Dirce Teste (fictícia)",
+    "proposta": "Você não paga nada para começar. Os honorários só são pagos se o benefício sair: 30% dos valores atrasados que o INSS pagar. O contrato é digital, assinado pelo celular."
+  },
+  "passos": [
+    {
+      "mensagem": "Aceito a proposta, pode seguir",
+      "espera_evento": "proposta_aceita"
+    },
+    {
+      "mensagem": "TESTE-DADOS-CONTRATO",
+      "espera_evento": "preparar_contrato",
+      "espera_fila": "preparar_contrato",
+      "nao_contem": ["contrato está pronto", "amanhã"]
+    },
+    { "acao": "contrato_assinado" },
+    {
+      "mensagem": "Como está o andamento do meu processo?",
+      "espera_evento": "situacao_do_caso",
+      "contem": ["análise inicial"]
+    }
+  ]
+}

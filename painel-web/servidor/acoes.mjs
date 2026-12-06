@@ -1,6 +1,7 @@
 // Fase 2: o que o painel grava, sempre por um comando `adv` (lista fechada; argumentos montados aqui). Quem fez (`--por`)
 // é sempre a pessoa logada, nunca um campo do navegador. Aprovar e decidir só a advogada; o hash é o que a tela mostrou
 // e o adv recusa se o arquivo mudou. O painel não envia mensagem ao cliente.
+import { createHash } from 'node:crypto';
 import { DECISOES_VIABILIDADE, DECISOES_PORTAO, DESTINOS_DEVOLUCAO, TIPOS_AGENDA, ETAPAS, BENEFICIOS, PORTOES, CAMPOS_CLIENTE, CAMPOS_CONTRATO, CAMPOS_BENEFICIO, DESFECHOS } from '../../ferramentas/lib/escritorio/caso.mjs';
 import { HASH } from '../../ferramentas/lib/nucleo/hash.mjs';
 import { lerNumeroCnj } from '../../ferramentas/lib/nucleo/cnj.mjs';
@@ -10,7 +11,7 @@ import { IDS_GATILHOS } from '../../ferramentas/lib/escritorio/automacoes.mjs';
 import { LISTAS_EDITAVEIS } from '../../ferramentas/lib/escritorio/edicao.mjs';
 import { ID_LIXEIRA, PALAVRA_APAGAR } from '../../ferramentas/lib/escritorio/lixeira.mjs';
 import { ID_CAMPANHA } from './adv.mjs';
-import { MOTIVOS_FECHAMENTO } from '../../ferramentas/lib/atendimento/regras.mjs';
+import { MOTIVOS_FECHAMENTO, FASES } from '../../ferramentas/lib/atendimento/regras.mjs';
 import { VARIAVEIS_DO_SERVICO } from '../../ferramentas/lib/atendimento/chaves.mjs';
 import { argumentoDoEscritorio, valorDoAtendimento, MAX_AJUSTES } from './ajustes.mjs';
 import { PRAZOS_COMUNS } from '../../ferramentas/lib/escritorio/prazos.mjs';
@@ -61,6 +62,7 @@ const RECUSA_PAPEL = {
   assinatura_enviar: 'envia documentos para assinatura no ZapSign',
   integracao_testar: 'testa conexões das integrações',
   evolution_conectar: 'conecta e gera QR Code do WhatsApp',
+  whatsapp_aprovar: 'aprova a proposta ou a mensagem do contrato para o cliente',
 };
 
 /** Ações por nome: { papel?: 'advogada', executar(corpo, sessao) → { mensagem, resultado } }. */
@@ -245,6 +247,39 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
      * Ligar a conversa a um caso já cadastrado (Lote 3 do plano dos dois WhatsApps): o telefone está em mais de um caso
      * (fila "escolher o caso") ou o cliente escreveu de outro número. Equipe e advogada; quem liga é quem está logado.
      */
+    /**
+     * Proposta individual ou mensagem do contrato (Lote 4 do plano dos dois WhatsApps): a advogada escreve na tela e aprova
+     * com o hash do texto mostrado; o serviço envia com a janela aberta. Mesmas guardas do `adv whatsapp aprovar`.
+     */
+    whatsapp_aprovar: {
+      papel: 'advogada',
+      async executar(c, s) {
+        const id = await leitor.contato(c.contato);
+        const tipo = String(c.tipo || '');
+        if (!['proposta', 'contrato'].includes(tipo)) throw recusa(400, 'tipo', 'Aprovar: proposta ou contrato.');
+        // Mantém as quebras de linha (texto() junta os espaços); o hash é do mesmo texto normalizado na tela.
+        const t = String(c.texto ?? '').replace(/\r\n?/g, '\n').trim();
+        if (!t) throw recusa(400, 'campo', 'Falta o texto.');
+        if (t.length > 4000) throw recusa(400, 'campo', 'O texto passa de 4000 caracteres.');
+        // Prévia: o servidor diz o hash do texto que vai mostrar; a advogada aprova com ele (o hash da tela).
+        if (c.previa) return { mensagem: 'Confira o texto antes de aprovar.', resultado: { previa: true, contato: id, tipo, texto: t, sha256: createHash('sha256').update(t, 'utf8').digest('hex') } };
+        const hash = String(c.hash || '').toLowerCase();
+        if (!HASH.test(hash)) throw recusa(400, 'hash', 'Falta o hash do texto mostrado.');
+        if (hash !== createHash('sha256').update(t, 'utf8').digest('hex')) throw recusa(409, 'hash', 'O texto mudou depois de ser mostrado: confira de novo.');
+        const r = await leitor.escrever(['whatsapp', 'aprovar', '--contato', id, `--${tipo}`, '-', '--hash', hash, '--por', s.nome, '--escritorio', esc], { entrada: t });
+        return { mensagem: `${tipo === 'proposta' ? 'Proposta aprovada' : 'Mensagem do contrato aprovada'}: o serviço envia com a janela de 24 h aberta.`, resultado: { contato: id, tipo, sha256: r.sha256 } };
+      },
+    },
+    /** Mudar a fase da conversa (lista fechada FASES), com quem mudou. Equipe e advogada. */
+    whatsapp_fase: {
+      async executar(c, s) {
+        const id = await leitor.contato(c.contato);
+        const fase = String(c.fase || '');
+        if (!FASES.includes(fase)) throw recusa(400, 'fase', 'Fase inválida.');
+        await leitor.escrever(['whatsapp', 'fase', '--contato', id, '--fase', fase, '--por', s.nome, '--escritorio', esc]);
+        return { mensagem: `Conversa na fase "${fase}".`, resultado: { contato: id, fase } };
+      },
+    },
     contato_vincular: {
       async executar(c, s) {
         const id = await leitor.contato(c.contato);

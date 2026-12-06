@@ -109,7 +109,7 @@ function textoDoPacote({ caso, documentos, faltaCliente, data }) {
 ## Antes de aprovar
 - Decisão de viabilidade: ${dec?.decisao ? `**${dec.decisao}**${dec.por ? ` (por ${dec.por})` : ''}` : '**não registrada** (\`adv caso decidir\`)'}
 - Honorários: ${caso.contrato?.honorarios_percentual != null && caso.contrato?.honorarios_percentual !== '' ? `${caso.contrato.honorarios_percentual}% (registrado)` : '**não registrados** (\`adv caso contrato --honorarios_percentual …\`; decisão da advogada)'}
-- Dados do cliente que faltam: ${faltaCliente.length ? faltaCliente.join(', ') : 'nenhum'}
+${caso.contrato?.proposta_aceita ? `- Proposta aceita pelo cliente no WhatsApp em ${String(caso.contrato.proposta_aceita.aceita_em).slice(0, 10).split('-').reverse().join('/')} (SHA-256 ${String(caso.contrato.proposta_aceita.sha256 || '').slice(0, 12)}…; o contrato deve dizer o mesmo):\n${caso.contrato.proposta_aceita.texto.split('\n').map((l) => `  > ${l}`).join('\n')}\n` : ''}- Dados do cliente que faltam: ${faltaCliente.length ? faltaCliente.join(', ') : 'nenhum'}
 
 ## Documentos
 ${documentos.map((d) => `### ${d.nome}\nArquivo: \`${d.arquivo}\`\n${d.lacunas.length ? `Decisões e dados em aberto (${d.lacunas.length}):\n${d.lacunas.map((l) => `- ${l.replace(/\s+/g, ' ')}`).join('\n')}` : 'Sem lacunas.'}`).join('\n\n')}

@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { ErroAdv } from '../nucleo/erro.mjs';
 import { TEXTOS, LIMITES } from './regras.mjs';
 import { vincularPorTelefone, datasDoTexto, datasInventadas } from './cliente.mjs';
+import { sincronizarFase } from './fechamento.mjs';
 import { analisarEntrada, conferirSaida, dentroDoHorario, janelaAberta, dividirMensagem } from './guardas.mjs';
 import { registrarAvaliacao } from './envio.mjs';
 import { DEFINICOES, executar, garantirCaso } from './ferramentas.mjs';
@@ -138,6 +139,8 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
   const enviar = [];
   // Quem já tem caso (cadastrado pelo telefone) é ligado a ele na primeira mensagem (Lote 3).
   try { if (vincularPorTelefone(escritorio, estado, agora).ligado) eventos.push({ tipo: 'caso_ligado', fase: estado.fase }); } catch { /* ligar nunca derruba o atendimento */ }
+  // Contrato assinado gravado no caso pela equipe: a conversa passa a acompanhamento (Lote 4).
+  try { if (sincronizarFase(estado)) eventos.push({ tipo: 'virou_cliente' }); } catch { /* idem */ }
   const ctx = { escritorio, cfg, estado, agora, eventos };
   const e = cfg.escritorio;
   const fora = !dentroDoHorario(agora, cfg.horario);

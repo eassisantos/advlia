@@ -32,7 +32,7 @@ mensagem ao cliente, ao INSS ou à Justiça.
 |---|---|---|
 | `organizar` | não | `adv organizar`: pasta de cliente em `00-entrada/` ou `casos/` vira caso; arquivo solto vai para `documentos/00-recebidos/` |
 | `documentos` | sim | método `analisar-documentos` quando chega arquivo em `documentos/00-recebidos/` (organizador e analista documental) |
-| `etapas` | sim | o método da etapa quando falta a entrega dela (`METODO_DA_ETAPA`; no cálculo, o do benefício) |
+| `etapas` | sim | o método da etapa quando falta a entrega dela (`METODO_DA_ETAPA`; no cálculo, o do benefício); e, quando o cliente aceitou a proposta pelo WhatsApp e os dados do contrato estão completos (`contrato.proposta_aceita`), o especialista de contratação gera o pacote e para no portão da advogada (Lote 4) |
 | `avancar` | não | leva o caso à etapa seguinte quando a entrega está pronta e o portão, se houver, foi liberado; contratação só avança com o contrato assinado pelo cliente |
 | `devolucoes` | sim | roda o pedido que a advogada devolveu para a IA refazer (com o gatilho desligado, o pedido espera alguém rodar pelo painel) |
 | `revisao` | sim | revisão REPROVADA volta uma vez ao redator; a peça mudou depois da revisão, revisa de novo; reprovou de novo, fica para a advogada no portão 3; na etapa assumida, o revisor opina sem bloquear |

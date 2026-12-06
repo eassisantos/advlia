@@ -15,6 +15,7 @@ import { ROTEIROS, CAMPOS_DOS_ROTEIROS, CRITERIOS_FORA_DO_PERFIL, registrarDados
 import { propostaVigente } from './propostas.mjs';
 import { anotar } from '../escritorio/caso.mjs';
 import { casosDoTelefone, ligarAoCaso, situacaoDoCaso, textoDaSituacao } from './cliente.mjs';
+import { levarAceiteAoCaso, avisarPreparoDoContrato, migrarDocumentosDoContato } from './fechamento.mjs';
 
 const MENSAGENS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'modelos', 'mensagens');
 
@@ -190,6 +191,7 @@ export function garantirCaso(escritorio, estado) {
   if (estado.origem && estado.origem.canal !== 'whatsapp') alterarCaso(pasta, (c) => { c.origem_contato = { canal: estado.origem.canal, anuncio_id: estado.origem.id || '', titulo: estado.origem.titulo || '', url: estado.origem.url || '', em: estado.origem.em || '' }; });
   if (estado.ficha.numero_beneficio) alterarCaso(pasta, (c) => { c.processos = [...(c.processos || []), { numero: estado.ficha.numero_beneficio, tipo: 'administrativo', tribunal: 'inss' }]; });
   estado.caso = pasta;
+  migrarDocumentosDoContato(escritorio, estado); // o que veio antes do caso (Lote 4)
   return pasta;
 }
 
@@ -212,6 +214,7 @@ function registrarAceiteNoCaso(escritorio, estado) {
   const pasta = garantirCaso(escritorio, estado);
   anotar(pasta, { texto: `Aceitou pelo WhatsApp a proposta ${p.origem === 'padrao' ? `padrão (${p.roteiro})` : 'enviada'}${p.aprovado_por ? ` aprovada por ${p.aprovado_por}` : ''}: "${p.aceite_detalhe || ''}".`, por: 'atendimento do WhatsApp' });
   p.aceite_no_caso = true;
+  levarAceiteAoCaso(pasta, p); // honorários aceitos chegam ao contrato (Lote 4)
   return pasta;
 }
 
@@ -243,9 +246,13 @@ export function executar(nome, entrada, ctx) {
       if (v.cpf && !cpfValido(v.cpf)) throw new ErroAdv('Esse CPF não confere (dígitos verificadores). Peça para a pessoa conferir e mandar de novo.');
       if (v.cpf) v.cpf = v.cpf.replace(/\D/g, '').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
       if (v.nascimento && !/^\d{4}-\d{2}-\d{2}$/.test(v.nascimento)) throw new ErroAdv('nascimento deve ser AAAA-MM-DD');
+      if (!lerCaso(estado.caso).cliente?.nome) v.nome = estado.ficha.nome; // caso cadastrado sem o nome (Lote 4)
       atualizarCampos(estado.caso, 'cliente', v);
       const falta = faltaDoCliente(estado.caso);
-      if (!falta.length) eventos.push({ tipo: 'dados_contrato_completos' });
+      if (!falta.length) {
+        eventos.push({ tipo: 'dados_contrato_completos' });
+        if (avisarPreparoDoContrato(escritorio, estado, agora)) eventos.push({ tipo: 'preparar_contrato' });
+      }
       return falta.length ? `Gravado. Ainda faltam: ${falta.join(', ')}. Peça só isso, um ou dois por mensagem.` : 'Todos os dados do contrato estão completos. Agradeça e diga que a advogada confere e envia o contrato para assinatura; não prometa prazo.';
     }
     case 'registrar_dados_roteiro': {
@@ -332,6 +339,7 @@ export function executar(nome, entrada, ctx) {
       eventos.push({ tipo: 'proposta_aceita', roteiro: p.roteiro });
       if (!estado.ficha.nome) return 'Aceite registrado. Pergunte o nome completo e grave com registrar_ficha (o caso abre com ele); depois colha os dados do contrato com registrar_dados_contrato.';
       registrarAceiteNoCaso(escritorio, estado);
+      if (avisarPreparoDoContrato(escritorio, estado, agora)) { eventos.push({ tipo: 'preparar_contrato' }); return 'Aceite registrado e os dados do contrato já estão completos no cadastro. Agradeça e diga que a advogada prepara o contrato e o envia para assinatura; não prometa data.'; }
       return 'Aceite registrado no caso. Agradeça e colha os dados do contrato com registrar_dados_contrato, poucos por mensagem. Quem gera e envia o contrato é a advogada: não diga que está pronto nem prometa data.';
     }
     case 'contar_prazo': {

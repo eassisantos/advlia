@@ -41,7 +41,7 @@
     "prazo_correndo": "prazo correndo", "pedido_de_pessoa": "quer falar com a advogada", "merito": "pergunta se tem direito",
     "honorarios": "pergunta valores", "negociacao": "quer negociar", "reclamacao": "reclamação", "processo_em_curso": "já tem processo",
     "vulnerabilidade": "situação delicada", "documento_sensivel": "documento sem autorização", "nao_sabe": "agente não soube responder", "fora_do_perfil": "fora do perfil do escritório",
-    "audio": "mandou áudio", "mensagem_nova": "mensagem nova", "assumido": "com a equipe", "contrato_assinado": "contrato assinado", "vincular_caso": "escolher o caso"
+    "audio": "mandou áudio", "mensagem_nova": "mensagem nova", "assumido": "com a equipe", "contrato_assinado": "contrato assinado", "vincular_caso": "escolher o caso", "preparar_contrato": "preparar o contrato"
   },
   "CATEGORIAS_FECHAMENTO": { "informacao": "Informação", "andamento": "Andamento do caso", "contratacao": "Contratação", "triagem": "Triagem", "sem_retorno": "Sem retorno" },
   "MOTIVOS_FECHAMENTO": {

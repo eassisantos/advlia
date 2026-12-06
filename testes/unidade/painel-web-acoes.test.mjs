@@ -728,3 +728,31 @@ test('várias pessoas: o comando também recusa (segunda barreira, mesmo fora do
     (e) => /está com Atendente \(fictício\)/.test(String(e.stderr)));
   ADV_CLI('whatsapp', 'devolver', '--contato', c.id, '--por', 'Atendente (fictício)', '--escritorio', ESC);
 });
+
+test('Lote 4: proposta individual pelo painel (só a advogada, prévia com o hash, hash diferente recusa) e mudar fase', async () => {
+  const { contatos } = await painel();
+  const c = contatos[0];
+  const textoP = 'Os honorários são 30% dos atrasados, só se o benefício sair.\nContrato digital, assinado pelo celular.';
+  assert.equal((await acao('recepcao', { acao: 'whatsapp_aprovar', contato: c.id, tipo: 'proposta', texto: textoP, previa: true })).status, 403);
+  const pr = await acao('advogada', { acao: 'whatsapp_aprovar', contato: c.id, tipo: 'proposta', texto: textoP, previa: true });
+  assert.equal(pr.status, 200);
+  assert.equal(pr.corpo.resultado.texto, textoP, 'as quebras de linha ficam');
+  assert.equal(pr.corpo.resultado.sha256, sha256(Buffer.from(textoP)));
+  const est = () => JSON.parse(readFileSync(join(ESC, 'atendimento', 'whatsapp', c.id, 'estado.json'), 'utf8'));
+  assert.ok(!est().proposta || est().proposta.texto !== textoP, 'a prévia não aprova');
+  assert.equal((await acao('advogada', { acao: 'whatsapp_aprovar', contato: c.id, tipo: 'proposta', texto: `${textoP} mudou`, hash: pr.corpo.resultado.sha256 })).status, 409);
+  const ok = await acao('advogada', { acao: 'whatsapp_aprovar', contato: c.id, tipo: 'proposta', texto: textoP, hash: pr.corpo.resultado.sha256 });
+  assert.equal(ok.status, 200, JSON.stringify(ok.corpo));
+  assert.equal(est().proposta.texto, textoP);
+  assert.equal(est().proposta.aprovado_por, ADVOGADA);
+  assert.ok(est().envios_pendentes.some((i) => i.tipo === 'proposta' && i.sha256 === pr.corpo.resultado.sha256));
+  // Promessa de resultado é recusada pelo adv (as mesmas guardas do terminal).
+  const ruim = 'Com certeza você vai ganhar, é garantido.';
+  const pr2 = await acao('advogada', { acao: 'whatsapp_aprovar', contato: c.id, tipo: 'proposta', texto: ruim, previa: true });
+  assert.notEqual((await acao('advogada', { acao: 'whatsapp_aprovar', contato: c.id, tipo: 'proposta', texto: ruim, hash: pr2.corpo.resultado.sha256 })).status, 200);
+  // Mudar fase: equipe pode, fase fora da lista não; fica quem mudou.
+  assert.equal((await acao('recepcao', { acao: 'whatsapp_fase', contato: c.id, fase: 'inventada' })).status, 400);
+  assert.equal((await acao('recepcao', { acao: 'whatsapp_fase', contato: c.id, fase: 'contrato' })).status, 200);
+  assert.equal(est().fase, 'contrato');
+  assert.equal(est().fases.at(-1).por, 'Atendente (fictício)');
+});

@@ -133,6 +133,25 @@ qualquer menção a senha que não seja para dizer que nunca se passa a senha.
 - **Guarda de datas:** na fase `cliente`, a resposta só leva data que veio de ferramenta, da conversa ou que é hoje.
 - Simulação: `node whatsapp/servico/simulador.mjs --modelo-falso --roteiro whatsapp/servico/roteiros/cliente.json`.
 
+### Até o fechamento (Lote 4, 0.133.0)
+
+`lib/atendimento/fechamento.mjs` (teste `whatsapp-lote4`).
+- **Aceite ao caso:** o texto e o SHA-256 da proposta aceita vão a `contrato.proposta_aceita`. O percentual entra em
+  `contrato.honorarios_percentual` só se o texto tiver um percentual só e o campo estiver vazio (o que a advogada
+  registrou não muda). O pacote de contratação mostra a proposta aceita em "Antes de aprovar".
+- **Aviso "Preparar contrato":** aceite + dados do contrato completos = fila (`preparar_contrato`), sino e anotação no
+  caso, uma vez por proposta.
+- **Pacote:** com as automações ligadas (gatilho `etapas`), o especialista de contratação gera o pacote e para. Aprovar é
+  da advogada (portão do contrato).
+- **Documentos de antes do caso:** migram da pasta do contato para `documentos/00-recebidos` do caso quando ele abre ou
+  é ligado (nome repetido ganha `-2`).
+- **Fase `cliente`:** o contrato assinado por todos no ZapSign (fora do sandbox) leva as conversas do caso a `cliente`; o
+  `contrato.assinado_em` gravado pela equipe também, na mensagem seguinte. A conferência continua com a equipe.
+- **Painel (conversa › Fechamento):** "Mudar fase" (equipe e advogada, lista fechada, fica quem mudou) e, só a advogada,
+  "Proposta" e "Mensagem do contrato": a tela mostra o texto e o SHA-256 (prévia) e a aprovação vai com esse hash
+  (`adv whatsapp aprovar --proposta -`, texto pela entrada padrão, mesmas guardas do terminal).
+- Simulação: `roteiros/fechamento.json` (proposta → dados → contrato assinado → cliente).
+
 ### Canais: mais de um número (Lote 2, 0.131.0)
 
 Cada número do escritório é um **canal** (`canais` em `atendimento/config.json`; `lib/atendimento/canais.mjs`, teste

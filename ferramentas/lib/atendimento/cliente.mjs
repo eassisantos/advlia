@@ -12,6 +12,7 @@ import { listarCasos, lerCaso, anotar, atualizarCampos, ETAPAS } from '../escrit
 import { numeroWhatsapp } from './lembretes.mjs';
 import { entrarNaFila } from './estado.mjs';
 import { hojeLocal } from '../nucleo/datas.mjs';
+import { migrarDocumentosDoContato } from './fechamento.mjs';
 
 /** A etapa do caso dita ao cliente (sem jargão interno). Toda etapa de ETAPAS tem a sua (teste `whatsapp-lote3`). */
 export const ETAPA_PARA_O_CLIENTE = {
@@ -58,6 +59,7 @@ export function ligarAoCaso(escritorio, estado, pasta, { por = 'atendimento do W
   const c = lerCaso(pasta);
   estado.caso = pasta;
   if (c.cliente?.nome && !estado.ficha.nome) estado.ficha.nome = c.cliente.nome;
+  else if (!c.cliente?.nome && estado.ficha.nome) atualizarCampos(pasta, 'cliente', { nome: estado.ficha.nome });
   if (c.cliente?.consentimento_lgpd === true && estado.consentimento === null) {
     estado.consentimento = true;
     estado.consentimento_em = c.cliente.consentimento_em ? new Date(`${c.cliente.consentimento_em}T12:00:00Z`).toISOString() : new Date(agora).toISOString();
@@ -66,6 +68,7 @@ export function ligarAoCaso(escritorio, estado, pasta, { por = 'atendimento do W
   if (!c.cliente?.canal_preferido) atualizarCampos(pasta, 'cliente', { canal_preferido: 'whatsapp' });
   estado.vinculo = { em: new Date(agora).toISOString(), como, por };
   anotar(pasta, { texto: `Contato do WhatsApp ligado a este caso ${como}${por ? ` (${por})` : ''}.`, por });
+  migrarDocumentosDoContato(escritorio, estado);
   return pasta;
 }
 
