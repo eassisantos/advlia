@@ -41,6 +41,7 @@ const LIMITE_CORPO_MODELO = 256 * 1024;
 const LIMITE_MIDIA = 20 * 1024 * 1024;
 const TIPOS_DE_ENVIO = ['image/jpeg', 'image/png', 'video/mp4', 'video/quicktime'];
 const LIMITE_DOC_CASO = 15 * 1024 * 1024;
+const LIMITE_TIMBRADO = 5 * 1024 * 1024;
 const DOCS_MIME = { '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8' };
 function conferenciaDocUpload(nome, bytes) {
   const ext = extname(String(nome || '')).toLowerCase();
@@ -64,7 +65,7 @@ const CABECALHOS = {
   'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=()',
 };
 const TIPOS = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8' };
-const ESTATICOS = ['/app.js', '/estilo.css', '/tokens.css', '/tema.js', '/entrar.css'];
+const ESTATICOS = ['/app.js', '/folha-md.js', '/estilo.css', '/tokens.css', '/tema.js', '/entrar.css'];
 
 /** Sprite só com os ícones do catálogo local (o mesmo do protótipo). */
 function sprite() {
@@ -285,6 +286,29 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
         return erro(res, e.status || 500, e.code || 'erro', e.status && e.status < 500 ? e.message : 'Não consegui gravar a mídia.');
       } finally { rmSync(tmp, { force: true }); }
     }
+    // Papel timbrado (pedido do dono, 06/12/2026): o corpo é a imagem; vai a um temporário e entra pelo
+    // `adv peca timbrado --definir` (que confere o tipo pelo conteúdo e o tamanho). Só a advogada, com CSRF.
+    if (req.method === 'POST' && caminho === '/api/timbrado') {
+      if (!mesmaOrigem(req) || req.headers['x-csrf'] !== sessao.csrf) return erro(res, 403, 'csrf', 'Pedido recusado. Recarregue a página.');
+      if (sessao.papel !== 'advogada') return erro(res, 403, 'papel', 'Só a advogada troca o papel timbrado.');
+      const tipo = String(req.headers['content-type'] || '').split(';')[0].trim();
+      if (!['image/png', 'image/jpeg'].includes(tipo)) return erro(res, 415, 'tipo', 'Use uma imagem PNG ou JPG da página timbrada (PDF: exporte a página como imagem).');
+      if (Number(req.headers['content-length'] || 0) > LIMITE_TIMBRADO) return erro(res, 413, 'tamanho', 'Imagem grande demais: até 5 MB.');
+      let bytes;
+      try { bytes = await lerBytes(req, LIMITE_TIMBRADO); } catch (e) { return erro(res, e.status || 400, e.code || 'corpo', e.status === 413 ? 'Imagem grande demais: até 5 MB.' : 'Pedido inválido.'); }
+      res.acao = 'timbrado_definir';
+      const pastaEnvio = join(leitor.escritorio, '.painel-web', 'envios');
+      mkdirSync(pastaEnvio, { recursive: true, mode: 0o700 });
+      const tmp = join(pastaEnvio, `${randomUUID()}.envio`);
+      try {
+        writeFileSync(tmp, bytes, { mode: 0o600 });
+        const nome = String(url.searchParams.get('nome') || '').replace(/[^\p{L}\p{N} ._()-]/gu, '').slice(0, 120);
+        const r = await emFila(() => leitor.escrever(['peca', 'timbrado', '--definir', tmp, '--nome', nome || 'timbrado', '--por', sessao.nome, '--escritorio', leitor.escritorio]));
+        return responder(res, 200, { ok: true, mensagem: r.aviso ? `Papel timbrado gravado. ${r.aviso}` : 'Papel timbrado gravado.', resultado: r });
+      } catch (e) {
+        return erro(res, e.status || 500, e.code || 'erro', e.status && e.status < 500 ? e.message : 'Não consegui gravar o papel timbrado.');
+      } finally { rmSync(tmp, { force: true }); }
+    }
     // Receber documento no caso (00-recebidos/) direto pela interface web (com CSRF e conferência de tipo real).
     if (req.method === 'POST' && caminho === '/api/caso/documento') {
       if (!mesmaOrigem(req) || req.headers['x-csrf'] !== sessao.csrf) return erro(res, 403, 'csrf', 'Pedido recusado. Recarregue a página.');
@@ -416,6 +440,12 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
       const id = url.searchParams.get('campanha') || '';
       const entregas = await leitor.entregasEquipe(id);
       return responder(res, 200, { executor: executor.estado(), execucoes: executor.listaMarketing(id), entregas });
+    }
+    if (caminho === '/api/timbrado') return responder(res, 200, await leitor.timbrado());
+    if (caminho === '/api/timbrado/imagem') {
+      const m = await leitor.imagemTimbrado();
+      res.writeHead(200, { ...CABECALHOS, 'Content-Type': m.mime, 'Content-Length': m.bytes, 'Cache-Control': 'private, no-cache', 'Content-Disposition': 'inline' });
+      return new Promise((ok) => { const f = createReadStream(m.caminho); f.on('error', () => { res.destroy(); ok(); }); f.on('end', ok); f.pipe(res); });
     }
     if (caminho === '/api/marketing/midia') {
       const m = await leitor.midia(url.searchParams.get('campanha') || '', url.searchParams.get('arquivo') || '');

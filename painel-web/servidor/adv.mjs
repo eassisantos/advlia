@@ -143,6 +143,13 @@ export function criarLeitor(escritorio, { ttl = 4000, rodarAdv = rodar } = {}) {
       return rodarAdv(['marketing', 'equipe', campanhaOk(id), '--pedido', String(tarefa), ...(anuncio ? ['--anuncio', String(anuncio)] : []), '--escritorio', esc]);
     },
     /** Caminho da mídia de um anúncio, dado pelo adv (o arquivo tem de ser a mídia de um anúncio da campanha). */
+    /** Papel timbrado do escritório (ficha sem a imagem) e o caminho da imagem, conferido dentro de modelos/.timbrado/. */
+    async timbrado() { return rodarAdv(['peca', 'timbrado', '--escritorio', esc]); },
+    async imagemTimbrado() {
+      const m = await rodarAdv(['peca', 'timbrado', '--imagem', '--escritorio', esc]);
+      if (dirname(resolve(m.caminho)) !== join(esc, 'modelos', '.timbrado') || !/^timbrado\.(png|jpg)$/.test(basename(m.caminho))) throw Object.assign(new Error('timbrado inválido'), { code: 'timbrado_invalido', status: 400 });
+      return m;
+    },
     async midia(id, arquivo) {
       if (!ARQUIVO_MIDIA.test(String(arquivo))) throw Object.assign(new Error('mídia inválida'), { code: 'midia_invalida', status: 400 });
       const m = await rodarAdv(['marketing', 'ver', campanhaOk(id), '--midia', String(arquivo), '--escritorio', esc]);

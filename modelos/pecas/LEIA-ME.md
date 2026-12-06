@@ -74,3 +74,34 @@ Decisão do dono, 03/12/2026. Código: `ferramentas/lib/escritorio/modelos-escri
   não conhece é aceito, com aviso, e vira `[lacuna]` na peça. Cada `{{` precisa do seu `}}`.
 - **Texto pela entrada padrão** (`adv peca modelo salvar --modelo <grupo>/<nome> --por "…" < arquivo.md`), até 200 KB:
   sem limite de argumento do Windows.
+
+## Editor em folha
+
+Desde a 0.128.0 (06/12/2026), o painel edita o modelo como uma folha (`painel-web/publico/folha-md.js`, teste
+`folha-md`): títulos, cláusulas, listas, notas, tabelas, campos `{{…}}` como fichas com nome legível, `[lacuna]`,
+`[[pesquisa: …]]` e os trechos `<!-- SE: … -->` como faixa "Só entra na peça se:". O arquivo continua Markdown. O
+bloco que ninguém mexeu sai igual, byte a byte; o editado sai no formato canônico, ou seja, uma linha por parágrafo,
+lista renumerada, `-` nos itens e `**`/`*` nas marcas. O modo Markdown continua para o texto cru.
+
+Desde a 0.129.0: **quebra de página** (`<!-- QUEBRA DE PÁGINA -->`, linha própria; página nova no Imprimir; o ZapSign
+não recebe a marca) e **lugar da assinatura** (a linha de 8 ou mais `_` seguida de quem assina, como
+`______________________________ CONTRATANTE`; na folha, um bloco que se arrasta e se renomeia). Uma linha só de `_`,
+sem quem assina, continua sendo a linha horizontal.
+
+## Papel timbrado
+
+Pedido do dono, 06/12/2026, revendo a decisão de 03/12/2026. Código: `ferramentas/lib/escritorio/timbrado.mjs`;
+comando `adv peca timbrado`; teste `timbrado`.
+
+- **O que é:** uma imagem (PNG ou JPG, com o tipo conferido pelo conteúdo, até 5 MB) e as margens em mm de onde o
+  texto começa e termina. Desde a 0.129.0, a imagem tem **posição**: `fundo` (a página A4 timbrada inteira, atrás do
+  texto; avisa se não tem a proporção de A4), `cabecalho` (a logo, dentro da margem de cima) ou `rodape` (dentro da
+  margem de baixo), com **tamanho** `p`, `m` ou `g` (30, 50 ou 100% da largura) para cabeçalho e rodapé. Fica em `<escritório>/modelos/.timbrado/`. A imagem trocada ou tirada vai
+  para `modelos/.versoes/timbrado/`, e o histórico do escritório registra a troca.
+- **Onde vale:** nas peças e nos documentos (não nas mensagens). A folha do editor mostra a primeira página como sai.
+  O "Imprimir / salvar PDF" do editor e dos arquivos `adv/pecas/` e `adv/contratos/` do caso repete o timbrado em cada
+  página.
+- **O que não muda:** o texto do modelo e o da peça não mudam. O ZapSign recebe o texto (Markdown), sem o fundo.
+- **Quem mexe:** só a advogada troca a imagem e as margens (`POST /api/timbrado`, ações `timbrado_margens` e
+  `timbrado_remover`).
+- **Timbrado em PDF ou Word:** exporte a página como imagem.

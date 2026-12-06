@@ -1,5 +1,59 @@
 # Changelog
 
+## 0.129.0 — 06/12/2026
+
+**Editor de modelos: o que faltava do LíderHub** (levantamento em `alpha.liderhub.ai/contracts/models?editor=1`, só
+observando, sem gravar nada lá).
+- **Quebra de página** na barra: no arquivo, `<!-- QUEBRA DE PÁGINA -->`; na folha, uma linha tracejada; no Imprimir /
+  salvar PDF, o que vem depois começa na página seguinte. O ZapSign recebe o texto sem a marca.
+- **Lugar da assinatura:** a linha `______________________________ CONTRATANTE` dos modelos vira, na folha, um bloco com a
+  linha e quem assina embaixo, que se **arrasta** para outro lugar (a marca azul mostra onde cai) e se renomeia ou tira
+  pelo clique no nome. O [+ Campo] ganhou a seção "Assinatura" (Contratante, Contratado(a), Outorgante, Declarante,
+  Titular, Testemunha). O arquivo continua com a mesma linha de sempre; a Estrutura lista assinaturas e quebras.
+- **Folha de contrato:** serifa 16 px, parágrafo justificado, título e cláusula em caixa-alta; as fichas correm com o
+  texto (não abrem buraco na linha justificada). O papel do editor tem slot próprio (`folha-modelo`): herdava sem querer
+  o estilo da prévia de contratos (`folha-papel`).
+- **Dicas na barra:** chip escuro embaixo de cada botão, no mouse e no foco pelo teclado, com o atalho.
+- **Etiquetas no cabeçalho do editor** ("Pôr etiqueta"): buscar, marcar, desmarcar ou criar, gravado na hora (ação
+  `modelo_etiquetas`, só a advogada), sem mexer no texto em edição.
+- **Papel timbrado com posição:** Cabeçalho (a logo no topo de cada página), Rodapé (os contatos no pé) ou Fundo da
+  página (a folha timbrada inteira, como antes), com tamanho Pequena, Média ou Grande para cabeçalho e rodapé; as linhas
+  "O texto começa aqui" e "O texto termina aqui" se arrastam na prévia. `adv peca timbrado --posicao
+  fundo|cabecalho|rodape --tamanho p|m|g`; o aviso de proporção A4 só vale para o fundo. Teste `timbrado`.
+- O visor dos arquivos do caso mostra a quebra e a assinatura do mesmo jeito (e imprime com página nova).
+- Ficaram de fora, por não caberem no modelo do adv: **Centralizar** (o Markdown e o ZapSign não guardam alinhamento; o
+  título e a assinatura já saem centralizados), **tipo e "dado obrigatório" por campo** e **renomear o campo** (os
+  campos vêm do caso, com nome fixo; o que falta vira [lacuna]) e **Quem assina / selfie** (é do ZapSign, no pacote).
+
+## 0.128.0 — 06/12/2026
+
+**Editor de modelos como folha** (levantamento do editor do LíderHub, doc 21, `lidsign-template-studio`), em
+Documentos › Modelos de peças › Editar.
+- A folha: escreve-se no papel, do jeito que a peça sai. Títulos, cláusulas, negrito, listas, notas e tabelas aparecem
+  formatados; os campos `{{…}}` viram fichas com o nome legível ("Nome completo do cliente"), com o código e a origem na
+  dica; lacunas e precedentes são marcas próprias; os trechos `<!-- SE: … -->` viram uma faixa "Só entra na peça se:",
+  com a condição editável (ou "Tirar a condição", e o texto fica).
+- A barra: Desfazer e Refazer, estilo do parágrafo (Texto, Título, Cláusula, Subcláusula, Nota do modelo), Negrito,
+  Itálico, Lista, Lista numerada, Lacuna, Precedente, "Só entra se…" (envolve o parágrafo do cursor ou os marcados),
+  [+ Campo] com busca pelo nome, Localizar e substituir (não mexe em campo nem lacuna) e a troca Folha/Markdown (o
+  texto cru continua disponível). Atalhos: Ctrl+B, Ctrl+I, Ctrl+K e `{{` abrem os campos, Ctrl+F, Ctrl+S salva, Tab
+  recua o item da lista.
+- Ao lado: Estrutura (títulos e trechos condicionais; o clique leva até lá), Campos por origem (os que o adv não conhece
+  em alerta) e Pendências (lacunas e precedentes). No pé: palavras, campos e lacunas.
+- Colar entra só como texto; alteração não salva avisa ao fechar a aba, ao trocar de tela e no Cancelar.
+- `painel-web/publico/folha-md.js` (sem dependência e sem DOM) converte Markdown ⇄ blocos: o bloco que ninguém mexeu
+  sai igual, byte a byte; o editado sai no formato canônico. Teste `folha-md`: os 35 modelos do plugin voltam
+  idênticos, e o canônico não perde campo, lacuna, precedente nem condição.
+- **Papel timbrado** (pedido do dono, revendo a decisão de 03/12/2026): a advogada envia a imagem da página A4
+  timbrada (PNG ou JPG, até 5 MB, tipo conferido pelo conteúdo) e ajusta em mm onde o texto começa e termina, com a
+  prévia ao lado. A folha do editor mostra o fundo. O novo **Imprimir / salvar PDF** (no editor e nos arquivos `.md` do
+  caso; o timbrado entra em `adv/pecas/` e `adv/contratos/`) sai em A4 com o timbrado em cada página. Para isso:
+  `lib/escritorio/timbrado.mjs`, `adv peca timbrado [--definir|--margens|--remover|--imagem]`, rotas `/api/timbrado`
+  e `/api/timbrado/imagem`, ações `timbrado_margens` e `timbrado_remover` (só a advogada), teste `timbrado`. A imagem
+  anterior fica em `modelos/.versoes/timbrado/`. O ZapSign continua recebendo só o texto.
+- Ficaram de fora, como na decisão de 03/12/2026: assinatura arrastável, tipo e obrigatório por campo e "Quem assina"
+  (são do ZapSign). Centralizar e quebra de página também, porque a peça sai em Markdown e não guarda isso.
+
 ## 0.127.1 — 06/12/2026
 
 **Correções de layout da auditoria de UX/UI** (varredura de 44 telas em 1440, 1024, 768 e 390 px, temas claro e escuro).

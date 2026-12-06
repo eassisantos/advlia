@@ -156,6 +156,12 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   (`<escritório>/modelos/`) vale no lugar da do plugin, que nunca muda; versões em `modelos/.versoes/`, etiquetas e
   arquivados em `modelos/modelos.json`. Só a advogada edita (rota `/api/modelo/salvar`, texto pela entrada padrão;
   ações `modelo_novo|_original|_etiquetas|_arquivar`). Peça e pacote já gerados não mudam.
+  Editor em folha (0.128.0): `painel-web/publico/folha-md.js` converte Markdown ⇄ blocos sem perda (teste `folha-md`,
+  servido em `ESTATICOS` e embutido no protótipo). Papel timbrado (pedido do dono, 06/12/2026; `lib/escritorio/timbrado.mjs`,
+  `adv peca timbrado`, rotas `/api/timbrado*`, ações `timbrado_*`, só a advogada; teste `timbrado`): imagem A4 + margens,
+  na folha e no Imprimir / salvar PDF; o texto e o envio ao ZapSign não mudam. 0.129.0 (UX do editor do LíderHub):
+  quebra de página e assinatura arrastável como blocos do `folha-md.js` (o arquivo guarda a linha `____ QUEM`), timbrado
+  com posição fundo|cabecalho|rodape e tamanho p|m|g (`POSICOES`/`TAMANHOS` = `modelos/pecas/LEIA-ME.md`).
 - "Copiar comando" virou "Rodar" (decisão do dono, 03/12/2026; tabela em `referencias/escritorio.md`, "O que o painel
   roda e o que fica no terminal"): ações `agenda_novo`, `prazo_lancar`, `contratacao_gerar`, `assinatura_preparar`,
   `peca_nova`, `simular` (`--sem-gravar`) e `rotina_rodar` (só a advogada). Pastas, chaves, envio ao ZapSign e o que usa

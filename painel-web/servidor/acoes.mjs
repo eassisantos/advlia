@@ -657,6 +657,25 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
       return { mensagem: 'Etiquetas salvas.', resultado: r };
     },
   };
+  // Papel timbrado (pedido do dono, 06/12/2026): margens do texto (mm) e tirar a imagem. A imagem entra por POST /api/timbrado.
+  ACOES.timbrado_margens = {
+    papel: 'advogada',
+    async executar(c, s) {
+      const m = ['topo', 'direita', 'base', 'esquerda'].map((k) => { const v = Number(c[k]); if (!Number.isFinite(v)) throw recusa(400, k, `Margem ${k} inválida.`); return `${k}=${v}`; });
+      const extra = [];
+      if (c.posicao !== undefined) { if (!['fundo', 'cabecalho', 'rodape'].includes(c.posicao)) throw recusa(400, 'posicao', 'Posição: fundo, cabeçalho ou rodapé.'); extra.push('--posicao', c.posicao); }
+      if (c.tamanho !== undefined) { if (!['p', 'm', 'g'].includes(c.tamanho)) throw recusa(400, 'tamanho', 'Tamanho: p, m ou g.'); extra.push('--tamanho', c.tamanho); }
+      const r = await leitor.escrever(['peca', 'timbrado', '--margens', m.join(','), ...extra, '--por', s.nome, '--escritorio', esc]);
+      return { mensagem: 'Papel timbrado salvo.', resultado: r };
+    },
+  };
+  ACOES.timbrado_remover = {
+    papel: 'advogada',
+    async executar(c, s) {
+      const r = await leitor.escrever(['peca', 'timbrado', '--remover', '--por', s.nome, '--escritorio', esc]);
+      return { mensagem: 'Papel timbrado tirado. A imagem ficou guardada em modelos/.versoes/timbrado.', resultado: r };
+    },
+  };
   ACOES.modelo_arquivar = {
     papel: 'advogada',
     async executar(c, s) {

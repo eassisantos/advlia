@@ -10,7 +10,8 @@ import { lerCaso, alterarCaso, anotar } from './caso.mjs';
 import { semCabecalho } from './pecas.mjs';
 import { signatario, corpoDoDocumento, criarDocumento, detalharDocumento } from '../fontes/zapsign.mjs';
 
-const semComentario = (t) => t.replace(/^<!--[\s\S]*?-->\s*/, '');
+// O cabeçalho do adv sai; a quebra de página do editor (<!-- QUEBRA DE PÁGINA -->) também: o ZapSign recebe só o texto.
+const semComentario = (t) => t.replace(/^<!--[\s\S]*?-->\s*/, '').replace(/^[ \t]*<!--\s*QUEBRA DE PÁGINA\s*-->[ \t]*$/gim, '');
 /** Documentos em que a advogada também assina (o contrato); nos demais assina só o cliente. */
 const COM_ADVOGADA = new Set(['contrato-honorarios']);
 

@@ -114,6 +114,7 @@ function marketingFicticio(hoje) {
 
 export function montar() {
   const js = lerP('app.js');
+  const folha = lerP('folha-md.js');
   const icones = JSON.parse(lerP('icones.json'));
   const faltam = [...iconesObrigatorios(js)].filter((k) => !icones[k]);
   if (faltam.length) throw new Error(`ícones fora de icones.json (rode com --icones): ${faltam.join(', ')}`);
@@ -123,14 +124,14 @@ export function montar() {
   const nomes = JSON.parse(lerP('nomes.json'));
   delete nomes._fonte;
   const dados = `window.ADV=${JSON.stringify({ dados: dadosComHash(), nomes, equipe: lerEquipe(path.join(AQUI, '..', '..', '..'), { versao: JSON.parse(fs.readFileSync(path.join(AQUI, '..', '..', '..', 'package.json'), 'utf8')).version }) }).replace(/</g, '\\u003c')};`;
-  const csp = ["default-src 'none'", "style-src 'unsafe-inline'", `script-src ${[tema, dados, js].map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`).join(' ')}`,
+  const csp = ["default-src 'none'", "style-src 'unsafe-inline'", `script-src ${[tema, dados, folha, js].map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`).join(' ')}`,
     "img-src data:", "base-uri 'none'", "form-action 'none'"].join('; ');
   const html = ler('modelo.html')
     .replace('/*CSP*/', () => csp).replace('/*TEMA*/', () => tema)
     .replace('/*TOKENS*/', () => lerP('tokens.css')).replace('/*ESTILO*/', () => lerP('estilo.css'))
-    .replace('<!--SPRITE-->', () => sprite).replace('/*DADOS*/', () => dados).replace('/*APP*/', () => js);
+    .replace('<!--SPRITE-->', () => sprite).replace('/*DADOS*/', () => dados).replace('/*FOLHA*/', () => folha).replace('/*APP*/', () => js);
   if (/\b(src|href)=["']https?:/i.test(html) || /@import|url\(\s*['"]?https?:/i.test(html)) throw new Error('recurso externo no protótipo');
-  if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js)) throw new Error('HTML montado por texto no app (use textContent)');
+  if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js + folha)) throw new Error('HTML montado por texto no app (use textContent)');
   return html;
 }
 
