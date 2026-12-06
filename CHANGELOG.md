@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.126.0 — 06/12/2026
+
+**Instalação automática no Windows (WSL2 + Alpine + Docker).** Clique duplo no `Instalar-ADV.cmd`:
+- confere o Windows (build 19041+, 64 bits, virtualização, memória, disco);
+- ativa o WSL2 (administrador só nesta etapa) e retoma sozinho depois do reinício;
+- baixa o **Alpine** mínimo oficial (cerca de 3,5 MB, `dl-cdn.alpinelinux.org`), confere o SHA-256 e cria a
+  distribuição `ADV` em `%LOCALAPPDATA%\ADV\wsl`;
+- instala o Docker Engine e o compose no Alpine; sem systemd, o Docker sobe pelo `[boot]` do `/etc/wsl.conf`;
+- copia o projeto para `/opt/adv-docker` (o `.env` e a porta já configurados ficam) e roda o `scripts/instalar-wsl.sh`;
+- valida WSL2, distribuição, Docker, compose, projeto, `.env`, painel saudável, painel abrindo no Windows e atalho;
+- cria o atalho **ADV - Painel** na área de trabalho, que liga o Linux, o Docker e o painel e abre o navegador.
+`Instalar-ADV.cmd -SoValidar` só confere. O pacote WSL volta a levar `.ps1`, menos os dois da instalação nativa do
+plugin. Teste `windows-wsl`. Parte Linux provada num container Alpine (Docker no ar, cgroup v2); sintaxe dos `.ps1`
+conferida pelo analisador do PowerShell. Falta a prova num Windows real.
+
 ## 0.125.1 — 06/12/2026
 
 **Listas: marcar a caixa de seleção não desloca mais a tabela.** Com itens marcados, a folga de 72 px para a barra de
