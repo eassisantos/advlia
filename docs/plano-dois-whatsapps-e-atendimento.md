@@ -53,7 +53,7 @@ Auditoria de 06/12/2026, sobre a versão 0.128.0, feita só lendo o código e ro
 
 ## 4. Plano em lotes
 
-**Lote 1: bugs que já mordem (P/M).**
+**Lote 1: bugs que já mordem (P/M).** Feito na 0.130.0 (06/12/2026; teste `whatsapp-lote1`).
 - Reler o estado do disco e gravar só o que mudou (bugs 2 e 3).
 - Rota da Evolution só com o provedor Evolution, ou com o canal dela (bug 1).
 - Uma regra única para escolher o provedor (bug 11).

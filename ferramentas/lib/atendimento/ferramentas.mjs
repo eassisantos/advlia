@@ -173,12 +173,34 @@ export function garantirCaso(escritorio, estado) {
   const pasta = pastaPadrao(escritorio, { nome: estado.ficha.nome || estado.nome_perfil || 'contato', beneficio });
   criarCaso(pasta, { beneficio, apelido: estado.ficha.nome || estado.nome_perfil || estado.id });
   atualizarCampos(pasta, 'cliente', {
-    nome: estado.ficha.nome || '', telefone: estado.numero, cidade_uf: estado.ficha.cidade_uf || '', canal_preferido: 'whatsapp', origem: estado.origem?.canal || 'whatsapp',
+    nome: estado.ficha.nome || '', telefone: /@lid$/.test(estado.numero) ? '' : estado.numero, cidade_uf: estado.ficha.cidade_uf || '', canal_preferido: 'whatsapp', origem: estado.origem?.canal || 'whatsapp',
     ...(estado.consentimento === true ? { consentimento_lgpd: true, consentimento_em: estado.consentimento_em.slice(0, 10) } : {}),
   });
   if (estado.origem && estado.origem.canal !== 'whatsapp') alterarCaso(pasta, (c) => { c.origem_contato = { canal: estado.origem.canal, anuncio_id: estado.origem.id || '', titulo: estado.origem.titulo || '', url: estado.origem.url || '', em: estado.origem.em || '' }; });
   if (estado.ficha.numero_beneficio) alterarCaso(pasta, (c) => { c.processos = [...(c.processos || []), { numero: estado.ficha.numero_beneficio, tipo: 'administrativo', tribunal: 'inss' }]; });
   estado.caso = pasta;
+  return pasta;
+}
+
+const tokensDoNome = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/).filter((t) => t.length > 1 && !['da', 'de', 'do', 'das', 'dos', 'e'].includes(t));
+/**
+ * O nome novo é da mesma pessoa? ("Maria" → "Maria da Silva" sim; "Maria Souza" → "José Souza" não.) Vale quando todas
+ * as palavras do nome mais curto estão no mais longo e o primeiro nome é o mesmo.
+ */
+export function mesmoTitular(atual, novo) {
+  const a = tokensDoNome(atual), b = tokensDoNome(novo);
+  if (!a.length || !b.length) return true;
+  const [curto, longo] = a.length <= b.length ? [a, b] : [b, a];
+  return a[0] === b[0] && curto.every((t) => longo.includes(t));
+}
+
+/** Depois do aceite, com o nome: abre o caso (se preciso) e anota o aceite nele, uma vez só. */
+function registrarAceiteNoCaso(escritorio, estado) {
+  const p = estado.proposta;
+  if (!p?.aceita_em || p.aceite_no_caso || !estado.ficha.nome) return null;
+  const pasta = garantirCaso(escritorio, estado);
+  anotar(pasta, { texto: `Aceitou pelo WhatsApp a proposta ${p.origem === 'padrao' ? `padrão (${p.roteiro})` : 'enviada'}${p.aprovado_por ? ` aprovada por ${p.aprovado_por}` : ''}: "${p.aceite_detalhe || ''}".`, por: 'atendimento do WhatsApp' });
+  p.aceite_no_caso = true;
   return pasta;
 }
 
@@ -190,14 +212,22 @@ export function executar(nome, entrada, ctx) {
   const { escritorio, cfg, estado, agora, eventos } = ctx;
   switch (nome) {
     case 'registrar_ficha': {
+      // Telefone compartilhado (bug 4): o titular não troca pela conversa; o CPF de outra pessoa entraria no caso dele.
+      if (entrada.nome && estado.ficha.nome && !mesmoTitular(estado.ficha.nome, entrada.nome)) {
+        throw new ErroAdv(`Este número já está com ${estado.ficha.nome}. Não troque o nome: pergunte se a pessoa fala por ${estado.ficha.nome.split(' ')[0]}. Se for outra pessoa com assunto próprio, use chamar_pessoa (nao_sabe) dizendo isso no resumo.`);
+      }
       for (const [k, v] of Object.entries(entrada)) if (v !== null && v !== '') estado.ficha[k] = v;
       if (estado.fase === 'novo') estado.fase = 'qualificacao';
       if (estado.caso) atualizarCampos(estado.caso, 'cliente', { ...(estado.ficha.nome ? { nome: estado.ficha.nome } : {}), ...(estado.ficha.cidade_uf ? { cidade_uf: estado.ficha.cidade_uf } : {}) });
+      // Aceitou antes de dizer o nome (bug 5): com o nome, o caso abre e o aceite vai para ele.
+      if (registrarAceiteNoCaso(escritorio, estado)) return `Ficha atualizada e aceite registrado no caso. Agora colha os dados do contrato com registrar_dados_contrato, poucos por mensagem. Ficha: ${JSON.stringify(estado.ficha)}`;
       return `Ficha atualizada: ${JSON.stringify(estado.ficha)}`;
     }
     case 'registrar_dados_contrato': {
-      if (!estado.proposta || !['proposta', 'contrato'].includes(estado.fase)) throw new ErroAdv('Dados do contrato só depois de a proposta aprovada ter sido enviada e a pessoa aceitar. Antes disso, não peça CPF nem endereço.');
-      if (!estado.caso) throw new ErroAdv('Sem caso aberto: chame uma pessoa (motivo nao_sabe).');
+      // Só depois do ACEITE registrado (bug 5), ou com o contrato já enviado pela advogada.
+      if (!estado.proposta || !(estado.proposta.aceita_em || estado.fase === 'contrato')) throw new ErroAdv('Dados do contrato só depois de a pessoa aceitar a proposta aprovada (registrar_resposta_proposta aceitou). Antes disso, não peça CPF nem endereço.');
+      if (!estado.ficha.nome) throw new ErroAdv('Antes dos dados do contrato, pergunte o nome completo e grave com registrar_ficha.');
+      if (!estado.caso) registrarAceiteNoCaso(escritorio, estado) || garantirCaso(escritorio, estado);
       const v = Object.fromEntries(Object.entries(entrada).filter(([, x]) => x !== null && String(x).trim() !== '').map(([k, x]) => [k, String(x).trim()]));
       if (v.cpf && !cpfValido(v.cpf)) throw new ErroAdv('Esse CPF não confere (dígitos verificadores). Peça para a pessoa conferir e mandar de novo.');
       if (v.cpf) v.cpf = v.cpf.replace(/\D/g, '').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
@@ -287,10 +317,10 @@ export function executar(nome, entrada, ctx) {
         return 'Recusa registrada e passada à equipe. Responda só com uma frase gentil, sem insistir: a pessoa pode chamar aqui quando quiser.';
       }
       p.aceita_em = new Date(agora).toISOString();
+      p.aceite_detalhe = entrada.detalhe;
       eventos.push({ tipo: 'proposta_aceita', roteiro: p.roteiro });
-      if (!estado.ficha.nome) return 'Aceite registrado. Pergunte o nome completo e grave com registrar_ficha; depois colha os dados do contrato com registrar_dados_contrato.';
-      const pasta = garantirCaso(escritorio, estado);
-      anotar(pasta, { texto: `Aceitou pelo WhatsApp a proposta padrão (${p.roteiro}) aprovada por ${p.aprovado_por}: "${entrada.detalhe}".`, por: 'atendimento do WhatsApp' });
+      if (!estado.ficha.nome) return 'Aceite registrado. Pergunte o nome completo e grave com registrar_ficha (o caso abre com ele); depois colha os dados do contrato com registrar_dados_contrato.';
+      registrarAceiteNoCaso(escritorio, estado);
       return 'Aceite registrado no caso. Agradeça e colha os dados do contrato com registrar_dados_contrato, poucos por mensagem. Quem gera e envia o contrato é a advogada: não diga que está pronto nem prometa data.';
     }
     case 'contar_prazo': {

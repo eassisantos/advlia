@@ -15,8 +15,9 @@ const lista = (x) => (Array.isArray(x) ? x : Object.keys(x));
 const NOMES = JSON.parse(ler('painel-web/publico/nomes.json'));
 
 // Motivos da fila: os gatilhos de passagem para pessoa e os que o código grava direto (motivo: '…').
-const motivosNoCodigo = readdirSync(join(RAIZ, 'ferramentas', 'lib', 'atendimento')).filter((f) => f.endsWith('.mjs'))
-  .flatMap((f) => [...ler(`ferramentas/lib/atendimento/${f}`).matchAll(/motivo: '([a-z_]+)'/g)].map((m) => m[1]));
+// Inclui o serviço do WhatsApp (whatsapp/servico/): o contrato_assinado do ZapSign entra na fila por lá.
+const motivosNoCodigo = ['ferramentas/lib/atendimento', 'whatsapp/servico'].flatMap((d) => readdirSync(join(RAIZ, d)).filter((f) => f.endsWith('.mjs'))
+  .flatMap((f) => [...ler(`${d}/${f}`).matchAll(/motivo: '([a-z_]+)'/g)].map((m) => m[1])));
 const MOTIVOS = [...new Set([...lista(GATILHOS_HANDOFF), ...motivosNoCodigo])];
 
 const FONTES = [

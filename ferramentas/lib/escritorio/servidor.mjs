@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from '
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ErroAdv } from '../nucleo/erro.mjs';
+import { provedorWhatsApp } from '../atendimento/provedor.mjs';
 
 const RAIZ_PLUGIN = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export const PORTA_PAINEL = 8787;
@@ -19,14 +20,8 @@ export const VARIAVEIS_EVOLUTION = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'E
 export const VARIAVEIS_EVOLUTION_OPCIONAIS = ['WHATSAPP_PROVEDOR', 'EVOLUTION_WEBHOOK_TOKEN'];
 export const VARIAVEIS_LIA_OPCIONAIS = ['WHATSAPP_GRAPH_VERSAO', 'WHISPER_MODELO', 'ZAPSIGN_WEBHOOK_SEGREDO', 'ZAPSIGN_API_TOKEN', 'ZAPSIGN_AMBIENTE', 'ADV_TRANSCRICAO', 'TZ', 'WHATSAPP_PROVEDOR', 'EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE', 'EVOLUTION_WEBHOOK_TOKEN'];
 
-/** Provedor ativo pelas chaves/ambiente ('evolution' ou 'meta'). */
-export function provedorWhatsApp(chaves = {}) {
-  const p = String(chaves.WHATSAPP_PROVEDOR || '').trim().toLowerCase();
-  if (p === 'evolution') return 'evolution';
-  if (p === 'meta') return 'meta';
-  if (!chaves.WHATSAPP_TOKEN && !chaves.WHATSAPP_PHONE_NUMBER_ID && (chaves.EVOLUTION_API_URL || chaves.EVOLUTION_API_KEY || chaves.EVOLUTION_INSTANCE)) return 'evolution';
-  return 'meta';
-}
+/** Provedor ativo pelas chaves/ambiente ('evolution' ou 'meta'): a regra única de lib/atendimento/provedor.mjs. */
+export { provedorWhatsApp };
 /** Religar: 1 s, 2 s, 4 s… até 60 s. Ficou de pé 5 min, a contagem zera. */
 export const ESPERA_MAXIMA_MS = 60_000;
 export const ESTAVEL_MS = 5 * 60_000;

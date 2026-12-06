@@ -13,10 +13,11 @@ import { lerFila } from '../../ferramentas/lib/atendimento/estado.mjs';
 import { criarModeloFalso } from '../../ferramentas/lib/atendimento/modelo-falso.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const origem = resolve(arg('escritorio') || join(import.meta.dirname, '..', '..', 'exemplos', 'escritorio'));
-// Sempre numa cópia: a simulação não mexe no escritório de verdade.
+// Sempre numa cópia: a simulação não mexe no escritório de verdade. Sem --escritorio, o escritório de teste fictício
+// do plugin (testes/dados/escritorio-de-teste.mjs), o mesmo da fumaça.
 const escritorio = mkdtempSync(join(tmpdir(), 'adv-sim-'));
-cpSync(origem, escritorio, { recursive: true });
+if (arg('escritorio')) cpSync(resolve(arg('escritorio')), escritorio, { recursive: true });
+else (await import('../../testes/dados/escritorio-de-teste.mjs')).montarEscritorio(escritorio);
 const cfg = lerConfigAtendimento(escritorio);
 const cliente = process.argv.includes('--modelo-falso') ? criarModeloFalso() : new (await import('@anthropic-ai/sdk')).default();
 const numero = '5500000000001';

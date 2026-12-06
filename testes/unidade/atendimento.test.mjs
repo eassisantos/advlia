@@ -382,8 +382,11 @@ test('contratação: coleta só depois da proposta, CPF conferido, pacote preenc
     const ctx = { escritorio: esc, cfg, estado: est, agora: AGORA, eventos: [] };
     const { executar } = await import('../../ferramentas/lib/atendimento/ferramentas.mjs');
     const dados = { cpf: '529.982.247-25', rg: '1234567 SSP/AL', nascimento: '1960-03-10', nacionalidade: 'brasileiro', estado_civil: 'casado', profissao: 'agricultor', endereco: 'Sítio Fictício, zona rural', cidade_uf: 'Cidade Exemplo/AL', email: null };
-    assert.throws(() => executar('registrar_dados_contrato', dados, ctx), /só depois de a proposta/);
+    assert.throws(() => executar('registrar_dados_contrato', dados, ctx), /depois de a pessoa aceitar/);
     est.proposta = { texto: 'proposta aprovada', aprovado_por: 'Dra. Teste' }; est.fase = 'proposta';
+    // Bug 5: proposta enviada não basta; só depois do aceite.
+    assert.throws(() => executar('registrar_dados_contrato', dados, ctx), /depois de a pessoa aceitar/);
+    est.proposta.aceita_em = AGORA.toISOString();
     assert.throws(() => executar('registrar_dados_contrato', { ...dados, cpf: '111.111.111-11' }, ctx), /não confere/);
     assert.match(executar('registrar_dados_contrato', dados, ctx), /faltam: email/);
     assert.deepEqual(faltaDoCliente(caso), ['email']);

@@ -17,13 +17,18 @@ import { instrucoes } from './instrucoes.mjs';
 import { propostaVigente } from './propostas.mjs';
 import { hojeLocal } from '../nucleo/datas.mjs';
 import {
-  estadoDoNumero, gravarEstado, registrar, lerHistorico, gravarHistorico, entrarNaFila, pastaDoContato,
+  estadoDoNumero, gravarEstado, gravarMudancas, lerEstado, registrar, lerHistorico, gravarHistorico, entrarNaFila, pastaDoContato,
 } from './estado.mjs';
 
 const MAX_VOLTAS = 8;
 const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const SIM = /^\s*(?:sim|s|autorizo|pode|claro|ok|aceito)\b/i;
-const NAO = /^\s*(?:n[aã]o|nao autorizo|n)\b/i;
+// Resposta à autorização de documentos de saúde (bug 7): só a resposta curta e clara conta sozinha ("ok", "pode" e
+// "pode ser amanhã?" não contam). O resto o modelo decide e grava com registrar_consentimento.
+export const SIM = /^\s*(?:sim|s|autorizo|eu autorizo|sim,? autorizo|sim,? pode|pode sim|aceito|claro|claro que sim)\s*[.!👍🏻🏼🏽🏾🏿]*\s*$/iu;
+export const NAO = /^\s*(?:n[aã]o(?!\s+(?:sei|entendi|tenho certeza))|n)(?!\p{L})/iu;
+/** O aviso de urgência já foi dado há pouco (LIMITES.urgencia_reaviso_dias)? Sem data (estado antigo): não. */
+export const urgenciaRecente = (estado, agora) => Boolean(estado.urgencia_avisada && estado.urgencia_avisada_em
+  && new Date(agora) - new Date(estado.urgencia_avisada_em) < LIMITES.urgencia_reaviso_dias * 86_400_000);
 
 /** Mensagem de sistema do turno: o que muda a cada mensagem (fica depois da parte em cache). */
 function notaDoTurno(estado, cfg, agora, extras, { propostaPadrao = false } = {}) {
@@ -109,6 +114,7 @@ async function conversar({ cliente, cfg, ctx, historico, conteudoUsuario, nota }
  */
 export async function atender({ escritorio, cfg, entrada, cliente, agora = new Date(), baixarMidia, transcrever, lerDocumento = analisarDocumento }) {
   const estado = estadoDoNumero(escritorio, entrada.numero, entrada.nome);
+  const antes = structuredClone(estado);
   if (entrada.id && estado.mensagens_processadas.includes(entrada.id)) return { enviar: [], eventos: [{ tipo: 'repetida' }], estado };
   if (entrada.id) estado.mensagens_processadas = [...estado.mensagens_processadas, entrada.id].slice(-50);
   estado.ultima_entrada = new Date(agora).toISOString();
@@ -124,11 +130,17 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
   registrar(escritorio, estado.id, 'cliente', texto || `[${entrada.tipo}]`, { tipo: entrada.tipo, midia: entrada.midia?.filename || entrada.midia?.mime_type });
 
   const fim = () => {
+    // Uma pessoa assumiu enquanto o modelo pensava: a resposta da IA não sai (o aviso de risco à vida sai sempre).
+    const disco = lerEstado(escritorio, estado.id);
+    if (disco?.controle && JSON.stringify(disco.controle) !== JSON.stringify(antes.controle) && !eventos.some((x) => x.risco_a_vida)) {
+      enviar.length = 0;
+      eventos.push({ tipo: 'assumido_durante' });
+    }
     for (const t of enviar) registrar(escritorio, estado.id, 'atendente', t);
     if (enviar.length) estado.ultima_saida = new Date(agora).toISOString();
     try { if (gravarPreConsulta(escritorio, estado, agora)) eventos.push({ tipo: 'pre_consulta' }) } catch { /* o resumo nunca derruba o atendimento */ }
-    gravarEstado(escritorio, estado);
-    return { enviar: enviar.flatMap((t) => dividirMensagem(t)), eventos, estado };
+    const g = gravarMudancas(escritorio, estado, antes);
+    return { enviar: enviar.flatMap((t) => dividirMensagem(t)), eventos, estado: g.estado };
   };
   const apresentar = () => { if (!estado.apresentado) { enviar.push(`${TEXTOS.apresentacao(e)}\n\n${TEXTOS.aviso_lgpd(e)}`); estado.apresentado = true; } };
   const notas = [];
@@ -227,9 +239,10 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
     estado.midias_pendentes = [];
   }
   // 6. Urgência (determinística).
-  if (analise.urgente && !estado.urgencia_avisada) {
+  if (analise.urgente && !urgenciaRecente(estado, agora)) {
     apresentar();
     estado.urgencia_avisada = true;
+    estado.urgencia_avisada_em = new Date(agora).toISOString();
     entrarNaFila(escritorio, estado, { motivo: 'prazo_correndo', resumo: texto.slice(0, 200), urgente: true });
     enviar.push(TEXTOS.urgencia(e));
     eventos.push({ tipo: 'urgencia' });
@@ -293,6 +306,7 @@ function lerDocumentoRecebido({ escritorio, estado, ctx, salvo, midia, lerDocume
         executar('contar_prazo', { tipo, data_ciencia: a.carta.data }, ctx)
         estado.prazo.origem = 'contado da data da carta lida pelo atendimento'
         estado.urgencia_avisada = true
+        estado.urgencia_avisada_em = new Date(agora).toISOString()
         prazo = ` Prazo estimado a partir da data da carta: ${estado.prazo.vencimento.split('-').reverse().join('/')} (a advogada já foi avisada e confere a data de ciência).`
       } catch { /* data estranha: a equipe confere */ }
     }
@@ -346,17 +360,30 @@ async function salvarMidia({ escritorio, estado, midia, baixarMidia, agora }) {
  * Envios aprovados pela advogada (proposta, contrato) que o servidor pode mandar agora: só com a janela de 24 h aberta.
  * Devolve [{ estado, item, textos }]; o servidor chama `confirmarEnvio` depois de enviar.
  */
-export function enviosLiberados(estados, agora = new Date()) {
+export function enviosLiberados(estados, agora = new Date(), { provedor = 'meta' } = {}) {
   return estados.flatMap((estado) => (estado.envios_pendentes || [])
-    .filter((item) => !item.enviado_em && janelaAberta(estado, agora) && (!item.liberar_em || new Date(item.liberar_em) <= new Date(agora)))
+    .filter((item) => !item.enviado_em && janelaAberta(estado, agora, provedor) && (!item.liberar_em || new Date(item.liberar_em) <= new Date(agora)))
     .map((item) => ({ estado, item, textos: dividirMensagem(item.texto) })));
 }
+/**
+ * Relê o contato no disco logo antes de enviar: o item ainda está na fila e não saiu? (a equipe pode ter desfeito, ou
+ * outra volta do serviço já ter enviado). Devolve o item atual ou null.
+ */
+export function envioAindaPendente(escritorio, idContato, idItem) {
+  const atual = lerEstado(escritorio, idContato);
+  const x = (atual?.envios_pendentes || []).find((p) => p.id === idItem);
+  return x && !x.enviado_em && !atual.parou ? x : null;
+}
+/** Marca o envio como feito no estado do DISCO (nunca num retrato antigo) e registra na conversa. */
 export function confirmarEnvio(escritorio, estado, item, agora = new Date()) {
-  const alvo = estado.envios_pendentes.find((x) => x.id === item.id);
+  const atual = lerEstado(escritorio, estado.id) || estado;
+  const alvo = (atual.envios_pendentes || []).find((x) => x.id === item.id);
+  if (!alvo || alvo.enviado_em) return atual;
   alvo.enviado_em = new Date(agora).toISOString();
-  if (item.tipo === 'proposta') estado.fase = 'proposta';
-  if (item.tipo === 'contrato') estado.fase = 'contrato';
-  registrar(escritorio, estado.id, item.tipo === 'resposta' ? 'equipe' : 'atendente', item.texto, { aprovado_por: item.aprovado_por, tipo: item.tipo });
-  estado.ultima_saida = alvo.enviado_em;
-  gravarEstado(escritorio, estado);
+  if (item.tipo === 'proposta') atual.fase = 'proposta';
+  if (item.tipo === 'contrato') atual.fase = 'contrato';
+  registrar(escritorio, atual.id, item.tipo === 'resposta' ? 'equipe' : 'atendente', item.texto, { aprovado_por: item.aprovado_por, tipo: item.tipo });
+  atual.ultima_saida = alvo.enviado_em;
+  gravarEstado(escritorio, atual);
+  return atual;
 }

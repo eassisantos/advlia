@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.130.0 — 06/12/2026
+
+**WhatsApp: Lote 1 do plano dos dois WhatsApps** (`docs/plano-dois-whatsapps-e-atendimento.md`, os 14 bugs conferidos no
+código). Teste novo `whatsapp-lote1`, com testes HTTP do serviço (modelo falso e uma Evolution API falsa local).
+- **Rota da Evolution só com o provedor Evolution** (1): com a Meta, `/webhook/evolution` responde 404; antes, a mensagem
+  entrava e a resposta saía pelo número oficial.
+- **Estado sem retrato velho** (2 e 3): o atendimento grava só o que mudou por cima do disco (`gravarMudancas`); a equipe
+  que assume enquanto o modelo pensa não é desfeita, e a resposta da IA não sai (`assumido_durante`). O envio aprovado
+  relê o contato antes de sair (`envioAindaPendente`), entra na fila uma vez só e é confirmado no estado do disco.
+- **Titular não troca pela conversa** (4): outro nome no mesmo número é recusado (`mesmoTitular`); o modelo pergunta ou
+  passa à equipe. Sem isso, o CPF de outra pessoa entraria no caso do titular (LGPD).
+- **Aceite antes dos dados do contrato** (5): `registrar_dados_contrato` exige o aceite registrado e o nome; quem aceita
+  sem dizer o nome tem o caso aberto e o aceite anotado quando o nome chega (antes, travava em `nao_sabe`).
+- **Urgência e consentimento** (6 e 7): "qual o prazo?" não é urgência; o aviso volta depois de 7 dias
+  (`LIMITES.urgencia_reaviso_dias`); "ok", "pode" e "pode ser amanhã?" não autorizam documentos de saúde.
+- **Meta × Evolution** (8 a 12): janela de 24 h só na Meta (resposta da equipe, avaliação, envios e convite); lembretes na
+  Evolution com o mesmo texto do modelo aprovado (o aviso de perícia saía ilegível); endereço `@lid` pelo telefone
+  (`senderPn`) ou pelo próprio endereço; **regra única do provedor** (`lib/atendimento/provedor.mjs`) no serviço, nos
+  lembretes, no `adv servidor` e no painel (`adv chaves --situacao` devolve `provedor_whatsapp`, só o nome); ritmo dos
+  lembretes na Evolution (`RITMO_EVOLUTION`: pausa de 8 a 20 s, até 40 por execução, o resto vira alerta).
+- **Painel e ferramentas** (13 e 14): o motivo `contrato_assinado` tem nome na fila (o teste `nomes` passa a varrer
+  `whatsapp/servico/`); o simulador sem `--escritorio` usa o escritório de teste fictício.
+
 ## 0.129.0 — 06/12/2026
 
 **Editor de modelos: o que faltava do LíderHub** (levantamento em `alpha.liderhub.ai/contracts/models?editor=1`, só

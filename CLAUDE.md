@@ -21,7 +21,8 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   (`lib/calculo/atrasados.mjs` = `referencias/financeiro.md`); `PRAZO_PROVISORIO`/`MOVIMENTOS_RELEVANTES`/`ALERTAS_DE_PRAZO`/`ATOS_AGENDA`/`DATAS_DO_DIREITO`
   (`lib/escritorio/vigia.mjs` = `referencias/vigia.md`, os testes `vigia` e `direitos` comparam); `CAMPOS_BENEFICIO`
   (`lib/escritorio/caso.mjs` = `referencias/caso.md`); `FORA_DO_BACKUP` (`lib/escritorio/backup.mjs` = `referencias/caso.md`,
-  teste `backup-e-lembretes`); `COMPROMISSOS_AVISO`
+  teste `backup-e-lembretes`); provedor do WhatsApp (`lib/atendimento/provedor.mjs`, regra única do serviço, lembretes,
+  `adv servidor` e painel = "Provedor" em `referencias/whatsapp.md`, teste `whatsapp-lote1`); `COMPROMISSOS_AVISO`
   (`lib/atendimento/lembretes.mjs` = `referencias/whatsapp.md` e `whatsapp/modelos-meta/lembrete_compromisso.json`);
   `ROTEIROS`/`CRITERIOS_PADRAO` (`lib/atendimento/roteiros.mjs` = `referencias/roteiros-de-atendimento.md`, teste `roteiros-atendimento`;
   inteligência dos agentes do LíderHub reescrita para o ADV, decisão do dono de 04/12/2026, plano em `docs/plano-roteiros-de-atendimento.md`;

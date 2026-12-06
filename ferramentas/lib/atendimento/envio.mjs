@@ -35,7 +35,7 @@ export function conferirResposta(texto, papel = 'equipe') {
 }
 
 /** Põe a resposta na fila de envio do contato. Devolve o item e se a janela de 24 h está aberta agora. */
-export function registrarResposta(estado, { texto, por, papel = 'equipe', agora = new Date(), quando = null }) {
+export function registrarResposta(estado, { texto, por, papel = 'equipe', agora = new Date(), quando = null, provedor = 'meta' }) {
   if (!String(por || '').trim()) throw new ErroAdv('Informe quem envia (--por)');
   if (estado.parou) throw new ErroAdv('A pessoa pediu para não receber mais mensagens: não envie');
   const pend = (estado.envios_pendentes || []).filter((x) => !x.enviado_em);
@@ -51,17 +51,17 @@ export function registrarResposta(estado, { texto, por, papel = 'equipe', agora 
   }
   const item = { id: randomUUID(), tipo: 'resposta', texto: t, aprovado_por: String(por).trim().slice(0, 80), papel, aprovado_em: em.toISOString(), liberar_em: liberar.toISOString(), ...(quando ? { agendada: true } : {}) };
   estado.envios_pendentes = [...(estado.envios_pendentes || []), item];
-  return { item, janela_aberta: janelaAberta(estado, quando ? liberar : em) };
+  return { item, janela_aberta: janelaAberta(estado, quando ? liberar : em, provedor) };
 }
 
 /**
  * Pedir a avaliação ao encerrar (item 96): só com a janela de 24 h aberta (texto livre, sem modelo da Meta), só se o
  * escritório ligou `avaliacao.pedir`, uma por vez. A resposta "1" a "5" é registrada pelo atendimento sem chamar o modelo.
  */
-export function pedirAvaliacao(estado, { por, escritorio = '', agora = new Date() }) {
+export function pedirAvaliacao(estado, { por, escritorio = '', agora = new Date(), provedor = 'meta' }) {
   if (!String(por || '').trim()) throw new ErroAdv('Informe quem pede (--por)');
   if (estado.parou) throw new ErroAdv('A pessoa pediu para não receber mais mensagens');
-  if (!janelaAberta(estado, agora)) throw new ErroAdv('A janela de 24 h está fechada: a avaliação só sai com a conversa recente');
+  if (!janelaAberta(estado, agora, provedor)) throw new ErroAdv('A janela de 24 h está fechada: a avaliação só sai com a conversa recente');
   const p = estado.avaliacao_pendente;
   if (p && new Date(agora) - new Date(p.pedida_em) < AVALIACAO_VALE_DIAS * 86_400_000) throw new ErroAdv('Já há uma avaliação pedida e sem resposta');
   const em = new Date(agora);

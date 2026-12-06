@@ -34,7 +34,7 @@ reprova referência sem uso.
 | `regras-de-aposentadoria` | Regras de aposentadoria do RGPS (urbana) | agente calculista |
 | `relacionamento` | Relacionamento com o cliente | agente relacionamento |
 | `revisao` | Rubrica de revisão | agente revisor, método caso-completo, método planejamento |
-| `roteamento` | Roteamento: quem faz, em que modelo, com que esforço | agente estrategista, agente triagem, método caso-completo, método rotina-do-escritorio |
+| `roteamento` | Roteamento: quem faz, em que modelo, com que esforço | agente estrategista, agente triagem, método caso-completo, método rotina-do-escritorio, porta |
 | `roteiros-de-atendimento` | Roteiros do atendimento (WhatsApp, caminho B) | método whatsapp |
 | `rural` | Aposentadoria rural por idade e híbrida | agente especialista-salario-maternidade, agente especialista-tempo-especial-rural, método maternidade |
 | `salario-maternidade` | Salário-maternidade | agente especialista-salario-maternidade |

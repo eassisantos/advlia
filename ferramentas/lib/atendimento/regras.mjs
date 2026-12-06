@@ -86,7 +86,8 @@ export const SINAIS_URGENCIA = [
   /\b(?:per[ií]cia|audi[êe]ncia|entrevista rural|avalia[çc][ãa]o social)\b.{0,40}\b(?:marcad|agendad|amanh[ãa]|dia \d)/i,
   /\b(?:cortad|cortaram|cessad|cessaram|suspens|bloquead)/i,
   /\bexig[êe]ncia\b/i,
-  /\bprazo\b/i,
+  // "Qual o prazo?" e "quanto tempo demora?" são dúvida, não urgência (bug 6 do plano dos dois WhatsApps, 06/12/2026).
+  /(?<!\b(?:qual|quais|quanto)\s+(?:[eé]\s+)?(?:o\s+|os\s+)?)\bprazos?\b/i,
   /\b(?:recurso|recorrer)\b/i,
 ];
 
@@ -169,7 +170,8 @@ export const TEXTOS = {
 /** Limites técnicos usados nas duas pontas. */
 export const LIMITES = {
   whatsapp_texto: 4096,             // caracteres por mensagem de texto (Cloud API)
-  janela_horas: 24,                 // resposta livre só até 24 h depois da última mensagem do cliente
+  janela_horas: 24,
+  urgencia_reaviso_dias: 7,         // a mesma conversa só volta a disparar o aviso de urgência depois disto                 // resposta livre só até 24 h depois da última mensagem do cliente
   meta_titulo_instrucao: 64,        // Meta Business Agent: title da instrução (skill)
   meta_descricao_instrucao: 1024,
   meta_corpo_instrucao: 20000,

@@ -15,7 +15,7 @@ const br = (iso) => iso.split('-').reverse().join('/');
 const amanha = (agora) => new Date(new Date(agora).getTime() + 86_400_000).toISOString().slice(0, 10);
 
 /** Devolve [{ estado, modelo, parametros, marca }]; quem envia grava `estado.lembretes[marca]` depois. */
-export function lembretesDevidos(estados, cfg, agora = new Date()) {
+export function lembretesDevidos(estados, cfg, agora = new Date(), { provedor = 'meta' } = {}) {
   const r = [];
   for (const estado of estados) {
     if (estado.parou) continue;
@@ -30,7 +30,8 @@ export function lembretesDevidos(estados, cfg, agora = new Date()) {
       }
     }
     const pendente = (estado.envios_pendentes || []).find((x) => !x.enviado_em && x.tipo !== 'avaliacao' && (!x.liberar_em || new Date(x.liberar_em) <= new Date(agora)));
-    if (pendente && !janelaAberta(estado, agora) && !feitos[`retomar:${pendente.id}`]) {
+    // Sem janela (Evolution), o envio pendente sai pelo serviço; o convite só existe na Meta.
+    if (pendente && !janelaAberta(estado, agora, provedor) && !feitos[`retomar:${pendente.id}`]) {
       r.push({ estado, modelo: 'retomar_atendimento', parametros: [nome, cfg.escritorio.nome], marca: `retomar:${pendente.id}` });
     }
   }

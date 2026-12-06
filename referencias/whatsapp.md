@@ -101,17 +101,33 @@ qualquer menção a senha que não seja para dizer que nunca se passa a senha.
 
 | Situação | O que acontece |
 |---|---|
-| Sinal de urgência (negado, indeferido, cortado, exigência, prazo, recurso, perícia marcada) | Aviso imediato à pessoa e fila urgente; o modelo pergunta a data da carta e conta o prazo |
+| Sinal de urgência (negado, indeferido, cortado, exigência, prazo, recurso, perícia marcada) | Aviso imediato à pessoa e fila urgente; o modelo pergunta a data da carta e conta o prazo. "Qual o prazo?" é dúvida, não urgência. O aviso não se repete na mesma conversa por `LIMITES.urgencia_reaviso_dias` (7 dias); depois disso, um sinal novo avisa de novo |
 | Fala de risco à vida (se matar, tirar a própria vida, não querer mais viver; `RISCO_A_VIDA`) | Antes do modelo, em qualquer assunto e mesmo com uma pessoa no controle: manda o CVV (188) e o SAMU (192), passa à equipe e põe na fila como `vulnerabilidade` urgente. No caminho A, a mesma orientação vai nas instruções do agente |
 | "Quero falar com a advogada" / com uma pessoa | Handoff direto, sem modelo |
 | "Parar" | Confirma e não manda mais nada automático |
-| Documento ou imagem sem autorização | Não baixa; pede autorização; baixa depois do SIM |
+| Documento ou imagem sem autorização | Não baixa; pede autorização; baixa depois do SIM. Só a resposta curta e clara conta sozinha ("sim", "autorizo", "pode sim"; "não", "não autorizo"); "ok", "pode" e "pode ser amanhã?" não contam, e o modelo decide com `registrar_consentimento` |
 | Áudio | Transcrito no servidor (whisper.cpp, nada sai da máquina) e tratado como mensagem escrita, com aviso ao modelo de que pode haver erro em nomes, datas e números; sem transcrição configurada, pede para escrever e põe na fila |
 | Documento com autorização | Lido no servidor (PDF com pdftotext, foto com tesseract): CNIS vira rascunho no caso; carta de indeferimento ou de exigência com data conta o prazo **pela data da carta** (o mais cedo possível) e avisa a advogada; o atendente diz o que recebeu, sem ler o conteúdo nem concluir sobre o direito. **Arquivamento:** RG, CNH, CPF, certidões, comprovante de residência, CadÚnico, CTPS, PPP, LTCAT, contracheque, extrato de benefício e documentos de saúde são reconhecidos pelo texto e movidos para a subpasta do tipo (`documentos/01-identificacao` etc.) com o nome padrão e registro em `adv/documentos.json`; o checklist do benefício diz o que falta e o atendente pede um item por vez. Só arquiva quando o nome da ficha aparece no documento (senão fica em `00-recebidos` para a equipe); ilegível ou sem tipo também fica em `00-recebidos`; nada é apagado; titular presumido é a própria pessoa e a data do documento não é lida (a equipe confere a validade) |
 | Resposta proibida | Refaz uma vez com a correção; se repetir, handoff |
 | Recusa do modelo ou falha da API | Handoff com aviso à pessoa |
 | Mensagem repetida pelo WhatsApp (mesmo id) | Ignorada |
-| Proposta e contrato aprovados | Enviados como a advogada escreveu, só com a janela de 24 h aberta |
+| Proposta e contrato aprovados | Enviados como a advogada escreveu; na Meta, só com a janela de 24 h aberta (na Evolution não há janela). Logo antes de sair, o contato é relido do disco: o que foi desfeito ou já enviado não sai, e cada item entra na fila de envio uma vez só |
+| A equipe assume enquanto o modelo responde | A resposta da IA não sai (evento `assumido_durante`); o atendimento grava só o que ele mudou, sem desfazer o "assumido", a fila de envios ou o que o painel gravou no meio-tempo (`gravarMudancas`) |
+| Outra pessoa no mesmo número diz outro nome | O titular não troca (`mesmoTitular`: mesmo primeiro nome e as palavras do nome curto no longo); o modelo pergunta se fala pelo titular ou passa à equipe |
+
+### Provedor e as diferenças entre a Meta e a Evolution
+
+Regra única (`lib/atendimento/provedor.mjs`, vale para o serviço, os lembretes, o `adv servidor` e o cartão do painel, que
+recebe só o nome pelo `adv chaves --situacao`): `WHATSAPP_PROVEDOR=meta|evolution` decide; sem ele, Evolution quando não há
+`WHATSAPP_TOKEN` nem `WHATSAPP_PHONE_NUMBER_ID` e há alguma variável da Evolution; senão, Meta.
+
+| | Meta (Cloud API) | Evolution API |
+|---|---|---|
+| Rota do webhook | `/webhook` (assinatura HMAC) | `/webhook/evolution/<token>` ou `/webhook` com o token; a rota `/webhook/evolution` só existe com este provedor |
+| Janela de 24 h | vale: fora dela, só modelo aprovado (`retomar_atendimento` convida) | não existe: o envio pendente sai pelo serviço e não há convite |
+| Lembretes | modelos aprovados de `whatsapp/modelos-meta/` | o **mesmo texto** do modelo aprovado, com os campos preenchidos |
+| Ritmo dos lembretes | sem limite | `RITMO_EVOLUTION` (`whatsapp/servico/whatsapp-api.mjs`): pausa sorteada de 8 a 20 s entre envios e no máximo 40 por execução; o que passar vira alerta para a equipe avisar por outro meio |
+| Endereço `@lid` | não há | o telefone vem em `senderPn`/`remoteJidAlt`; sem ele, o contato fica com o próprio `<id>@lid`, para onde a resposta vai (sem telefone no caso) |
 
 ## LGPD
 
@@ -289,8 +305,9 @@ Fonte no código: `lib/atendimento/config.mjs` (`normalizarVoz`), `instrucoes.mj
 
 ## Contratação (dados do contrato e pacote de documentos)
 
-- **Coleta (`registrar_dados_contrato`).** Só depois de a proposta aprovada ter sido enviada (fase `proposta` ou `contrato`)
-  e a pessoa aceitar: CPF (dígitos verificadores conferidos), RG, nascimento, nacionalidade, estado civil, profissão, endereço,
+- **Coleta (`registrar_dados_contrato`).** Só depois do **aceite registrado** (`registrar_resposta_proposta` aceitou) ou com o
+  contrato já enviado pela advogada, e com o nome na ficha. Quem aceitou sem dizer o nome: o caso abre e o aceite é anotado
+  nele quando o nome chega (`registrar_ficha`), uma vez só. Dados: CPF (dígitos verificadores conferidos), RG, nascimento, nacionalidade, estado civil, profissão, endereço,
   cidade/UF e e-mail, aos poucos, gravados em `caso.json › cliente`. Antes disso a ferramenta recusa. O atendente não diz que
   o contrato está pronto nem promete data: quem gera e envia é a advogada.
 - **Dados do contratante.** `contratado` em `atendimento/config.json` (nome, `oab` no formato 123456/UF, cpf, endereço, e-mail,

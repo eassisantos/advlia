@@ -4,7 +4,7 @@
 //   - avisos de perícia, avaliação social, audiência e entrevista rural (7 e 1 dia antes): casos do escritório.
 // --seco: só mostra o que sairia.
 import { resolve } from 'node:path';
-import { configWhatsApp, provedorDe, enviarModelo } from './whatsapp-api.mjs';
+import { configWhatsApp, provedorDe, enviarModelo, criarRitmo, RITMO_EVOLUTION } from './whatsapp-api.mjs';
 import { lembretesDevidos, avisosDeCompromisso, registrarAvisoEnviado } from '../../ferramentas/lib/atendimento/lembretes.mjs';
 import { lerConfigAtendimento } from '../../ferramentas/lib/atendimento/config.mjs';
 import { listarContatos, gravarEstado, registrar } from '../../ferramentas/lib/atendimento/estado.mjs';
@@ -27,9 +27,13 @@ if (!seco) {
 const cfg = lerConfigAtendimento(ESCRITORIO);
 const estados = listarContatos(ESCRITORIO);
 const falhas = [];
+// Na Evolution, pausa entre envios e teto por execução (RITMO_EVOLUTION); o que passar do teto vira alerta.
+const ritmo = criarRitmo(seco ? 'meta' : provedorDe(WA));
+const semVez = (oque) => falhas.push(`${oque}: passou do teto de ${RITMO_EVOLUTION.maximo_por_execucao} envios por execução (ritmo da Evolution)`);
 
-for (const l of lembretesDevidos(estados, cfg)) {
+for (const l of lembretesDevidos(estados, cfg, new Date(), { provedor: seco ? 'meta' : provedorDe(WA) })) {
   if (seco) { console.log('[seco]', l.estado.id, l.modelo, l.parametros.join(' | ')); continue; }
+  if (!(await ritmo.antes())) { semVez(`${l.modelo} para ${l.estado.id}`); continue; }
   try {
     await enviarModelo(WA, l.estado.numero, l.modelo, l.parametros);
     l.estado.lembretes = { ...(l.estado.lembretes || {}), [l.marca]: new Date().toISOString() };
@@ -46,6 +50,7 @@ const { devidos, sem_canal: semCanal } = avisosDeCompromisso(ESCRITORIO, estados
 for (const a of devidos) {
   const quem = a.estado?.id || a.pasta.split('/').pop();
   if (seco) { console.log('[seco]', quem, a.modelo, a.quando, a.parametros.join(' | ')); continue; }
+  if (!(await ritmo.antes())) { semVez(`aviso de ${a.evento.tipo} para ${quem}`); continue; }
   try {
     await enviarModelo(WA, a.numero, a.modelo, a.parametros);
     registrarAvisoEnviado(a.pasta, a.evento, a.quando);

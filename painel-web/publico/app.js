@@ -6176,8 +6176,8 @@
         if (!MODO_API || !E.chaves) return avisoConectar(/WhatsApp Business|API do Claude/, CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
         const vars = E.chaves.apis.flatMap((a) => a.variaveis);
         const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
-        if (CHAVES_WHATSAPP.every(tem) || CHAVES_EVOLUTION.every(tem)) return null;
-        const usaEvo = tem('EVOLUTION_API_URL') || tem('EVOLUTION_API_KEY') || tem('EVOLUTION_INSTANCE');
+        const usaEvo = provedorWhatsApp(tem) === 'evolution';
+        if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) return null;
         return avisoConectar(usaEvo ? /Evolution API|API do Claude/ : /WhatsApp Business|API do Claude/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
       })(),
       secaoEditavel('O escritório', 'Como a assistente apresenta o escritório.', editarEscritorio,
@@ -6374,7 +6374,7 @@
       const faltam = vs.filter((v) => !v.preenchida).length;
       return !vs.length ? ['Fora do painel', null] : faltam ? [`Falta${faltam > 1 ? "m" : ""} ${faltam} chave${faltam > 1 ? "s" : ""}`, 'pendente'] : ['Chaves preenchidas', 'assinado'];
     };
-    const usaEvo = temVar('EVOLUTION_API_URL') || temVar('EVOLUTION_API_KEY') || temVar('EVOLUTION_INSTANCE');
+    const usaEvo = provedorWhatsApp(temVar) === 'evolution';
     const metaWaOk = CHAVES_WHATSAPP.every(temVar);
     const evoWaOk = CHAVES_EVOLUTION.every(temVar);
     return paginaAjuste('Integrações', 'Conexões do ADV com serviços externos. O painel nunca expõe chaves: mostra o status, permite testar conexões e parear o WhatsApp.',
@@ -6410,6 +6410,14 @@
    */
   const CHAVES_WHATSAPP = ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN', 'ANTHROPIC_API_KEY'];
   const CHAVES_EVOLUTION = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE', 'ANTHROPIC_API_KEY'];
+  /**
+   * Provedor do WhatsApp: o servidor diz qual (regra única de lib/atendimento/provedor.mjs, `adv chaves --situacao`).
+   * Sem essa resposta (protótipo), a mesma regra pelas chaves preenchidas; WHATSAPP_PROVEDOR fica de fora (o painel não lê valor).
+   */
+  function provedorWhatsApp(tem) {
+    if (E.chaves?.provedor_whatsapp) return E.chaves.provedor_whatsapp;
+    return !tem('WHATSAPP_TOKEN') && !tem('WHATSAPP_PHONE_NUMBER_ID') && (tem('EVOLUTION_API_URL') || tem('EVOLUTION_API_KEY') || tem('EVOLUTION_INSTANCE')) ? 'evolution' : 'meta';
+  }
   function cartaoWhatsApp(card) {
     const nome = 'WhatsApp (serviço do escritório)';
     const frase = 'Responde a quem escreveu; a equipe envia pelo painel, em conversa assumida, pelo serviço.';
@@ -6417,17 +6425,14 @@
     const vars = E.chaves ? E.chaves.apis.flatMap((a) => a.variaveis) : null;
     if (!vars) return card('message-circle', nome, `${frase} As chaves do serviço são conferidas no servidor.`, ['Chaves não conferidas', 'pendente'], 'adv chaves --situacao');
     const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
-    const metaOk = CHAVES_WHATSAPP.every(tem);
+    const usaEvo = provedorWhatsApp(tem) === 'evolution';
     const evoCred = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE'].every(tem);
-    const evoOk = CHAVES_EVOLUTION.every(tem);
-    const btnQr = MODO_API && evoCred ? botao('Conectar WhatsApp (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal() } }) : null;
-    if (metaOk || evoOk) {
-      const qual = evoOk && !metaOk ? 'Evolution API' : 'Meta Cloud API';
+    const btnQr = MODO_API && usaEvo && evoCred ? botao('Conectar WhatsApp (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal() } }) : null;
+    const qual = usaEvo ? 'Evolution API' : 'Meta Cloud API';
+    if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) {
       return card('message-circle', nome, `${frase} Provedor pronto: ${qual}.`, [`Chaves preenchidas (${qual})`, 'assinado'], 'adv servidor estado', btnQr, evoCred ? 'evolution' : null);
     }
-    const usaEvo = tem('EVOLUTION_API_URL') || tem('EVOLUTION_API_KEY') || tem('EVOLUTION_INSTANCE');
     const faltam = (usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).filter((n) => !tem(n));
-    const qual = usaEvo ? 'Evolution API' : 'Meta Cloud API';
     return card('message-circle', nome, `${frase} Provedor selecionado: ${qual}.`, [`Falta${faltam.length > 1 ? 'm' : ''} ${faltam.length} chave${faltam.length > 1 ? 's' : ''}`, 'pendente'], 'adv chaves --situacao', btnQr, evoCred ? 'evolution' : null);
   }
   /**

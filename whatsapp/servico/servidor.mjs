@@ -3,11 +3,10 @@
 // atende com o Claude (regras e guardas do plugin) e envia a resposta.
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
-import Anthropic from '@anthropic-ai/sdk';
 import { responderVerificacao, assinaturaValida, lerMensagens, webhookEvolutionAutorizado, lerMensagensEvolution, segredoNoCaminhoAutorizado } from './webhook.mjs';
 import { configWhatsApp, provedorDe, enviarTexto, marcarComoLida, baixarMidia } from './whatsapp-api.mjs';
 import { criarTranscritor } from './transcricao.mjs';
-import { atender, enviosLiberados, confirmarEnvio } from '../../ferramentas/lib/atendimento/atendente.mjs';
+import { atender, enviosLiberados, confirmarEnvio, envioAindaPendente } from '../../ferramentas/lib/atendimento/atendente.mjs';
 import { lerConfigAtendimento } from '../../ferramentas/lib/atendimento/config.mjs';
 import { listarContatos, entrarNaFila } from '../../ferramentas/lib/atendimento/estado.mjs';
 import { webhookAutorizado, lerEventoAssinado } from '../../ferramentas/lib/fontes/zapsign.mjs';
@@ -46,7 +45,10 @@ const PORTA = Number(process.env.PORTA || 8788);
 // Por padrão só 127.0.0.1; no Docker o Dockerfile define LIA_HOST=0.0.0.0.
 const HOST = process.env.LIA_HOST || '127.0.0.1';
 const cfg = lerConfigAtendimento(ESCRITORIO); // falha cedo se faltar dado do escritório
-const cliente = new Anthropic();
+// ADV_WHATSAPP_MODELO_FALSO=1: o modelo falso do simulador, sem rede nem chave (só os testes HTTP do serviço usam).
+const cliente = process.env.ADV_WHATSAPP_MODELO_FALSO === '1'
+  ? (await import('../../ferramentas/lib/atendimento/modelo-falso.mjs')).criarModeloFalso()
+  : new (await import('@anthropic-ai/sdk')).default();
 // Áudio: transcrito no servidor (whisper.cpp) se WHISPER_MODELO ou ADV_TRANSCRICAO estiver definido; senão, o atendente pede para escrever.
 const transcrever = criarTranscritor({ baixar: (m) => baixarMidia(WA, m) });
 
@@ -75,13 +77,23 @@ async function processar(entrada) {
   log('atendido', r.estado.id, entrada.tipo, r.eventos.map((e) => e.tipo).join(',') || '-', `${r.enviar.length} msg`);
 }
 
-/** Proposta e contrato aprovados pela advogada (adv whatsapp aprovar): envia quando a janela de 24 h está aberta. */
+/**
+ * Proposta, contrato e respostas da equipe aprovados (adv whatsapp aprovar|enviar): envia quando pode (na Meta, com a
+ * janela de 24 h aberta). Um item só entra na fila uma vez (`emEnvio`), e logo antes de sair o contato é relido do
+ * disco: item desfeito ou já enviado não sai (bug 2 do plano dos dois WhatsApps).
+ */
+const emEnvio = new Set();
 async function enviarAprovados() {
-  for (const { estado, item, textos } of enviosLiberados(listarContatos(ESCRITORIO))) {
+  for (const { estado, item, textos } of enviosLiberados(listarContatos(ESCRITORIO), new Date(), { provedor: PROVEDOR })) {
+    if (emEnvio.has(item.id)) continue;
+    emEnvio.add(item.id);
     enfileirar(estado.numero, async () => {
-      for (const t of textos) await enviarTexto(WA, estado.numero, t);
-      confirmarEnvio(ESCRITORIO, estado, item);
-      log('aprovado enviado', estado.id, item.tipo);
+      try {
+        if (!envioAindaPendente(ESCRITORIO, estado.id, item.id)) return;
+        for (const t of textos) await enviarTexto(WA, estado.numero, t);
+        confirmarEnvio(ESCRITORIO, estado, item);
+        log('aprovado enviado', estado.id, item.tipo);
+      } finally { emEnvio.delete(item.id); }
     });
   }
 }
@@ -121,7 +133,8 @@ const servidor = createServer(async (req, res) => {
     return;
   }
   if (req.method === 'GET' && url.pathname === '/saude') { res.writeHead(200); return res.end('ok'); }
-  if (url.pathname === CAMINHO_EVOLUTION || url.pathname.startsWith(CAMINHO_EVOLUTION + '/')) {
+  // A rota da Evolution só existe com o provedor Evolution: com a Meta, a resposta sairia pelo número oficial (bug 1).
+  if (PROVEDOR === 'evolution' && (url.pathname === CAMINHO_EVOLUTION || url.pathname.startsWith(CAMINHO_EVOLUTION + '/'))) {
     if (req.method !== 'POST') { res.writeHead(405); return res.end(); }
     if (!evolutionAutorizado(req, url)) { res.writeHead(401); return res.end(); }
     try {

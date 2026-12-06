@@ -22,7 +22,8 @@ const gravarJ = (arq, obj) => { mkdirSync(join(arq, '..'), { recursive: true });
 
 export function novoEstado(numero, nome = '') {
   return {
-    id: idDoContato(numero), numero: String(numero).replace(/\D/g, ''), nome_perfil: nome,
+    // `<id>@lid` (Evolution sem o telefone) fica como veio: é o endereço de envio.
+    id: idDoContato(numero), numero: /^\d+@lid$/.test(String(numero)) ? String(numero) : String(numero).replace(/\D/g, ''), nome_perfil: nome,
     fase: 'novo', ficha: {}, apresentado: false,
     consentimento: null, consentimento_pedido: false, consentimento_em: '',
     pessoa_no_controle: false, urgencia_avisada: false, parou: false,
@@ -38,6 +39,26 @@ export function lerEstado(escritorio, id) {
 export function gravarEstado(escritorio, estado) {
   estado.atualizado_em = new Date().toISOString();
   gravarJ(join(pastaDoContato(escritorio, estado.id), 'estado.json'), estado);
+}
+/**
+ * Grava só o que mudou desde `antes` (o retrato lido no começo), por cima do que está no disco agora (bugs 2 e 3 do
+ * plano dos dois WhatsApps, 06/12/2026): o atendimento e o envio demoram, e nesse meio-tempo a equipe pode assumir a
+ * conversa, pôr uma resposta na fila ou desfazer um envio pelo painel. Campo que só o outro mexeu fica como o outro
+ * deixou. Devolve o estado gravado e `assumido`: uma pessoa assumiu a conversa (controle novo) durante o trabalho.
+ */
+export function gravarMudancas(escritorio, estado, antes) {
+  const disco = lerEstado(escritorio, estado.id);
+  if (!disco || !antes) { gravarEstado(escritorio, estado); return { estado, assumido: false }; }
+  const final = { ...disco };
+  const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const k of new Set([...Object.keys(estado), ...Object.keys(antes)])) {
+    if (k === 'atualizado_em' || igual(estado[k], antes[k])) continue;
+    if (k in estado) final[k] = estado[k]; else delete final[k];
+  }
+  const assumido = Boolean(disco.controle && !igual(disco.controle, antes.controle));
+  if (assumido) { final.pessoa_no_controle = true; final.controle = disco.controle; }
+  gravarEstado(escritorio, final);
+  return { estado: final, assumido };
 }
 export function estadoDoNumero(escritorio, numero, nome) {
   return lerEstado(escritorio, idDoContato(numero)) || novoEstado(numero, nome);

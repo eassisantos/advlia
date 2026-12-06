@@ -19,7 +19,11 @@ import { registrarResposta, cancelarResposta, pedirAvaliacao, LIBERAR_EM_S } fro
 import { json } from './_comum.mjs';
 import { anotar } from '../lib/escritorio/caso.mjs';
 import { sha256, conferirHash } from '../lib/nucleo/hash.mjs';
+import { provedorWhatsApp, VARIAVEIS_DO_PROVEDOR } from '../lib/atendimento/provedor.mjs';
+import { lerDasChaves } from '../lib/atendimento/chaves.mjs';
 import { situacaoDasPropostas, definirProposta, aprovarProposta, retirarProposta, MODELOS_PROPOSTA } from '../lib/atendimento/propostas.mjs';
+/** Provedor que o serviço usa (regra única): decide se a janela de 24 h vale. Nenhum valor sai daqui. */
+const provedorDoEscritorio = (esc) => provedorWhatsApp(lerDasChaves(VARIAVEIS_DO_PROVEDOR, { escritorio: esc }));
 
 const pastaEscritorio = (op) => {
   const e = op.escritorio || carregarConfig().escritorio;
@@ -175,7 +179,7 @@ export default {
       const e = contato(esc, op);
       conferirControle(e, op);
       const texto = op.texto != null ? String(op.texto) : pos.slice(1).join(' ');
-      const r = registrarResposta(e, { texto, por: op.por, papel: op.papel === 'advogada' ? 'advogada' : 'equipe', quando: op.quando ? String(op.quando) : null });
+      const r = registrarResposta(e, { texto, por: op.por, papel: op.papel === 'advogada' ? 'advogada' : 'equipe', quando: op.quando ? String(op.quando) : null, provedor: provedorDoEscritorio(esc) });
       gravarEstado(esc, e);
       if (r.item.agendada) return json(op, { ...r.item, janela_aberta: r.janela_aberta }, () => `Mensagem agendada para ${new Date(r.item.liberar_em).toLocaleString('pt-BR')}. Até lá dá para cancelar (adv whatsapp cancelar-envio --contato ${e.id} --id ${r.item.id}).`);
       return json(op, { ...r.item, janela_aberta: r.janela_aberta }, () => (r.janela_aberta
@@ -186,7 +190,7 @@ export default {
       const cfg = lerConfigAtendimento(esc, { exigir: false });
       if (!cfg.avaliacao?.pedir) throw new ErroAdv('A avaliação está desligada: adv whatsapp config --campo avaliacao.pedir --valor sim');
       const e = contato(esc, op);
-      const item = pedirAvaliacao(e, { por: op.por, escritorio: cfg.escritorio?.nome || '' });
+      const item = pedirAvaliacao(e, { por: op.por, escritorio: cfg.escritorio?.nome || '', provedor: provedorDoEscritorio(esc) });
       gravarEstado(esc, e);
       return json(op, item, () => 'Avaliação na fila: sai em 1 minuto pelo serviço; a nota de 1 a 5 fica registrada no atendimento.');
     }

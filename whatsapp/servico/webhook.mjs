@@ -59,6 +59,19 @@ export function lerMensagens(payload) {
 }
 
 /**
+ * Número de quem escreveu na Evolution. O WhatsApp pode mandar o endereço oculto `<id>@lid` no lugar do telefone (bug 10
+ * do plano dos dois WhatsApps): o telefone vem então em `key.senderPn`, `key.remoteJidAlt` ou `data.senderPn`. Sem
+ * nenhum deles, o contato fica com o próprio `<id>@lid`, e o envio vai para ele (nunca para os dígitos soltos).
+ */
+export function numeroEvolution(d = {}, jid = '') {
+  const key = d.key || {};
+  if (!jid.endsWith('@lid')) return jid.split('@')[0].replace(/\D/g, '');
+  const alt = [key.senderPn, key.remoteJidAlt, d.senderPn, key.participantPn].map((x) => String(x || '')).find((x) => /^\d{8,15}(@s\.whatsapp\.net)?$/.test(x));
+  if (alt) return alt.split('@')[0];
+  return /^\d+@lid$/.test(jid) ? jid : '';
+}
+
+/**
  * Mensagens recebidas no payload da Evolution API v2 (evento messages.upsert), normalizadas para o mesmo formato do atendente.
  * Ignora mensagens enviadas por nós (fromMe) e grupos (@g.us / @broadcast).
  */
@@ -72,7 +85,7 @@ export function lerMensagensEvolution(payload, { instanciaEsperada = '' } = {}) 
     const key = d?.key || {};
     const jid = String(key.remoteJid || '');
     if (key.fromMe || !jid || jid.endsWith('@g.us') || jid.endsWith('@broadcast') || jid === 'status@broadcast') continue;
-    const numero = jid.split('@')[0].replace(/\D/g, '');
+    const numero = numeroEvolution(d, jid);
     if (!numero) continue;
     const msg = d.message || {};
     const ts = Number(d.messageTimestamp || 0);

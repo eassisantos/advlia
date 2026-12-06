@@ -1,5 +1,6 @@
 // Guardas determinísticas do atendimento: valem mesmo que o modelo erre. Entrada (urgência, pedido de pessoa, parada),
 // saída (frases e padrões proibidos), horário de atendimento, janela de 24 h e divisão de mensagens longas.
+import { temJanela24h } from './provedor.mjs';
 import { FRASES_PROIBIDAS, PADROES_PROIBIDOS, SINAIS_URGENCIA, PEDIDO_DE_PESSOA, PEDIDO_DE_PARADA, RISCO_A_VIDA, LIMITES } from './regras.mjs';
 
 const semAcento = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -46,8 +47,12 @@ export function dentroDoHorario(agora, horario) {
   return horario.dias.includes(d.getDay()) && min >= minutos(horario.inicio) && min < minutos(horario.fim);
 }
 
-/** Mensagem livre só até 24 h depois da última mensagem do cliente (regra do WhatsApp). */
-export function janelaAberta(estado, agora) {
+/**
+ * Mensagem livre só até 24 h depois da última mensagem do cliente: regra da Meta (Cloud API). Na Evolution a janela
+ * não existe (bug 8 do plano dos dois WhatsApps): a guarda ali é o ritmo de envio e "nunca para quem não escreveu".
+ */
+export function janelaAberta(estado, agora, provedor = 'meta') {
+  if (!temJanela24h(provedor)) return true;
   if (!estado.ultima_entrada) return false;
   return new Date(agora) - new Date(estado.ultima_entrada) < LIMITES.janela_horas * 3_600_000;
 }
