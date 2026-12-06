@@ -1,18 +1,18 @@
 // Máscara no servidor (ferramentas/lib/nucleo/mascara.mjs) e no modelo do painel (painel-web/servidor/modelo.mjs).
-// Compara com a regra da tela (painel-web/publico/app.js, bloco MASCARA). Valores inventados.
+// Compara com a regra da tela (painel-web/publico/util.js). Valores inventados.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import vm from 'node:vm';
 import { mascararDadosSensiveis } from '../../ferramentas/lib/nucleo/mascara.mjs';
 import { modeloDaConversa } from '../../painel-web/servidor/modelo.mjs';
 
-const aqui = dirname(fileURLToPath(import.meta.url));
-const fonte = readFileSync(join(aqui, '..', '..', 'painel-web', 'publico', 'app.js'), 'utf8');
-const bloco = fonte.slice(fonte.indexOf('// MASCARA:INICIO'), fonte.indexOf('// MASCARA:FIM'));
-const trecho = bloco.slice(bloco.indexOf('function mascararDadosSensiveis'), bloco.indexOf('  /** Nó da bolha'));
-const daTela = new Function(`${trecho}; return mascararDadosSensiveis;`)();
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ctx = {};
+vm.runInNewContext(readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8'), ctx);
+const daTela = ctx.AdvUtil.mascararDadosSensiveis;
 
 const amostras = [
   'meu cpf 123.456.789-00 ok',

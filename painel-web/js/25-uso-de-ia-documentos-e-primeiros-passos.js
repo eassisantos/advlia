@@ -82,7 +82,6 @@
           el('td', { slot: 'abrir-celula' }, el('a', { href: `#/casos/${encodeURIComponent(d.caso)}/documentos`, tabindex: '-1', 'aria-label': `Abrir no caso ${semFict(d.apelido)}` }, icone('maximize-2'))))))))
         : vazio(todos.length ? 'Nenhum documento com esse filtro.' : 'Nenhum documento nas pastas dos casos ainda.', todos.length ? botao('Limpar os filtros', { on: { click: () => { E.buscaDocs = ''; E.tipoDocs = ''; E.sitDocs = ''; conteudo(rota()); } } }) : null)];
   }
-  const TIPO_EXEC = { pedido: ['Pedido do caso', 'clipboard-list'], conversa: ['Conversa com especialista', 'message-square'], lia: ['Lia', 'sparkles'], marketing: ['Equipe de marketing', 'megaphone'] };
   function telaConfigExecucoes() {
     if (!MODO_API) return paginaAjuste('Execuções', 'O que a equipe e as rotinas rodaram.', secaoAjuste('Na demonstração', null, vazio('A demonstração estática não roda a equipe.', null, 'no servidor ligado com --executor, cada pedido rodado, com o estado, o custo e o passo a passo; e quando cada rotina (vigia, backup) rodou.')));
     if (E.execTodas === undefined) { carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; }); return esqueleto('Lendo as execuções…', 6); }
@@ -172,13 +171,6 @@
         linhaValor('cloud-check', 'Último backup', c.ultimo_backup ? dataBR(c.ultimo_backup) : 'nunca', c.backup ? botaoRodarRotina('backup') : null),
         linhaValor('trash', 'Lixeira', 'restaurar ou apagar de vez', ir2('Abrir', '#/operacoes/lixeira'))));
   }
-  const ROTINAS = [
-    { id: 'intimacoes', nome: 'Intimações (DJEN)', ic: 'scale', quando: 'Todo dia útil, no agendamento do computador do escritório', entao: 'Lê as comunicações do DJEN pelos números da OAB e lança prazos e avisos', depois: 'Prazo novo aparece em Prazos e no sino. Nada é protocolado.', cmd: 'adv vigia intimacoes', dias: 2 },
-    { id: 'movimentos', nome: 'Movimentos (DataJud)', ic: 'gavel', quando: 'Uma vez por semana', entao: 'Lê os movimentos dos processos no DataJud', depois: 'Movimento relevante vira aviso no caso.', cmd: 'adv vigia movimentos', dias: 7 },
-    { id: 'prazos', nome: 'Prazos', ic: 'hourglass', quando: 'Todo dia', entao: 'Confere os prazos que vencem e avisa com antecedência', depois: 'Aviso no sino e no Hoje, pela antecedência do escritório.', cmd: 'adv vigia prazos', dias: 2 },
-    { id: 'direitos', nome: 'Direitos (datas do benefício)', ic: 'shield', quando: 'Uma vez por mês', entao: 'Confere as datas do direito (idade, carência, cessação)', depois: 'Aviso quando um cliente alcança um direito ou um benefício vai cessar.', cmd: 'adv vigia direitos', dias: 31 },
-    { id: 'backup', nome: 'Backup', ic: 'cloud-check', quando: 'Uma vez por semana', entao: 'Copia o escritório para a pasta de backup', depois: 'Se atrasar, aviso no sino.', cmd: 'adv backup', dias: 7 },
-  ];
   function estadoRotina(R, r) {
     const iso = r[R.id];
     if (!iso) return comDica(selo('Nunca rodou', null, 'circle-dashed'), 'Sem registro no estado da vigia. Confira o agendamento no computador do escritório.');

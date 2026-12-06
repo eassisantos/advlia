@@ -398,27 +398,6 @@
       } : null,
     });
   }
-  /** Máscara de digitação e regra de formato para CPF, telefone e e-mail (espelha ferramentas/lib/nucleo/validar.mjs;
-   *  o servidor confere de novo e recusa). Item 1 da validação dos campos, 06/12/2026. */
-  const MASCARAS_CAMPO = {
-    cpf: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 11); let s = d.slice(0, 3); if (d.length > 3) s += '.' + d.slice(3, 6); if (d.length > 6) s += '.' + d.slice(6, 9); if (d.length > 9) s += '-' + d.slice(9, 11); return s; },
-    telefone: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d; const corte = d.length > 10 ? 7 : 6; return d.length <= corte ? `(${d.slice(0, 2)}) ${d.slice(2)}` : `(${d.slice(0, 2)}) ${d.slice(2, corte)}-${d.slice(corte)}`; },
-  };
-  function cpfValidoTela(cpf) {
-    const d = String(cpf || '').replace(/\D/g, '');
-    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
-    const dv = (n) => { let soma = 0; for (let i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i); const r = (soma * 10) % 11; return r === 10 ? 0 : r; };
-    return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
-  }
-  /** Motivo de recusa de um campo digitado, ou '' (vazio pode: é apagar). */
-  function erroCampoTela(c, valor) {
-    const t = String(valor ?? '').trim();
-    if (!t) return '';
-    if (c === 'cpf') { const d = t.replace(/\D/g, ''); return cpfValidoTela(t) ? '' : (d.length < 11 ? 'CPF incompleto' : 'CPF não confere (dígitos verificadores)'); }
-    if (c === 'telefone') { let d = t.replace(/\D/g, ''); if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2); const ok = (d.length === 10 || d.length === 11) && Number(d.slice(0, 2)) >= 11 && (d.length === 10 || d[2] === '9') && !/^(\d)\1+$/.test(d); return ok ? '' : 'Telefone precisa de DDD e 10 ou 11 dígitos'; }
-    if (c === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && t.length <= 254 ? '' : 'E-mail sem formato válido (falta @ ou domínio)';
-    return '';
-  }
   /**
    * Editar os dados do caso (ação caso_campos). Só vai o que mudou. A advogada recebe e edita os campos pessoais (Lote B);
    * para a equipe, chegam como "preenchido" (ou com os 2 últimos dígitos): em branco, fica como está; escrito, substitui.

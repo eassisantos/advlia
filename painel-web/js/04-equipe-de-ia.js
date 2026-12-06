@@ -69,9 +69,6 @@
     Promise.resolve(carregarTexto()).then((t) => corpo.replaceChildren(t == null ? el('p', { class: 'suave', text: 'A demonstração estática não traz este texto: abra no servidor do painel.' }) : markdownLia(t)))
       .catch((err) => corpo.replaceChildren(el('p', { text: `Não consegui ler: ${err.message}` })));
   }
-  // --- lista ---
-  /** Descrição do agente sem os comandos do terminal ("(adv rural)", "; adv bpc)"): a tela é para quem decide, não para quem roda. */
-  const semComandos = (t) => String(t || '').replace(/\s*\((?:adv|via adv) [^)]*\)/g, '').replace(/;\s*adv [^)]*\)/g, ')').replace(/\bo adv\b/g, 'o sistema').replace(/\s{2,}/g, ' ');
   function telaEspecialistas() {
     carregarFichas(); carregarExecucoes();
     if (!EQUIPE()) return semEquipe();

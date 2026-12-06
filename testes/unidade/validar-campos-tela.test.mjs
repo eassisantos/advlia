@@ -1,16 +1,15 @@
-// Máscara de digitação e aviso de formato na tela (painel-web/publico/app.js). Valores inventados.
+// Máscara de digitação e aviso de formato na tela (painel-web/publico/util.js). Valores inventados.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import vm from 'node:vm';
 
-const aqui = dirname(fileURLToPath(import.meta.url));
-const fonte = readFileSync(join(aqui, '..', '..', 'painel-web', 'publico', 'app.js'), 'utf8');
-const ini = fonte.indexOf('  const MASCARAS_CAMPO = {');
-const fim = fonte.indexOf('  function editarDados(');
-assert.ok(ini > 0 && fim > ini, 'bloco de máscara de campos não encontrado');
-const { MASCARAS_CAMPO, erroCampoTela } = new Function(`${fonte.slice(ini, fim)}; return { MASCARAS_CAMPO, erroCampoTela };`)();
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ctx = {};
+vm.runInNewContext(readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8'), ctx);
+const { MASCARAS_CAMPO, erroCampoTela } = ctx.AdvUtil;
 
 test('máscara de CPF formata enquanto digita', () => {
   assert.equal(MASCARAS_CAMPO.cpf('52998224725'), '529.982.247-25');

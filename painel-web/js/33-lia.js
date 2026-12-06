@@ -5,9 +5,6 @@
   // A doca fica fora da casca (o redesenho do painel não apaga a conversa nem o que está sendo escrito).
   const LIA = { no: null, vista: 'inicio', conversa: null, timer: null, recentes: null, lista: null, busca: '', mencoes: new Map(), cheia: false, abertos: new Set(),
     anexos: [], gravacao: null, transcrevendo: false, ditado: null };
-  /** Anexos (referencias/lia.md; LíderHub: até 5 por mensagem, 15 MB somados; o servidor confere o tipo pelo conteúdo). */
-  const LIA_ANEXOS = { max: 5, total: 15 * 1024 * 1024, aceitos: '.pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,application/pdf,image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,text/csv',
-    limite: (nome) => (/\.pdf$/i.test(nome) ? 10 : /\.(txt|md|csv)$/i.test(nome) ? 0.2 : 3) * 1024 * 1024, dica: 'PDF (até 10 MB), imagem (até 3 MB) ou texto TXT, MD, CSV (até 200 KB). Até 5 por mensagem.' };
   const raizDoc = document.documentElement;
   const liaAberta = () => raizDoc.hasAttribute('data-lia-aberta');
   const liaLargura = () => { try { const v = Number(localStorage.getItem('adv-lia-largura')); return v >= LIA_MIN && v <= LIA_MAX ? v : LIA_PADRAO; } catch { return LIA_PADRAO; } };
@@ -163,22 +160,6 @@
     });
   }
 
-  const SUGESTOES_LIA = {
-    escritorio: [['Como está o dia', 'sun', 'Como está o dia do escritório hoje? O que é urgente?'], ['Casos parados', 'calendar-clock', 'Quais casos estão parados há mais tempo na etapa, e o que destrava cada um?'],
-      ['Prazos da semana', 'hourglass', 'Quais prazos vencem nos próximos 7 dias e em que pé está cada caso?'], ['Linha de produção', 'gauge', 'Como está a linha de produção da equipe esta semana?']],
-    caso: [['Resumo do caso', 'file-text', 'Faça um resumo deste caso: onde está, o que falta e qual o próximo passo.'], ['O que falta', 'list-todo', 'O que falta neste caso para passar de etapa?'],
-      ['Documentos', 'files', 'Quais documentos faltam, venceram ou estão ilegíveis neste caso?'], ['Quem resolve', 'users', 'Qual especialista ou método da equipe resolve o próximo passo deste caso?']],
-    prazos: [['Urgentes', 'hourglass', 'Quais prazos estão vencidos ou urgentes e o que fazer em cada um?'], ['Intimações', 'scale', 'Há intimações no DJEN que ainda não viraram prazo conferido?'],
-      ['Agenda da semana', 'calendar', 'Quais perícias e audiências temos nos próximos 7 dias e quem ainda precisa ser avisado?'], ['Conferir prazo', 'calendar-clock', 'Como confiro um prazo estimado pelo adv antes de contar com ele?']],
-    atendimento: [['Fila de hoje', 'message-circle', 'Como está a fila do WhatsApp hoje? Quem espera há mais tempo?'], ['Sem resposta', 'clock', 'Quais conversas esperam resposta da equipe há mais tempo?'],
-      ['Tempos', 'gauge', 'Como estão os tempos de primeira resposta e de resolução do atendimento?'], ['Motivos', 'list-todo', 'Quais os motivos mais comuns de fechamento das conversas?']],
-    aprovacoes: [['O que decidir', 'stamp', 'O que está esperando a minha aprovação e o que devo olhar em cada um?'], ['Mais antiga', 'clock', 'Qual aprovação está esperando há mais tempo?'],
-      ['Portões', 'shield', 'Quais casos estão parados num portão?'], ['Como funciona', 'info', 'Como funcionam os portões e o que acontece quando eu aprovo?']],
-    marketing: [['Campanhas', 'megaphone', 'Como estão as campanhas de anúncio do escritório?'], ['Regras da OAB', 'scale', 'O que o Provimento 205/2021 permite num anúncio de advocacia?'],
-      ['Próximo passo', 'target', 'O que falta para gerar o pacote da campanha em rascunho?'], ['Ideias', 'lightbulb', 'Que temas informativos de previdência rendem bons anúncios?']],
-    config: [['Pessoas', 'users', 'Como cadastro alguém da equipe no painel?'], ['Equipe de IA', 'settings', 'O que a equipe de IA pode e não pode fazer?'],
-      ['Alertas', 'volume-2', 'Como ligo os alertas e sons do painel?'], ['Metas', 'gauge', 'Como ajusto as metas e os limites da linha de produção?']],
-  };
   const sugestoesDaTela = () => { const r = rota(); return casoDaRota(r) ? SUGESTOES_LIA.caso : SUGESTOES_LIA[r[0] === 'lia' ? (E.fundo?.[0] || 'escritorio') : r[0]] || SUGESTOES_LIA.escritorio; };
   const telaAtualLia = () => {
     const k = casoDaRota(rota());
@@ -362,7 +343,6 @@
       MODO_API ? bt('Não útil', 'thumbs-down', () => marca('nao_util'), t.avaliacao === 'nao_util') : null,
       t.custo_usd != null ? el('span', { slot: 'lia-custo', title: `Esta resposta gastou ${usd(t.custo_usd)}` }, icone('coins'), usd(t.custo_usd)) : null);
   }
-  const NOMES_ACAO_LIA = { anotar: 'Anotar no caso', remarcar: 'Remarcar a próxima ação', pedido: 'Pedido à equipe', juntar: 'Juntar ao caso' };
   const anexoDaConversaLia = (id) => LIA.conversa?.turnos.flatMap((t) => t.anexos || []).find((a) => a.id === id);
   function propostaLia(t, p) {
     const k = caso(p.caso);

@@ -315,7 +315,6 @@
     if (n.tipo === 'automacao') return ['Automação pausada', n.motivo || 'teto de gasto atingido', '#/equipe/automacoes'];
     return ['Documento novo', k ? semFict(k.apelido) : '', n.caso ? `#/casos/${encodeURIComponent(n.caso)}/documentos` : '#/escritorio/hoje'];
   }
-  const ICONE_NOTIF = { prazo: 'hourglass', intimacao: 'scale', pessoa: 'message-circle', aprovacao: 'stamp', documento: 'file-plus', pedido: 'hand', automacao: 'bot' };
   function botaoNotificacoes() {
     const nl = lerNotif().filter((x) => !x.lida).length;
     const av = avisosDoPainel().length;

@@ -745,5 +745,162 @@
 
   const janelaModal = (t) => t instanceof HTMLDialogElement && t.open && t.matches(':modal');
 
-  raiz.AdvUtil = { NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal };
+  // ---------- utilidades ----------
+  /** Mascara dados sensíveis no texto da tela (LGPD; item 1 da revisão da página Conversas, 06/12/2026). Só troca o texto
+   *  mostrado: não grava nada e não muda o que foi enviado. CPF (fica o final), telefone (fica o final), e-mail (fica a
+   *  primeira letra e o domínio) e valor depois de "senha", "password", "pwd" ou "pin". Pode errar para mais: é
+   *  preferível mascarar de menos a deixar passar. */
+  function mascararDadosSensiveis(texto) {
+    let t = String(texto ?? '');
+    t = t.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?(\d{2})\b/g, '***.***.***-$1');
+    t = t.replace(/(\+?\d{2,3}\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g, (m) => '••••' + m.replace(/\D/g, '').slice(-4));
+    t = t.replace(/\b([A-Za-z0-9._+-])[A-Za-z0-9._+-]*@([A-Za-z0-9-]+\.[A-Za-z0-9.-]+)/g, '$1•••@$2');
+    t = t.replace(/\b(senha|password|pwd|pin)\b([^\n:=]{0,20}?)(\s*[:=]\s*|\s+(?:é|e)\s+)(\S+)/gi, (m, k, meio, sep) => `${k}${meio}${sep}••••`);
+    return t;
+  }
+
+  const semFict = (nome) => (nome || '').replace(/\s*\((?:fictício|teste)\)$/, '');
+
+  const iniciais = (nome) => { const p = semFict(nome).split(/\s+/).filter(Boolean); return (p.length > 1 ? p[0][0] + p[1][0] : (p[0] || '?').slice(0, 2)).toUpperCase(); };
+
+  /** Máscara de digitação e regra de formato para CPF, telefone e e-mail (espelha ferramentas/lib/nucleo/validar.mjs;
+   *  o servidor confere de novo e recusa). Item 1 da validação dos campos, 06/12/2026. */
+  const MASCARAS_CAMPO = {
+    cpf: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 11); let s = d.slice(0, 3); if (d.length > 3) s += '.' + d.slice(3, 6); if (d.length > 6) s += '.' + d.slice(6, 9); if (d.length > 9) s += '-' + d.slice(9, 11); return s; },
+    telefone: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d; const corte = d.length > 10 ? 7 : 6; return d.length <= corte ? `(${d.slice(0, 2)}) ${d.slice(2)}` : `(${d.slice(0, 2)}) ${d.slice(2, corte)}-${d.slice(corte)}`; },
+  };
+
+  function cpfValidoTela(cpf) {
+    const d = String(cpf || '').replace(/\D/g, '');
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    const dv = (n) => { let soma = 0; for (let i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i); const r = (soma * 10) % 11; return r === 10 ? 0 : r; };
+    return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+  }
+
+  /** Motivo de recusa de um campo digitado, ou '' (vazio pode: é apagar). */
+  function erroCampoTela(c, valor) {
+    const t = String(valor ?? '').trim();
+    if (!t) return '';
+    if (c === 'cpf') { const d = t.replace(/\D/g, ''); return cpfValidoTela(t) ? '' : (d.length < 11 ? 'CPF incompleto' : 'CPF não confere (dígitos verificadores)'); }
+    if (c === 'telefone') { let d = t.replace(/\D/g, ''); if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2); const ok = (d.length === 10 || d.length === 11) && Number(d.slice(0, 2)) >= 11 && (d.length === 10 || d[2] === '9') && !/^(\d)\1+$/.test(d); return ok ? '' : 'Telefone precisa de DDD e 10 ou 11 dígitos'; }
+    if (c === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && t.length <= 254 ? '' : 'E-mail sem formato válido (falta @ ou domínio)';
+    return '';
+  }
+
+  const ICONE_NOTIF = { prazo: 'hourglass', intimacao: 'scale', pessoa: 'message-circle', aprovacao: 'stamp', documento: 'file-plus', pedido: 'hand', automacao: 'bot' };
+
+  // --- lista ---
+  /** Descrição do agente sem os comandos do terminal ("(adv rural)", "; adv bpc)"): a tela é para quem decide, não para quem roda. */
+  const semComandos = (t) => String(t || '').replace(/\s*\((?:adv|via adv) [^)]*\)/g, '').replace(/;\s*adv [^)]*\)/g, ')').replace(/\bo adv\b/g, 'o sistema').replace(/\s{2,}/g, ' ');
+
+  /** Filtros de Intimações e Aprovações (item 111): o mesmo popover multisseleção do Funil. */
+  const CAMPOS_INT = [{ id: 'situacao', nome: 'Situação', icone: 'circle-dashed', opcoes: () => [['sem-caso', 'Intimação sem caso'], ['sem-conferencia', 'Prazo sem conferência'], ['urgente', 'Vence em até 3 dias']] }];
+
+  const CAMPOS_APROV = [{ id: 'tipo', nome: 'Tipo', icone: 'stamp', opcoes: () => [['portao', 'Portões'], ['contrato', 'Contratos'], ['proposta', 'Propostas']], casa: (a, v) => a.tipo === v }];
+
+  const comQuem = (c) => `Com ${semFict(c.com)}${c.com_dono && desdeDe(c) ? ` desde ${desdeDe(c)}` : ''}`;
+
+  const nomeArq = (a) => a.replace(/^adv\//, '');
+
+  const nomePedido = (p) => `${p.pessoa ? `Para ${semFict(p.pessoa)}` : p.agente ? `Especialista: ${NOMES_ESPECIALISTA[p.agente] || p.agente}` : NOMES_METODO[p.metodo] || p.metodo}${ORIGEM_PEDIDO[p.origem] ? ` (${ORIGEM_PEDIDO[p.origem]})` : ''}`;
+
+  const ACAO_HISTORICO = { editar: 'Editou', campo: 'Mudou o cadastro', excluir: 'Mandou para a lixeira', restaurar: 'Restaurou', renomear: 'Renomeou', mover: 'Moveu', apagar: 'Apagou de vez' };
+
+  /** Texto do arquivo com as lacunas marcadas (LíderHub: variáveis destacadas na prévia do modelo). Só textContent. */
+  /** De onde o adv tira cada campo do modelo (item 123; LíderHub: ficha de menção com tipo e valor na dica). */
+  const ORIGEM_CAMPO = {
+    cliente: 'cadastro do cliente (cliente.json do caso)', caso: 'caso (caso.json)', agenda: 'agenda do caso', escritorio: 'configuração do escritório (adv config)',
+    calculo: 'planejamento do caso (adv planejar)', atrasados: 'cálculo de atrasados (adv atrasados)', bpc: 'análise do BPC (adv bpc)', maternidade: 'análise do salário-maternidade (adv maternidade)',
+    processo: 'processo (DataJud, adv processo)', qualidade: 'qualidade de segurado (adv qualidade)', rural: 'prova rural (adv rural)', contrato: 'contrato do caso',
+  };
+
+  const origemCampo = (nome) => `Campo ${nome}. Vem do ${ORIGEM_CAMPO[nome.split('.')[0]] || 'caso'}. Se faltar, vira [lacuna] para a advogada completar.`;
+
+  /**
+   * Lixeira (Lote B): o que foi excluído — caso, documento, anotação, prazo, compromisso — para restaurar (equipe e
+   * advogada) ou apagar de vez (só a advogada, digitando APAGAR). Embaixo, o histórico do escritório.
+   */
+  const TIPO_LIXEIRA = { caso: ['Caso', 'folder-open'], documento: ['Documento', 'file-text'], item: ['Item', 'sticky-note'] };
+
+  const loginDoNome = (nome) => { const p = semFict(nome).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/).filter(Boolean); return (p.length > 1 ? `${p[0]}.${p.at(-1)}` : p[0] || '').slice(0, 32); };
+
+  // ---------- Alertas e sons (LíderHub: Notificações com som por tipo de evento e ▶ Testar) ----------
+  /** Eventos que o painel percebe ao reler o escritório (a cada 30 s) e o som padrão de cada um. */
+  const EVENTOS_ALERTA = [
+    { id: 'prazo', nome: 'Prazo urgente', descricao: 'Um prazo do caso passou a ser urgente (vence em até 3 dias ou já venceu).', icone: 'hourglass', som: 'alerta' },
+    { id: 'intimacao', nome: 'Intimação da vigia', descricao: 'A vigia leu uma intimação nova no DJEN.', icone: 'scale', som: 'sino' },
+    { id: 'pessoa', nome: 'Conversa precisa de pessoa', descricao: 'A assistente passou uma conversa do WhatsApp para alguém da equipe.', icone: 'message-circle', som: 'toque' },
+    { id: 'aprovacao', nome: 'Aprovação esperando você', descricao: 'Um portão, contrato ou envio pede a decisão da advogada.', icone: 'stamp', som: 'suave', soAdvogada: true },
+    { id: 'documento', nome: 'Documento novo', descricao: 'Chegou documento na pasta de um caso.', icone: 'file-plus', som: '' },
+    // Lote C, os avisos que faltavam: devolução ou pedido para você; automação pausada pelo teto de gasto.
+    { id: 'pedido', nome: 'Pedido para você', descricao: 'A advogada devolveu um portão para você, ou alguém deixou um pedido no seu nome.', icone: 'hand', som: 'toque' },
+    { id: 'automacao', nome: 'Automação pausada', descricao: 'A IA automática parou: o teto de gasto do dia (ou de um caso) foi atingido.', icone: 'bot', som: 'suave', soAdvogada: true },
+  ];
+
+  const TIPO_EXEC = { pedido: ['Pedido do caso', 'clipboard-list'], conversa: ['Conversa com especialista', 'message-square'], lia: ['Lia', 'sparkles'], marketing: ['Equipe de marketing', 'megaphone'] };
+
+  const ROTINAS = [
+    { id: 'intimacoes', nome: 'Intimações (DJEN)', ic: 'scale', quando: 'Todo dia útil, no agendamento do computador do escritório', entao: 'Lê as comunicações do DJEN pelos números da OAB e lança prazos e avisos', depois: 'Prazo novo aparece em Prazos e no sino. Nada é protocolado.', cmd: 'adv vigia intimacoes', dias: 2 },
+    { id: 'movimentos', nome: 'Movimentos (DataJud)', ic: 'gavel', quando: 'Uma vez por semana', entao: 'Lê os movimentos dos processos no DataJud', depois: 'Movimento relevante vira aviso no caso.', cmd: 'adv vigia movimentos', dias: 7 },
+    { id: 'prazos', nome: 'Prazos', ic: 'hourglass', quando: 'Todo dia', entao: 'Confere os prazos que vencem e avisa com antecedência', depois: 'Aviso no sino e no Hoje, pela antecedência do escritório.', cmd: 'adv vigia prazos', dias: 2 },
+    { id: 'direitos', nome: 'Direitos (datas do benefício)', ic: 'shield', quando: 'Uma vez por mês', entao: 'Confere as datas do direito (idade, carência, cessação)', depois: 'Aviso quando um cliente alcança um direito ou um benefício vai cessar.', cmd: 'adv vigia direitos', dias: 31 },
+    { id: 'backup', nome: 'Backup', ic: 'cloud-check', quando: 'Uma vez por semana', entao: 'Copia o escritório para a pasta de backup', depois: 'Se atrasar, aviso no sino.', cmd: 'adv backup', dias: 7 },
+  ];
+
+  /**
+   * Editor do modelo (06/12/2026; LíderHub doc 21, `lidsign-template-studio`): a folha. Escreve-se no papel, do jeito
+   * que a peça sai: títulos, cláusulas, negrito, listas, notas, tabelas, campos {{…}} como fichas com nome legível,
+   * lacunas, precedentes e trechos "Só entra se…". O arquivo continua Markdown: `folha-md.js` converte nos dois
+   * sentidos sem perda (o bloco que ninguém mexeu sai igual, byte a byte). O modo Markdown fica para o texto cru.
+   * Ao lado: Estrutura, Campos e Pendências. O texto em edição fica em E.editorModelo: a releitura de 30 s não apaga
+   * o que está sendo escrito (e não redesenha com o foco na folha).
+   */
+  const GRUPO_CAMPO = { 'cliente': 'cliente', caso: 'caso', processo: 'processo', 'contrato': 'contrato', escritorio: 'escritório', calculo: 'cálculo', atrasados: 'atrasados',
+    qualidade: 'qualidade de segurado', bpc: 'BPC', rural: 'prova rural', maternidade: 'salário-maternidade', agenda: 'agenda', vinculos: 'vínculos' };
+
+  /** Nome legível do campo (LíderHub: a ficha mostra "Nome completo do cliente", não o código; o código vai na dica). */
+  function nomeCampo(c) {
+    if (NOME_CAMPO_CONTRATO[c]) return NOME_CAMPO_CONTRATO[c];
+    const partes = String(c).split('.').filter((p) => p && p !== '*' && !/^\d+$/.test(p));
+    const g = partes.length > 1 && GRUPO_CAMPO[partes[0]] ? partes.shift() : '';
+    const pal = (p) => p.split('_').map((w) => PALAVRA_CAMPO[w] || w).join(' ');
+    if (!partes.length) return c;
+    const ult = capitalizar(pal(partes.pop()));
+    const resto = partes.map(pal).join(', ');
+    return `${ult}${resto ? ` (${resto})` : ''}${g ? ` · ${GRUPO_CAMPO[g]}` : ''}`;
+  }
+
+  const rotuloLacuna = (bruto) => { const m = String(bruto).match(/^\[(lacuna|hipótese|conferir)(?::\s*([^\]]*))?\]$/); return m ? (m[2]?.trim() || m[1]) : bruto; };
+
+  const comTimbrado = (id) => !/^(mensagens|caso)\//.test(String(id || ''));
+
+  /** Valor de um campo para a prévia: do caso (mascarado para a equipe), do escritório (Ajustes) ou a data de hoje. */
+  const CAMPOS_SENSIVEIS = new Set(['cliente.cpf', 'cliente.rg', 'cliente.telefone', 'cliente.email', 'cliente.endereco', 'contratado.cpf']);
+
+  const mascararDado = (v) => { const s = String(v || ''); return s.length <= 4 ? '••••' : `${'•'.repeat(Math.min(8, s.length - 2))}${s.slice(-2)}`; };
+
+  /** Anexos (referencias/lia.md; LíderHub: até 5 por mensagem, 15 MB somados; o servidor confere o tipo pelo conteúdo). */
+  const LIA_ANEXOS = { max: 5, total: 15 * 1024 * 1024, aceitos: '.pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,application/pdf,image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,text/csv',
+    limite: (nome) => (/\.pdf$/i.test(nome) ? 10 : /\.(txt|md|csv)$/i.test(nome) ? 0.2 : 3) * 1024 * 1024, dica: 'PDF (até 10 MB), imagem (até 3 MB) ou texto TXT, MD, CSV (até 200 KB). Até 5 por mensagem.' };
+
+  const SUGESTOES_LIA = {
+    escritorio: [['Como está o dia', 'sun', 'Como está o dia do escritório hoje? O que é urgente?'], ['Casos parados', 'calendar-clock', 'Quais casos estão parados há mais tempo na etapa, e o que destrava cada um?'],
+      ['Prazos da semana', 'hourglass', 'Quais prazos vencem nos próximos 7 dias e em que pé está cada caso?'], ['Linha de produção', 'gauge', 'Como está a linha de produção da equipe esta semana?']],
+    caso: [['Resumo do caso', 'file-text', 'Faça um resumo deste caso: onde está, o que falta e qual o próximo passo.'], ['O que falta', 'list-todo', 'O que falta neste caso para passar de etapa?'],
+      ['Documentos', 'files', 'Quais documentos faltam, venceram ou estão ilegíveis neste caso?'], ['Quem resolve', 'users', 'Qual especialista ou método da equipe resolve o próximo passo deste caso?']],
+    prazos: [['Urgentes', 'hourglass', 'Quais prazos estão vencidos ou urgentes e o que fazer em cada um?'], ['Intimações', 'scale', 'Há intimações no DJEN que ainda não viraram prazo conferido?'],
+      ['Agenda da semana', 'calendar', 'Quais perícias e audiências temos nos próximos 7 dias e quem ainda precisa ser avisado?'], ['Conferir prazo', 'calendar-clock', 'Como confiro um prazo estimado pelo adv antes de contar com ele?']],
+    atendimento: [['Fila de hoje', 'message-circle', 'Como está a fila do WhatsApp hoje? Quem espera há mais tempo?'], ['Sem resposta', 'clock', 'Quais conversas esperam resposta da equipe há mais tempo?'],
+      ['Tempos', 'gauge', 'Como estão os tempos de primeira resposta e de resolução do atendimento?'], ['Motivos', 'list-todo', 'Quais os motivos mais comuns de fechamento das conversas?']],
+    aprovacoes: [['O que decidir', 'stamp', 'O que está esperando a minha aprovação e o que devo olhar em cada um?'], ['Mais antiga', 'clock', 'Qual aprovação está esperando há mais tempo?'],
+      ['Portões', 'shield', 'Quais casos estão parados num portão?'], ['Como funciona', 'info', 'Como funcionam os portões e o que acontece quando eu aprovo?']],
+    marketing: [['Campanhas', 'megaphone', 'Como estão as campanhas de anúncio do escritório?'], ['Regras da OAB', 'scale', 'O que o Provimento 205/2021 permite num anúncio de advocacia?'],
+      ['Próximo passo', 'target', 'O que falta para gerar o pacote da campanha em rascunho?'], ['Ideias', 'lightbulb', 'Que temas informativos de previdência rendem bons anúncios?']],
+    config: [['Pessoas', 'users', 'Como cadastro alguém da equipe no painel?'], ['Equipe de IA', 'settings', 'O que a equipe de IA pode e não pode fazer?'],
+      ['Alertas', 'volume-2', 'Como ligo os alertas e sons do painel?'], ['Metas', 'gauge', 'Como ajusto as metas e os limites da linha de produção?']],
+  };
+
+  const NOMES_ACAO_LIA = { anotar: 'Anotar no caso', remarcar: 'Remarcar a próxima ação', pedido: 'Pedido à equipe', juntar: 'Juntar ao caso' };
+
+  raiz.AdvUtil = { NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA };
 })(typeof window !== 'undefined' ? window : globalThis);

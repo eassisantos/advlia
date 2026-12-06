@@ -1,16 +1,16 @@
-// Mascaramento de dados sensíveis na página Conversas (painel-web/publico/app.js, bloco MASCARA:INICIO…FIM).
+// Mascaramento de dados sensíveis na página Conversas (painel-web/publico/util.js).
 // Valores inventados: nenhum dado real entra aqui.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import vm from 'node:vm';
 
-const aqui = dirname(fileURLToPath(import.meta.url));
-const fonte = readFileSync(join(aqui, '..', '..', 'painel-web', 'publico', 'app.js'), 'utf8');
-const bloco = fonte.slice(fonte.indexOf('// MASCARA:INICIO'), fonte.indexOf('// MASCARA:FIM'));
-const trecho = bloco.slice(bloco.indexOf('function mascararDadosSensiveis'), bloco.indexOf('  /** Nó da bolha'));
-const mascarar = new Function(`${trecho}; return mascararDadosSensiveis;`)();
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ctx = {};
+vm.runInNewContext(readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8'), ctx);
+const mascarar = ctx.AdvUtil.mascararDadosSensiveis;
 
 test('CPF: mostra só os dois últimos dígitos', () => {
   assert.equal(mascarar('meu cpf 123.456.789-00 ok'), 'meu cpf ***.***.***-00 ok');

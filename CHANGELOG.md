@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.135.4 — 06/12/2026
+
+**Painel: lote 5 da modularização.** (1) Os quatro pedaços acima de mil linhas (funil e relatório, atendimento, ajustes e
+modelos) foram cortados entre declarações; `painel-web/js/` passou de 17 para 36 arquivos, sem mudar uma linha de
+código (o `app.js` montado ficou idêntico byte a byte ao anterior). (2) Segunda varredura para o `util.js`: mais 30
+declarações sem estado, DOM nem rede (máscaras de CPF e telefone, `mascararDadosSensiveis`, nomes de campo, iniciais,
+tabelas de nomes e de textos) foram para `AdvUtil` (206 itens no total). O que parecia puro mas é estado (`LIA`,
+`CHATS`, `REVELADOS`, `ARQ_ABERTO`…) ficou no `app.js`. Os testes `mascara-dados`, `mascara-servidor` e
+`validar-campos-tela` passaram a ler o `util.js` em vez de recortar texto do `app.js`; o `util-painel` ganhou um caso.
+Sem erro de JavaScript em 26 telas do protótipo.
+
 ## 0.135.3 — 06/12/2026
 
 **Painel: lote 4 da modularização, o `util.js`** (teste novo `util-painel`). 176 declarações do `app.js` que não dependem

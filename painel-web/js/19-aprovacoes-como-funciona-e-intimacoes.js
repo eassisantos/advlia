@@ -46,14 +46,6 @@
         el('h2', { text: 'Glossário', style: 'margin-top:16px' }),
         el('dl', { slot: 'settings-section-content', style: 'padding:12px 16px;display:grid;gap:8px' }, GLOSSARIO.flatMap(([t, d]) => [el('dt', { style: 'font-weight:600', text: t }), el('dd', { class: 'peq suave', style: 'margin:0 0 4px', text: d })])))];
   }
-  /** Texto do arquivo com as lacunas marcadas (LíderHub: variáveis destacadas na prévia do modelo). Só textContent. */
-  /** De onde o adv tira cada campo do modelo (item 123; LíderHub: ficha de menção com tipo e valor na dica). */
-  const ORIGEM_CAMPO = {
-    cliente: 'cadastro do cliente (cliente.json do caso)', caso: 'caso (caso.json)', agenda: 'agenda do caso', escritorio: 'configuração do escritório (adv config)',
-    calculo: 'planejamento do caso (adv planejar)', atrasados: 'cálculo de atrasados (adv atrasados)', bpc: 'análise do BPC (adv bpc)', maternidade: 'análise do salário-maternidade (adv maternidade)',
-    processo: 'processo (DataJud, adv processo)', qualidade: 'qualidade de segurado (adv qualidade)', rural: 'prova rural (adv rural)', contrato: 'contrato do caso',
-  };
-  const origemCampo = (nome) => `Campo ${nome}. Vem do ${ORIGEM_CAMPO[nome.split('.')[0]] || 'caso'}. Se faltar, vira [lacuna] para a advogada completar.`;
   /**
    * Item 187 (LíderHub: de-para do modelo com "onde é usado" e "Tudo resolvido"): cada campo do modelo, de onde vem e,
    * nos do escritório, se já está preenchido em Ajustes. Os do caso só se sabem ao usar num caso.

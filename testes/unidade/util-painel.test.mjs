@@ -62,3 +62,17 @@ test('o que o app.js desestrutura existe em AdvUtil (nada falta nem sobra)', () 
   assert.deepEqual(pedidos.filter((n) => !(n in U)), [], 'nomes pedidos que o util.js não exporta');
   assert.deepEqual(Object.keys(U).filter((n) => !pedidos.includes(n)), [], 'nomes exportados que o app.js não usa');
 });
+
+test('lote 5: nomes e campos (semFict, iniciais, loginDoNome, nomeCampo, cpfValidoTela)', () => {
+  assert.equal(U.semFict('Maria Souza (fictício)'), 'Maria Souza');
+  assert.equal(U.iniciais('Maria Souza (teste)'), 'MS');
+  assert.equal(U.iniciais(''), '?');
+  assert.match(U.loginDoNome('João da Silva (fictício)'), /^[a-z.]+$/);
+  assert.equal(U.cpfValidoTela('529.982.247-25'), true);
+  assert.equal(U.cpfValidoTela('111.111.111-11'), false);
+  assert.equal(U.rotuloLacuna('[lacuna: data do parto]'), 'data do parto');
+  assert.equal(U.comTimbrado('caso/ficha'), false);
+  assert.equal(U.mascararDado('12345678'), '••••••78');
+  assert.equal(U.nomeArq('adv/peticao.md'), 'peticao.md');
+  assert.equal(typeof U.nomeCampo('cliente.nome'), 'string');
+});

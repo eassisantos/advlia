@@ -1,6 +1,6 @@
 {
   "name": "adv",
-  "version": "0.135.3",
+  "version": "0.135.4",
   "private": true,
   "type": "module",
   "description": "ADV — equipe de advocacia previdenciária: plugin do Claude Code. Ferramentas e servidor MCP em Node, sem dependências.",
