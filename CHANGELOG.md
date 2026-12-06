@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.125.1 — 06/12/2026
+
+**Listas: marcar a caixa de seleção não desloca mais a tabela.** Com itens marcados, a folga de 72 px para a barra de
+ações entrava dentro da moldura (padding): numa lista curta a moldura crescia e a borda de baixo "descia" uma faixa
+vazia. Agora a folga fica fora (margem), só a partir de 48rem: a lista curta não se mexe e a longa encolhe para terminar
+acima da barra, sem linha escondida atrás dela. No celular volta a valer a folga própria de 96 px. Mesma correção do
+plugin (0.123.4).
+
 ## 0.125.0 — 06/12/2026
 
 **Dados sensíveis e validação de campos (LGPD):**

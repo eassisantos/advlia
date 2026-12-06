@@ -2089,8 +2089,13 @@ table[data-lista-casos] th { text-transform: none; letter-spacing: 0; font-size:
    o conteúdo recortado por dentro. A tabela fica sem borda própria. */
 [data-slot="record-table-frame"] > table[data-lista-casos] { border: 0; border-radius: 0; }
 /* Folga embaixo só quando a barra de ações dos marcados está na tela, para a última linha não ficar atrás dela. */
-#conteudo:has([data-slot="bulk-actions-bar"]) [data-slot="record-table-frame"]:has(> table[data-lista-casos]) { padding-bottom: 72px; }
-#conteudo:has([data-slot="bulk-actions-bar"]) table[data-lista-casos] tbody tr:last-child td { border-bottom: 1px solid var(--borda); } /* a última linha fecha com a linha de baixo antes da folga */
+/* Barra de ações dos marcados na tela: a folga vai FORA da moldura (margem), não dentro (padding). Dentro, a moldura
+   de uma lista curta crescia 72 px e a borda de baixo "descia" ao marcar (05/12/2026). Fora, a lista curta não se mexe
+   e a longa encolhe (flex 0 1 auto) para terminar acima da barra, sem linha escondida atrás dela. No celular vale a
+   folga própria de 96 px (bloco max-width: 47.99rem). */
+@media (min-width: 48rem) {
+  #conteudo:has([data-slot="bulk-actions-bar"]) [data-slot="record-table-frame"]:has(> table[data-lista-casos]) { margin-bottom: 72px; }
+}
 /* Linha com o foco do teclado: contorno visível (o LíderHub esconde; aqui quem usa o teclado vê onde está). */
 table[data-lista-casos] tbody tr:focus-visible { outline: none; }
 table[data-lista-casos] tbody tr:focus-visible > td { background-color: color-mix(in srgb, var(--foco) 10%, var(--painel)); box-shadow: inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco); }
@@ -2122,7 +2127,7 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
   [data-slot="record-table-frame"]:has(> table[data-ajustavel]) { border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); scrollbar-width: thin; }
   [data-slot="record-table-frame"] > table[data-ajustavel] { border: 0; border-radius: 0; }
   [data-slot="record-table-frame"]:has(> table[data-ajustavel]):not(:is([data-slot="settings-section-content"], [data-slot="report-corpo"]) *) { flex: 0 1 auto; min-height: 0; margin: 12px 16px 16px; padding: 0; }
-  #conteudo:has([data-slot="bulk-actions-bar"]) [data-slot="record-table-frame"]:has(> table[data-ajustavel]) { padding-bottom: 72px; }
+  #conteudo:has([data-slot="bulk-actions-bar"]) [data-slot="record-table-frame"]:has(> table[data-ajustavel]) { margin-bottom: 72px; } /* fora da moldura: ver a Lista de casos */
   [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]):has(> table[data-ajustavel]) tbody tr { cursor: grab; }
   [data-slot="record-table-frame"][data-arrastando]:has(> table[data-ajustavel]) { cursor: grabbing; user-select: none; }
 }
