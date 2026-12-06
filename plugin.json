@@ -1,7 +1,7 @@
 {
   "name": "adv",
   "displayName": "ADV: Advocacia Previdenciária",
-  "version": "0.126.0",
+  "version": "0.127.0",
   "description": "Equipe de advocacia previdenciária: triagem, leitura do CNIS, tempo especial e rural, incapacidade e BPC, planejamento com todas as regras da EC 103 e data provável de cada uma, RMI com descarte, estratégia, pesquisa de jurisprudência com conferência obrigatória, peças e revisão independente com veredito. Intimações do DJEN, processos do DataJud, prazos em dias úteis e painel do escritório, só com APIs públicas e gratuitas.",
   "author": {
     "name": "Emmerson Assis"

@@ -23,6 +23,7 @@ import { criarExecutor, ORCAMENTO_PADRAO_USD, TEMPO_MAXIMO_MIN } from './servido
 import { LIMITE_ENVIO_ANEXO } from './servidor/anexos.mjs';
 import { lerEquipe, lerReferencia } from './servidor/equipe.mjs';
 import { resolverLacunas } from '../ferramentas/lib/escritorio/contratacao.mjs';
+import { GUIAS_APIS, CANAIS_WHATSAPP, LINKS_CONFERIDOS_EM } from '../ferramentas/lib/atendimento/guias-de-apis.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PUBLICO = join(AQUI, 'publico');
@@ -429,7 +430,9 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
     }
     if (caminho === '/api/chaves') {
       const r = await leitor.chaves();
-      return responder(res, 200, { existe: Boolean(r.existe), local: quem.local, apis: (r.apis || []).map((a) => ({ secao: a.secao, api: a.api, situacao: a.situacao, variaveis: (a.variaveis || []).map((v) => ({ nome: v.nome, preenchida: Boolean(v.preenchida), origem: ['ambiente', 'arquivo'].includes(v.origem) ? v.origem : '' })) })) });
+      // Guias de configuração (06/12/2026): texto e links públicos do módulo guias-de-apis, nunca um valor de chave.
+      return responder(res, 200, { existe: Boolean(r.existe), local: quem.local, canais_whatsapp: CANAIS_WHATSAPP, links_conferidos_em: LINKS_CONFERIDOS_EM,
+        apis: (r.apis || []).map((a) => ({ secao: a.secao, api: a.api, situacao: a.situacao, guia: GUIAS_APIS[a.api] || null, variaveis: (a.variaveis || []).map((v) => ({ nome: v.nome, preenchida: Boolean(v.preenchida), origem: ['ambiente', 'arquivo'].includes(v.origem) ? v.origem : '' })) })) });
     }
     // Roteiros do atendimento (lote 5): só a advogada (traz as conversas marcadas fora do perfil).
     if (caminho === '/api/roteiros') {

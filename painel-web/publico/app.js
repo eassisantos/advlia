@@ -6293,6 +6293,47 @@
     consultarQr();
     timer = setInterval(() => { if (d.open) consultarQr(); }, 5000);
   }
+  /**
+   * Guias de configuração (pedido do dono, 06/12/2026): para cada API do arquivo das chaves, para que serve, o passo a
+   * passo, o que é cada chave e os links oficiais (abrem em outra aba). Vêm do /api/chaves (lib guias-de-apis.mjs); só
+   * texto e endereços públicos, nunca um valor de chave.
+   */
+  function janelaGuia(titulo, ...corpo) {
+    const d = el('dialog', { slot: 'dialog', 'data-largo': true, 'data-guia-api': true, 'aria-labelledby': 'guia-t' }, el('form', { method: 'dialog' },
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'guia-t', text: titulo }), ...corpo),
+      el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit' }, 'Fechar'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
+  const linkOficial = (l) => el('li', {}, el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, icone('link'), ' ', l.texto), el('span', { class: 'peq suave', text: ` ${new URL(l.url).host}` }));
+  function abrirGuiaApi(a) {
+    const g = a.guia;
+    if (!g) return;
+    const estado = (n) => a.variaveis.find((v) => v.nome === n)?.preenchida;
+    janelaGuia(`Como configurar: ${a.api}`,
+      el('p', { text: g.para }),
+      el('h3', { text: 'Passo a passo' }),
+      el('ol', { slot: 'guia-passos' }, g.passos.map((t) => el('li', { text: t }))),
+      Object.keys(g.variaveis || {}).length ? [el('h3', { text: 'O que vai em cada chave' }),
+        el('dl', { slot: 'guia-chaves' }, Object.entries(g.variaveis).flatMap(([n, t]) => [
+          el('dt', {}, el('code', { text: n }), ' ', selo(estado(n) ? 'preenchida' : 'vazia', estado(n) ? 'assinado' : null)), el('dd', { class: 'peq', text: t })]))] : null,
+      g.avisos?.length ? el('div', { slot: 'aviso-conectar', role: 'note' }, icone('triangle-exclamation-point'), el('div', {}, el('ul', { class: 'peq' }, g.avisos.map((t) => el('li', { text: t }))))) : null,
+      g.links?.length ? [el('h3', { text: 'Links oficiais' }), el('ul', { slot: 'guia-links' }, g.links.map(linkOficial))] : null,
+      el('p', { class: 'peq suave', text: `Grave cada chave em Chaves das APIs (lápis ao lado do nome), só no computador do escritório. Nunca cole a chave em chat ou e-mail. Links conferidos em ${E.chaves?.links_conferidos_em || '—'}; os sites mudam os menus de vez em quando.` }));
+  }
+  const apiDoGuia = (re) => (E.chaves?.apis || []).find((a) => re.test(a.api) && a.guia);
+  const btnGuia = (re) => { const a = apiDoGuia(re); return a ? botao('Como configurar', { variante: 'fantasma', icone: 'book-open-text', on: { click: () => abrirGuiaApi(a) } }) : null; };
+  function abrirCanaisWhatsApp() {
+    const c = E.chaves?.canais_whatsapp;
+    if (!c) return;
+    janelaGuia('WhatsApp: API oficial ou não oficial?',
+      el('p', { class: 'suave', text: 'O ADV trata os dois do mesmo jeito; muda o que cada provedor consegue fazer (mesma lógica dos canais do LíderHub).' }),
+      el('div', { slot: 'guia-tabela' }, el('table', { slot: 'table' },
+        el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: '' }), ...c.colunas.map((t) => el('th', { scope: 'col', text: t })))),
+        el('tbody', {}, c.linhas.map(([r, ...v]) => el('tr', {}, el('th', { scope: 'row', text: r }), ...v.map((t) => el('td', { text: t }))))))),
+      el('div', { slot: 'aviso-conectar', role: 'note' }, icone('lightbulb'), el('div', {}, el('strong', { text: 'Recomendação' }), el('p', { class: 'peq', text: c.recomendacao }))),
+      el('div', { slot: 'integracao-acoes' }, btnGuia(/^WhatsApp Business Cloud API/), btnGuia(/^Evolution API/)));
+  }
   function telaConfigIntegracoes() {
     const c = D.config || {};
     const statusTeste = (tipo) => {
@@ -6329,27 +6370,28 @@
     const evoWaOk = CHAVES_EVOLUTION.every(temVar);
     return paginaAjuste('Integrações', 'Conexões do ADV com serviços externos. O painel nunca expõe chaves: mostra o status, permite testar conexões e parear o WhatsApp.',
       secaoAjuste('Jurídico', null, el('div', { slot: 'integracoes-grade' },
-        card('scale', 'DataJud (CNJ)', 'Capa e movimentos dos processos, só leitura.', c.datajud_chave_propria ? ['Chave própria', 'assinado'] : ['Chave pública do CNJ', 'assinado'], 'adv processo --numero <CNJ>', null, 'datajud'),
+        card('scale', 'DataJud (CNJ)', 'Capa e movimentos dos processos, só leitura.', c.datajud_chave_propria ? ['Chave própria', 'assinado'] : ['Chave pública do CNJ', 'assinado'], 'adv processo --numero <CNJ>', btnGuia(/^DataJud/), 'datajud'),
         card('scroll-text', 'DJEN (Diário de Justiça)', 'Intimações lidas pela vigia, sem chave.', D.intimacoes?.ultima_leitura ? ['Lendo', 'assinado'] : ['Sem leitura ainda', 'pendente'], 'adv vigia intimacoes', botaoRodarRotina('intimacoes', false)))),
       secaoAjuste('Assinaturas e documentos', null, el('div', { slot: 'integracoes-grade' },
-        card('signature', 'ZapSign', 'Assinatura do pacote aprovado; sandbox por padrão.', pelasChaves(/ZapSign/), 'adv assinatura status --caso casos/<id>', null, 'zapsign')),
+        card('signature', 'ZapSign', 'Assinatura do pacote aprovado; sandbox por padrão.', pelasChaves(/ZapSign/), 'adv assinatura status --caso casos/<id>', btnGuia(/^ZapSign/), 'zapsign')),
         avisoConectar(/ZapSign/, ['ZAPSIGN_API_TOKEN'], 'O pacote de contratação continua sendo gerado e aprovado; só o envio para assinatura espera a chave.')),
       secaoAjuste('Agendamento', null, el('div', { slot: 'integracoes-grade' },
         card('calendar-days', 'Google Agenda', 'Só compromissos do escritório, evento privado, nunca apaga.', pelasChaves(/Google Agenda/), 'adv agenda google testar',
-          MODO_API && googleOk ? botao('Prévia e envio…', { variante: 'contorno', icone: 'calendar-days', on: { click: () => { ir('prazos/agenda'); setTimeout(() => previaGoogle(), 80); } } }) : null, 'google')),
+          [btnGuia(/^Google Agenda/), MODO_API && googleOk ? botao('Prévia e envio…', { variante: 'contorno', icone: 'calendar-days', on: { click: () => { ir('prazos/agenda'); setTimeout(() => previaGoogle(), 80); } } }) : null], 'google')),
         avisoConectar(/Google Agenda/, ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN'], 'A agenda do painel funciona; só a cópia para o Google Agenda espera a configuração.')),
       secaoAjuste('IA do painel e Webhooks', 'Executor nativo via API Anthropic (Lia e Especialistas no Docker) e rotas de webhook em HTTPS.', el('div', { slot: 'integracoes-grade' },
         card('sparkles', 'Anthropic API (Lia e Especialistas)',
           EXECUTOR?.ligado ? `Executor ativo (${EXECUTOR.modo === 'anthropic-api' ? 'API Messages nativa' : 'Claude CLI'}).` : 'Defina ADV_EXECUTOR=1 no ambiente do servidor (com HTTPS) para ligar a Lia e os especialistas.',
           temVar('ANTHROPIC_API_KEY') ? [EXECUTOR?.ligado ? 'Pronta e ativa' : 'Chave configurada', 'assinado'] : ['Sem chave', 'pendente'],
-          null, null, 'anthropic'),
+          null, btnGuia(/^API do Claude/), 'anthropic'),
         card('globe', 'Webhooks (WhatsApp e ZapSign)',
           [temVar('WHATSAPP_APP_SECRET') ? 'Meta HMAC OK' : null, temVar('EVOLUTION_WEBHOOK_TOKEN') ? 'Evolution OK' : null, temVar('ZAPSIGN_WEBHOOK_SEGREDO') ? 'ZapSign Bearer OK' : null].filter(Boolean).join(' · ') || 'Defina os segredos de webhook em Chaves para validar assinaturas em produção.',
           (temVar('ZAPSIGN_WEBHOOK_SEGREDO') || temVar('WHATSAPP_APP_SECRET') || temVar('EVOLUTION_WEBHOOK_TOKEN')) ? ['Assinatura ativa', 'assinado'] : ['Sem segredo', 'pendente'],
           '/webhook (Meta) · /webhook/evolution · /zapsign', null, 'lia')),
         avisoConectar(/Anthropic/, ['ANTHROPIC_API_KEY'], 'Sem a chave da API, o restante do painel funciona; só a Lia e os especialistas ficam desligados.')),
-      secaoAjuste('Comunicação', null, el('div', { slot: 'integracoes-grade' },
+      secaoAjuste('Comunicação', 'Dois jeitos de ligar o WhatsApp: a API oficial da Meta ou o não oficial por QR Code (Evolution API).', el('div', { slot: 'integracoes-grade' },
         cartaoWhatsApp(card)),
+        E.chaves?.canais_whatsapp ? el('div', { slot: 'integracao-acoes' }, botao('Oficial ou não oficial? Compare', { variante: 'contorno', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } }), btnGuia(/^WhatsApp Business Cloud API/), btnGuia(/^Evolution API/)) : null,
         !(metaWaOk || evoWaOk) ? avisoConectar(usaEvo ? /Evolution API/ : /WhatsApp Business Cloud API/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'O atendimento no painel funciona; só o envio e o recebimento automático no WhatsApp esperam essas chaves.') : null),
       secaoChaves());
   }
@@ -6409,7 +6451,8 @@
         el('div', { slot: 'settings-row-rotulo' }, icone(a.variaveis.every((v) => v.preenchida) ? 'circle-check' : 'key-round'), a.api),
         el('div', { slot: 'settings-row-valor' }, el('div', { slot: 'chaves-lista' }, a.variaveis.map((v) => el('span', { slot: 'chave-item', 'data-preenchida': v.preenchida || null },
           el('code', { text: v.nome }), v.origem === 'ambiente' ? el('span', { title: 'Definida no ambiente do computador: vale antes do arquivo das chaves.' }, selo('no ambiente', 'assinado')) : selo(v.preenchida ? 'preenchida' : 'vazia', v.preenchida ? 'assinado' : null),
-          pode ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `${v.preenchida ? 'Trocar' : 'Gravar'} ${v.nome}`, title: v.preenchida ? 'Trocar' : 'Gravar', on: { click: () => definir(v) } }, icone('pencil')) : null)))));
+          pode ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `${v.preenchida ? 'Trocar' : 'Gravar'} ${v.nome}`, title: v.preenchida ? 'Trocar' : 'Gravar', on: { click: () => definir(v) } }, icone('pencil')) : null)))),
+        el('div', { slot: 'settings-row-acao' }, a.guia ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'aria-label': `Como configurar: ${a.api}`, on: { click: () => abrirGuiaApi(a) } }, icone('book-open-text'), 'Como configurar') : null));
     const sec = secaoAjuste('Chaves das APIs', k.existe ? 'O arquivo das chaves existe. Aqui aparece só se cada chave está preenchida, nunca o valor.' : 'O arquivo das chaves ainda não existe: ao gravar a primeira, o adv cria o modelo (permissão 600).',
       motivo ? el('p', { slot: 'settings-nota' }, icone('lock'), motivo) : null,
       ...k.apis.filter(visivel).map(linhaApi),

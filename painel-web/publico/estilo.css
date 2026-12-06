@@ -340,7 +340,7 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-slot="settings-row-comando"] button:hover { background: var(--elevado); color: var(--texto); }
 [data-slot="settings-nota"] { display: flex; align-items: center; gap: 8px; font-size: var(--t-pequeno); color: var(--texto-suave); }
 [data-slot="settings-section-content"] > [data-slot="settings-nota"] { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--borda); background: var(--elevado); }
-[data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); align-items: start; padding: 12px 14px; }
+[data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) auto; align-items: start; padding: 12px 14px; }
 @media (max-width: 47.99rem) { [data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 [data-slot="settings-row"][data-destaque] { background: color-mix(in srgb, var(--primaria) 10%, var(--painel)); transition: background .3s; }
 [data-slot="settings-filtros"] { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
@@ -2746,3 +2746,22 @@ mark[data-slot="campo-folha"][data-atual] { outline: 2px solid var(--primaria); 
 
 /* Texto da mensagem com dados mascarados (06/12/2026): mantém as quebras de linha do original. */
 [data-slot="message-texto"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Guias de configuração das APIs (06/12/2026): passo a passo, chaves e links oficiais numa janela larga. */
+dialog[data-guia-api] [data-slot="dialog-corpo"] { max-height: 72vh; overflow: auto; }
+dialog[data-guia-api] h3 { margin: 6px 0 0; font-size: var(--t-pequeno); text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave, inherit); }
+[data-slot="guia-passos"] { margin: 0; padding-left: 22px; list-style: decimal; display: grid; gap: 6px; }
+[data-slot="guia-chaves"] { margin: 0; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 14px; align-items: baseline; }
+[data-slot="guia-chaves"] dt { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+[data-slot="guia-chaves"] dd { margin: 0; }
+[data-slot="guia-links"] { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+[data-slot="guia-links"] a { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+[data-slot="guia-tabela"] { overflow-x: auto; }
+[data-slot="guia-tabela"] table { width: 100%; border-collapse: collapse; font-size: var(--t-pequeno); }
+[data-slot="guia-tabela"] th, [data-slot="guia-tabela"] td { padding: 6px 8px; border-top: 1px solid var(--borda); text-align: left; vertical-align: top; }
+[data-slot="settings-row-acao"] { display: flex; justify-content: flex-end; }
+@media (max-width: 47.99rem) { [data-chave-linha] [data-slot="settings-row-acao"] { justify-content: flex-start; } }
+@media (max-width: 40rem) { [data-slot="guia-chaves"] { grid-template-columns: 1fr; } }
+[data-slot="guia-passos"] li::marker { color: var(--texto-suave, inherit); font-weight: 600; }
+dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left: 18px; list-style: disc; display: grid; gap: 4px; }
+[data-slot="guia-tabela"] tbody th { text-transform: none; letter-spacing: 0; font-weight: 600; white-space: nowrap; }

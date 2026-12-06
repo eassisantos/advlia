@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.127.0 — 06/12/2026
+
+**Guias de configuração nas Integrações.** Cada API do arquivo das chaves ganhou "Como configurar": para que serve,
+passo a passo, o que vai em cada chave (com o selo preenchida/vazia) e os links oficiais, que abrem em outra aba
+(Meta for Developers, Google Cloud e OAuth Playground, Console da Anthropic, ZapSign, Evolution API, fal, DataJud e as do
+catálogo). Fonte única em `ferramentas/lib/atendimento/guias-de-apis.mjs`, entregue pelo `/api/chaves` (só texto e
+endereço público, nunca valor de chave); links conferidos em 06/12/2026.
+- Botão nos cartões (DataJud, ZapSign, Google Agenda, Anthropic, WhatsApp) e em cada linha de Chaves das APIs.
+- Comunicação: "Oficial ou não oficial? Compare", tabela da API oficial da Meta contra o não oficial por QR Code
+  (Evolution), na lógica dos canais do LíderHub: sem janela de 24 h e sem modelos no não oficial, grupos só no não
+  oficial, risco de bloqueio do número e a recomendação de ao menos 2 números.
+- Teste `guias-de-apis`: toda API e toda variável com explicação, links https, nenhum guia com cara de chave.
+
 ## 0.126.0 — 06/12/2026
 
 **Instalação automática no Windows (WSL2 + Alpine + Docker).** Clique duplo no `Instalar-ADV.cmd`:
