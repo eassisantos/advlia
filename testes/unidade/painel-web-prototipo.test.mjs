@@ -380,6 +380,16 @@ test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia
   assert.match(app, /teclasBalao\(\{ enterTermina: false \}\)/);
   assert.match(css, /@container \(min-width: 36rem\) \{ \[data-slot="plan-creatives-step"\] \{ grid-template-columns: 13rem minmax\(0, 1fr\)/);
   assert.match(css, /\[data-slot="plan-corpo"\] \{[^}]*grid-template-columns: minmax\(0, 1fr\) 384px/);
+  // 0.138.0 (referencia-ui/25): raios 8/10/14, títulos −0,025em, foco colado, dica clara, sombra curta, véu com desfoque de 4 px.
+  const tokens = readFileSync(join(RAIZ, 'painel-web', 'publico', 'tokens.css'), 'utf8');
+  assert.match(tokens, /--raio-p: 8px; --raio: 10px; --raio-g: 10px; --raio-dialogo: 14px;/);
+  assert.match(tokens, /--sombra-flutuante: 0 4px 12px rgb\(16 24 40 \/ \.08\), 0 2px 4px rgb\(16 24 40 \/ \.05\);/);
+  assert.match(css, /h1 \{ font-size: var\(--t-titulo\); font-weight: 600; letter-spacing: -0\.025em; \}/);
+  assert.match(css, /:focus-visible \{ outline: 3px solid color-mix\(in srgb, var\(--foco\) 75%, transparent\); outline-offset: 0; \}/);
+  assert.match(css, /\[data-slot="dica"\] \[role="tooltip"\] \{[^}]*background: var\(--painel\); color: var\(--texto\);/);
+  assert.match(css, /dialog\[data-slot="dialog"\]::backdrop \{ background: var\(--veu\); backdrop-filter: blur\(4px\); \}/);
+  assert.match(css, /dialog\[data-slot="sheet"\]::backdrop \{ background: var\(--veu\); backdrop-filter: blur\(4px\); \}/);
+  assert.match(css, /\[data-slot="button"\] \{[^}]*border-radius: var\(--raio\);/);
   assert.match(css, /\[data-slot="campo-contado"\] > \[data-slot="contador-vivo"\] \{ position: absolute;/);
   // Produção: cada número com a definição (fonte e limite)
   for (const k of ['perdidos', 'no_interno', 'no_fatal', 'sem_conferencia', 'taxa_exito', 'base', 'favoraveis', 'sem_desfecho', 'protocolados', 'encerrados', 'por_semana', 'reprovadas', 'ia', 'opus']) {

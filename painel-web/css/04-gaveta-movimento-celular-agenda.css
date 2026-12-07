@@ -1,7 +1,7 @@
 /* ---------- Caso aberto em painel lateral (LíderHub: sheet 880 à direita, abas à esquerda, campos 296 à direita) ---------- */
 dialog[data-slot="sheet"] { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(880px, 100vw); height: 100dvh; max-height: none; padding: 0; border: 0; border-left: 1px solid var(--borda); background: var(--painel); color: var(--texto); box-shadow: var(--sombra-flutuante); display: none; flex-direction: column; overflow: hidden; }
 dialog[data-slot="sheet"][open] { display: flex; }
-dialog[data-slot="sheet"]::backdrop { background: var(--veu); }
+dialog[data-slot="sheet"]::backdrop { background: var(--veu); backdrop-filter: blur(4px); }
 [data-slot="sheet-cabecalho"] { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; }
 [data-slot="sheet-titulo"] { flex: 1; min-width: 0; display: grid; gap: 6px; }
 [data-slot="sheet-titulo"] h2 { font-size: var(--t-grande); line-height: 1.2; }

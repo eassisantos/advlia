@@ -662,7 +662,7 @@ tr[data-clicavel] { cursor: pointer; }
 [data-slot="campos-assinatura"] > h3 { margin: 0; }
 /* Dica dos botões da barra (LíderHub: chip escuro embaixo do botão), no passar do mouse e no foco pelo teclado. */
 [data-slot="editor-modelo-barra"] [data-dica] { position: relative; }
-[data-slot="editor-modelo-barra"] [data-dica]::after { content: attr(data-dica); position: absolute; z-index: 40; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: var(--raio-p); background: var(--texto); color: var(--fundo); font: 400 12px/1.3 var(--fonte); white-space: nowrap; box-shadow: var(--sombra-flutuante); opacity: 0; visibility: hidden; transition: opacity var(--dur, .15s) .25s; pointer-events: none; }
+[data-slot="editor-modelo-barra"] [data-dica]::after { content: attr(data-dica); position: absolute; z-index: 40; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: var(--raio-p); border: 1px solid var(--borda); background: var(--painel); color: var(--texto); font: 400 12px/1.4 var(--fonte); white-space: nowrap; box-shadow: var(--sombra-flutuante); opacity: 0; visibility: hidden; transition: opacity var(--dur, .15s) .25s; pointer-events: none; }
 [data-slot="editor-modelo-barra"] [data-dica]:hover::after, [data-slot="editor-modelo-barra"] [data-dica]:focus-visible::after { opacity: 1; visibility: visible; }
 @media (max-width: 560px) { [data-slot="timbrado-corpo"] { grid-template-columns: 1fr; } [data-slot="timbrado-previa"] { max-width: 220px; } }
 

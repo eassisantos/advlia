@@ -12,7 +12,8 @@
   --coluna-fundo: #f3f6f8; --quadro: #eef1f4; --cabeca-tabela: #e2e5e7;
   --trilho-fundo: #f9fafc; --trilho-texto: #616466; --trilho-hover: #e2e5e7; --trilho-ativo: #e2e5e7; --trilho-texto-ativo: #060809;
   --urgente-ink: #b42318; --pendente-ink: #8a5a00; --assinado-ink: #1f6b45; --novo-ink: #2257a0;
-  --sombra-flutuante: 0 8px 28px rgb(16 24 40 / .16), 0 1px 3px rgb(16 24 40 / .10);
+  /* 07/12/2026 (referencia-ui/25): sombra curta nos flutuantes; a borda de 1 px que eles já têm faz o anel. */
+  --sombra-flutuante: 0 4px 12px rgb(16 24 40 / .08), 0 2px 4px rgb(16 24 40 / .05);
   --sombra-cartao: 0 1px 2px rgb(16 24 40 / .08), 0 1px 3px rgb(16 24 40 / .06);
   --veu: rgb(16 24 40 / .42);
   color-scheme: light;
@@ -24,7 +25,7 @@
   --coluna-fundo: #13181d; --quadro: #151a20; --cabeca-tabela: #20272f;
   --trilho-fundo: #090c0f; --trilho-texto: #96a1ad; --trilho-hover: #161d24; --trilho-ativo: #1f3447; --trilho-texto-ativo: #ffffff;
   --urgente-ink: #ff8a7a; --pendente-ink: #f0c062; --assinado-ink: #7fd1a2; --novo-ink: #8db8f2;
-  --sombra-flutuante: 0 8px 28px rgb(0 0 0 / .55), 0 1px 3px rgb(0 0 0 / .4);
+  --sombra-flutuante: 0 4px 12px rgb(0 0 0 / .45), 0 2px 4px rgb(0 0 0 / .3);
   --sombra-cartao: 0 1px 2px rgb(0 0 0 / .35);
   --veu: rgb(0 0 0 / .6);
   color-scheme: dark;
@@ -46,7 +47,7 @@
   --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
   --t-texto: 14px; --t-pequeno: 13px; --t-selo: 12px; --t-titulo: 15px; --t-grande: 20px;
-  --raio-p: 10px; --raio: 10px; --raio-g: 10px; /* 06/12/2026: 14 → 10, medido nos cartões do LíderHub (352×72, raio 10px) */
+  --raio-p: 8px; --raio: 10px; --raio-g: 10px; --raio-dialogo: 14px; /* 06/12/2026: cartões 14 → 10 (352×72, raio 10px); 07/12/2026 (referencia-ui/25): peças pequenas 8 (item de menu, botão de ícone, chip) e diálogo 14 */
   --trilho: 64px; --coluna: 224px; /* 06/12/2026: 248 → 224 e 72 → 64, medidos no LíderHub. O título mais longo ("Acima da meta da etapa") pode quebrar em duas linhas: conferido nas telas */ --cabecalho: 48px; --barra: 49px;
   --alvo: 32px;
   --dur: 120ms;

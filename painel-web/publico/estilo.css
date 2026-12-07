@@ -3,14 +3,15 @@
 html, body { height: 100%; }
 body { margin: 0; background: var(--fundo); color: var(--texto); font: 400 var(--t-texto)/1.45 var(--fonte); font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: var(--t-titulo); font-weight: 600; }
-h2 { font-size: var(--t-titulo); font-weight: 600; }
+h1 { font-size: var(--t-titulo); font-weight: 600; letter-spacing: -0.025em; }
+h2 { font-size: var(--t-titulo); font-weight: 600; letter-spacing: -0.025em; } /* títulos com −0,025em (referencia-ui/25) */
 h3 { font-size: var(--t-texto); font-weight: 600; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: 4px; }
+/* Foco: anel de 3 px colado na peça, que segue o raio dela (referencia-ui/25). A 75% a cor do foco ainda passa de 3:1 sobre o fundo claro. */
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--foco) 75%, transparent); outline-offset: 0; }
 [hidden] { display: none !important; }
 /* Barras de rolagem discretas (pedido do dono, item 99): finas, na cor da borda, mais visíveis só ao passar o mouse */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--borda-forte) 70%, transparent) transparent; }
@@ -81,14 +82,14 @@ button[data-slot="section-grupo-nome"] .ic { width: 14px; height: 14px; flex: no
 [data-slot="conteudo"] { grid-row: 2; grid-column: 3; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--fundo); overflow-y: auto; overflow-x: hidden; }
 
 /* ---------- Peças ---------- */
-[data-slot="button"] { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--alvo); padding: 0 12px; border-radius: var(--raio-p); border: 1px solid transparent; font-weight: 500; white-space: nowrap; transition: background-color var(--dur), border-color var(--dur), color var(--dur); }
+[data-slot="button"] { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--alvo); padding: 0 12px; border-radius: var(--raio); border: 1px solid transparent; font-weight: 500; white-space: nowrap; transition: background-color var(--dur), border-color var(--dur), color var(--dur); }
 [data-slot="button"][data-variante="primario"] { background: var(--primaria); color: var(--sobre-primaria); }
 [data-slot="button"][data-variante="primario"]:hover { background: var(--primaria-hover); }
 [data-slot="button"][data-variante="contorno"] { background: var(--painel); border-color: var(--borda-forte); }
 [data-slot="button"][data-variante="contorno"]:hover { background: var(--elevado); }
 [data-slot="button"][data-variante="fantasma"]:hover { background: var(--elevado); }
 [data-slot="button"][data-variante="perigo"] { background: var(--painel); border-color: var(--urgente-line); color: var(--urgente-ink); }
-[data-slot="button"][data-icone] { width: var(--alvo); padding: 0; }
+[data-slot="button"][data-icone] { width: var(--alvo); padding: 0; border-radius: var(--raio-p); }
 [data-slot="button"]:disabled { opacity: .5; cursor: not-allowed; }
 
 [data-slot="badge"] { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--elevado); color: var(--texto-suave); font-size: var(--t-selo); font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
@@ -268,7 +269,8 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-slot="dica"] { position: relative; display: inline-flex; }
 [data-slot="dica"] > button { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; color: var(--texto-suave); }
 [data-slot="dica"] > button .ic { width: 13px; height: 13px; }
-[data-slot="dica"] [role="tooltip"] { position: absolute; z-index: 30; top: calc(100% + 6px); left: -8px; width: 288px; padding: 10px 12px; border-radius: var(--raio); background: var(--texto); color: var(--fundo); font-size: var(--t-pequeno); font-weight: 400; line-height: 1.45; text-transform: none; letter-spacing: 0; box-shadow: var(--sombra-flutuante); opacity: 0; visibility: hidden; transition: opacity var(--dur); pointer-events: none; }
+/* Dica clara (referencia-ui/25): fundo do painel, borda de 1 px, raio 8, 12 px. */
+[data-slot="dica"] [role="tooltip"] { position: absolute; z-index: 30; top: calc(100% + 6px); left: -8px; width: 288px; padding: 8px 12px; border-radius: var(--raio-p); border: 1px solid var(--borda); background: var(--painel); color: var(--texto); font-size: var(--t-selo); font-weight: 400; line-height: 1.6; text-transform: none; letter-spacing: 0; box-shadow: var(--sombra-flutuante); opacity: 0; visibility: hidden; transition: opacity var(--dur); pointer-events: none; }
 [data-slot="dica"][data-a-esquerda] [role="tooltip"] { left: auto; right: -8px; }
 [data-slot="dica"]:hover [role="tooltip"], [data-slot="dica"] > button:focus-visible + [role="tooltip"] { opacity: 1; visibility: visible; }
 [data-slot="report-card-cabecalho"] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -733,8 +735,8 @@ tr:hover [data-slot="abrir-celula"] > *, tr:focus-within [data-slot="abrir-celul
 [data-slot="aviso-lacuna"] { display: flex; gap: 8px; align-items: flex-start; font-size: var(--t-pequeno); color: var(--pendente-ink); }
 
 /* ---------- Diálogo, aviso flutuante, barra do celular ---------- */
-dialog[data-slot="dialog"] { width: min(440px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); color: var(--texto); box-shadow: var(--sombra-flutuante); }
-dialog[data-slot="dialog"]::backdrop { background: var(--veu); backdrop-filter: blur(2px); }
+dialog[data-slot="dialog"] { width: min(440px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--borda); border-radius: var(--raio-dialogo); background: var(--painel); color: var(--texto); box-shadow: var(--sombra-flutuante); }
+dialog[data-slot="dialog"]::backdrop { background: var(--veu); backdrop-filter: blur(4px); } /* desfoque de 4 px (referencia-ui/25) */
 [data-slot="dialog-corpo"] { padding: 18px 18px 14px; display: grid; gap: 12px; }
 [data-slot="dialog-corpo"] label { display: grid; gap: 6px; font-weight: 500; }
 [data-slot="dialog-corpo"] input, [data-slot="dialog-corpo"] textarea { min-height: var(--alvo); padding: 6px 10px; border-radius: var(--raio-p); border: 1px solid var(--borda-forte); background: var(--painel); font-weight: 400; }
@@ -746,7 +748,7 @@ dialog[data-slot="dialog"]::backdrop { background: var(--veu); backdrop-filter: 
 /* ---------- Caso aberto em painel lateral (LíderHub: sheet 880 à direita, abas à esquerda, campos 296 à direita) ---------- */
 dialog[data-slot="sheet"] { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(880px, 100vw); height: 100dvh; max-height: none; padding: 0; border: 0; border-left: 1px solid var(--borda); background: var(--painel); color: var(--texto); box-shadow: var(--sombra-flutuante); display: none; flex-direction: column; overflow: hidden; }
 dialog[data-slot="sheet"][open] { display: flex; }
-dialog[data-slot="sheet"]::backdrop { background: var(--veu); }
+dialog[data-slot="sheet"]::backdrop { background: var(--veu); backdrop-filter: blur(4px); }
 [data-slot="sheet-cabecalho"] { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; }
 [data-slot="sheet-titulo"] { flex: 1; min-width: 0; display: grid; gap: 6px; }
 [data-slot="sheet-titulo"] h2 { font-size: var(--t-grande); line-height: 1.2; }
@@ -1418,8 +1420,16 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
   [data-slot="previa-cartao"] { position: static; width: min(100%, 336px); justify-self: center; margin: 0 auto; }
 }
 @media (max-width: 47.99rem) {
-  [data-slot="plan-topo"] { flex-wrap: wrap; padding: 6px 8px; }
-  [data-slot="plan-progresso"] { width: 100%; order: 9; }
+  /* Celular (390 px, 0.138.0): o topo fica em duas linhas, com voltar, nome, prévia, ⋯ e fechar na primeira e o
+     progresso com "Passo N de 6" na segunda. Os botões de texto viram só ícone; o nome acessível continua o texto. */
+  [data-slot="plan-topo"] { flex-wrap: wrap; gap: 4px 6px; padding: 6px 8px; }
+  [data-slot="plan-topo"] > .espaco { display: none; }
+  [data-slot="plan-topo-nome"] { flex: 1 1 0; min-width: 0; max-width: none; }
+  [data-slot="plan-topo"] > [data-slot="button"]:not([data-icone]) { font-size: 0; gap: 0; width: var(--alvo); padding: 0; }
+  [data-slot="plan-topo"] > [data-slot="button"]:not([data-icone]) .ic { font-size: var(--t-texto); }
+  [data-slot="plan-topo"] > [data-slot="nao-salvo"] { order: 10; }
+  [data-slot="plan-progresso"] { flex: 1 1 calc(100% - 96px); width: auto; order: 9; }
+  [data-slot="plan-topo"] > .peq.suave { order: 9; }
   [data-slot="plan-step"] { padding: 16px 12px 32px; }
   [data-slot="plan-preview-column"] { padding: 16px 12px; }
   [data-slot="plan-cards"] { grid-template-columns: 1fr 1fr; }
@@ -2096,7 +2106,7 @@ tr[data-clicavel] { cursor: pointer; }
 [data-slot="campos-assinatura"] > h3 { margin: 0; }
 /* Dica dos botões da barra (LíderHub: chip escuro embaixo do botão), no passar do mouse e no foco pelo teclado. */
 [data-slot="editor-modelo-barra"] [data-dica] { position: relative; }
-[data-slot="editor-modelo-barra"] [data-dica]::after { content: attr(data-dica); position: absolute; z-index: 40; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: var(--raio-p); background: var(--texto); color: var(--fundo); font: 400 12px/1.3 var(--fonte); white-space: nowrap; box-shadow: var(--sombra-flutuante); opacity: 0; visibility: hidden; transition: opacity var(--dur, .15s) .25s; pointer-events: none; }
+[data-slot="editor-modelo-barra"] [data-dica]::after { content: attr(data-dica); position: absolute; z-index: 40; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: var(--raio-p); border: 1px solid var(--borda); background: var(--painel); color: var(--texto); font: 400 12px/1.4 var(--fonte); white-space: nowrap; box-shadow: var(--sombra-flutuante); opacity: 0; visibility: hidden; transition: opacity var(--dur, .15s) .25s; pointer-events: none; }
 [data-slot="editor-modelo-barra"] [data-dica]:hover::after, [data-slot="editor-modelo-barra"] [data-dica]:focus-visible::after { opacity: 1; visibility: visible; }
 @media (max-width: 560px) { [data-slot="timbrado-corpo"] { grid-template-columns: 1fr; } [data-slot="timbrado-previa"] { max-width: 220px; } }
 

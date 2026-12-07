@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.138.0 — 07/12/2026
+
+**Painel: sistema visual ajustado pela quarta auditoria do LíderHub** (`internos/conhecendomike/referencia-ui/25-sistema-visual-medido.md`).
+- **Raios por tamanho da peça:** `--raio-p` 10 → 8 (item de menu, botão de ícone, chip, campo pequeno), `--raio` 10 nos
+  botões de texto (antes usavam o pequeno) e `--raio-dialogo` 14 nos diálogos; cartões continuam em 10.
+- **Títulos (h1, h2) com −0,025em** entre letras.
+- **Foco por teclado colado na peça:** anel de 3 px na cor do foco a 75%, sem afastamento, seguindo o raio da peça (antes
+  era um contorno cheio afastado 2 px, que forçava raio 4 em tudo que recebia foco). A 75% a cor ainda passa de 3:1 sobre
+  o fundo claro.
+- **Dicas claras:** a dica (ⓘ) e as dicas da barra do editor de modelo passam a ter fundo do painel, borda de 1 px,
+  raio 8 e 12 px (antes, fundo escuro).
+- **Sombra dos flutuantes mais curta** (`0 4px 12px` a 8% + `0 2px 4px` a 5%; no escuro, 45% e 30%); a borda de 1 px que
+  menus, popovers e diálogos já têm faz o anel.
+- **Véu com desfoque de 4 px** no diálogo (antes 2 px) e também na gaveta (antes sem desfoque).
+- **Celular (390 px):** as 10 telas principais medidas sem rolagem lateral. O topo do editor de campanha caiu de quatro
+  linhas (160 px) para duas (80 px): voltar, nome, prévia, ⋯ e fechar em cima (botões de texto viram só ícone, com o
+  mesmo nome acessível) e o progresso com "Passo N de 6" embaixo.
+
 ## 0.137.0 — 07/12/2026
 
 **Painel e `adv marketing`: o que ficou da segunda criação no LíderHub** (campanha nova do zero, para validar as mudanças;

@@ -172,8 +172,16 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
   [data-slot="previa-cartao"] { position: static; width: min(100%, 336px); justify-self: center; margin: 0 auto; }
 }
 @media (max-width: 47.99rem) {
-  [data-slot="plan-topo"] { flex-wrap: wrap; padding: 6px 8px; }
-  [data-slot="plan-progresso"] { width: 100%; order: 9; }
+  /* Celular (390 px, 0.138.0): o topo fica em duas linhas, com voltar, nome, prévia, ⋯ e fechar na primeira e o
+     progresso com "Passo N de 6" na segunda. Os botões de texto viram só ícone; o nome acessível continua o texto. */
+  [data-slot="plan-topo"] { flex-wrap: wrap; gap: 4px 6px; padding: 6px 8px; }
+  [data-slot="plan-topo"] > .espaco { display: none; }
+  [data-slot="plan-topo-nome"] { flex: 1 1 0; min-width: 0; max-width: none; }
+  [data-slot="plan-topo"] > [data-slot="button"]:not([data-icone]) { font-size: 0; gap: 0; width: var(--alvo); padding: 0; }
+  [data-slot="plan-topo"] > [data-slot="button"]:not([data-icone]) .ic { font-size: var(--t-texto); }
+  [data-slot="plan-topo"] > [data-slot="nao-salvo"] { order: 10; }
+  [data-slot="plan-progresso"] { flex: 1 1 calc(100% - 96px); width: auto; order: 9; }
+  [data-slot="plan-topo"] > .peq.suave { order: 9; }
   [data-slot="plan-step"] { padding: 16px 12px 32px; }
   [data-slot="plan-preview-column"] { padding: 16px 12px; }
   [data-slot="plan-cards"] { grid-template-columns: 1fr 1fr; }

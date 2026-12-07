@@ -159,8 +159,8 @@
 [data-slot="aviso-lacuna"] { display: flex; gap: 8px; align-items: flex-start; font-size: var(--t-pequeno); color: var(--pendente-ink); }
 
 /* ---------- Diálogo, aviso flutuante, barra do celular ---------- */
-dialog[data-slot="dialog"] { width: min(440px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); color: var(--texto); box-shadow: var(--sombra-flutuante); }
-dialog[data-slot="dialog"]::backdrop { background: var(--veu); backdrop-filter: blur(2px); }
+dialog[data-slot="dialog"] { width: min(440px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--borda); border-radius: var(--raio-dialogo); background: var(--painel); color: var(--texto); box-shadow: var(--sombra-flutuante); }
+dialog[data-slot="dialog"]::backdrop { background: var(--veu); backdrop-filter: blur(4px); } /* desfoque de 4 px (referencia-ui/25) */
 [data-slot="dialog-corpo"] { padding: 18px 18px 14px; display: grid; gap: 12px; }
 [data-slot="dialog-corpo"] label { display: grid; gap: 6px; font-weight: 500; }
 [data-slot="dialog-corpo"] input, [data-slot="dialog-corpo"] textarea { min-height: var(--alvo); padding: 6px 10px; border-radius: var(--raio-p); border: 1px solid var(--borda-forte); background: var(--painel); font-weight: 400; }
