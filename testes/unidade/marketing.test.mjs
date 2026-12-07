@@ -24,7 +24,7 @@ writeFileSync(PNG, pngFicticio([200, 0, 0], [255, 255, 255], 32));
 
 test('referência: temas, alertas, conferência e limites iguais aos da lib', () => {
   const ref = readFileSync(join(RAIZ, 'referencias', 'marketing.md'), 'utf8');
-  for (const g of ALERTAS_OAB) assert.ok(ref.includes(`| ${g.regra} | ${g.motivo} | ${g.termos.join(', ')} |`), `alertas ${g.regra}`);
+  for (const g of ALERTAS_OAB) assert.ok(ref.includes(`| ${g.regra} | ${g.motivo} | ${g.como} | ${g.termos.join(', ')} |`), `alertas ${g.regra}`);
   CONFERENCIA_OAB.forEach((t, i) => assert.ok(ref.includes(`${i + 1}. ${t}`), `conferência ${i + 1}`));
   for (const [k, s] of Object.entries(SERVICOS)) assert.ok(ref.includes(`| \`${k}\` | ${s.codigo} | ${s.nome} | ${s.publico.sexo}, ${s.publico.idade_min} a ${s.publico.idade_max} |`), `tema ${k}`);
   assert.ok(ref.includes(`| Título | ${LIMITES.titulo} (até ${LIMITES.titulo_recomendado}`));

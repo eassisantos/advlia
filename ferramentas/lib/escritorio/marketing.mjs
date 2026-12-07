@@ -69,10 +69,10 @@ export const SEXOS = ['todos', 'mulheres', 'homens'];
  * Fonte única: referencias/marketing.md (o teste marketing compara).
  */
 export const ALERTAS_OAB = [
-  { regra: 'art. 6º', motivo: 'promessa de resultado', termos: ['garantido', 'garantida', 'garantimos', 'garantia de', '100%', 'com certeza', 'sem risco', 'você vai receber', 'vai conseguir', 'resultado certo', 'causa ganha', 'ganhamos', 'vitória'] },
-  { regra: 'art. 3º, I', motivo: 'valores, gratuidade ou desconto', termos: ['grátis', 'gratuito', 'gratuita', 'sem custo', 'de graça', 'honorários', 'desconto', 'promoção', 'r$', 'só paga se ganhar', 'sem pagar nada'] },
-  { regra: 'art. 3º, IV', motivo: 'expressão persuasiva, de autoengrandecimento ou comparação', termos: ['o melhor', 'a melhor', 'os melhores', 'número 1', 'nº 1', 'maior escritório', 'especialistas em', 'imperdível', 'última chance', 'não perca', 'corra', 'urgente', 'só hoje'] },
-  { regra: 'Anexo Único', motivo: 'oferta de serviço jurídico em anúncio impulsionado', termos: ['contrate', 'contratar', 'nossos serviços', 'entramos com', 'cuidamos do seu', 'resolvemos', 'fazemos o seu pedido', 'pedimos para você'] },
+  { regra: 'art. 6º', motivo: 'promessa de resultado', como: 'Explique o direito em vez de garantir o resultado.', termos: ['garantido', 'garantida', 'garantimos', 'garantia de', '100%', 'com certeza', 'sem risco', 'você vai receber', 'vai conseguir', 'resultado certo', 'causa ganha', 'ganhamos', 'vitória'] },
+  { regra: 'art. 3º, I', motivo: 'valores, gratuidade ou desconto', como: 'Tire a menção a valor, gratuidade ou desconto.', termos: ['grátis', 'gratuito', 'gratuita', 'sem custo', 'de graça', 'honorários', 'desconto', 'promoção', 'r$', 'só paga se ganhar', 'sem pagar nada'] },
+  { regra: 'art. 3º, IV', motivo: 'expressão persuasiva, de autoengrandecimento ou comparação', como: 'Troque por uma descrição neutra, sem comparar nem apressar.', termos: ['o melhor', 'a melhor', 'os melhores', 'número 1', 'nº 1', 'maior escritório', 'especialistas em', 'imperdível', 'última chance', 'não perca', 'corra', 'urgente', 'só hoje'] },
+  { regra: 'Anexo Único', motivo: 'oferta de serviço jurídico em anúncio impulsionado', como: 'Explique o direito; o convite fica só para tirar dúvidas no WhatsApp.', termos: ['contrate', 'contratar', 'nossos serviços', 'entramos com', 'cuidamos do seu', 'resolvemos', 'fazemos o seu pedido', 'pedimos para você'] },
 ];
 /** Itens da conferência da advogada antes do pacote (Código de Ética, art. 39 e 41; Provimento 205/2021, art. 3º e 6º). */
 export const CONFERENCIA_OAB = [
@@ -89,7 +89,7 @@ export const CONFERENCIA_OAB = [
  */
 export const TERMOS_DA_LEI = ['período de graça', 'periodo de graça'];
 const sem = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-/** Alertas de um texto: [{ regra, motivo, termo }], sem repetir o termo. */
+/** Alertas de um texto: [{ regra, motivo, como, termo }], sem repetir o termo. `como` diz o que fazer (LíderHub, 07/12/2026). */
 export function alertasDoTexto(texto) {
   let t = sem(texto);
   for (const x of TERMOS_DA_LEI) t = t.split(sem(x)).join(' ');
@@ -97,7 +97,7 @@ export function alertasDoTexto(texto) {
   for (const g of ALERTAS_OAB) for (const termo of g.termos) {
     const x = sem(termo);
     const re = new RegExp(`(^|[^a-z0-9])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`);
-    if (re.test(t) && !achados.some((a) => a.termo === termo)) achados.push({ regra: g.regra, motivo: g.motivo, termo });
+    if (re.test(t) && !achados.some((a) => a.termo === termo)) achados.push({ regra: g.regra, motivo: g.motivo, como: g.como, termo });
   }
   return achados;
 }

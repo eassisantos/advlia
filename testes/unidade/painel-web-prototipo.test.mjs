@@ -368,8 +368,10 @@ test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia
   // botão desligado aponta o quadro (Gerar pacote e Mover caso)
   assert.match(app, /Resolva o que falta em “Pronto para gerar o pacote\?”/);
   assert.match(app, /ok\.title = pend \? `Resolva o que falta em “\$\{cabMover\(\)\}”\.` : '';/);
-  // contador dentro do campo (texto, título)
-  assert.equal((app.match(/slot: 'campo-contado'/g) || []).length, 2);
+  // contador dentro do campo (texto, título e, desde 07/12/2026, o nome da campanha na revisão)
+  assert.equal((app.match(/slot: 'campo-contado'/g) || []).length, 3);
+  // revisão com mudança por salvar: o botão principal vira [Salvar] (LíderHub, 07/12/2026)
+  assert.match(app, /sujoEd\(ed\) && !descartada \? botao\('Salvar'/);
   assert.match(css, /\[data-slot="campo-contado"\] > \[data-slot="contador-vivo"\] \{ position: absolute;/);
   // Produção: cada número com a definição (fonte e limite)
   for (const k of ['perdidos', 'no_interno', 'no_fatal', 'sem_conferencia', 'taxa_exito', 'base', 'favoraveis', 'sem_desfecho', 'protocolados', 'encerrados', 'por_semana', 'reprovadas', 'ia', 'opus']) {

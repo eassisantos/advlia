@@ -33,12 +33,12 @@ O painel avisa enquanto a pessoa escreve e repete no passo 6. É um alerta por p
 contêm um termo de alerta não contam: período de graça (Lei 8.213/91, art. 15: o tempo em que se mantém a qualidade de
 segurado; não é gratuidade).
 
-| Regra | Motivo | Termos |
-|---|---|---|
-| art. 6º | promessa de resultado | garantido, garantida, garantimos, garantia de, 100%, com certeza, sem risco, você vai receber, vai conseguir, resultado certo, causa ganha, ganhamos, vitória |
-| art. 3º, I | valores, gratuidade ou desconto | grátis, gratuito, gratuita, sem custo, de graça, honorários, desconto, promoção, r$, só paga se ganhar, sem pagar nada |
-| art. 3º, IV | expressão persuasiva, de autoengrandecimento ou comparação | o melhor, a melhor, os melhores, número 1, nº 1, maior escritório, especialistas em, imperdível, última chance, não perca, corra, urgente, só hoje |
-| Anexo Único | oferta de serviço jurídico em anúncio impulsionado | contrate, contratar, nossos serviços, entramos com, cuidamos do seu, resolvemos, fazemos o seu pedido, pedimos para você |
+| Regra | Motivo | O que fazer | Termos |
+|---|---|---|---|
+| art. 6º | promessa de resultado | Explique o direito em vez de garantir o resultado. | garantido, garantida, garantimos, garantia de, 100%, com certeza, sem risco, você vai receber, vai conseguir, resultado certo, causa ganha, ganhamos, vitória |
+| art. 3º, I | valores, gratuidade ou desconto | Tire a menção a valor, gratuidade ou desconto. | grátis, gratuito, gratuita, sem custo, de graça, honorários, desconto, promoção, r$, só paga se ganhar, sem pagar nada |
+| art. 3º, IV | expressão persuasiva, de autoengrandecimento ou comparação | Troque por uma descrição neutra, sem comparar nem apressar. | o melhor, a melhor, os melhores, número 1, nº 1, maior escritório, especialistas em, imperdível, última chance, não perca, corra, urgente, só hoje |
+| Anexo Único | oferta de serviço jurídico em anúncio impulsionado | Explique o direito; o convite fica só para tirar dúvidas no WhatsApp. | contrate, contratar, nossos serviços, entramos com, cuidamos do seu, resolvemos, fazemos o seu pedido, pedimos para você |
 
 ### Conferência da advogada (obrigatória para gerar o pacote)
 

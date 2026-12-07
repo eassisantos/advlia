@@ -9010,18 +9010,23 @@
       if (await salvarEd(ed)) irPasso(ed.id, passo + 1); else redesenharEd();
     };
     const falta = passo === 6 ? motivoPacote(ed) : '';
+    const estavaSujo = sujoEd(ed);
     const pe = el('footer', { slot: 'plan-step-footer' },
       passo > 1 ? botao('Voltar', { variante: 'contorno', on: { click: () => irPasso(ed.id, passo - 1) } }) : el('span'),
       el('span', { class: 'espaco' }),
       passo === 6 && !descartada ? botao('Descartar', { variante: 'perigo', icone: 'trash', escrita: true, on: { click: () => descartarMkt(c, false) } }) : null,
-      passo === 6 && falta ? el('span', { slot: 'pendencia', 'aria-live': 'polite', text: falta }) : null,
+      passo === 6 && falta && !sujoEd(ed) ? el('span', { slot: 'pendencia', 'aria-live': 'polite', text: falta }) : null,
       passo < 6 ? botao('Continuar', { variante: 'primario', escrita: !descartada, disabled: descartada, on: { click: continuar } })
+        // LíderHub (07/12/2026): com mudança por salvar, o botão principal da revisão vira [Salvar] em vez de ficar desligado.
+        : sujoEd(ed) && !descartada ? botao('Salvar', { variante: 'primario', icone: 'check', escrita: true, on: { click: async () => { if (ed.mudandoNome && !ed.m.nome.trim()) { ed.erros = { nome: 'Escreva o nome da campanha.' }; return redesenharEd('nome-camp'); } ed.erros = {}; if (await salvarEd(ed)) ed.mudandoNome = false; redesenharEd(); } } })
         : (() => { const b = botao(c.pacote ? 'Gerar o pacote de novo' : 'Gerar pacote', { variante: 'primario', icone: 'package', escrita: true, advogada: true, disabled: Boolean(falta) || descartada, on: { click: () => gerarPacoteMkt(ed) } });
           // LíderHub (referencia-ui/23): o botão desligado aponta o quadro que explica, em vez de repetir a pendência.
           if (falta && !b.title) b.title = c.pendencias.length || ed.conferidos.size < (MK().opcoes.conferencia_oab || []).length ? 'Resolva o que falta em “Pronto para gerar o pacote?” e na conferência da advogada.' : falta;
           return b; })());
     // O selo "Alterações não salvas" acompanha a digitação (LíderHub, item 125).
-    return el('div', { slot: 'plan-editor', role: 'region', 'aria-label': `Campanha ${ed.m.nome}`, on: { input: () => { topo.querySelector('[data-slot="nao-salvo"]').hidden = !sujoEd(ed); } } }, topo, corpo, pe);
+    return el('div', { slot: 'plan-editor', role: 'region', 'aria-label': `Campanha ${ed.m.nome}`, on: { input: () => { const sujo = sujoEd(ed); topo.querySelector('[data-slot="nao-salvo"]').hidden = !sujo;
+      // Na revisão, a primeira mudança troca o rodapé na hora ([Salvar] no lugar de [Gerar pacote]); o cursor volta ao fim do campo.
+      if (passo === 6 && sujo !== estavaSujo) { const id = document.activeElement?.id; redesenharEd(id); const n = id && document.getElementById(id); if (n?.setSelectionRange) n.setSelectionRange(n.value.length, n.value.length); } } } }, topo, corpo, pe);
   }
   /** Erros que seguram o [Continuar] (o LíderHub não grava com erro no passo). */
   function errosDoPasso(ed, passo) {
@@ -9157,7 +9162,7 @@
     }
     return achados;
   }
-  const listaAlertas = (achados) => (achados.length ? el('ul', { slot: 'alertas-oab', role: 'status' }, achados.map((a) => el('li', {}, icone('triangle-exclamation-point'), el('span', {}, el('strong', { text: `“${a.termo}”` }), `${a.onde ? ` no ${a.onde}` : ''}: ${a.motivo} (Provimento 205/2021, ${a.regra}).`)))) : null);
+  const listaAlertas = (achados) => (achados.length ? el('ul', { slot: 'alertas-oab', role: 'status' }, achados.map((a) => el('li', {}, icone('triangle-exclamation-point'), el('span', {}, el('strong', { text: `“${a.termo}”` }), `${a.onde ? ` no ${a.onde}` : ''}: ${a.motivo} (Provimento 205/2021, ${a.regra}).${a.como ? ` ${a.como}` : ''}`)))) : null);
   // ---------- Equipe do EMA na campanha (lote 2) ----------
   function equipeMkt(ed) {
     if (!MODO_API) return (ed.equipe ||= structuredClone(D.marketing?.equipe?.[ed.id] || { execucoes: [], entregas: { texto: null, pecas: [], auditoria: null } }));
@@ -9429,7 +9434,8 @@
       advogada ? null : el('p', { class: 'peq suave', text: 'Só a advogada confere a publicidade e gera o pacote.' }));
     const nome = ed.mudandoNome
       ? el('div', { slot: 'plan-campo' }, el('label', { for: 'nome-camp', text: 'Nome da campanha' }),
-        el('input', { slot: 'input', id: 'nome-camp', value: m.nome, maxlength: '120', on: { input: (e) => { m.nome = e.target.value; } } }),
+        // LíderHub (07/12/2026): o nome mostra o contador dentro do campo, como o título do anúncio.
+        (() => { const cont = el('span', { slot: 'contador-vivo' }, contadorMkt(m.nome.length, 120)); return el('span', { slot: 'campo-contado', 'data-linha': '' }, el('input', { slot: 'input', id: 'nome-camp', value: m.nome, maxlength: '120', on: { input: (e) => { m.nome = e.target.value; cont.replaceChildren(contadorMkt(m.nome.length, 120)); } } }), cont); })(),
         el('div', { class: 'linha' }, el('button', { type: 'button', slot: 'link', on: { click: () => { m.nome = nomePadraoMkt(m); redesenharEd('nome-camp'); } } }, `Usar o padrão: ${nomePadraoMkt(m)}`), el('span', { class: 'espaco' }),
           botao('Cancelar', { variante: 'fantasma', on: { click: () => { m.nome = c.nome; ed.mudandoNome = false; redesenharEd(); } } }),
           botao('Salvar o nome', { variante: 'contorno', escrita: true, on: { click: async () => { if (!m.nome.trim()) { ed.erros = { nome: 'Escreva o nome da campanha.' }; return redesenharEd('nome-camp'); } ed.erros = {}; if (await salvarEd(ed)) ed.mudandoNome = false; redesenharEd(); } } })),

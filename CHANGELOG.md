@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.136.0 — 07/12/2026
+
+**Painel: Marketing › Anúncios, terceira passada no LíderHub** (criação real de uma campanha de teste, com imagem pedida
+ao assistente; levantamento em `internos/conhecendomike/referencia-ui/24-marketing-criacao-real.md`). O assistente de 6
+passos do ADV já seguia o desenho; entram as três diferenças que cabem nas regras do ADV:
+- **Alertas da OAB dizem o que fazer.** Cada grupo de `ALERTAS_OAB` ganhou `como` ("Tire a menção a valor, gratuidade
+  ou desconto.", "Explique o direito em vez de garantir o resultado."…), repetido na coluna "O que fazer" de
+  `referencias/marketing.md` (teste `marketing`). Sob o campo, cada alerta vem numa caixa própria. Continuam sem
+  bloquear: a advogada decide (no LíderHub, parte deles bloqueia o envio).
+- **Revisão com mudança por salvar: o botão principal vira [Salvar]**, no lugar de [Gerar pacote] desligado, e troca na
+  primeira tecla. Antes, o rodapé só mudava ao redesenhar.
+- **Nome da campanha com contador no campo** (n/120), como o título do anúncio.
+
+O que o LíderHub faz e o ADV não copia (falhas vistas): trocar o serviço não troca o texto nem a mensagem pronta, Enter
+no balão grava uma quebra de linha, a máscara de verba soma dígitos ao colar, o assistente leu o texto ainda não salvo,
+o nome padrão não acompanha o serviço e abrir um rascunho volta ao passo 1.
+
 ## 0.135.5 — 06/12/2026
 
 **Painel: Ajustes › Integrações e chaves › Comunicação.** A linha de botões da seção ("Oficial ou não oficial? Compare" e
