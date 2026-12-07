@@ -48,7 +48,7 @@
     const pasta = `casos/${k.id}`;
     const hist = [
       ct.pacote_aprovado_em ? { d: ct.pacote_aprovado_em, t: `Pacote aprovado por ${semFict(ct.pacote_aprovado_por)}`, sub: ct.pacote_hash ? 'versão exata registrada' : '', ic: 'stamp' } : null,
-      ...[...new Set(envios.map((a) => a.criado_em))].filter(Boolean).map((d) => ({ d, t: `Enviado ao ZapSign${envios.some((a) => a.sandbox) ? ' (sandbox, sem validade jurídica)' : ''}`, sub: `${envios.filter((a) => a.criado_em === d).length} documento(s)`, ic: 'send' })),
+      ...[...new Set(envios.map((a) => a.criado_em))].filter(Boolean).map((d) => ({ d, t: `Enviado ao ZapSign${envios.some((a) => a.sandbox) ? ' (modo de teste, sem validade jurídica)' : ''}`, sub: `${envios.filter((a) => a.criado_em === d).length} documento(s)`, ic: 'send' })),
       ct.assinado_em && ct.assinado_em !== 'sim' ? { d: ct.assinado_em, t: 'Assinado', sub: ct.meio_assinatura || '', ic: 'signature' } : null,
     ].filter(Boolean).sort((a, b) => b.d.localeCompare(a.d));
     const folha = el('section', { slot: 'contrato-folha', 'aria-label': 'Texto do contrato' },
@@ -66,7 +66,7 @@
         el('ul', { slot: 'lista-linhas' }, envios.map((a) => {
           const [t, est, ic] = STATUS_ZAPSIGN[a.status] || [a.status || 'sem status', null, 'circle-dashed'];
           return el('li', {}, icone('file-text'), el('div', {}, el('div', { text: a.documento.replace(/\.md$/, '').replace(/-/g, ' ') }),
-            el('div', { class: 'peq suave', text: [`enviado ${dataBR(a.criado_em)}`, a.assinado_em ? `assinado ${dataBR(a.assinado_em)}` : '', a.sandbox ? 'sandbox' : 'produção', a.arquivo_assinado ? 'PDF assinado na pasta' : ''].filter(Boolean).join(' · ') })), selo(t, est, ic));
+            el('div', { class: 'peq suave', text: [`enviado ${dataBR(a.criado_em)}`, a.assinado_em ? `assinado ${dataBR(a.assinado_em)}` : '', a.sandbox ? 'teste' : 'produção', a.arquivo_assinado ? 'PDF assinado na pasta' : ''].filter(Boolean).join(' · ') })), selo(t, est, ic));
         })),
         MODO_API ? botao('Atualizar status e baixar PDF', { variante: 'contorno', escrita: true, icone: 'refresh-cw', on: { click: () => fazer(`adv assinatura status --caso ${pasta} --baixar`, { acao: 'assinatura_status', caso: k.id }) } }) : null,
         el('p', { class: 'peq suave', text: 'Quem assina é o cliente (e a advogada, quando o modelo pede). Use "Atualizar status" para conferir a assinatura e baixar o PDF assinado.' })) : null,
@@ -81,7 +81,7 @@
           ct.pacote_aprovado_em && !envios.length ? (MODO_API ? rodaLinha('Ver o que sairia', 'Ver a prévia', 'eye', () => previaAssinatura(k)) : cmd('Ver o que sairia', `adv assinatura preparar --caso ${pasta}`)) : null,
           ct.pacote_aprovado_em && !envios.length ? (MODO_API ? rodaLinha('Enviar ao ZapSign', 'Enviar…', 'send', () => enviarAssinaturaModal(k), { advogada: true, texto: 'só a advogada' }) : cmd('Enviar (advogada)', `adv assinatura enviar --caso ${pasta} --confirmar`, 'pelo terminal')) : null,
           envios.length ? (MODO_API ? rodaLinha('Atualizar o status', 'Atualizar', 'refresh-cw', () => fazer(`adv assinatura status --caso ${pasta} --baixar`, { acao: 'assinatura_status', caso: k.id })) : cmd('Atualizar o status', `adv assinatura status --caso ${pasta} --baixar`, 'pelo terminal')) : null].filter(Boolean)),
-        el('p', { class: 'peq suave', text: 'O envio faz o ZapSign mandar o link ao cliente: exige confirmação da advogada (sandbox por padrão, salvo ZAPSIGN_AMBIENTE=producao).' })));
+        el('p', { class: 'peq suave', text: 'O envio faz o ZapSign mandar o link ao cliente: exige confirmação da advogada. Começa no modo de teste, sem validade jurídica, até o escritório trocar para produção.' })));
   }
   function enviarAssinaturaModal(k) {
     const conf = el('input', { type: 'checkbox', required: true });
@@ -91,7 +91,7 @@
       descricao: 'O ZapSign enviará os links de assinatura ao cliente (WhatsApp ou e-mail) e à advogada. Requer ZAPSIGN_API_TOKEN configurado.',
       campos: [fichasDeCasos([k]),
         el('label', { class: 'linha' }, conf, 'Confirmo o envio do pacote aprovado para assinatura no ZapSign'),
-        el('label', { class: 'linha peq suave' }, prod, 'Forçar ambiente de PRODUÇÃO (validade jurídica; desmarcado usa ZAPSIGN_AMBIENTE / sandbox)')],
+        el('label', { class: 'linha peq suave' }, prod, 'Enviar em produção, com validade jurídica (desmarcado, segue o ambiente do escritório)')],
       confirmar: 'Enviar ao ZapSign',
       comando: () => `adv assinatura enviar --caso casos/${k.id} --confirmar${prod.checked ? ' --producao' : ''}`,
       pedido: () => ({ acao: 'assinatura_enviar', caso: k.id, confirmar: conf.checked, producao: prod.checked }),

@@ -218,8 +218,13 @@
     const ABAS_AT = [['assistente', 'Assistente'], ['roteiros', 'Roteiros e propostas'], ['avisos', 'Avisos e avaliação'], ['contrato', 'Contrato e canais'], ['testar', 'Testar']];
     const abaAt = (location.hash.match(/[?&]aba=([a-z]+)/) || [])[1];
     const aba = ABAS_AT.some(([v]) => v === abaAt) ? abaAt : 'assistente';
-    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Atendimento', style: 'border:0;padding:0;background:none;position:static;flex-wrap:wrap' },
+    // Auditoria visual (07/12/2026): no celular as 5 abas quebravam em duas linhas; agora rolam de lado numa linha só,
+    // com o esmaecido na borda que tem mais (mesmo padrão das abas do caso).
+    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Atendimento', 'data-rola': '', style: 'border:0;padding:0;background:none;position:static' },
       ABAS_AT.map(([v, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(aba === v), on: { click: () => { location.hash = `#/config/atendimento${v === 'assistente' ? '' : `?aba=${v}`}`; } } }, t)));
+    const sombrasAbas = () => { abas.toggleAttribute('data-mais-esq', abas.scrollLeft > 2); abas.toggleAttribute('data-mais-dir', abas.scrollLeft + abas.clientWidth < abas.scrollWidth - 2); };
+    abas.addEventListener('scroll', sombrasAbas, { passive: true });
+    requestAnimationFrame(() => { abas.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); sombrasAbas(); });
     const porAba = {
       assistente: () => [secaoLiaNoAr(),
       (() => {

@@ -208,13 +208,13 @@
     const quando = (d) => (d ? dataBR(String(d).slice(0, 10)) : '—');
     const eventos = [
       ct.pacote_aprovado_em ? [ct.pacote_aprovado_em, 'stamp', `Pacote aprovado${det?.pacote_aprovado_por ? ` por ${semFict(det.pacote_aprovado_por)}` : ''}`] : null,
-      ...(det?.assinatura || []).map((a) => (a.criado_em ? [a.criado_em, 'send', `Enviado para assinar: ${a.documento}${a.sandbox ? ' (sandbox)' : ''}`] : null)),
+      ...(det?.assinatura || []).map((a) => (a.criado_em ? [a.criado_em, 'send', `Enviado para assinar: ${a.documento}${a.sandbox ? ' (teste)' : ''}`] : null)),
       ...(det?.assinatura || []).map((a) => (a.assinado_em ? [a.assinado_em, 'signature', `Assinado: ${a.documento}`] : null)),
       ...(D.registro || []).filter((r) => r.caso === c.id && r.tipo === 'contrato').map((r) => [r.em || r.data, r.decisao === 'aprovar' || r.decisao === 'aprovado' ? 'circle-check' : 'undo-2', `${r.decisao === 'devolver' ? 'Devolvido' : 'Decisão'} da advogada${r.por ? ` (${semFict(r.por)})` : ''}${r.motivo ? `: ${r.motivo}` : ''}`]),
       ...(c.detalhe?.alteracoes || []).filter((a) => a.grupo === 'contrato').map((a) => [a.em, 'pencil', `${nomeCampo(a.campo)} mudou${a.por ? ` (${semFict(a.por)})` : ''}`]),
     ].filter(Boolean).sort((a, b) => String(b[0]).localeCompare(String(a[0])));
     return [
-      el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, selo(t, est), ct.modelo ? el('span', { class: 'peq suave', text: nomeModelo(`documentos/${ct.modelo}`) }) : null, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : null),
+      el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, selo(t, est), ct.modelo ? el('span', { class: 'peq suave', text: nomeModelo(`documentos/${ct.modelo}`) }) : null, ct.envios ? selo(ct.sandbox ? 'Teste' : 'Produção', ct.sandbox ? null : 'assinado') : null),
       bloco('Documentos', det?.pacote_documentos?.length ? el('ul', { slot: 'servico-chaves' }, det.pacote_documentos.map((d) => el('li', {}, icone('file-text'), el('span', { text: d }))))
         : el('p', { class: 'peq suave', text: ct.documentos ? `${ct.documentos} no pacote` : MODO_API && !c.detalhe ? 'Lendo…' : 'Nenhum pacote ainda.' })),
       bloco('Quem assina', det?.assinatura?.length ? el('ul', { slot: 'servico-chaves' }, det.assinatura.map((a) => {
@@ -281,7 +281,7 @@
       sel('Período', per, PERIODOS_CONTRATO, (v) => { E.periodoContrato = v; }),
       modelosUsados.length ? sel('Modelo do contrato', mSel, [['', 'Todos os modelos'], ...modelosUsados.map((m) => [m, `${nomeModeloContrato(m)} (${todos.filter((c) => c.contrato?.modelo === m).length})`])], (v) => { E.modeloContrato = v; }) : null,
       // Item 348: ambiente do envio (sandbox ou produção).
-      comEnvio.length ? sel('Ambiente', amb, [['', 'Todos os ambientes'], ['producao', `Produção (${comEnvio.filter((c) => !c.contrato.sandbox).length})`], ['sandbox', `Sandbox (${comEnvio.filter((c) => c.contrato.sandbox).length})`]], (v) => { E.ambienteContrato = v; }) : null,
+      comEnvio.length ? sel('Ambiente', amb, [['', 'Todos os ambientes'], ['producao', `Produção (${comEnvio.filter((c) => !c.contrato.sandbox).length})`], ['sandbox', `Teste (${comEnvio.filter((c) => c.contrato.sandbox).length})`]], (v) => { E.ambienteContrato = v; }) : null,
       botao('Exportar planilha', { variante: 'fantasma', icone: 'download', on: { click: () => baixarCsv('contratos', ['Caso', 'Benefício', 'Situação', 'Modelo', 'Documentos assinados', 'Documentos', 'Pacote aprovado', 'Enviado', 'Assinado', 'Ambiente', 'PDF assinado na pasta'], lista.map((c) => { const ct = c.contrato || {}; return [semFict(c.apelido), nomeBeneficio(c.beneficio), situacaoContrato(c)[1], ct.modelo || '', ct.assinados ?? '', ct.envios || ct.documentos || '', ct.pacote_aprovado_em || '', ct.enviado_em || '', ct.assinado_em || (c.assinatura === 'assinado' ? 'sim' : ''), ct.envios ? (ct.sandbox ? 'sandbox' : 'produção') : '', ct.pdf_assinado ? 'sim' : '']; })) } }),
       el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:200px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar caso', 'aria-label': 'Buscar contrato pelo caso', value: E.buscaContrato || '', on: { input: (e) => { E.buscaContrato = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const x = document.querySelector('[aria-label="Buscar contrato pelo caso"]'); x?.focus(); x?.setSelectionRange(pos, pos); } } })),
       el('span', { class: 'espaco' }),
@@ -297,7 +297,7 @@
             el('td', { 'data-rotulo': 'Modelo', class: 'peq', text: ct.modelo ? nomeModeloContrato(ct.modelo) : '—' }),
             el('td', { 'data-rotulo': 'Documentos', text: ct.envios ? `${ct.assinados}/${ct.envios} assinados` : ct.documentos ? `${ct.documentos} no pacote` : '—' }),
             el('td', { 'data-rotulo': 'Último passo' }, up ? [el('span', { text: dataBR(String(up[1]).slice(0, 10)) }), el('div', { class: 'peq suave', text: up[0] })] : el('span', { class: 'suave', text: '—' })),
-            el('td', { 'data-rotulo': 'Ambiente' }, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : el('span', { class: 'suave', text: '—' })),
+            el('td', { 'data-rotulo': 'Ambiente' }, ct.envios ? selo(ct.sandbox ? 'Teste' : 'Produção', ct.sandbox ? null : 'assinado') : el('span', { class: 'suave', text: '—' })),
             el('td', { 'data-abrir': '' }, ct.pdf_assinado && MODO_API ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': `Baixar o PDF assinado de ${semFict(c.apelido)}`, title: 'Baixar o PDF assinado',
               on: { click: (ev) => { ev.stopPropagation(); baixarPdfAssinado(c, ev.currentTarget); } } }, icone('download'))
               : ct.pdf_assinado ? el('span', { class: 'linha peq', title: 'O PDF assinado está em documentos/07-contrato-e-procuracao/ do caso' }, icone('circle-check')) : null,

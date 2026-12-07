@@ -195,7 +195,7 @@
     const servicos = [
       { id: 'datajud', grupo: 'Jurídico', ic: 'scale', nome: 'DataJud (CNJ)', frase: 'Capa e movimentos dos processos, só leitura.', estado: c.datajud_chave_propria ? ['Chave própria', 'assinado'] : ['Chave pública do CNJ', 'assinado'], cmd: 'adv processo --numero <CNJ>', re: /^DataJud/, ...teste('datajud') },
       { id: 'djen', grupo: 'Jurídico', ic: 'scroll-text', nome: 'DJEN (Diário de Justiça)', frase: 'Intimações lidas pela vigia, sem chave.', estado: D.intimacoes?.ultima_leitura ? ['Lendo', 'assinado'] : ['Sem leitura ainda', 'pendente'], cmd: 'adv vigia intimacoes', extra: [botaoRodarRotina('intimacoes', false)] },
-      { id: 'zapsign', grupo: 'Assinaturas e documentos', ic: 'signature', nome: 'ZapSign', frase: 'Assinatura do pacote aprovado; sandbox por padrão.', estado: pelasChaves(/ZapSign/), cmd: 'adv assinatura status --caso casos/<id>', re: /^ZapSign/, ...teste('zapsign') },
+      { id: 'zapsign', grupo: 'Assinaturas e documentos', ic: 'signature', nome: 'ZapSign', frase: 'Assinatura do pacote aprovado; começa no modo de teste.', estado: pelasChaves(/ZapSign/), cmd: 'adv assinatura status --caso casos/<id>', re: /^ZapSign/, ...teste('zapsign') },
       { id: 'google', grupo: 'Agendamento', ic: 'calendar-days', nome: 'Google Agenda', frase: 'Só compromissos do escritório, evento privado, nunca apaga.', estado: pelasChaves(/Google Agenda/), cmd: 'adv agenda google testar', re: /^Google Agenda/, ...teste('google'),
         extra: [MODO_API && googleOk ? botao('Prévia e envio…', { variante: 'contorno', icone: 'calendar-days', on: { click: () => { document.querySelector('dialog[data-servico]')?.close(); ir('prazos/agenda'); setTimeout(() => previaGoogle(), 80); } } }) : null].filter(Boolean) },
       { id: 'anthropic', grupo: 'IA do painel e avisos', ic: 'sparkles', nome: 'Claude (Lia e especialistas)',
@@ -209,13 +209,16 @@
     ];
     const q = (E.buscaIntegracao || '').trim().toLowerCase();
     const achados = servicos.filter((x) => !q || `${x.nome} ${x.frase} ${x.grupo}`.toLowerCase().includes(q));
+    // Auditoria visual (07/12/2026): um só botão azul na tela, no primeiro serviço que falta conectar; os outros
+    // "Conectar" ficam com contorno (antes eram 5 azuis lado a lado). O selo do cartão diz o que falta.
+    const primeiroAConectar = achados.find((x) => x.estado[1] !== 'assinado')?.id;
     const cartao = (x) => {
       const ok = x.estado[1] === 'assinado';
       return el('div', { slot: 'integracao-cartao', 'data-servico': x.id },
         el('div', { slot: 'integracao-topo' }, el('span', { slot: 'report-stat-icone' }, icone(x.ic)), el('strong', { text: x.nome }), selo(x.estado[0], x.estado[1])),
         el('p', { slot: 'integracao-desc', class: 'peq suave', text: x.frase }),
         resultadoTeste(x.chaveTeste),
-        el('div', { slot: 'integracao-acoes' }, el('button', { type: 'button', slot: 'button', 'data-variante': ok ? 'contorno' : 'primario', 'aria-haspopup': 'dialog', 'aria-label': `${ok ? 'Gerenciar' : 'Conectar'} ${x.nome}`,
+        el('div', { slot: 'integracao-acoes' }, el('button', { type: 'button', slot: 'button', 'data-variante': !ok && x.id === primeiroAConectar ? 'primario' : 'contorno', 'aria-haspopup': 'dialog', 'aria-label': `${ok ? 'Gerenciar' : 'Conectar'} ${x.nome}`,
           on: { click: () => painelServico(x) } }, icone(ok ? 'settings' : 'plug-zap'), ok ? 'Gerenciar' : 'Conectar')));
     };
     // A mesma conta do selo na coluna de Ajustes (item 354): serviços em uso com chave obrigatória faltando.

@@ -2,7 +2,7 @@
 /* Ajustes: a página rola na largura toda (a barra fica na borda direita, no lugar de sempre) e o conteúdo, até 976 px, fica no centro. */
 [data-slot="settings-page"] { flex: 1; overflow: auto; padding: 20px max(24px, calc((100% - 976px) / 2)) 96px; display: grid; gap: 22px; align-content: start; min-width: 0; }
 [data-slot="settings-cabecalho"] { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--borda); }
-[data-slot="settings-cabecalho"] h1 { font-size: var(--t-grande); }
+[data-slot="settings-cabecalho"] h1 { font-size: 19px; } /* 07/12/2026: o mesmo título de tela das listas (19 px, medido no LíderHub) */
 [data-slot="settings-section"] { display: grid; gap: 10px; }
 [data-slot="settings-section-meta"] { display: grid; gap: 2px; }
 [data-slot="settings-section-meta"] h2 { font-size: var(--t-texto); }

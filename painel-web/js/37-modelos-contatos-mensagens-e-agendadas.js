@@ -80,6 +80,9 @@
     const vis = l.filter((m) => (!g || grupoMsg(m) === g) && (!q || `${m.nome} ${m.quando} ${m.texto}`.toLowerCase().includes(q)));
     const lista = E.visaoMsg === 'lista';
     const abrir = (m) => previaMensagem(m);
+    // Auditoria visual (07/12/2026): a nota ia fora da área que rola e, no celular, ficava presa embaixo cortando os
+    // cartões; agora vem no fim da lista.
+    const notaMsg = () => el('p', { class: 'peq suave', style: 'padding:16px 0 24px', text: 'Os textos são os modelos de mensagem do plugin. O painel não envia: a mensagem entra na sugestão de resposta, e quem envia é a assistente ou a equipe, pelo WhatsApp.' });
     return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Mensagens do escritório' }), el('span', { class: 'peq suave', text: `${l.length} modelos · use / no compositor` }),
       el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Grupo', on: { change: (e) => { E.grupoMsg = e.target.value; conteudo(rota()); } } }, GRUPOS_MSG.map(([v, t]) => el('option', { value: v, text: v ? `${t} (${l.filter((m) => grupoMsg(m) === v).length})` : t, selected: g === v }))),
       el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:240px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar por nome, uso ou texto', 'aria-label': 'Buscar mensagem', value: E.buscaMsg || '', on: { input: (e) => { E.buscaMsg = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const x = document.querySelector('[aria-label="Buscar mensagem"]'); x?.focus(); x?.setSelectionRange(pos, pos); } } })),
@@ -87,7 +90,7 @@
       el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Visão' }, [['cards', 'Cartões', 'layout-grid'], ['lista', 'Lista', 'list']].map(([v, t, ic]) => el('button', { type: 'button', 'aria-pressed': String((E.visaoMsg || 'cards') === v), on: { click: () => { E.visaoMsg = v; conteudo(rota()); } } }, icone(ic), t)))),
       !l.length ? vazio(MODO_API ? 'Nenhuma mensagem em modelos/mensagens.' : 'A demonstração estática não traz as mensagens. Veja no servidor.')
         : lista ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' }, el('thead', {}, el('tr', {}, ['Mensagem', 'Quando usar', 'Campos'].map((t) => el('th', { scope: 'col', text: t })))),
-          el('tbody', {}, vis.map((m) => el('tr', { tabindex: '0', on: { click: () => abrir(m), keydown: (e) => { if (e.key === 'Enter') abrir(m); } } }, el('td', {}, el('strong', { text: nomeMsg(m) }), el('div', { class: 'peq suave', text: `/${m.nome}` })), el('td', { class: 'peq', text: quandoSemComando(m.quando) || '—' }), el('td', { class: 'peq suave', text: m.campos.length ? m.campos.join(', ') : '—' }))))))
+          el('tbody', {}, vis.map((m) => el('tr', { tabindex: '0', on: { click: () => abrir(m), keydown: (e) => { if (e.key === 'Enter') abrir(m); } } }, el('td', {}, el('strong', { text: nomeMsg(m) }), el('div', { class: 'peq suave', text: `/${m.nome}` })), el('td', { class: 'peq', text: quandoSemComando(m.quando) || '—' }), el('td', { class: 'peq suave', text: m.campos.length ? m.campos.join(', ') : '—' }))))), notaMsg())
           // Itens 350 a 352: prévia limpa com as variáveis em fichas, "quando usar" sem comando e ⋯ por cartão.
           : el('div', { slot: 'report-corpo' }, el('div', { slot: 'modelos-grade' }, vis.map((m) => el('div', { slot: 'mensagem-cartao', role: 'button', tabindex: '0', 'data-cartao-msg': m.nome,
               on: { click: (e) => { if (!e.target.closest('[slot="coluna-menu"]')) abrir(m); }, keydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(m); } } } },
@@ -98,8 +101,8 @@
                 el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(`/${m.nome}`, 'Atalho copiado: digite no compositor da conversa.'); } } }, icone('hash'), 'Copiar o atalho'),
               ], 220); } } }, icone('ellipsis'))),
             el('code', { class: 'peq', text: `/${m.nome}` }), el('span', { class: 'peq suave', text: quandoSemComando(m.quando) || ' ' }),
-            el('span', { slot: 'mensagem-trecho' }, ...partesDaPrevia(m.texto, 150).map((p) => (p.v ? el('span', { slot: 'chip-variavel', title: `{{${p.v}}}`, text: p.nome }) : p.t))))))),
-      el('p', { class: 'peq suave', style: 'padding:0 16px 24px', text: 'Os textos ficam em modelos/mensagens do plugin. O painel não envia: a mensagem entra na sugestão de resposta, e quem envia é a assistente ou a equipe, pelo WhatsApp.' })];
+            el('span', { slot: 'mensagem-trecho' }, ...partesDaPrevia(m.texto, 150).map((p) => (p.v ? el('span', { slot: 'chip-variavel', title: `{{${p.v}}}`, text: p.nome }) : p.t)))))), notaMsg()),
+    ];
   }
   /**
    * Mensagens agendadas (item 173; LíderHub: lista + Desempenho 7/30/90 dias): as respostas com "Agendar" que ainda não

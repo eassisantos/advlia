@@ -364,7 +364,7 @@
           el('td', { class: 'suave', text: `${dataBR(a.em)}${a.por ? ` · ${semFict(a.por).split(' ')[0]}` : ''}` }),
           el('td', { class: 'suave', text: a.motivo || '—' }),
           el('td', { style: 'text-align:right' }, botao('Desarquivar', { escrita: true, advogada: true, variante: 'fantasma', icone: 'archive-arrow-up', on: { click: () => arquivarCaso(a, true) } })))))))
-        : vazio('Nenhum caso arquivado.', null, 'os casos que a advogada arquivou (adv caso arquivar): saem do funil, dos prazos e da agenda e voltam na mesma etapa ao desarquivar.')];
+        : vazio('Nenhum caso arquivado.', null, 'os casos que a advogada arquivou: saem do funil, dos prazos e da agenda e voltam na mesma etapa ao desarquivar.')];
   }
   /**
    * Lançar prazo (item 113; LíderHub: predefinições + "Outra"): os prazos comuns (nomes.json PRAZOS = PRAZOS_COMUNS da

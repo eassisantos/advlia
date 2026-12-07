@@ -127,7 +127,7 @@
       el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:220px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar modelo', 'aria-label': 'Buscar modelo', value: E.buscaModelo || '', on: { input: (e) => { E.buscaModelo = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const n = document.querySelector('[aria-label="Buscar modelo"]'); n?.focus(); n?.setSelectionRange(pos, pos); } } })),
       sobreTela('modelos'),
       ehAdvogada() ? botao('Novo modelo', { variante: 'primario', icone: 'plus', escrita: true, on: { click: (e) => menuNovoModelo(e.currentTarget) } }) : null),
-      el('p', { slot: 'tela-descricao', text: 'Os modelos que o adv usa para montar as peças e o pacote de contratação. O que é do escritório vale no lugar do original do plugin.' }),
+      el('p', { slot: 'tela-descricao', text: 'Os modelos que a equipe usa para montar as peças e o pacote de contratação. O que é do escritório vale no lugar do original do plugin.' }),
       todos.length ? el('div', { slot: 'report-corpo' },
         Object.keys(grupos).length ? [...Object.entries(grupos).map(([g, ms]) => bloco(nomeGrupoModelo(g), ms)), novoTracejado] : vazio('Nenhum modelo com esse filtro.', botao('Limpar os filtros', { on: { click: () => { E.buscaModelo = ''; E.grupoModelo = ''; E.etiquetaModelo = ''; conteudo(rota()); } } })),
         // Arquivados no fim da tela, com Restaurar no menu (LíderHub doc 21).

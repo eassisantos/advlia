@@ -373,7 +373,8 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
   [data-slot="conversation-thread-header"] > [data-slot="badge"] { flex: none; }
   /* Agenda: título e quando na mesma linha, avatar no fim (item 291). */
   [data-slot="agenda-linha"] { grid-template-columns: 16px minmax(0, 1fr) auto auto auto; grid-template-areas: "ic t q av ac" "ic p p p p"; align-items: center; row-gap: 2px; padding: 6px 10px; min-height: 44px; }
-  [data-slot="agenda-linha"] > [data-slot="agenda-texto"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Auditoria visual (07/12/2026): o título cabe em até 2 linhas antes das reticências ("aprovar via e pedi…" não dizia o quê). */
+  [data-slot="agenda-linha"] > [data-slot="agenda-texto"] { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
   [data-slot="agenda-linha"] > .ic { margin-top: 0; }
   /* Agenda: chips numa faixa que rola, o resto numa linha (item 292). */
   [data-slot="toolbar"][data-agenda] { flex-wrap: wrap; row-gap: 6px; }

@@ -162,7 +162,7 @@ dialog[data-slot="dialog"] [data-slot="mensagem-previa"] :is(table, code, select
 @media (max-width: 47.99rem) { [data-slot="hoje-numeros"] > [data-slot="hoje-numero"]:nth-child(5) { grid-column: span 2; } }
 /* Equipe de IA (04/12/2026): a experiência da página de agentes do LíderHub, com os tokens do ADV. */
 [data-slot="agents-cabeca"] { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 8px; }
-[data-slot="agents-cabeca"] h1 { margin: 0; font-size: 22px; }
+[data-slot="agents-cabeca"] h1 { margin: 0; font-size: 19px; }
 [data-slot="agents-cabeca"] p { margin: 4px 0 0; }
 [data-slot="agents-linha2"] { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 24px 12px; }
 @media (max-width: 47.99rem) {

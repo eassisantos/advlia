@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.146.0 — 07/12/2026
+
+**Melhorias de baixa prioridade da auditoria visual.**
+- **Integrações:** um só botão azul na tela, no primeiro serviço que falta conectar; os outros "Conectar" ficam com
+  contorno (eram 5 azuis lado a lado). O selo do cartão continua dizendo o que falta.
+- **Estados vazios:** quando o vazio é o único conteúdo da tela (Documentos › A organizar, Casos › Arquivados,
+  Aprovações › Registro, Uso de IA, a conversa sem nada escolhido), ele fica no meio do espaço, um pouco acima do
+  centro, e não colado no topo com a tela em branco embaixo.
+- **Cabeçalhos:** título de tela com 19 px em todas as listas, Ajustes, Gestão e Equipe (padrão medido no LíderHub; a
+  saudação de Hoje continua maior). Todas as tabelas com o cabeçalho da lista de casos (sem caixa alta, na cor do
+  texto, fundo cinza); Rotinas era a única sem o fundo.
+- **Termos técnicos:** a impressão digital em Aprovações aparece curta ("impressão digital 1032292c…f78be7"; a
+  inteira e o que ela é ficam na dica); saíram da tela `adv caso arquivar`, `ADV_EXECUTOR=1`, `ZAPSIGN_AMBIENTE` e o
+  caminho `modelos/mensagens`; "sandbox" virou "modo de teste" (em Contratos, o ambiente "Teste").
+- **Celular:** em Prazos o título do item cabe em até 2 linhas antes das reticências; as 5 abas de Ajustes ›
+  Atendimento rolam de lado numa linha (quebravam em duas); a nota de Mensagens prontas vai no fim da lista (ficava
+  presa embaixo cortando os cartões); a tabela de Produção vira cartões como as outras.
+
 ## 0.145.0 — 07/12/2026
 
 **Modularização dos arquivos grandes** (mesmo comportamento; os 582 testes e a fumaça passam sem mudar o que conferem).

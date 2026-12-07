@@ -155,7 +155,7 @@
       conf ? confirmacao : acoes,
       // Auditoria de UX (05/12/2026): impressões digitais (SHA-256) e comando ficam recolhidos; quem precisa conferir abre.
       detalhesTecnicos(
-        a.arquivos.map((f) => el('div', { class: 'peq' }, `${f.nome}: `, el('span', { slot: 'hash', text: `SHA-256 ${f.sha256}` }))),
+        a.arquivos.map((f) => el('div', { class: 'peq' }, `${f.nome}: `, el('span', { slot: 'hash', title: `${f.sha256}\n${DICA_HASH}`, text: `impressão digital ${curtoHash(f.sha256)}` }))),
         a.arquivos.length > 1 ? el('div', { class: 'peq' }, `Pacote (${a.arquivos.length} arquivos): `, el('span', { slot: 'hash', text: a.pacote })) : null,
         el('span', { class: 'peq suave', text: MODO_API ? 'O que o painel roda (o adv confere a impressão digital):' : 'O que o painel vai rodar na fase 2:' }), el('div', { slot: 'comando', text: comando })));
   }

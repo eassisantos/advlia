@@ -66,4 +66,7 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primaria
 /* Estado vazio com prévia fantasma */
 [data-slot="empty-state"] { position: relative; margin: 24px auto; width: min(560px, 100% - 32px); padding: 20px; text-align: center; display: grid; gap: 10px; justify-items: center; }
 [data-slot="empty-state"] p { max-width: 42ch; }
+/* Auditoria visual (07/12/2026): quando o vazio é o único conteúdo da tela (abaixo só do cabeçalho), ele fica no meio do
+   espaço que sobra, um pouco acima do centro, e não colado no topo com 600 px em branco embaixo. */
+:is([data-slot="conteudo"], [data-slot="conversation-thread"]) > [data-slot="empty-state"]:last-child { margin-block: auto; padding-bottom: max(20px, 8vh); }
 

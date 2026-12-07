@@ -1,7 +1,7 @@
 /* Tabela simples dentro de um cartão (Rotinas, Execuções, campos do modelo): estava sem estilo nenhum (auditoria de
    03/12/2026: colunas grudadas e o cabeçalho "7 dias" encostado na borda). No celular, data-cartoes vira cartões. */
 [data-slot="table"] { width: 100%; border-collapse: collapse; }
-[data-slot="table"] th { padding: 10px 12px 8px; text-align: left; vertical-align: bottom; white-space: nowrap; font-size: var(--t-selo); font-weight: 600; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--borda); }
+[data-slot="table"] th { padding: 10px 12px 8px; text-align: left; vertical-align: bottom; white-space: nowrap; font-size: var(--t-selo); font-weight: 600; color: var(--texto); text-transform: none; letter-spacing: 0; background: var(--cabeca-tabela); border-bottom: 1px solid var(--borda); }
 [data-slot="table"] td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--borda); }
 [data-slot="table"] tbody tr:last-child td { border-bottom: 0; }
 [data-slot="table"] tr[data-clicavel] { cursor: pointer; }

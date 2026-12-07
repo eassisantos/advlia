@@ -149,6 +149,9 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primaria
 /* Estado vazio com prévia fantasma */
 [data-slot="empty-state"] { position: relative; margin: 24px auto; width: min(560px, 100% - 32px); padding: 20px; text-align: center; display: grid; gap: 10px; justify-items: center; }
 [data-slot="empty-state"] p { max-width: 42ch; }
+/* Auditoria visual (07/12/2026): quando o vazio é o único conteúdo da tela (abaixo só do cabeçalho), ele fica no meio do
+   espaço que sobra, um pouco acima do centro, e não colado no topo com 600 px em branco embaixo. */
+:is([data-slot="conteudo"], [data-slot="conversation-thread"]) > [data-slot="empty-state"]:last-child { margin-block: auto; padding-bottom: max(20px, 8vh); }
 
 /* ---------- T1 Funil ---------- */
 [data-slot="kanban-board"] { flex: 1; min-height: 0; display: flex; gap: 20px; overflow: auto; padding: 12px 16px 96px; align-items: flex-start; }
@@ -203,7 +206,8 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primaria
 
 [data-slot="record-table-frame"] { flex: 1; overflow: auto; padding: 12px 16px 96px; }
 [data-slot="record-table"] { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); overflow: hidden; }
-[data-slot="record-table"] th { top: 0; text-align: left; font-size: var(--t-selo); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 8px 12px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+[data-slot="record-table"] th { top: 0; text-align: left; font-size: var(--t-selo); font-weight: 600; text-transform: none; letter-spacing: 0; padding: 8px 12px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+/* 07/12/2026: todas as tabelas com o cabeçalho da lista de casos (sem caixa alta, como no LíderHub, referencia-ui/22). */
 [data-slot="record-table"] td { padding: 8px 12px; border-bottom: 1px solid var(--borda); vertical-align: top; }
 [data-slot="record-table"] tr:last-child td { border-bottom: 0; }
 [data-slot="record-table"] tbody tr { cursor: pointer; }
@@ -321,7 +325,7 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 /* Ajustes: a página rola na largura toda (a barra fica na borda direita, no lugar de sempre) e o conteúdo, até 976 px, fica no centro. */
 [data-slot="settings-page"] { flex: 1; overflow: auto; padding: 20px max(24px, calc((100% - 976px) / 2)) 96px; display: grid; gap: 22px; align-content: start; min-width: 0; }
 [data-slot="settings-cabecalho"] { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--borda); }
-[data-slot="settings-cabecalho"] h1 { font-size: var(--t-grande); }
+[data-slot="settings-cabecalho"] h1 { font-size: 19px; } /* 07/12/2026: o mesmo título de tela das listas (19 px, medido no LíderHub) */
 [data-slot="settings-section"] { display: grid; gap: 10px; }
 [data-slot="settings-section-meta"] { display: grid; gap: 2px; }
 [data-slot="settings-section-meta"] h2 { font-size: var(--t-texto); }
@@ -2379,7 +2383,7 @@ div[data-quebra]:not([data-slot]) { position: relative; height: 0; margin: 22px 
 /* Tabela simples dentro de um cartão (Rotinas, Execuções, campos do modelo): estava sem estilo nenhum (auditoria de
    03/12/2026: colunas grudadas e o cabeçalho "7 dias" encostado na borda). No celular, data-cartoes vira cartões. */
 [data-slot="table"] { width: 100%; border-collapse: collapse; }
-[data-slot="table"] th { padding: 10px 12px 8px; text-align: left; vertical-align: bottom; white-space: nowrap; font-size: var(--t-selo); font-weight: 600; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--borda); }
+[data-slot="table"] th { padding: 10px 12px 8px; text-align: left; vertical-align: bottom; white-space: nowrap; font-size: var(--t-selo); font-weight: 600; color: var(--texto); text-transform: none; letter-spacing: 0; background: var(--cabeca-tabela); border-bottom: 1px solid var(--borda); }
 [data-slot="table"] td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--borda); }
 [data-slot="table"] tbody tr:last-child td { border-bottom: 0; }
 [data-slot="table"] tr[data-clicavel] { cursor: pointer; }
@@ -2802,7 +2806,7 @@ dialog[data-slot="dialog"] [data-slot="mensagem-previa"] :is(table, code, select
 @media (max-width: 47.99rem) { [data-slot="hoje-numeros"] > [data-slot="hoje-numero"]:nth-child(5) { grid-column: span 2; } }
 /* Equipe de IA (04/12/2026): a experiência da página de agentes do LíderHub, com os tokens do ADV. */
 [data-slot="agents-cabeca"] { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 8px; }
-[data-slot="agents-cabeca"] h1 { margin: 0; font-size: 22px; }
+[data-slot="agents-cabeca"] h1 { margin: 0; font-size: 19px; }
 [data-slot="agents-cabeca"] p { margin: 4px 0 0; }
 [data-slot="agents-linha2"] { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 24px 12px; }
 @media (max-width: 47.99rem) {
@@ -3437,7 +3441,8 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
   [data-slot="conversation-thread-header"] > [data-slot="badge"] { flex: none; }
   /* Agenda: título e quando na mesma linha, avatar no fim (item 291). */
   [data-slot="agenda-linha"] { grid-template-columns: 16px minmax(0, 1fr) auto auto auto; grid-template-areas: "ic t q av ac" "ic p p p p"; align-items: center; row-gap: 2px; padding: 6px 10px; min-height: 44px; }
-  [data-slot="agenda-linha"] > [data-slot="agenda-texto"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Auditoria visual (07/12/2026): o título cabe em até 2 linhas antes das reticências ("aprovar via e pedi…" não dizia o quê). */
+  [data-slot="agenda-linha"] > [data-slot="agenda-texto"] { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
   [data-slot="agenda-linha"] > .ic { margin-top: 0; }
   /* Agenda: chips numa faixa que rola, o resto numa linha (item 292). */
   [data-slot="toolbar"][data-agenda] { flex-wrap: wrap; row-gap: 6px; }

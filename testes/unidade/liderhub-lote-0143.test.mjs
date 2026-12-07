@@ -104,7 +104,7 @@ test('itens 342 a 349: contrato em painel com o id na URL, período, ambiente, a
   assert.match(APP, /location\.hash = `#\/documentos\/contratos\?id=\$\{encodeURIComponent\(c\.id\)\}`/);
   assert.match(APP, /function painelContrato\(c\)/);
   assert.match(APP, /\['mes-passado', 'Mês passado'\]/);
-  assert.match(APP, /\['sandbox', `Sandbox \(/);
+  assert.match(APP, /\['sandbox', `Teste \(/); // 07/12/2026: "Sandbox" virou "Teste" (jargão)
   assert.match(APP, /link vale até \$\{dataBR\(a\.prazo\)\}/);
   assert.match(APP, /'Ainda não abriu'/);
   // O nome de quem assina não vai para o caso nem para a tela: só o estado e quando abriu.

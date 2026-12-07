@@ -26,17 +26,19 @@
     };
     const num = (n, t, est, semDado, def) => el('div', { slot: 'report-numero', 'data-vazio': n == null || n === '—' || null }, el('strong', { style: est && n != null ? `color:var(--${est}-ink)` : null, text: n == null ? '—' : typeof n === 'number' ? n.toLocaleString('pt-BR') : String(n) }), el('span', { class: 'suave peq linha' }, t, def ? dica(DEF[def]) : null), (n == null || n === '—') && semDado ? el('span', { class: 'suave peq', text: semDado }) : null);
     const pct = (x) => (x == null ? '—' : `${Math.round(x * (x <= 1 ? 100 : 1))}%`);
+    // Auditoria visual (07/12/2026): no celular a tabela vira cartões (cada coluna com o rótulo), como as outras listas.
+    const rotTempo = { media: 'Tempo médio', p50: 'Tempo (mediana)', p90: 'Tempo (P90)' }[E.tempoProducao || 'media'];
     const linhas = p.etapas.filter((e) => e.etapa !== 'encerrado').map((e) => el('tr', { 'data-estado': e.acima_do_limite ? 'urgente' : e.acima_da_meta ? 'pendente' : null },
-      el('td', {}, nomeEtapa(e.etapa), p.gargalo?.etapa === e.etapa ? el('span', {}, ' ', selo('gargalo', 'pendente')) : null),
-      el('td', { text: String(e.em_andamento) }), el('td', { text: e.limite ?? '—' }), el('td', { text: e.meta != null ? `${emDias(e.meta)}` : '—' }),
-      el('td', { text: e.acima_da_meta ? String(e.acima_da_meta) : '—', style: e.acima_da_meta ? 'color:var(--pendente-ink);font-weight:600' : null }),
-      el('td', { text: e.em_andamento ? `${emDias(e.maior_idade)}` : '—' }), el('td', { title: e.passagens ? `${e.passagens} passagem(ns) no período` : null, text: e.passagens ? `${emDias({ media: e.tempo_medio, p50: e.tempo_p50, p90: e.tempo_p90 }[E.tempoProducao || 'media'] ?? '—')}` : '—' })));
+      el('td', { 'data-titulo': '' }, nomeEtapa(e.etapa), p.gargalo?.etapa === e.etapa ? el('span', {}, ' ', selo('gargalo', 'pendente')) : null),
+      el('td', { 'data-rotulo': 'Na etapa', text: String(e.em_andamento) }), el('td', { 'data-rotulo': 'Limite', text: e.limite ?? '—' }), el('td', { 'data-rotulo': 'Meta', text: e.meta != null ? `${emDias(e.meta)}` : '—' }),
+      el('td', { 'data-rotulo': 'Acima da meta', text: e.acima_da_meta ? String(e.acima_da_meta) : '—', style: e.acima_da_meta ? 'color:var(--pendente-ink);font-weight:600' : null }),
+      el('td', { 'data-rotulo': 'Mais antigo', text: e.em_andamento ? `${emDias(e.maior_idade)}` : '—' }), el('td', { 'data-rotulo': rotTempo, title: e.passagens ? `${e.passagens} passagem(ns) no período` : null, text: e.passagens ? `${emDias({ media: e.tempo_medio, p50: e.tempo_p50, p90: e.tempo_p90 }[E.tempoProducao || 'media'] ?? '—')}` : '—' })));
     const pz = p.prazos || {};
     const df = p.desfechos || {};
     return [barra, el('div', { slot: 'report' },
       el('section', { slot: 'report-card', style: 'grid-column:1/-1' }, el('h2', { text: 'Linha de produção: casos por etapa' }),
-        el('div', { tabindex: '0', 'aria-label': 'Tabela da linha de produção', style: 'overflow-x:auto' }, el('table', { slot: 'record-table' },
-          el('thead', {}, el('tr', {}, ['Etapa', 'Na etapa', 'Limite', 'Meta', 'Acima da meta', 'Mais antigo', { media: 'Tempo médio', p50: 'Tempo (mediana)', p90: 'Tempo (P90)' }[E.tempoProducao || 'media']].map((t) => el('th', { scope: 'col', text: t })))),
+        el('div', { tabindex: '0', 'aria-label': 'Tabela da linha de produção', style: 'overflow-x:auto' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
+          el('thead', {}, el('tr', {}, ['Etapa', 'Na etapa', 'Limite', 'Meta', 'Acima da meta', 'Mais antigo', rotTempo].map((t) => el('th', { scope: 'col', text: t })))),
           el('tbody', {}, linhas))),
         el('p', { class: 'peq suave', text: 'Limite: quantos casos cabem na etapa. Meta: dias na etapa. São a política do escritório: mudam no computador do escritório (Ajustes › Metas).' })),
       el('section', { slot: 'report-card' }, el('h2', { text: 'Atrasados (acima da meta)' }),
