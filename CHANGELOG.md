@@ -17,6 +17,11 @@
 - **Celular:** em Prazos o título do item cabe em até 2 linhas antes das reticências; as 5 abas de Ajustes ›
   Atendimento rolam de lado numa linha (quebravam em duas); a nota de Mensagens prontas vai no fim da lista (ficava
   presa embaixo cortando os cartões); a tabela de Produção vira cartões como as outras.
+- **Pacote sem segredo:** o `.env` do compose entrava no zip (pacotes da 0.145.0 e da primeira geração da 0.146.0).
+  O `npm run pacote` agora exclui os mesmos segredos do `.dockerignore` (`.env*`, chaves, certificados, `dados/`,
+  `backups/`) e confere o zip depois de gerar: se algum entrar, o pacote é apagado (teste `pacote`).
+- **Docker:** `docs/troca-do-container-0.146.0.md`, o passo a passo da troca 0.140.0 → 0.146.0 para a conta `claude`
+  (backup do volume, troca com volta imediata).
 
 ## 0.145.0 — 07/12/2026
 
