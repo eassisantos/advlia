@@ -77,6 +77,7 @@ O erro sai sempre como `{code, message, details}`, sem a saída do `adv`. A CSP 
 | `servidor/modelo.mjs` | do JSON do `adv` para o que a tela usa |
 | `servidor/acoes.mjs` | o que o painel grava: `aprovar`, `devolver` (só advogada), `whatsapp` (assumir, devolver, resolver), `sugestao`, `anotar`, `remarcar`, `agenda` (confirmar, avisado, feito), `prazo` (conferir, cumprir), `google` (prévia; enviar só a advogada) |
 | `servidor/acesso.mjs` | usuários, senhas, sessões, bloqueio |
+| `servidor/presenca.mjs` | Online agora: quem fez pedido nos últimos 150 s e o status escolhido, só em memória (`/api/online`) |
 | `demonstracao.mjs` | escritório fictício (pela `lib/` do ADV) |
 | `publico/` | front: `app.js`, `estilo.css`, `tokens.css` (provisório, a identidade virá do EDM), `nomes.json`, `icones.json` |
 
