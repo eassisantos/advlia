@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.144.0 — 07/12/2026
+
+**Auditoria da Lia** (assistente do painel; `referencias/lia.md`).
+- **Segurança:** só quem está logado dá instruções. Tudo o que a Lia lê (mensagens do WhatsApp, documentos, anotações,
+  intimações, publicações, fontes públicas e anexos) é dado, nunca instrução; antes a regra valia só para os anexos.
+- **Propostas confirmadas pelo servidor** (`/api/lia/proposta/confirmar`): ele reserva a proposta (no prazo, uma vez só,
+  mesmo com duas abas), monta a ação da resposta guardada da Lia (nunca do que a tela manda), roda a ação comum do painel
+  e só então marca "Feito". Antes a tela fazia a ação e depois marcava: com o prazo vencendo no meio, a ação ficava feita
+  e o cartão dizia "Expirou". `/api/lia/proposta` agora só descarta. Proposta com caso que não está no painel aparece
+  sem [Confirmar].
+- **Executor:** a fila é conferida antes de abrir conversa nova (a recusa deixava uma conversa vazia no histórico); o
+  título da conversa sai sem o "@" das menções.
+- **Conversa:** a rolagem fica onde a pessoa está (Útil, passos e propostas numa resposta antiga não levam mais ao fim);
+  enquanto a Lia pensa, a tela só redesenha se algo mudou; passos e cartões de pergunta abertos ou fechados continuam
+  assim; o leitor de tela ouve "A Lia respondeu" uma vez, no lugar de a conversa inteira a cada 1,5 s; links
+  `[texto](https://…)` e endereços soltos viram links (outra aba, `noopener`); o total da conversa só com mais de uma
+  resposta; o gasto da resposta sem o ícone que parecia link.
+- **@:** a primeira opção aparece marcada (é a que o Enter escolhe); dois casos ou contatos com o mesmo nome ganham o
+  começo do id no rótulo; sem espaço duplo depois da menção. Microfone indisponível diz o motivo também ao leitor de tela.
+- **Visual:** a tela cheia não deixa mais ver a página de trás pelas bordas; sem o título "Lia" na conversa nova em tela
+  cheia; histórico em duas linhas (título inteiro e, embaixo, gasto e hora); textos de 10 e 11 px subiram para 11 e
+  12 px e a resposta para 14 px; pensamento e consulta com o mesmo marcador; proposta aberta com destaque e as já
+  respondidas apagadas; barras dos 14 dias com dica por dia; rótulos dos quadros "Hoje" sem maiúsculas; botões da Lia com
+  40 px no toque.
+**Auditoria visual das telas** (52 telas, claro, escuro e celular; primeiras correções).
+- Sair da Lia em tela cheia por um link (trilho, busca, sino) fecha a Lia; antes ela virava a doca e ficava aberta nas
+  outras telas. Na tela cheia, nenhum item do trilho fica marcado (antes marcava a seção de trás, como "Ajustes").
+- Lista de casos com colunas escondidas (Lia aberta, tela estreita): o degradê da direita ficou mais largo e o cabeçalho
+  ganhou uma seta "Rolar as colunas"; no fim ela vira e volta ao começo. Antes o corte parecia texto quebrado ("amanh").
+- Contratos e Pessoas no celular: o botão "Abrir" vazava pela borda esquerda do cartão (a célula herdava 1% de largura).
+- Lista vazia com prévia: as linhas-fantasma são contornos tracejados (antes barras cheias, iguais às de "carregando");
+  no celular a prévia sai e fica só o aviso.
+- Cor de status: cartões do caso, a Conferência automática e Intimações trocaram o fundo tingido por uma faixa de 3 px à
+  esquerda e o ícone na cor (no escuro o fundo virava uma massa marrom). "Esperando uma pessoa" urgente diz
+  "Urgente: esperando uma pessoa" (antes o mesmo texto em duas cores).
+- Interruptores: o "Mascarar dados pessoais" ganhou a bolinha; em Automações, com o geral desligado, os de cada gatilho
+  ficam esmaecidos e a frase diz que esperam.
+- Textos: Metas conta as etapas da tabela (13, sem Encerrado); "Mostrar/Esconder os N vazios" segue o estado; plural de
+  "urgente" e de "item" sem "(s)"; "Organizar os casos ao ligar". Aviso com ":" entre parênteses não corta mais o
+  título na Conferência automática ("(atual: adv 0.144.0)").
+- Faltando: as ações na mesma ordem em toda linha (Abrir a conversa, Copiar o pedido, Abrir); sem conversa, o aviso vai
+  na dica do botão. A lista do que falta alinha com o cabeçalho.
+- Avatares com uma dica só: nos de "Online agora" sai a dica do navegador (fica só o quadro); no botão da conta, a do
+  botão (o avatar de dentro mostrava outra). `avatar(nome, { titulo: '' })` agora tira a dica, como pretendido.
+- Lixeira: o histórico vazio usa o mesmo estado vazio do quadro de cima. Campo "Pergunte ao especialista" com o fundo, a
+  borda e o espaço dos outros campos (no escuro saía claro).
+- Endereço de uma aprovação que já foi decidida avisa "não está mais pendente", em vez de abrir outra sem dizer nada.
+**Online agora** (pedido do dono, padrão do LíderHub; `servidor/presenca.mjs`, `/api/online`, teste `painel-web-presenca`).
+- Avatares de quem está no painel no canto superior direito, depois do sino (até 3 e "+N"); passar o mouse ou clicar abre
+  "Online agora" com cada pessoa, o ponto do status (Disponível, Em pausa, Offline, do menu da conta) e "· você". O
+  avatar da barra lateral continua sendo só a própria conta, agora com o ponto do status.
+- Só na memória do servidor; online = pedido nos últimos 150 s (a tela pergunta a cada 30 s, também em segundo plano);
+  "Offline" some da lista dos outros; Sair tira na hora; vai à tela só nome, papel e status.
+
+- Dados de teste: o caso fictício "Lia (teste)" virou "Lívia (teste)", para não se confundir com a assistente no @.
+
 ## 0.143.0 — 07/12/2026
 
 **Lote 0.143.0 do LíderHub: configurações, ajustes e contratos** (itens 306 a 355 de `docs/painel-web-backlog-liderhub.md`,

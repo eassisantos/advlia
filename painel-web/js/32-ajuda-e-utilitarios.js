@@ -204,7 +204,7 @@
     const r = a.getBoundingClientRect();
     cartaoPessoa = el('div', { slot: 'hover-card', 'data-para': nome, role: 'tooltip', style: `left:${Math.round(Math.min(r.left, innerWidth - 260))}px;top:${Math.round(r.bottom + 6 > innerHeight - 120 ? r.top - 110 : r.bottom + 6)}px` },
       el('div', { class: 'linha' }, avatar(nome), el('div', {}, el('strong', {}, ...fict(nome)), el('div', { class: 'peq suave', text: u ? (u.papel === 'advogada' ? 'Advogada' : 'Equipe') : 'Equipe' }))),
-      el('div', { class: 'peq', text: `${meus.length} caso${meus.length === 1 ? '' : 's'} em andamento · ${meus.filter((c) => estadoCaso(c) === 'urgente').length} urgente(s) · ${meus.filter(acimaDaMeta).length} acima da meta` }));
+      el('div', { class: 'peq', text: `${meus.length} caso${meus.length === 1 ? '' : 's'} em andamento · ${((u) => `${u} urgente${u === 1 ? '' : 's'}`)(meus.filter((c) => estadoCaso(c) === 'urgente').length)} · ${meus.filter(acimaDaMeta).length} acima da meta` }));
     document.body.append(cartaoPessoa);
   });
 

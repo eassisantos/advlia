@@ -26,9 +26,10 @@
         linhaValor('gauge', 'Gasto automático hoje', `${usd(a.gasto_hoje_usd)} de ${usd(a.teto_dia_usd)}`),
         a.pausado ? linhaValor('bot', 'Pausada hoje', selo(a.pausado.motivo, 'pendente', 'circle-dashed')) : null,
         linhaValor('clock', 'Último passo', ultimo)),
-      secaoAjuste('O que roda sozinho', 'Cada um tem o seu interruptor. Os marcados com IA gastam; os outros só organizam.',
+      // Com o geral desligado, os de baixo ficam esmaecidos e a frase diz que esperam (auditoria visual, 07/12/2026).
+      ((sec) => { if (!a.ligado) sec.setAttribute('data-em-espera', ''); return sec; })(secaoAjuste('O que roda sozinho', a.ligado ? 'Cada um tem o seu interruptor. Os marcados com IA gastam; os outros só organizam.' : 'As automações estão desligadas: nada abaixo roda até você ligar em cima. Dá para deixar escolhido o que vai rodar.',
         ...(a.gatilhos_lista || []).map((g) => linhaValor(g.ia ? 'sparkles' : 'list-checks', `${g.nome}${g.ia ? ' (IA)' : ''}`, g.faz,
-          interruptor(g.nome, a.gatilhos?.[g.id], (v) => salvar({ gatilhos: { [g.id]: v } }, `adv automacoes config --gatilho ${g.id}=${v ? 'sim' : 'nao'}`))))),
+          interruptor(g.nome, a.gatilhos?.[g.id], (v) => salvar({ gatilhos: { [g.id]: v } }, `adv automacoes config --gatilho ${g.id}=${v ? 'sim' : 'nao'}`)))))),
       secaoEditavel('Tetos de gasto', 'Cada pedido continua com o teto de US$ 5 e 30 minutos.', abrirTetos,
         linhaValor('gauge', 'Por dia, no escritório', usd(a.teto_dia_usd)),
         linhaValor('gauge', 'Por dia, em cada caso', usd(a.teto_caso_dia_usd))),
@@ -65,7 +66,7 @@
       // Interruptores da rotina (lembretes também em Ajustes › Atendimento) (só a advogada).
       secaoAjuste('Ao abrir e avisos', null,
         linhaValor('file-text', 'Relatório do dia ao abrir', c.relatorio_diario ? 'Sim' : 'Não', interruptor('Relatório do dia ao abrir', c.relatorio_diario, (v) => gravarAjuste('escritorio', { relatorio_diario: v }, comandoEscritorio({ relatorio_diario: v })))),
-        linhaValor('files', 'Organizar casos/ ao ligar', c.organizar_ao_ligar ? 'Sim' : 'Não', interruptor('Organizar casos/ ao ligar', c.organizar_ao_ligar, (v) => gravarAjuste('escritorio', { organizar_ao_ligar: v }, comandoEscritorio({ organizar_ao_ligar: v })))),
+        linhaValor('files', 'Organizar os casos ao ligar', c.organizar_ao_ligar ? 'Sim' : 'Não', interruptor('Organizar os casos ao ligar', c.organizar_ao_ligar, (v) => gravarAjuste('escritorio', { organizar_ao_ligar: v }, comandoEscritorio({ organizar_ao_ligar: v })))),
         linhaValor('bell', 'Lembretes de compromisso', D.atendimento?.lembretes ? 'Sim' : 'Não', interruptor('Lembretes de compromisso', D.atendimento?.lembretes, (v) => gravarAjuste('atendimento', { 'lembretes.compromissos': v }, comandoAtendimento({ 'lembretes.compromissos': v }))))),
       secaoDoBackup(),
       MODO_API ? notaEquipeAjustes() : notaSoLeitura());
@@ -92,7 +93,7 @@
               el('span', { class: 'peq suave', text: d }))))),
         linhaValor('shield-check', 'Mascarar dados pessoais na tela', E.lgpdMascarar ? 'Ligado (CPF, RG, telefone, e-mail e senhas mascarados na ficha e nas conversas)' : 'Desligado',
           el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdMascarar)), 'aria-label': 'Mascarar dados pessoais na tela',
-            on: { click: () => { E.lgpdMascarar = !E.lgpdMascarar; E.revelarPII = false; try { E.lgpdMascarar ? localStorage.setItem('adv-lgpd-mascarar', '1') : localStorage.removeItem('adv-lgpd-mascarar'); } catch {} REVELADOS.clear(); ASSINATURA = null; atualizar(true); conteudo(rota()); } } }, el('i')))),
+            on: { click: () => { E.lgpdMascarar = !E.lgpdMascarar; E.revelarPII = false; try { E.lgpdMascarar ? localStorage.setItem('adv-lgpd-mascarar', '1') : localStorage.removeItem('adv-lgpd-mascarar'); } catch {} REVELADOS.clear(); ASSINATURA = null; atualizar(true); conteudo(rota()); } } }, el('span', { slot: 'switch-thumb' })))),
       ...(MODO_API ? secoesDeSeguranca() : []));
   }
   /**

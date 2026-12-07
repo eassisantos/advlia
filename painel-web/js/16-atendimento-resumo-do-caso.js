@@ -44,7 +44,8 @@
   /** Erro ou aviso do adv ("rótulo: a; b; c") vira tópico com o rótulo e, ao abrir, um item por parte. */
   function topicoConferencia(texto, erro, caso) {
     const t = String(texto || '');
-    const i = t.indexOf(':');
+    // O rótulo vai até o primeiro ":" fora de parênteses: "(atual: adv 0.144.0)" cortava o título no meio (auditoria visual, 07/12/2026).
+    let i = -1; for (let j = 0, nivel = 0; j < t.length; j++) { if (t[j] === '(') nivel++; else if (t[j] === ')') nivel = Math.max(0, nivel - 1); else if (t[j] === ':' && !nivel) { i = j; break; } }
     const rotulo = i > 0 && i < 60 ? t.slice(0, i) : null;
     const partes = rotulo ? t.slice(i + 1).split(/;\s*/).map((x) => x.trim()).filter(Boolean) : [];
     const titulo = rotulo ? `${rotulo.charAt(0).toUpperCase()}${rotulo.slice(1)}${partes.length > 1 ? ` (${partes.length})` : ''}` : t;

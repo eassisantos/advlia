@@ -176,7 +176,7 @@
     const trilho = el('nav', { slot: 'app-rail', 'aria-label': 'Seções' },
       el('div', { slot: 'rail-marca', title: 'Marca provisória (a identidade virá do EDM)' }, 'ADV'),
       // Celular (item 287): 5 seções fixas na barra de baixo e [Mais] com o resto (antes 8 rolavam e cortavam os nomes).
-      S.map((s) => el('a', { slot: 'rail-item', href: destinoTrilho(s), title: s.nome, 'aria-current': s.id === sec.id ? 'page' : null, 'data-so-largo': s.soLargo || null, 'data-no-mais': FIXAS_CELULAR.includes(s.id) ? null : '' },
+      S.map((s) => el('a', { slot: 'rail-item', href: destinoTrilho(s), title: s.nome, 'aria-current': s.id === sec.id && rota()[0] !== 'lia' ? 'page' : null, 'data-so-largo': s.soLargo || null, 'data-no-mais': FIXAS_CELULAR.includes(s.id) ? null : '' },
         icone(s.icone), s.curto || s.nome,
         s.curto && s.curto !== s.nome ? el('span', { class: 'sr', text: ` (${s.nome})` }) : null,
         s.n ? [el('span', { class: 'sr', text: ', ' }), contagem(s.n, s.estado)] : null)),
@@ -188,7 +188,7 @@
           icone('ellipsis'), 'Mais', n ? [el('span', { class: 'sr', text: ', ' }), contagem(n, resto.some((s) => s.estado === 'urgente') ? 'urgente' : resto.find((s) => s.n)?.estado)] : null);
       })(),
       el('div', { slot: 'rail-footer' },
-        el('button', { type: 'button', slot: 'conta-botao', 'aria-haspopup': 'menu', 'aria-label': `${iniciais(D.usuario.nome)} — Conta: ${semFict(D.usuario.nome)}`, title: `${semFict(D.usuario.nome)} · ${D.usuario.papel}`, on: { click: (e) => abrirConta(e.currentTarget) } }, avatar(D.usuario.nome))));
+        el('button', { type: 'button', slot: 'conta-botao', 'data-status': presencaEscolhida(), 'aria-haspopup': 'menu', 'aria-label': `Sua conta: ${semFict(D.usuario.nome)}, ${(STATUS_CONTA.find(([k]) => k === presencaEscolhida()) || [, 'Disponível'])[1].toLowerCase()}`, title: `${semFict(D.usuario.nome)} · ${D.usuario.papel}`, on: { click: (e) => abrirConta(e.currentTarget) } }, avatar(D.usuario.nome, { titulo: '' }))));
 
     // A seção da trilha leva ao começo dela (auditoria do cabeçalho, 04/12/2026: antes era só texto).
     // A caixa é o começo de Conversas: sem trilha (com ela o cabeçalho passava da tela em 768 px).
@@ -218,8 +218,9 @@
         pendentes().length ? el('a', { slot: 'button', class: 'so-celular', 'data-variante': 'contorno', href: '#/aprovacoes/pendentes', 'aria-label': `${pendentes().length} aprovações pendentes` }, icone('stamp'), el('span', { class: 'sr' }, 'Aprovações'), contagem(pendentes().length, 'pendente')) : null,
         botaoAjuda(r),
         botaoNotificacoes(),
+        botaoOnline(),
         // No celular (auditoria de 03/12/2026): um botão só, o da conta, no lugar de Tema, Configurações e Sair (o menu tem os três).
-        el('button', { slot: 'button', type: 'button', 'data-variante': 'fantasma', 'data-icone': true, class: 'so-celular', 'aria-label': `${iniciais(D.usuario.nome)} — Conta, tema e sair`, title: 'Conta', 'aria-haspopup': 'menu', on: { click: (e) => abrirConta(e.currentTarget) } }, avatar(D.usuario.nome, { p: true }))));
+        el('button', { slot: 'button', type: 'button', 'data-variante': 'fantasma', 'data-icone': true, class: 'so-celular', 'aria-label': `${iniciais(D.usuario.nome)} — Conta, tema e sair`, title: 'Conta', 'aria-haspopup': 'menu', on: { click: (e) => abrirConta(e.currentTarget) } }, avatar(D.usuario.nome, { p: true, titulo: '' }))));
 
     const recolhidosG = lerGruposRecolhidos();
     const coluna = el('nav', { slot: 'section-column', 'aria-label': sec.nome }, el('div', { slot: 'section-titulo', text: sec.nome }),
@@ -302,7 +303,68 @@
   }
   const chavePresenca = () => `adv-presenca:${D.usuario?.login || semFict(D.usuario?.nome) || 'demo'}`;
   function presencaEscolhida() { try { const v = localStorage.getItem(chavePresenca()); return STATUS_CONTA.some(([k]) => k === v) ? v : 'disponivel'; } catch { return 'disponivel'; } }
-  function gravarPresenca(v) { try { localStorage.setItem(chavePresenca(), v); } catch { /* sem armazenamento: vale só nesta aba */ } }
+  function gravarPresenca(v) {
+    try { localStorage.setItem(chavePresenca(), v); } catch { /* sem armazenamento: vale só nesta aba */ }
+    document.querySelectorAll('[data-slot="conta-botao"]').forEach((b) => b.setAttribute('data-status', v));
+    lerOnline();
+  }
+
+  // ---------- Online agora (pedido do dono, 07/12/2026; padrão do LíderHub) ----------
+  // Avatares de quem está no painel no canto superior direito, depois do sino; ao passar o mouse ou clicar, "Online
+  // agora" com cada pessoa, o ponto do status e "· você". O avatar da barra lateral continua sendo só a própria conta.
+  // O servidor guarda na memória quem fez pedido há pouco (servidor/presenca.mjs); a tela pergunta a cada 30 s.
+  let ONLINE = null;
+  const NOME_STATUS = Object.fromEntries(STATUS_CONTA.map(([k, n]) => [k, n]));
+  const listaOnline = () => ONLINE || (MODO_API ? [] : [{ nome: D.usuario.nome, papel: D.usuario.papel, status: presencaEscolhida(), voce: true }, ...(D.online_exemplo || [])]);
+  async function lerOnline() {
+    if (!MODO_API) { trocarBotaoOnline(); return; }
+    try {
+      const r = await api(`/api/online?status=${encodeURIComponent(presencaEscolhida())}`);
+      const antes = JSON.stringify(ONLINE);
+      ONLINE = r.online || [];
+      if (JSON.stringify(ONLINE) !== antes) trocarBotaoOnline();
+    } catch { /* sem rede: fica a última lista */ }
+  }
+  function trocarBotaoOnline() {
+    const velho = document.querySelector('[data-slot="online-botao"]');
+    const novo = botaoOnline();
+    if (velho && novo) velho.replaceWith(novo); else if (velho) velho.remove();
+    else if (novo) document.querySelector('[data-slot="header-acoes"] [aria-label^="Notificações"]')?.after(novo);
+    const pop = document.querySelector('[data-slot="menu-popover"][data-tipo="online"]');
+    if (pop) pop.replaceChildren(...conteudoOnline());
+  }
+  function botaoOnline() {
+    const l = listaOnline();
+    if (!l.length) return null;
+    const vistos = l.slice(0, 3);
+    let tFechar = null;
+    const aberto = () => document.querySelector('[data-slot="menu-popover"][data-tipo="online"]');
+    const b = el('button', { type: 'button', slot: 'online-botao', class: 'so-largo', 'aria-haspopup': 'dialog', 'aria-label': `${plural(l.length, 'pessoa')} online`, on: {
+      click: (e) => { if (aberto()) aberto().hidePopover(); else abrirOnline(e.currentTarget); },
+      // Como no LíderHub, passar o mouse abre; sair dele (e do quadro) fecha.
+      mouseenter: (e) => { clearTimeout(tFechar); if (matchMedia('(hover: hover)').matches && !aberto()) abrirOnline(e.currentTarget, { focar: false }); },
+      mouseleave: () => { tFechar = setTimeout(() => { const p = aberto(); if (p && !p.matches(':hover')) p.hidePopover(); }, 250); },
+    } }, vistos.map((p) => avatar(p.nome, { p: true, titulo: '' })), l.length > 3 ? el('span', { slot: 'online-mais', text: `+${l.length - 3}` }) : null);
+    return b;
+  }
+  function conteudoOnline() {
+    const l = listaOnline();
+    const ativas = l.filter((p) => p.status !== 'offline').length;
+    return [
+      el('div', { slot: 'online-cab' }, el('span', { text: 'Online agora' }), el('span', { slot: 'online-total', title: `${plural(ativas, 'pessoa')} disponível ou em pausa` }, el('i', { 'aria-hidden': 'true' }), String(ativas))),
+      el('ul', { slot: 'online-lista' }, l.map((p) => el('li', { slot: 'online-item' },
+        el('span', { slot: 'online-avatar', 'data-status': p.status }, avatar(p.nome, { titulo: '' })),
+        el('span', { slot: 'online-texto' },
+          el('span', { slot: 'online-nome' }, semFict(p.nome), p.voce ? el('span', { class: 'suave', text: ' · você' }) : null),
+          el('span', { class: 'peq suave', text: `${p.papel === 'advogada' ? 'Advogada' : 'Equipe'} · ${NOME_STATUS[p.status] || 'Disponível'}` }))))),
+    ];
+  }
+  function abrirOnline(ancora, { focar = true } = {}) {
+    popoverEm(ancora, 'online', 'Online agora', () => conteudoOnline(), 280);
+    const pop = document.querySelector('[data-slot="menu-popover"][data-tipo="online"]');
+    if (!pop) return;
+    pop.addEventListener('mouseleave', () => setTimeout(() => { if (!pop.matches(':hover') && !ancora.matches(':hover')) pop.hidePopover(); }, 250));
+  }
 
   /** Menu da conta (LíderHub: caixa de 213 px, status, Configurações, Tema em 3 botões e Sair). */
   function abrirConta(ancora) {
@@ -310,7 +372,7 @@
       const t = temaEscolhido();
       const p = presencaEscolhida();
       return [
-        el('div', { slot: 'menu-cabecalho' }, avatar(D.usuario.nome), el('div', {}, el('strong', {}, ...fict(D.usuario.nome)), el('div', { class: 'peq suave', text: D.usuario.papel === 'advogada' ? 'Advogada' : 'Equipe' }))),
+        el('div', { slot: 'menu-cabecalho' }, avatar(D.usuario.nome, { titulo: '' }), el('div', {}, el('strong', {}, ...fict(D.usuario.nome)), el('div', { class: 'peq suave', text: D.usuario.papel === 'advogada' ? 'Advogada' : 'Equipe' }))),
         el('div', { slot: 'menu-grupo', role: 'group', 'aria-label': 'Status' }, STATUS_CONTA.map(([v, n, ic]) =>
           el('button', { type: 'button', slot: 'menu-item', role: 'menuitemradio', 'aria-checked': String(p === v), on: { click: () => { gravarPresenca(v); redesenhar(); } } }, icone(ic), n, p === v ? icone('check') : null))),
         el('div', { slot: 'menu-separador' }),

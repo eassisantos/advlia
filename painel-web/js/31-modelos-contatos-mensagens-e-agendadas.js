@@ -37,7 +37,7 @@
     const ordC = E.ordemContatos || 'recente';
     const lista = D.contatos.filter((c) => (!fase || c.fase === fase) && (!q || semFict(c.nome).toLowerCase().includes(q)))
       .sort((a, b) => (ordC === 'nome' ? semFict(a.nome).localeCompare(semFict(b.nome), 'pt-BR') : ordC === 'fase' ? Object.keys(N.FASES_WA).indexOf(a.fase) - Object.keys(N.FASES_WA).indexOf(b.fase) : (b.ultima_em || "").localeCompare(a.ultima_em || "")));
-    const sit = (c) => (c.estado === 'ia' ? ['Com a assistente', null] : c.estado === 'equipe' ? [`Com ${semFict(c.com)}`, null] : ['Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente']);
+    const sit = (c) => (c.estado === 'ia' ? ['Com a assistente', null] : c.estado === 'equipe' ? [`Com ${semFict(c.com)}`, null] : [c.urgente ? 'Urgente: esperando uma pessoa' : 'Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente']);
     const ultima = (c) => [c.ultima, previaLegivel(c.previa)].filter(Boolean).join(' · ');
     const canal = (c) => (c.canal ? nomeDoCanal(c.canal).replace(/^número /, '') : '—');
     const vis = colunasContatos();

@@ -78,8 +78,10 @@
           el('td', { 'data-quebra-texto': '', style: 'min-width:260px' }, el('ul', { slot: 'docs-faltando' }, c.documentos_pendentes.map((d) => el('li', { text: d })))),
           // O painel não envia ao cliente: abre a conversa (quem assumiu responde) ou copia o pedido para mandar por fora.
           el('td', { 'data-quebra-texto': '' }, el('div', { slot: 'docs-faltando-acoes' },
-            botao('Copiar o pedido', { variante: c.contato ? 'contorno' : 'primario', icone: 'copy', on: { click: (e) => { e.stopPropagation(); copiar(texto(c), c.contato ? 'Pedido copiado: cole na conversa com o cliente.' : 'Pedido copiado: mande ao cliente por onde ele fala com o escritório.'); } } }),
-            c.contato ? el('a', { slot: 'button', 'data-variante': 'primario', href: `#/atendimento/todas/${c.contato}` }, icone('message-circle'), 'Abrir a conversa') : el('span', { class: 'peq suave', text: 'Sem conversa no WhatsApp: copie e mande por outro meio.' }),
+            // Mesma ordem em toda linha (auditoria visual, 07/12/2026): a ação principal primeiro, Copiar depois, Abrir por último;
+            // sem conversa, o aviso vai na dica do Copiar em vez de uma frase que dobrava a altura da linha.
+            c.contato ? el('a', { slot: 'button', 'data-variante': 'primario', href: `#/atendimento/todas/${c.contato}` }, icone('message-circle'), 'Abrir a conversa') : null,
+            ((b) => { if (!c.contato) b.title = 'Sem conversa no WhatsApp: copie e mande por outro meio.'; return b; })(botao('Copiar o pedido', { variante: c.contato ? 'contorno' : 'primario', icone: 'copy', on: { click: (e) => { e.stopPropagation(); copiar(texto(c), c.contato ? 'Pedido copiado: cole na conversa com o cliente.' : 'Pedido copiado: mande ao cliente por onde ele fala com o escritório.'); } } })),
             abrirDocsDoCaso(c))))))))
         : vazio('Nenhum caso esperando documento.', pedirALia('Algum caso está parado esperando documento do cliente? Quais pedir primeiro?'), 'os casos com documento faltando, pelo que o adv confere em cada benefício (adv documentos conferir) e pelo que a equipe anotou.')];
   }

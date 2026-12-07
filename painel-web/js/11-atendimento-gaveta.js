@@ -41,7 +41,7 @@
     const ult = (c.resolucoes || []).at(-1);
     const nota = (c.avaliacoes || []).at(-1);
     const titulo = el('h2', { id: 'gaveta-t', tabindex: '-1' }, ...fict(c.nome));
-    const situacao = c.estado === 'ia' ? selo('Com a assistente', null, 'bot') : c.estado === 'equipe' ? selo(comQuem(c), donoDe(c) ? 'pendente' : null, 'user-check') : selo('Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente', 'hand');
+    const situacao = c.estado === 'ia' ? selo('Com a assistente', null, 'bot') : c.estado === 'equipe' ? selo(comQuem(c), donoDe(c) ? 'pendente' : null, 'user-check') : selo(c.urgente ? 'Urgente: esperando uma pessoa' : 'Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente', 'hand');
     const cab = el('header', { slot: 'sheet-cabecalho' },
       avatar(c.nome, { g: true }),
       el('div', { slot: 'sheet-titulo' },

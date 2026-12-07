@@ -358,7 +358,7 @@ a[data-slot="agent-map-node"]:hover { border-color: var(--primaria); }
 
 
 /* Documentos › Faltando (auditoria de UX, 05/12/2026): o que falta inteiro, um por linha; as formas de pedir juntas. */
-[data-slot="docs-faltando"] { margin: 0; padding-left: 18px; display: grid; gap: 2px; white-space: normal; }
+[data-slot="docs-faltando"] { margin: 0; padding-left: 0; list-style: none; /* alinhado ao cabeçalho (auditoria visual, 07/12/2026) */ display: grid; gap: 2px; white-space: normal; }
 [data-slot="record-table"] td[data-quebra-texto] { white-space: normal; overflow: visible; text-overflow: clip; }
 [data-slot="docs-faltando-acoes"] { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 [data-slot="docs-faltando-acoes"] > .peq { flex-basis: 100%; }

@@ -4,7 +4,7 @@
   // passos, propostas que a pessoa confirma (a confirmação é a ação comum do painel) e que expiram, histórico com busca.
   // A doca fica fora da casca (o redesenho do painel não apaga a conversa nem o que está sendo escrito).
   const LIA = { no: null, vista: 'inicio', conversa: null, timer: null, recentes: null, lista: null, busca: '', mencoes: new Map(), cheia: false, abertos: new Set(),
-    anexos: [], gravacao: null, transcrevendo: false, ditado: null };
+    anexos: [], gravacao: null, transcrevendo: false, ditado: null, passosAbertos: new Set(), perguntasFechadas: new Set(), rolarFim: false };
   const raizDoc = document.documentElement;
   const liaAberta = () => raizDoc.hasAttribute('data-lia-aberta');
   const liaLargura = () => { try { const v = Number(localStorage.getItem('adv-lia-largura')); return v >= LIA_MIN && v <= LIA_MAX ? v : LIA_PADRAO; } catch { return LIA_PADRAO; } };
@@ -73,6 +73,7 @@
   function novaConversaLia() {
     clearTimeout(LIA.timer);
     LIA.conversa = null; LIA.vista = 'inicio'; LIA.mencoes.clear();
+    LIA.fio.scrollTop = 0;
     desenharLia();
     if (MODO_API) lerListaLia();
     LIA.caixa.focus();
@@ -113,7 +114,9 @@
     LIA.chips = el('div', { slot: 'lia-anexos', hidden: true, 'aria-label': 'Menções e anexos desta mensagem' });
     LIA.titulo = el('h2', { slot: 'lia-titulo', id: 'lia-titulo' });
     LIA.botoes = el('div', { slot: 'lia-botoes' });
-    LIA.fio = el('div', { slot: 'lia-fio', 'aria-live': 'polite' });
+    // Sem aria-live na conversa (auditoria, 07/12/2026): ela é redesenhada enquanto a Lia pensa e o leitor de tela
+    // repetia tudo; o aviso "A Lia respondeu" vai pelo LIA.vivo.
+    LIA.fio = el('div', { slot: 'lia-fio' });
     LIA.lateral = el('nav', { slot: 'lia-lateral', 'aria-label': 'Conversas com a Lia' });
     LIA.composer = el('div', { slot: 'lia-composer' },
       el('div', { slot: 'lia-caixa', on: {
@@ -169,9 +172,17 @@
     return k ? `${t} › caso aberto` : t;
   };
 
+  /**
+   * Redesenha a doca. A rolagem fica onde a pessoa está (auditoria, 07/12/2026: antes, cada clique numa resposta antiga
+   * levava ao fim): só desce até o fim se ela já estava perto do fim ou se `LIA.rolarFim` pede (conversa aberta ou
+   * pergunta enviada agora).
+   */
   function desenharLia() {
     if (!LIA.no) return;
     const c = LIA.conversa;
+    const fio = LIA.fio;
+    const pertoDoFim = fio.scrollHeight - fio.scrollTop - fio.clientHeight < 80;
+    const topo = fio.scrollTop;
     LIA.titulo.textContent = LIA.vista === 'historico' ? 'Conversas' : c?.titulo || 'Nova conversa';
     const bt = (rotulo, ic, fn, extra = {}) => el('button', { type: 'button', slot: 'lia-icone', 'aria-label': rotulo, title: rotulo, on: { click: fn }, ...extra }, icone(ic));
     LIA.botoes.replaceChildren(...[
@@ -182,12 +193,14 @@
     // Tela cheia: o histórico fica na coluna da esquerda; na doca, ocupa o lugar da conversa.
     // Tela cheia (referencia-ui/26): "Nova conversa" no topo da coluna e o título da página acima da conversa.
     LIA.lateral.replaceChildren(...(LIA.cheia ? [el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-largo': '', on: { click: novaConversaLia } }, icone('pencil'), 'Nova conversa'), LIA.hist] : []));
-    LIA.pagina.hidden = !LIA.cheia;
+    // Na conversa nova em tela cheia o destaque "Como a Lia pode ajudar?" já diz tudo: sem o título da página.
+    LIA.pagina.hidden = !LIA.cheia || !c || LIA.vista === 'historico';
     LIA.composer.hidden = LIA.vista === 'historico';
     LIA.no.toggleAttribute('data-inicio-cheia', Boolean(LIA.cheia && !c && LIA.vista !== 'historico'));
     if (LIA.composer.parentElement !== LIA.principal) LIA.principal.append(LIA.composer);
     if (LIA.vista === 'historico') LIA.fio.replaceChildren(LIA.hist);
-    else if (c) LIA.fio.replaceChildren(...c.turnos.map(turnoLia), el('footer', { slot: 'lia-custo-conversa', title: `Esta conversa gastou ${usd(c.custo_usd || 0)}` }, el('span', { text: 'Esta conversa' }), el('span', { text: usd(c.custo_usd || 0) })));
+    // O total da conversa só aparece com mais de uma resposta (com uma, repetia o gasto da própria resposta).
+    else if (c) LIA.fio.replaceChildren(...c.turnos.map(turnoLia), ...(c.turnos.length > 1 ? [el('footer', { slot: 'lia-custo-conversa', title: `Esta conversa gastou ${usd(c.custo_usd || 0)}` }, el('span', { text: 'Esta conversa' }), el('span', { text: usd(c.custo_usd || 0) }))] : []));
     else LIA.fio.replaceChildren(inicioLia());
     desenharHistLia();
     const rodando = c?.turnos.some((t) => ['na_fila', 'rodando'].includes(t.estado));
@@ -200,7 +213,8 @@
     LIA.no.toggleAttribute('data-desligada', Boolean(motivo));
     atualizarEnviarLia();
     atualizarBotaoLia();
-    if (c && LIA.vista === 'conversa') LIA.fio.scrollTop = LIA.fio.scrollHeight;
+    if (c && LIA.vista === 'conversa') fio.scrollTop = LIA.rolarFim || pertoDoFim ? fio.scrollHeight : topo;
+    LIA.rolarFim = false;
   }
 
   function inicioLia() {
@@ -238,7 +252,7 @@
       el('section', { slot: 'lia-hoje', 'aria-label': 'Hoje' }, el('h3', { slot: 'lia-rotulo', text: 'Hoje' }),
         widget('#/prazos/urgentes', 'Prazos', el('span', { slot: 'lia-widget-linha', 'data-estado': urgentes ? 'urgente' : null, text: urgentes ? `${plural(urgentes, 'urgente')}` : 'nenhum urgente' }),
           el('strong', { slot: 'lia-widget-numero', text: `${semana} nos próximos 7 dias` }),
-          el('span', { slot: 'lia-barras', 'aria-hidden': 'true' }, carga.map((n) => el('span', { style: `--h:${Math.round((n / maior) * 100)}%`, 'data-zero': n ? null : true }))),
+          el('span', { slot: 'lia-barras', 'aria-hidden': 'true', title: 'Prazos e compromissos por dia, nos próximos 14 dias' }, carga.map((n, i) => el('span', { style: `--h:${Math.round((n / maior) * 100)}%`, 'data-zero': n ? null : true, title: `${dataBR(somaDias(HOJE, i)).slice(0, 5)}: ${n ? plural(n, 'item', 'itens') : 'nada'}` }))),
           // O período das barras (referencia-ui/26): hoje, daqui a 7 dias e o último dia.
           el('span', { slot: 'lia-barras-datas', 'aria-hidden': 'true' }, el('span', { text: 'hoje' }), el('span', { text: dataBR(somaDias(HOJE, 7)).slice(0, 5) }), el('span', { text: dataBR(somaDias(HOJE, 13)).slice(0, 5) }))),
         el('div', { slot: 'lia-widgets' },
@@ -255,8 +269,16 @@
   }
   /** Markdown simples e seguro (sem HTML): parágrafos, títulos, listas, código, **negrito** e `código`. */
   function markdownLia(txt) {
-    const inline = (s) => String(s).split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).map((p) => (p.startsWith('**') && p.endsWith('**') && p.length > 4 ? el('strong', { text: p.slice(2, -2) })
-      : p.startsWith('`') && p.endsWith('`') && p.length > 2 ? el('code', { text: p.slice(1, -1) }) : document.createTextNode(p)));
+    // Links (auditoria, 07/12/2026): a Lia cita a fonte; [texto](https://…) e endereço solto viram link (só http/https,
+    // em outra aba, sem passar o painel como origem).
+    const link = (texto, href) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: texto });
+    const inline = (s) => String(s).split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/g).filter(Boolean).map((p) => {
+      const md = p.match(/^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (md) return link(md[1], md[2]);
+      if (/^https?:\/\/\S+$/.test(p)) return link(p, p);
+      return p.startsWith('**') && p.endsWith('**') && p.length > 4 ? el('strong', { text: p.slice(2, -2) })
+        : p.startsWith('`') && p.endsWith('`') && p.length > 2 ? el('code', { text: p.slice(1, -1) }) : document.createTextNode(p);
+    });
     const blocos = [];
     const linhas = String(txt || '').replace(/\r/g, '').split('\n');
     for (let i = 0; i < linhas.length; i++) {
@@ -310,7 +332,7 @@
         el('span', { text: t.estado === 'na_fila' ? 'Na fila…' : `Pensando…${t.consultas ? ` · ${plural(t.consultas, 'consulta')}` : ''}` })));
     } else {
       resp.append(raciocinioLia(t), t.resposta ? markdownLia(t.resposta) : el('p', { 'data-estado': 'urgente', text: t.erro || 'Sem resposta.' }));
-      for (const q of t.perguntas || []) resp.append(perguntaLia(q));
+      (t.perguntas || []).forEach((q, i) => resp.append(perguntaLia(q, `${t.execucao}:${i}`)));
       for (const p of t.propostas || []) resp.append(propostaLia(t, p));
       if (t.propostas_invalidas) resp.append(el('p', { class: 'peq suave', text: `${plural(t.propostas_invalidas, 'proposta')} fora do que o painel aceita ${t.propostas_invalidas === 1 ? 'ficou' : 'ficaram'} de fora.` }));
       resp.append(acoesRespostaLia(t));
@@ -320,8 +342,9 @@
       el('p', { text: t.pergunta })), resp);
   }
   /** Pergunta da Lia em cartão (LíderHub: "Perguntas do Mike", chip do assunto, recolhível); a pessoa responde no chat. */
-  function perguntaLia(q) {
-    return el('details', { slot: 'lia-perguntas', open: true },
+  function perguntaLia(q, chave) {
+    // Fechado ou aberto continua igual quando a conversa é redesenhada (auditoria, 07/12/2026).
+    return el('details', { slot: 'lia-perguntas', open: !LIA.perguntasFechadas.has(chave), on: { toggle: (e) => { if (e.currentTarget.open) LIA.perguntasFechadas.delete(chave); else LIA.perguntasFechadas.add(chave); } } },
       el('summary', {}, el('span', { slot: 'lia-pergunta-assunto', text: q.assunto }), el('span', { slot: 'lia-pergunta-texto', text: q.pergunta }), icone('chevron-down')),
       q.opcoes.length ? el('div', { slot: 'lia-pergunta-opcoes' }, q.opcoes.map((o) => el('button', { type: 'button', slot: 'lia-pilula', title: 'Responder com isto (dá para mudar antes de enviar)',
         on: { click: () => { const c = LIA.caixa; c.value = c.value.trim() ? `${c.value.trim()} ${o}` : o; c.dispatchEvent(new Event('input')); c.focus(); } } }, o))) : null);
@@ -332,7 +355,7 @@
       avatarLia(18), el('span', { text: `Pensou por ${segLia(t.duracao_ms)} · ${plural(t.consultas || 0, 'consulta')}` }), icone('chevron-down'));
     if (!aberto) return el('div', { slot: 'lia-raciocinio' }, gatilho);
     const passos = [...(t.pensamento || []).map((p) => el('li', { slot: 'lia-passo', 'data-tipo': 'pensamento' }, markdownLia(p))),
-      ...(t.passos || []).map((p) => el('li', { slot: 'lia-passo', 'data-tipo': 'ferramenta' }, el('details', {}, el('summary', { text: p.texto }), el('code', { text: p.detalhe || 'Sem parâmetros' }))))];
+      ...(t.passos || []).map((p, i) => { const k = `${t.execucao}:${i}`; return el('li', { slot: 'lia-passo', 'data-tipo': 'ferramenta' }, el('details', { open: LIA.passosAbertos.has(k), on: { toggle: (e) => { if (e.currentTarget.open) LIA.passosAbertos.add(k); else LIA.passosAbertos.delete(k); } } }, el('summary', { text: p.texto }), el('code', { text: p.detalhe || 'Sem parâmetros' }))); })];
     return el('div', { slot: 'lia-raciocinio' }, gatilho, el('ol', { slot: 'lia-passos', 'aria-label': 'Passos da Lia' }, passos.length ? passos : [el('li', { slot: 'lia-passo', text: 'Respondeu sem consultar nada.' })]));
   }
   function acoesRespostaLia(t) {
@@ -347,7 +370,7 @@
       t.resposta ? bt('Copiar em Markdown', 'copy', () => copiar(t.resposta, 'Resposta copiada (Markdown).')) : null,
       MODO_API ? bt('Útil', 'thumbs-up', () => marca('util'), t.avaliacao === 'util') : null,
       MODO_API ? bt('Não útil', 'thumbs-down', () => marca('nao_util'), t.avaliacao === 'nao_util') : null,
-      t.custo_usd != null ? el('span', { slot: 'lia-custo', title: `Esta resposta gastou ${usd(t.custo_usd)}` }, icone('coins'), usd(t.custo_usd)) : null);
+      t.custo_usd != null ? el('span', { slot: 'lia-custo', title: `Esta resposta gastou ${usd(t.custo_usd)}` }, `Gasto ${usd(t.custo_usd)}`) : null);
   }
   const anexoDaConversaLia = (id) => LIA.conversa?.turnos.flatMap((t) => t.anexos || []).find((a) => a.id === id);
   function propostaLia(t, p) {
@@ -358,7 +381,9 @@
       : p.acao === 'remarcar' ? `Próxima ação de ${nomeK} para ${dataBR(p.data)}${p.descricao ? `: ${p.descricao}` : ''}`
         : `${p.agente ? `Especialista: ${NOMES_ESPECIALISTA[p.agente] || p.agente}` : `Método: ${NOMES_METODO[p.metodo] || p.metodo}`} no caso ${nomeK}${p.texto ? ` — ${p.texto}` : ''}`;
     const vencida = p.situacao === 'expirada' || (p.situacao === 'aberta' && p.expira_em && Date.parse(p.expira_em) <= Date.now());
-    const pe = p.situacao === 'confirmada' ? el('p', { slot: 'lia-proposta-fim', 'data-estado': 'assinado' }, icone('circle-check'), 'Feito por você.')
+    const semCaso = p.situacao === 'aberta' && !vencida && MODO_API && !k;
+    const pe = semCaso ? el('p', { slot: 'lia-proposta-fim', 'data-estado': 'urgente' }, icone('triangle-exclamation-point'), `O caso ${p.caso} não está no painel. Peça de novo à Lia citando o caso com @.`)
+      : p.situacao === 'confirmada' ? el('p', { slot: 'lia-proposta-fim', 'data-estado': 'assinado' }, icone('circle-check'), 'Feito por você.')
       : p.situacao === 'descartada' ? el('p', { slot: 'lia-proposta-fim', class: 'suave' }, icone('circle-x'), 'Descartada.')
         : vencida ? el('p', { slot: 'lia-proposta-fim', class: 'suave' }, icone('clock'), 'Expirou. Peça de novo à Lia se ainda quiser.')
           : el('div', { slot: 'lia-proposta-botoes' },
@@ -366,18 +391,24 @@
             el('button', { slot: 'button', type: 'button', 'data-variante': 'contorno', on: { click: () => marcarPropostaLia(t, p, 'descartada') } }, 'Descartar'),
             el('span', { class: 'peq suave', text: `vale até ${new Date(p.expira_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` }));
     if (p.situacao === 'aberta' && !vencida && p.expira_em) { clearTimeout(LIA.tExpira); LIA.tExpira = setTimeout(() => { if (LIA.conversa) desenharLia(); }, Math.max(1000, Date.parse(p.expira_em) - Date.now() + 500)); }
-    return el('div', { slot: 'lia-proposta', 'data-situacao': vencida ? 'expirada' : p.situacao },
+    return el('div', { slot: 'lia-proposta', 'data-situacao': semCaso ? 'invalida' : vencida ? 'expirada' : p.situacao },
       el('strong', { slot: 'lia-proposta-titulo', text: NOMES_ACAO_LIA[p.acao] || p.acao }), el('p', { text: frase }), pe);
   }
+  /**
+   * Confirmar é feito pelo servidor (auditoria, 07/12/2026): ele confere o prazo, faz a ação montada da resposta guardada
+   * da Lia e marca a proposta, uma vez só. Antes, a tela fazia a ação e depois marcava; se o prazo vencesse no meio, a
+   * ação ficava feita com o cartão dizendo "Expirou", e duas abas gravavam duas vezes.
+   */
   async function confirmarPropostaLia(t, p, bt) {
     if (p.expira_em && Date.parse(p.expira_em) <= Date.now()) { desenharLia(); return; }
     bt.disabled = true;
-    const pedido = p.acao === 'juntar' ? { acao: 'juntar', conversa: LIA.conversa.id, anexo: p.anexo, caso: p.caso }
-      : p.acao === 'anotar' ? { acao: 'anotar', casos: [p.caso], texto: p.texto }
-      : p.acao === 'remarcar' ? { acao: 'remarcar', casos: [p.caso], data: p.data, descricao: p.descricao }
-        : { acao: 'pedido', caso: p.caso, ...(p.agente ? { agente: p.agente } : { metodo: p.metodo }), texto: p.texto };
-    try { await gravar(pedido); } catch { bt.disabled = false; return; }
-    await marcarPropostaLia(t, p, 'confirmada');
+    try {
+      const r = await api('/api/lia/proposta/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': SESSAO?.csrf || '' }, body: JSON.stringify({ conversa: LIA.conversa.id, execucao: t.execucao, indice: p.indice }) });
+      avisar(r.mensagem || 'Feito.');
+      LIA.conversa = r.conversa;
+      desenharLia();
+      await atualizar(true);
+    } catch (e) { avisar(`Não fez: ${e.message}`, null, null, true); await abrirConversaLia(LIA.conversa.id); }
   }
   async function marcarPropostaLia(t, p, situacao) {
     try {
@@ -412,9 +443,19 @@
   async function abrirConversaLia(id) {
     clearTimeout(LIA.timer);
     try {
-      LIA.conversa = await api(`/api/lia/conversa?id=${encodeURIComponent(id)}`);
+      const antes = LIA.conversa;
+      const nova = await api(`/api/lia/conversa?id=${encodeURIComponent(id)}`);
+      const mesma = antes?.id === nova.id && LIA.vista === 'conversa';
+      // Enquanto a Lia pensa, a tela relê a cada 1,5 s: só redesenha se algo mudou (texto selecionado e passos abertos
+      // ficam como estão) e avisa o leitor de tela uma vez, quando a resposta chega.
+      const igual = mesma && JSON.stringify(antes) === JSON.stringify(nova);
+      const pensava = mesma && antes.turnos.some((t) => ['na_fila', 'rodando'].includes(t.estado));
+      LIA.conversa = nova;
+      if (!mesma) LIA.rolarFim = true;
       LIA.vista = 'conversa';
-      desenharLia();
+      if (!igual) desenharLia();
+      const ultimo = nova.turnos.at(-1);
+      if (pensava && ultimo && !['na_fila', 'rodando'].includes(ultimo.estado)) LIA.vivo.textContent = ultimo.resposta ? 'A Lia respondeu.' : `A Lia não respondeu: ${ultimo.erro || 'sem resposta'}.`;
       if (LIA.conversa.turnos.some((t) => ['na_fila', 'rodando'].includes(t.estado))) LIA.timer = setTimeout(() => abrirConversaLia(id), 1500);
       else if (LIA.conversa.turnos.at(-1)?.estado && LIA.lista) lerListaLia();
     } catch (e) { avisar(`Não consegui ler a conversa: ${e.message}`, null, null, true); }
@@ -452,7 +493,7 @@
       const r = await api('/api/lia/perguntar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': SESSAO?.csrf || '' },
         body: JSON.stringify({ mensagem: msg, tela: telaAtualLia(), ...(k ? { caso: k.id } : {}), mencoes, contatos, anexos: anexos.map((a) => a.id), ...(LIA.conversa ? { conversa: LIA.conversa.id } : {}) }) });
       if (texto == null) { LIA.caixa.value = ''; LIA.caixa.style.height = ''; LIA.anexos = []; desenharChipsLia(); }
-      LIA.conversa = r.conversa; LIA.vista = 'conversa';
+      LIA.conversa = r.conversa; LIA.vista = 'conversa'; LIA.rolarFim = true;
       desenharLia();
       abrirConversaLia(r.conversa.id);
     } catch (e) { avisar(`Não enviou: ${e.message}`, null, null, true); desenharLia(); }
@@ -467,6 +508,8 @@
     LIA.enviar.disabled = !tem || rodando || Boolean(motivoLia()) || LIA.anexos.some((a) => a.estado === 'enviando') || Boolean(LIA.gravacao) || LIA.transcrevendo;
     const semDitado = MODO_API && SESSAO?.papel === 'advogada' && LIA.ditado && !LIA.ditado.pronto;
     LIA.microfone.toggleAttribute('data-indisponivel', Boolean(semDitado));
+    LIA.microfone.toggleAttribute('aria-description', false);
+    if (semDitado) LIA.microfone.setAttribute('aria-description', `Indisponível: ${LIA.ditado.motivo}`);
     LIA.microfone.title = LIA.gravacao ? 'Parar e transcrever (Esc cancela)' : LIA.transcrevendo ? 'Transcrevendo…' : semDitado ? `Ditado indisponível: ${LIA.ditado.motivo}` : 'Gravar áudio: dite a pergunta (transcrita neste computador)';
   }
   /** Fichas dos anexos acima da caixa: ícone do tipo, nome, tamanho, subindo ou com erro, e [x] para tirar. */
@@ -617,11 +660,17 @@
     const casa = (t, id) => !q || semFict(t).toLocaleLowerCase('pt-BR').replace(/\s+/g, '-').includes(q) || id.includes(q);
     const casos = ativos().filter((k) => casa(k.apelido, k.id)).slice(0, 5);
     const contatos = (D.contatos || []).filter((x) => x.nome && casa(x.nome, x.id)).slice(0, 4);
+    // Rótulo único (auditoria, 07/12/2026): dois casos com o mesmo apelido ganham o começo do id, senão a segunda
+    // menção tomava o lugar da primeira.
+    const base = (t) => semFict(t).trim().replace(/\s+/g, '-');
+    const rotulo = (t, id, todos) => (todos.filter((x) => base(x) === base(t)).length > 1 ? `${base(t)}-${id.slice(0, 8)}` : base(t));
+    const nomesCasos = ativos().map((k) => k.apelido);
+    const nomesContatos = (D.contatos || []).map((x) => x.nome || '');
     fecharMencoes();
     const escolher = (rotulo, id) => {
       const fim = c.selectionStart ?? c.value.length;
       const ini = c.value.slice(0, fim).lastIndexOf('@');
-      c.value = `${c.value.slice(0, ini)}@${rotulo} ${c.value.slice(fim)}`;
+      c.value = `${c.value.slice(0, ini)}@${rotulo} ${c.value.slice(fim).replace(/^\s+/, '')}`;
       LIA.mencoes.set(rotulo, id);
       fecharMencoes();
       c.focus(); c.selectionStart = c.selectionEnd = ini + rotulo.length + 2;
@@ -638,9 +687,11 @@
     } }, icone(ic), el('span', { text: nome }), el('span', { class: 'peq suave', text: apoio }));
     const grupo = (titulo, itens) => (itens.length ? el('div', { role: 'group', 'aria-label': titulo }, el('div', { slot: 'lia-mencoes-cab', text: titulo }), itens) : null);
     const menu = el('div', { slot: 'lia-mencoes', role: 'dialog', 'aria-label': 'Citar um caso ou um contato' },
-      grupo('Casos', casos.map((k) => opcao(semFict(k.apelido).replace(/\s+/g, '-'), k.id, 'briefcase', semFict(k.apelido), nomeBeneficio(k.beneficio)))),
-      grupo('Contatos do WhatsApp', contatos.map((x) => opcao(semFict(x.nome).replace(/\s+/g, '-'), x.id, 'message-circle', semFict(x.nome), N.FASES_WA?.[x.fase] || ''))),
+      grupo('Casos', casos.map((k) => opcao(rotulo(k.apelido, k.id, nomesCasos), k.id, 'briefcase', semFict(k.apelido), nomeBeneficio(k.beneficio)))),
+      grupo('Contatos do WhatsApp', contatos.map((x) => opcao(rotulo(x.nome, x.id, nomesContatos), x.id, 'message-circle', semFict(x.nome), N.FASES_WA?.[x.fase] || ''))),
       casos.length || contatos.length ? null : el('p', { class: 'peq suave', style: 'margin:4px 8px', text: 'Nenhum caso nem contato com esse nome.' }));
+    // Enter escolhe a primeira: ela aparece marcada (auditoria, 07/12/2026).
+    menu.querySelector('[data-slot="lia-mencao"]')?.setAttribute('data-ativo', '');
     LIA.menu = menu;
     LIA.composer.prepend(menu);
   }

@@ -151,6 +151,9 @@
       ultimaLeitura = Date.now(); atualizar(false);
     }, 10_000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') atualizar(false); });
+    // Online agora: a cada 30 s, também com a aba em segundo plano (senão a pessoa sumia da lista dos outros).
+    lerOnline();
+    setInterval(lerOnline, 30_000);
   } else {
     E.recolhidos = new Set(N.BLOCOS.filter((b) => b.recolhido).map((b) => b.id));
     desenhar();

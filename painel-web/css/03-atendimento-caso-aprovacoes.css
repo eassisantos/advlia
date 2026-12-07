@@ -148,7 +148,10 @@
 [data-slot="tabs"] button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
 [data-slot="case-grid"] { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; max-width: 1200px; }
 [data-slot="card"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: 14px 16px; display: grid; gap: 10px; }
-[data-slot="card"][data-estado] { background: var(--e-soft); border-color: var(--e-line); }
+/* Estado no cartão: faixa de 3 px à esquerda e ícone do título na cor; o fundo fica neutro (auditoria visual, 07/12/2026:
+   o fundo tingido virava uma massa marrom no tema escuro e tirava a hierarquia). */
+[data-slot="card"][data-estado] { border-color: var(--e-line); box-shadow: inset 3px 0 0 var(--e-ink); }
+[data-slot="card"][data-estado] [data-slot="card-titulo"] .ic { color: var(--e-ink); }
 [data-slot="card-titulo"] { display: flex; align-items: center; gap: 8px; }
 [data-slot="card-titulo"] h2 { font-size: var(--t-texto); }
 [data-slot="card-titulo"] [data-slot="button"] { margin-left: auto; }

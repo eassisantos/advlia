@@ -257,6 +257,18 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     eventos: x.eventos.slice(desde) });
 
   /** Conversa da Lia de quem está logado (a de outra pessoa não aparece nem se mexe). */
+  /** Propostas sendo confirmadas agora (a ação está rodando): ninguém confirma nem descarta a mesma duas vezes. */
+  const reservas = new Set();
+  const expirou = (x) => Boolean(x.fim) && Date.parse(x.fim) + PROPOSTA_MINUTOS * 60_000 < Date.now();
+  function propostaDaLia(corpo, sessao) {
+    const c = daLia(corpo.conversa, sessao);
+    const t = c.turnos.find((x) => x.execucao === String(corpo.execucao || ''));
+    const x = t && execucoes.get(t.execucao);
+    const i = Number(corpo.indice);
+    const p = x && Number.isInteger(i) ? extrairPropostas(x.resumo).propostas[i] : null;
+    if (!t || !x || !p) throw recusa(404, 'proposta', 'Proposta não encontrada.');
+    return { c, t, x, i, p };
+  }
   function daLia(id, sessao) {
     const c = ID_CONVERSA.test(String(id || '')) ? conversas.get(String(id)) : null;
     if (!c || c.agente !== 'lia' || (c.login && c.login !== sessao.login)) throw recusa(404, 'conversa', 'Conversa não encontrada.');
@@ -438,6 +450,8 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
       const pergunta = String(corpo.mensagem || '').trim() || (metas.length ? (metas.length > 1 ? 'Veja os anexos.' : 'Veja o anexo.') : '');
       if (!pergunta) throw recusa(400, 'mensagem', 'Escreva a pergunta.');
       if (pergunta.length > MAX_PERGUNTA) throw recusa(400, 'mensagem', `A pergunta passa de ${MAX_PERGUNTA} caracteres.`);
+      // A fila é conferida antes de abrir conversa nova (antes, a recusa deixava uma conversa vazia no histórico).
+      if (fila.length >= FILA_MAXIMA) throw recusa(429, 'fila', `Já há ${FILA_MAXIMA} pedidos esperando. Espere algum terminar.`);
       let c;
       if (corpo.conversa) {
         c = ID_CONVERSA.test(String(corpo.conversa)) ? conversas.get(String(corpo.conversa)) : null;
@@ -447,7 +461,7 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
         if (ultima && ['na_fila', 'rodando'].includes(ultima.estado)) throw recusa(409, 'conversa', 'Espere a resposta anterior.');
       } else if (corpo.lia) {
         c = { id: `c-${randomBytes(6).toString('hex')}`, caso: null, agente: 'lia', sessao: randomUUID(), por: sessao.nome, login: sessao.login || '', criada_em: new Date().toISOString(),
-          titulo: corta((String(corpo.mensagem || '').trim() || metas[0]?.nome || pergunta).replace(/\s+/g, ' '), 70), turnos: [] };
+          titulo: corta((String(corpo.mensagem || '').trim() || metas[0]?.nome || pergunta).replace(/(^|\s)@([\p{L}\p{N}-]+)/gu, (_, a, r) => a + r.replace(/-/g, ' ')).replace(/\s+/g, ' '), 70), turnos: [] };
         conversas.set(c.id, c);
       } else {
         const caso = String(corpo.caso || '');
@@ -457,7 +471,6 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
         c = { id: `c-${randomBytes(6).toString('hex')}`, caso, agente, sessao: randomUUID(), por: sessao.nome, criada_em: new Date().toISOString(), turnos: [] };
         conversas.set(c.id, c);
       }
-      if (fila.length >= FILA_MAXIMA) throw recusa(429, 'fila', `Já há ${FILA_MAXIMA} pedidos esperando. Espere algum terminar.`);
       const primeira = !c.turnos.length;
       const lia = c.agente === 'lia';
       if (lia && c.login && sessao.login && c.login !== sessao.login) throw recusa(403, 'conversa', 'Esta conversa com a Lia é de outra pessoa.');
@@ -538,18 +551,39 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
       gravarConversa(c);
       return conversaPublica(c);
     },
-    /** A pessoa confirmou (a ação já foi feita pelo painel) ou descartou uma proposta; depois do prazo, recusa. */
+    /** A pessoa confirmou ou descartou uma proposta; depois do prazo, recusa a confirmação. */
     marcarProposta(corpo, sessao) {
-      const c = daLia(corpo.conversa, sessao);
-      const t = c.turnos.find((x) => x.execucao === String(corpo.execucao || ''));
-      const x = t && execucoes.get(t.execucao);
-      const i = Number(corpo.indice);
-      if (!t || !x || !Number.isInteger(i) || !extrairPropostas(x.resumo).propostas[i]) throw recusa(404, 'proposta', 'Proposta não encontrada.');
+      const { c, t, x, i } = propostaDaLia(corpo, sessao);
       const situacao = String(corpo.situacao || '');
       if (!['confirmada', 'descartada'].includes(situacao)) throw recusa(400, 'situacao', 'Confirmada ou descartada.');
-      if (t.propostas?.[i]) throw recusa(409, 'proposta', 'Esta proposta já foi respondida.');
-      if (situacao === 'confirmada' && x.fim && Date.parse(x.fim) + PROPOSTA_MINUTOS * 60_000 < Date.now()) throw recusa(409, 'expirada', 'Esta proposta expirou. Peça de novo à Lia se ainda quiser.');
+      if (t.propostas?.[i] || reservas.has(`${t.execucao}|${i}`)) throw recusa(409, 'proposta', 'Esta proposta já foi respondida.');
+      if (situacao === 'confirmada' && expirou(x)) throw recusa(409, 'expirada', 'Esta proposta expirou. Peça de novo à Lia se ainda quiser.');
       t.propostas = { ...(t.propostas || {}), [i]: situacao };
+      gravarConversa(c);
+      return conversaPublica(c);
+    },
+    /**
+     * Confirmar pelo servidor (auditoria da Lia, 07/12/2026): reserva a proposta (de quem pergunta, no prazo, uma vez só)
+     * e devolve a ação a fazer, montada da resposta guardada da Lia (nunca do que a tela manda). Depois da ação, o
+     * servidor chama `concluirProposta`; se a ação falhar, a reserva cai e a proposta continua aberta.
+     */
+    reservarProposta(corpo, sessao) {
+      const { c, t, x, i, p } = propostaDaLia(corpo, sessao);
+      const chave = `${t.execucao}|${i}`;
+      if (t.propostas?.[i] || reservas.has(chave)) throw recusa(409, 'proposta', 'Esta proposta já foi respondida.');
+      if (expirou(x)) throw recusa(409, 'expirada', 'Esta proposta expirou. Peça de novo à Lia se ainda quiser.');
+      reservas.add(chave);
+      const acao = p.acao === 'juntar' ? { acao: 'juntar', conversa: c.id, anexo: p.anexo, caso: p.caso }
+        : p.acao === 'anotar' ? { acao: 'anotar', casos: [p.caso], texto: p.texto }
+          : p.acao === 'remarcar' ? { acao: 'remarcar', casos: [p.caso], data: p.data, descricao: p.descricao }
+            : { acao: 'pedido', caso: p.caso, ...(p.agente ? { agente: p.agente } : { metodo: p.metodo }), texto: p.texto };
+      return { chave, acao };
+    },
+    concluirProposta(corpo, sessao, chave, feita) {
+      reservas.delete(chave);
+      if (!feita) return null;
+      const { c, t, i } = propostaDaLia(corpo, sessao);
+      t.propostas = { ...(t.propostas || {}), [i]: 'confirmada' };
       gravarConversa(c);
       return conversaPublica(c);
     },

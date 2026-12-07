@@ -397,7 +397,8 @@ test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia
   assert.match(css, /dialog\[data-saida\] \[data-slot="dialog-corpo"\] \{ justify-items: center; text-align: center;/);
   assert.equal((app.match(/'data-saida': true/g) || []).length, 2, 'as duas perguntas de saída com três escolhas');
   // 0.140.0 (referencia-ui/26): Lia com as medidas do assistente.
-  assert.match(css, /\[data-slot="lia-resposta"\] \[data-slot="lia-md"\] \{ line-height: 1\.625; \}/);
+  // Auditoria da Lia (07/12/2026): a resposta em 14 px (era 13, apertado para respostas longas), entrelinha 1,6.
+  assert.match(css, /\[data-slot="lia-resposta"\] \[data-slot="lia-md"\] \{ font-size: var\(--t-texto\); line-height: 1\.6; \}/);
   assert.match(css, /\[data-slot="lia-widget-numero"\] \{ font-size: 19px;/);
   assert.match(css, /\[data-slot="lia-widgets"\] \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   assert.match(app, /slot: 'lia-barras-datas'/);

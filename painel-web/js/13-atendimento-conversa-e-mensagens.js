@@ -1,5 +1,5 @@
   function conversa(c) {
-    const situacao = c.estado === 'ia' ? selo('Com a assistente', null, 'bot') : c.estado === 'equipe' ? selo(comQuem(c), donoDe(c) ? 'pendente' : null, 'user-check') : selo('Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente', 'hand');
+    const situacao = c.estado === 'ia' ? selo('Com a assistente', null, 'bot') : c.estado === 'equipe' ? selo(comQuem(c), donoDe(c) ? 'pendente' : null, 'user-check') : selo(c.urgente ? 'Urgente: esperando uma pessoa' : 'Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente', 'hand');
     const acoes = donoDe(c) ? [botaoTomar(c)]
       : c.estado === 'equipe'
       ? [botao('Devolver à assistente', { escrita: true, icone: 'undo-2', on: { click: whats(c, 'devolver') } }),

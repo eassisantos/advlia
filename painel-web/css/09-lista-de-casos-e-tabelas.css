@@ -140,3 +140,29 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
 [data-slot="report-funnel-mais"] { flex: none; width: 112px; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 8px; border: 1px dashed var(--borda-forte); border-radius: var(--raio-g); background: none; color: var(--texto-suave); font: inherit; font-size: 12px; cursor: pointer; text-align: center; }
 [data-slot="report-funnel-mais"]:hover { background: var(--elevado); color: var(--texto); }
 [data-slot="report-funnel-mais"] strong { font-size: 18px; color: var(--texto); }
+
+/* ---------- Lista de casos: seta das colunas escondidas (auditoria visual, 07/12/2026) ---------- */
+/* O degradê de 36 px parecia texto cortado ("amanh"): agora é mais largo e o cabeçalho ganha uma seta que rola a tabela.
+   No fim da rolagem a seta vira para a esquerda e volta ao começo. Sem colunas escondidas, ela some. */
+[data-slot="rolar-colunas"] { display: none; }
+@media (min-width: 48rem) {
+  [data-slot="record-table-frame"][data-rola-dir] > table[data-lista-casos] :is(th, td)[data-slot="abrir-celula"]::before { width: 64px; }
+  [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]) > table[data-lista-casos] [data-slot="rolar-colunas"] { display: inline-flex; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 1; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border-radius: 999px; border: 1px solid var(--borda); background: var(--painel); color: var(--texto); cursor: pointer; box-shadow: 0 1px 2px rgb(16 24 40 / .12); }
+  [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]) > table[data-lista-casos] [data-slot="rolar-colunas"]:hover { background: var(--elevado); }
+  [data-slot="record-table-frame"]:not([data-rola-dir])[data-rola-esq] > table[data-lista-casos] [data-slot="rolar-colunas"] .ic { transform: scaleX(-1); }
+}
+
+/* ---------- Tabelas em cartões no celular: a célula das ações (auditoria visual, 07/12/2026) ---------- */
+/* A versão larga fixa a célula à direita com width: 1% (Contratos, Pessoas); no cartão isso a deixava com 4 px e o
+   botão "Abrir" vazava pela borda esquerda. No celular ela ocupa a linha toda, com as ações à direita. */
+@media (max-width: 47.99rem) {
+  [data-slot="record-table"][data-cartoes] td[data-abrir] { position: static; width: auto; max-width: none; justify-content: flex-end; gap: 4px; background: transparent; }
+  [data-slot="record-table"][data-cartoes] td[data-abrir] > * + * { margin-left: 0; }
+}
+
+/* ---------- Vazio com prévia: não confundir com "carregando" (auditoria visual, 07/12/2026) ---------- */
+/* As barras cheias das linhas-fantasma pareciam o esqueleto de carregamento ao lado de "Nada agendado": agora são
+   contornos tracejados, sem preenchimento, e a última linha se apaga no fundo. No celular a prévia sai e fica só o vazio. */
+[data-slot="fantasma-barra"] { height: 8px; background: transparent; border: 1px dashed color-mix(in srgb, var(--texto-suave) 45%, transparent); box-sizing: border-box; }
+[data-slot="vazio-previa"] tr[data-fantasma] td { border-bottom-style: dashed; }
+@media (max-width: 47.99rem) { [data-slot="vazio-previa"] > [data-slot="record-table-frame"] { display: none; } }

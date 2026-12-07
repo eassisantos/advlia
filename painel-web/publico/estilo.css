@@ -788,7 +788,10 @@ tr:hover [data-slot="abrir-celula"] > *, tr:focus-within [data-slot="abrir-celul
 [data-slot="tabs"] button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
 [data-slot="case-grid"] { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; max-width: 1200px; }
 [data-slot="card"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: 14px 16px; display: grid; gap: 10px; }
-[data-slot="card"][data-estado] { background: var(--e-soft); border-color: var(--e-line); }
+/* Estado no cartão: faixa de 3 px à esquerda e ícone do título na cor; o fundo fica neutro (auditoria visual, 07/12/2026:
+   o fundo tingido virava uma massa marrom no tema escuro e tirava a hierarquia). */
+[data-slot="card"][data-estado] { border-color: var(--e-line); box-shadow: inset 3px 0 0 var(--e-ink); }
+[data-slot="card"][data-estado] [data-slot="card-titulo"] .ic { color: var(--e-ink); }
 [data-slot="card-titulo"] { display: flex; align-items: center; gap: 8px; }
 [data-slot="card-titulo"] h2 { font-size: var(--t-texto); }
 [data-slot="card-titulo"] [data-slot="button"] { margin-left: auto; }
@@ -1274,6 +1277,12 @@ table[data-tabela="contratos"] tr[aria-current="true"] td { background: var(--se
 /* Item 325: rótulo da prévia da avaliação. */
 [data-slot="csat-previa-lado"] { display: grid; gap: 6px; justify-items: center; align-content: start; padding-top: 14px; }
 :root:not([data-ver-comandos]) [data-so-comandos] { display: none; }
+/* "Mostrar/Esconder os N vazios" segue o estado do details (auditoria visual, 07/12/2026). */
+[data-slot="chaves-catalogo"] > summary [data-aberto], [data-slot="chaves-catalogo"][open] > summary [data-fechado] { display: none; }
+[data-slot="chaves-catalogo"][open] > summary [data-aberto] { display: inline; }
+/* Automações desligadas: os interruptores de cada gatilho ficam esmaecidos (continuam clicáveis para deixar escolhido). */
+[data-em-espera] [data-slot="switch"] { opacity: .45; }
+[data-em-espera] [data-slot="switch"]:hover { opacity: .8; }
 /* ---------- Contraste entre as áreas (pedido do dono, 02/12/2026: "parece um quadro branco") ----------
    Trilho escuro, coluna da seção clara, cabeçalho e barras brancas sobre o fundo cinza, cartões brancos com sombra,
    colunas do Kanban num cinza mais fundo e a primária marcando o que está selecionado. Só tokens de tokens.css. */
@@ -1398,7 +1407,11 @@ dialog[data-slot="sheet"] { width: min(100vw, max(880px, 64vw)); max-width: 1280
 [data-slot="esp-proposta"] { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--pendente-line); background: var(--pendente-soft); border-radius: var(--raio); }
 [data-slot="esp-proposta"] p { margin: 2px 0 0; }
 [data-slot="esp-composer"] { display: flex; gap: 8px; align-items: flex-end; }
-[data-slot="esp-composer"] textarea { flex: 1; min-height: 40px; resize: vertical; }
+/* Campo com o fundo e a borda dos outros campos do painel (auditoria visual, 07/12/2026: no escuro ele saía claro, do
+   navegador, e o texto encostava na borda). */
+[data-slot="esp-composer"] textarea { flex: 1; min-height: 40px; resize: vertical; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--painel); color: var(--texto); line-height: 1.45; }
+[data-slot="esp-composer"] textarea::placeholder { color: var(--texto-suave); }
+[data-slot="esp-composer"] textarea:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; border-color: var(--primaria); }
 [data-slot="esp-historico"] { width: 360px; max-height: 420px; overflow-y: auto; padding: 10px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--painel); box-shadow: var(--sombra-flutuante); }
 [data-slot="esp-historico"] ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
 [data-slot="esp-historico"] button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 8px; border: 0; background: none; border-radius: var(--raio); cursor: pointer; color: inherit; }
@@ -1622,7 +1635,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-cartao"] { flex: 1; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); box-shadow: var(--sombra-cartao); overflow: hidden; }
 [data-slot="lia-cab"] { display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--borda); }
 [data-slot="lia-titulo"] { margin: 0; font-size: var(--t-pequeno); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-[data-slot="lia-beta"] { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 999px; background: var(--novo-tint); color: var(--novo-ink); cursor: help; flex: none; }
+[data-slot="lia-beta"] { font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 999px; background: var(--novo-tint); color: var(--novo-ink); cursor: help; flex: none; }
 [data-slot="lia-botoes"] { display: flex; gap: 2px; }
 [data-slot="lia-icone"] { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 0; border-radius: var(--raio-p); background: transparent; color: var(--texto-suave); cursor: pointer; }
 [data-slot="lia-icone"]:hover { background: var(--elevado); color: var(--texto); }
@@ -1644,7 +1657,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-widgets"] > [data-slot="lia-widget"]:last-child:nth-child(odd) { grid-column: 1 / -1; }
 [data-slot="lia-widget"] { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--raio-dialogo); background: color-mix(in srgb, var(--elevado) 85%, transparent); color: inherit; text-decoration: none; min-width: 0; }
 [data-slot="lia-widget"]:hover { background: var(--selecionado); }
-[data-slot="lia-widget-rotulo"] { font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--texto-suave); }
+[data-slot="lia-widget-rotulo"] { font-size: 11px; font-weight: 500; color: var(--texto-suave); }
 [data-slot="lia-widget-numero"] { font-size: 19px; line-height: 1.3; font-weight: 600; }
 [data-slot="lia-widget-linha"] { font-size: 11px; color: var(--texto-suave); display: inline-flex; align-items: center; gap: 4px; }
 [data-slot="lia-widget-linha"][data-estado="urgente"] { color: var(--urgente-ink); font-weight: 500; }
@@ -1652,7 +1665,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-barras"] { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; align-items: end; height: 28px; margin-top: 4px; }
 [data-slot="lia-barras"] > span { height: max(3px, var(--h)); border-radius: 2px; background: var(--primaria); opacity: .75; }
 [data-slot="lia-barras"] > span[data-zero] { background: var(--borda); opacity: 1; }
-[data-slot="lia-barras-datas"] { display: flex; justify-content: space-between; font-size: 10px; line-height: 1.4; color: var(--texto-suave); }
+[data-slot="lia-barras-datas"] { display: flex; justify-content: space-between; font-size: 11px; line-height: 1.4; color: var(--texto-suave); }
 [data-slot="lia-sugestoes"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 [data-slot="lia-sugestao"] { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 52px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: var(--raio); background: transparent; color: var(--texto); font-size: 12px; text-align: left; cursor: pointer; }
 [data-slot="lia-sugestao"]:hover { background: var(--elevado); }
@@ -1667,7 +1680,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 /* Conversa */
 [data-slot="lia-turno"] { display: flex; flex-direction: column; gap: 12px; }
 [data-slot="lia-pergunta"] { align-self: flex-end; max-width: 95%; background: var(--elevado); border-radius: var(--raio); padding: 12px 16px; }
-[data-slot="lia-pergunta"] p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-slot="lia-pergunta"] p { margin: 0; font-size: var(--t-texto); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 [data-slot="lia-resposta"] { display: flex; flex-direction: column; gap: 10px; }
 [data-slot="lia-pensando"] { display: inline-flex; align-items: center; gap: 8px; color: var(--texto-suave); }
 [data-slot="lia-pensou"] { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--texto-suave); font-size: var(--t-pequeno); cursor: pointer; }
@@ -1675,12 +1688,19 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-pensou"] .ic { width: 14px; height: 14px; transition: transform var(--dur); }
 [data-slot="lia-pensou"][aria-expanded="true"] .ic { transform: rotate(180deg); }
 [data-slot="lia-passos"] { list-style: none; margin: 8px 0 0 8px; padding: 0 0 0 14px; border-left: 2px solid var(--borda); display: grid; gap: 6px; color: var(--texto-suave); }
-[data-slot="lia-passo"] summary { cursor: pointer; color: var(--texto); }
+[data-slot="lia-passo"] summary { cursor: pointer; color: var(--texto); list-style: none; display: flex; align-items: baseline; gap: 6px; }
+[data-slot="lia-passo"] summary::-webkit-details-marker { display: none; }
+/* Pensamento e consulta com o mesmo marcador (auditoria, 07/12/2026): ponto para o que a Lia pensou, seta para o que consultou. */
+[data-slot="lia-passo"] summary::before, [data-slot="lia-passo"][data-tipo="pensamento"]::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--borda-forte, var(--borda)); transform: translateY(-1px); }
+[data-slot="lia-passo"] summary::before { width: 0; height: 0; border-radius: 0; background: none; border-left: 5px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform var(--dur); opacity: .6; }
+[data-slot="lia-passo"] details[open] > summary::before { transform: rotate(90deg); }
+[data-slot="lia-passo"][data-tipo="pensamento"] { display: flex; align-items: baseline; gap: 6px; font-style: italic; }
 [data-slot="lia-passo"] code { display: block; margin-top: 4px; padding: 6px 8px; border-radius: var(--raio-p); background: var(--elevado); font-size: 11px; overflow-wrap: anywhere; white-space: pre-wrap; }
 [data-slot="lia-md"] > * { margin: 0 0 8px; }
 [data-slot="lia-md"] > :last-child { margin-bottom: 0; }
 /* Resposta com altura de linha 1,625 (21 px em 13 px), a medida do assistente (referencia-ui/26). */
-[data-slot="lia-resposta"] [data-slot="lia-md"] { line-height: 1.625; }
+[data-slot="lia-resposta"] [data-slot="lia-md"] { font-size: var(--t-texto); line-height: 1.6; }
+[data-slot="lia-md"] a { color: var(--primaria); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 [data-slot="lia-md"] ul, [data-slot="lia-md"] ol { padding-left: 20px; }
 [data-slot="lia-md"] ul { list-style: disc; }
 [data-slot="lia-md"] ol { list-style: decimal; }
@@ -1693,9 +1713,13 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-md-titulo"] { font-weight: 600; }
 [data-slot="lia-acoes"] { display: flex; align-items: center; gap: 2px; margin-left: -6px; }
 [data-slot="lia-custo"] { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 12px; color: var(--texto-suave); }
-[data-slot="lia-custo"] .ic { width: 14px; height: 14px; }
 [data-slot="lia-proposta"] { border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px; display: grid; gap: 6px; background: var(--painel); }
-[data-slot="lia-proposta"][data-situacao="aberta"] { border-color: var(--novo-line); }
+/* Aberta pede atenção; feita, descartada ou vencida fica apagada (auditoria, 07/12/2026). */
+[data-slot="lia-proposta"][data-situacao="aberta"] { border-color: var(--novo-line); box-shadow: inset 3px 0 0 var(--primaria); }
+[data-slot="lia-proposta"]:is([data-situacao="confirmada"], [data-situacao="descartada"], [data-situacao="expirada"]) { background: transparent; border-style: dashed; }
+[data-slot="lia-proposta"]:is([data-situacao="confirmada"], [data-situacao="descartada"], [data-situacao="expirada"]) > :not([data-slot="lia-proposta-fim"]) { color: var(--texto-suave); }
+[data-slot="lia-proposta"][data-situacao="invalida"] { border-color: var(--urgente-line); }
+[data-slot="lia-proposta-fim"][data-estado="urgente"] { color: var(--urgente-ink); }
 [data-slot="lia-proposta-titulo"] { font-size: var(--t-pequeno); font-weight: 600; }
 [data-slot="lia-proposta"] p { margin: 0; overflow-wrap: anywhere; }
 [data-slot="lia-proposta-botoes"] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
@@ -1715,11 +1739,11 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-enviar"]:hover:not(:disabled) { background: var(--primaria-hover); }
 [data-slot="lia-enviar"]:disabled { opacity: .4; cursor: not-allowed; }
 [data-slot="lia-motivo"] { margin: 6px 4px 0; color: var(--pendente-ink); }
-[data-slot="lia-aviso"] { margin: 6px 0 0; font-size: 11px; color: var(--texto-suave); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-slot="lia-aviso"] { margin: 6px 0 0; font-size: 12px; color: var(--texto-suave); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-slot="lia-mencoes"] { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 4px); z-index: 2; padding: 6px; border: 1px solid var(--borda); border-radius: 18px; background: var(--painel); box-shadow: var(--sombra-flutuante); display: grid; gap: 2px; }
 [data-slot="lia-mencoes-cab"] { font-size: 11px; font-weight: 500; color: var(--texto-suave); padding: 2px 8px 4px; }
-[data-slot="lia-mencao"] { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border: 0; border-radius: var(--raio-g); background: transparent; color: var(--texto); font-size: var(--t-pequeno); text-align: left; cursor: pointer; }
-[data-slot="lia-mencao"]:hover, [data-slot="lia-mencao"]:focus-visible { background: var(--elevado); outline: 0; }
+[data-slot="lia-mencao"] { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border: 0; border-radius: var(--raio-g); background: transparent; color: var(--texto); font-size: var(--t-pequeno); text-align: left; cursor: pointer; }
+[data-slot="lia-mencao"]:hover, [data-slot="lia-mencao"]:focus-visible, [data-slot="lia-mencoes"]:not(:focus-within) [data-slot="lia-mencao"][data-ativo] { background: var(--elevado); outline: 0; }
 [data-slot="lia-mencao"] .suave { margin-left: auto; }
 /* Histórico */
 [data-slot="lia-historico"] { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
@@ -1731,21 +1755,21 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-hist-item"] { display: flex; align-items: center; border-radius: var(--raio-p); }
 [data-slot="lia-hist-item"]:hover { background: color-mix(in srgb, var(--selecionado) 60%, transparent); }
 [data-slot="lia-hist-item"][aria-current="true"] { background: var(--selecionado); }
-[data-slot="lia-hist-item"] > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 0; background: transparent; color: var(--texto); font-size: var(--t-pequeno); text-align: left; cursor: pointer; }
+[data-slot="lia-hist-item"] > button:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-height: 40px; padding: 5px 8px; border: 0; background: transparent; color: var(--texto); font-size: var(--t-pequeno); text-align: left; cursor: pointer; }
 [data-slot="lia-hist-item"] > button:first-child > .suave { flex: none; font-size: 11px; }
-[data-slot="lia-hist-titulo"] { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-slot="lia-hist-titulo"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-slot="lia-apagar"] { width: 28px; height: 28px; flex: none; display: inline-grid; place-items: center; border: 0; border-radius: var(--raio-p); background: transparent; color: var(--texto-suave); cursor: pointer; }
 [data-slot="lia-apagar"]:hover { color: var(--urgente-ink); }
 @media (hover: hover) { [data-slot="lia-apagar"] { opacity: 0; transition: opacity var(--dur); } [data-slot="lia-hist-item"]:hover [data-slot="lia-apagar"], [data-slot="lia-apagar"]:focus-visible { opacity: 1; } }
 /* Tela cheia (#/lia): histórico à esquerda (256) e a conversa centrada (até 768). */
-:root[data-lia-cheia][data-lia-aberta] [data-slot="lia"] { left: var(--trilho); width: auto; }
+:root[data-lia-cheia][data-lia-aberta] [data-slot="lia"] { left: var(--trilho); width: auto; background: var(--fundo); }
 :root[data-lia-cheia] [data-slot="lia-alca"] { display: none; }
 /* Tela cheia: título da página e "Nova conversa" no topo da coluna (referencia-ui/26). */
 [data-slot="lia-pagina"] { width: 100%; max-width: 768px; margin: 0 auto; padding: 20px 16px 0; box-sizing: border-box; }
 [data-slot="lia-pagina"][hidden] { display: none; }
 [data-slot="lia-pagina-titulo"] { margin: 0; font-size: var(--t-grande); font-weight: 600; letter-spacing: -0.025em; }
 [data-slot="lia-pagina-sub"] { margin: 2px 0 0; color: var(--texto-suave); }
-[data-slot="lia-lateral"] > [data-slot="button"] { width: 100%; justify-content: flex-start; margin-bottom: 10px; }
+[data-slot="lia-lateral"] > [data-slot="button"] { width: 100%; justify-content: flex-start; margin-bottom: 10px; border-color: var(--borda); }
 :root[data-lia-cheia] [data-slot="lia-lateral"] { display: flex; flex-direction: column; width: 256px; box-sizing: border-box; flex: none; padding: 12px; overflow-x: hidden; border-right: 1px solid var(--borda); overflow-y: auto; }
 :root[data-lia-cheia] [data-slot="lia-fio"] { padding: 8px 24px 24px; }
 :root[data-lia-cheia] [data-slot="lia-fio"] > *, :root[data-lia-cheia] [data-slot="lia-composer"] { width: 100%; max-width: 768px; margin-inline: auto; box-sizing: border-box; }
@@ -1807,7 +1831,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="lia-perguntas"] summary::-webkit-details-marker { display: none; }
 [data-slot="lia-perguntas"] summary .ic { grid-column: 2; grid-row: 1; width: 14px; height: 14px; color: var(--texto-suave); transition: transform var(--dur); }
 [data-slot="lia-perguntas"]:not([open]) summary .ic { transform: rotate(-90deg); }
-[data-slot="lia-pergunta-assunto"] { justify-self: start; font-size: 10px; font-weight: 500; padding: 1px 8px; border: 1px solid var(--borda); border-radius: 999px; color: var(--texto-suave); }
+[data-slot="lia-pergunta-assunto"] { justify-self: start; font-size: 11px; font-weight: 500; padding: 1px 8px; border: 1px solid var(--borda); border-radius: 999px; color: var(--texto-suave); }
 [data-slot="lia-pergunta-texto"] { grid-column: 1 / -1; }
 [data-slot="lia-pergunta-opcoes"] { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 [data-slot="lia-pilula"] { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 1px solid var(--borda); border-radius: 999px; background: var(--painel); color: var(--texto); font-size: var(--t-pequeno); cursor: pointer; }
@@ -2416,6 +2440,36 @@ div[data-quebra]:not([data-slot]) { position: relative; height: 0; margin: 22px 
 [data-slot="gaveta-navegar"] > span { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
 @media (max-width: 47.99rem) { [data-slot="gaveta-navegar"] > span { display: none; } }
 
+
+/* Toque (auditoria, 07/12/2026): no celular e no tablet, os botões da Lia têm pelo menos 40 px. */
+@media (pointer: coarse) {
+  [data-slot="lia-icone"], [data-slot="lia-caixa-pe"] [data-slot="lia-icone"], [data-slot="lia-enviar"], [data-slot="lia-apagar"] { width: 40px; height: 40px; }
+  [data-slot="lia-pilula"], [data-slot="lia-perguntas"] [data-slot="lia-pilula"] { min-height: 40px; }
+  [data-slot="lia-mencao"] { min-height: 40px; }
+  [data-slot="lia-pensou"] { min-height: 40px; }
+  [data-slot="lia-ver-todas"] { min-height: 40px; padding: 0 8px; }
+}
+
+/* Online agora (pedido do dono, 07/12/2026; padrão do LíderHub): avatares sobrepostos no canto superior direito, depois do
+   sino; o quadro lista cada pessoa com o ponto do status. O avatar da barra lateral é só a própria conta, com o ponto. */
+[data-slot="online-botao"] { display: inline-flex; align-items: center; padding: 2px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+[data-slot="online-botao"]:hover { background: var(--elevado); }
+[data-slot="online-botao"] > [data-slot="avatar"] { box-shadow: 0 0 0 2px var(--casca, var(--fundo)); }
+[data-slot="online-botao"] > [data-slot="avatar"] + [data-slot="avatar"] { margin-left: -3px; }
+[data-slot="online-mais"] { margin-left: 4px; padding: 0 4px; font-size: 11px; font-weight: 600; color: var(--texto-suave); }
+[data-slot="menu-popover"][data-tipo="online"] { padding: 0; overflow: hidden; }
+[data-slot="online-cab"] { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--borda); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
+[data-slot="online-total"] { display: inline-flex; align-items: center; gap: 6px; color: var(--texto); letter-spacing: 0; }
+[data-slot="online-total"] > i { width: 8px; height: 8px; border-radius: 50%; background: var(--assinado-ink); }
+[data-slot="online-lista"] { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; max-height: 320px; overflow-y: auto; }
+[data-slot="online-item"] { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--raio-p); }
+[data-slot="online-texto"] { display: grid; min-width: 0; }
+[data-slot="online-nome"] { font-size: var(--t-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-slot="online-avatar"], [data-slot="conta-botao"][data-status] { position: relative; display: inline-flex; flex: none; }
+[data-slot="online-avatar"]::after, [data-slot="conta-botao"][data-status]::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--assinado-ink); box-shadow: 0 0 0 2px var(--painel); }
+[data-slot="conta-botao"][data-status]::after { box-shadow: 0 0 0 2px var(--trilho-fundo, var(--painel)); }
+:is([data-slot="online-avatar"], [data-slot="conta-botao"])[data-status="pausa"]::after { background: var(--pendente-ink); }
+:is([data-slot="online-avatar"], [data-slot="conta-botao"])[data-status="offline"]::after { background: var(--borda-forte, var(--texto-suave)); }
 /* ---------- Lista de casos: os quatro ajustes do LíderHub (referencia-ui/22, decisão do dono, 04/12/2026) ---------- */
 /* 1. Cabeçalho sem caixa alta: 12 px, peso 600, na cor do texto. */
 table[data-lista-casos] th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; color: var(--texto); }
@@ -2558,6 +2612,32 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
 [data-slot="report-funnel-mais"] { flex: none; width: 112px; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 8px; border: 1px dashed var(--borda-forte); border-radius: var(--raio-g); background: none; color: var(--texto-suave); font: inherit; font-size: 12px; cursor: pointer; text-align: center; }
 [data-slot="report-funnel-mais"]:hover { background: var(--elevado); color: var(--texto); }
 [data-slot="report-funnel-mais"] strong { font-size: 18px; color: var(--texto); }
+
+/* ---------- Lista de casos: seta das colunas escondidas (auditoria visual, 07/12/2026) ---------- */
+/* O degradê de 36 px parecia texto cortado ("amanh"): agora é mais largo e o cabeçalho ganha uma seta que rola a tabela.
+   No fim da rolagem a seta vira para a esquerda e volta ao começo. Sem colunas escondidas, ela some. */
+[data-slot="rolar-colunas"] { display: none; }
+@media (min-width: 48rem) {
+  [data-slot="record-table-frame"][data-rola-dir] > table[data-lista-casos] :is(th, td)[data-slot="abrir-celula"]::before { width: 64px; }
+  [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]) > table[data-lista-casos] [data-slot="rolar-colunas"] { display: inline-flex; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 1; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border-radius: 999px; border: 1px solid var(--borda); background: var(--painel); color: var(--texto); cursor: pointer; box-shadow: 0 1px 2px rgb(16 24 40 / .12); }
+  [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]) > table[data-lista-casos] [data-slot="rolar-colunas"]:hover { background: var(--elevado); }
+  [data-slot="record-table-frame"]:not([data-rola-dir])[data-rola-esq] > table[data-lista-casos] [data-slot="rolar-colunas"] .ic { transform: scaleX(-1); }
+}
+
+/* ---------- Tabelas em cartões no celular: a célula das ações (auditoria visual, 07/12/2026) ---------- */
+/* A versão larga fixa a célula à direita com width: 1% (Contratos, Pessoas); no cartão isso a deixava com 4 px e o
+   botão "Abrir" vazava pela borda esquerda. No celular ela ocupa a linha toda, com as ações à direita. */
+@media (max-width: 47.99rem) {
+  [data-slot="record-table"][data-cartoes] td[data-abrir] { position: static; width: auto; max-width: none; justify-content: flex-end; gap: 4px; background: transparent; }
+  [data-slot="record-table"][data-cartoes] td[data-abrir] > * + * { margin-left: 0; }
+}
+
+/* ---------- Vazio com prévia: não confundir com "carregando" (auditoria visual, 07/12/2026) ---------- */
+/* As barras cheias das linhas-fantasma pareciam o esqueleto de carregamento ao lado de "Nada agendado": agora são
+   contornos tracejados, sem preenchimento, e a última linha se apaga no fundo. No celular a prévia sai e fica só o vazio. */
+[data-slot="fantasma-barra"] { height: 8px; background: transparent; border: 1px dashed color-mix(in srgb, var(--texto-suave) 45%, transparent); box-sizing: border-box; }
+[data-slot="vazio-previa"] tr[data-fantasma] td { border-bottom-style: dashed; }
+@media (max-width: 47.99rem) { [data-slot="vazio-previa"] > [data-slot="record-table-frame"] { display: none; } }
 /* ---------- Auditoria de UX (04/12/2026) ---------- */
 /* Pular para o conteúdo: escondido até receber o foco do teclado. */
 [data-slot="pular-conteudo"] { position: fixed; top: 8px; left: 8px; z-index: 1000; padding: 8px 12px; border-radius: var(--raio-p); background: var(--primaria); color: var(--sobre-primaria); font-weight: 600; transform: translateY(-200%); }
@@ -2918,7 +2998,7 @@ a[data-slot="agent-map-node"]:hover { border-color: var(--primaria); }
 
 
 /* Documentos › Faltando (auditoria de UX, 05/12/2026): o que falta inteiro, um por linha; as formas de pedir juntas. */
-[data-slot="docs-faltando"] { margin: 0; padding-left: 18px; display: grid; gap: 2px; white-space: normal; }
+[data-slot="docs-faltando"] { margin: 0; padding-left: 0; list-style: none; /* alinhado ao cabeçalho (auditoria visual, 07/12/2026) */ display: grid; gap: 2px; white-space: normal; }
 [data-slot="record-table"] td[data-quebra-texto] { white-space: normal; overflow: visible; text-overflow: clip; }
 [data-slot="docs-faltando-acoes"] { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 [data-slot="docs-faltando-acoes"] > .peq { flex-basis: 100%; }
@@ -3244,8 +3324,11 @@ dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left:
 [data-slot="caso-destaque"] strong { font-size: 14px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 [data-slot="caso-destaque-titulo"] { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--texto-suave); }
 [data-slot="caso-destaque-titulo"] .ic { width: 14px; height: 14px; }
-[data-slot="caso-destaque"][data-estado="urgente"] { border-color: var(--urgente-line); background: var(--urgente-soft); }
-[data-slot="caso-destaque"][data-estado="pendente"] { border-color: var(--pendente-line); background: var(--pendente-soft); }
+/* Faixa à esquerda e ícone na cor do estado, fundo neutro (auditoria visual, 07/12/2026). */
+[data-slot="caso-destaque"][data-estado="urgente"] { border-color: var(--urgente-line); box-shadow: inset 3px 0 0 var(--urgente-ink); }
+[data-slot="caso-destaque"][data-estado="pendente"] { border-color: var(--pendente-line); box-shadow: inset 3px 0 0 var(--pendente-ink); }
+[data-slot="caso-destaque"][data-estado="urgente"] [data-slot="caso-destaque-titulo"] .ic { color: var(--urgente-ink); }
+[data-slot="caso-destaque"][data-estado="pendente"] [data-slot="caso-destaque-titulo"] .ic { color: var(--pendente-ink); }
 [data-slot="caso-destaque"][data-estado="novo"] { border-color: color-mix(in srgb, var(--novo-ink) 35%, var(--borda)); }
 [data-slot="conversas-do-caso"] { display: grid; gap: 10px; margin: 16px 16px 0; padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); max-width: 1168px; }
 [data-slot="faixa-numeros"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }

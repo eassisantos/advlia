@@ -4,6 +4,8 @@
     const todasAp = pendentes();
     const lista = todasAp.filter((a) => CAMPOS_APROV.every((f) => !E.filtrosAprov?.[f.id]?.length || E.filtrosAprov[f.id].some((v) => f.casa(a, v))) && (!qAp || `${a.titulo} ${semFict(a.quem)}`.toLowerCase().includes(qAp)));
     const atual = lista.find((a) => a.id === id) || (matchMedia('(max-width: 47.99rem)').matches ? null : lista[0]);
+    // Endereço de um item que já foi decidido (ou não existe): avisa uma vez, em vez de mostrar outro sem dizer nada.
+    if (id && !todasAp.some((a) => a.id === id) && E.avisoAprov !== id) { E.avisoAprov = id; setTimeout(() => avisar('Esta aprovação não está mais pendente. Veja o registro.'), 0); }
     const icn = { contrato: 'signature', proposta: 'file-pen-line', portao: 'stamp' };
     const itens = lista.map((a) => el('button', { slot: 'approval-item', type: 'button', 'aria-current': atual?.id === a.id ? 'true' : null, on: { click: () => ir(`aprovacoes/pendentes/${a.id}`) } },
       el('span', { class: 'linha', style: 'font-weight:600' }, icone(icn[a.tipo]), a.portao ? `Portão ${a.portao}: ${a.titulo}` : a.titulo),

@@ -45,6 +45,13 @@ Por que A: o `adv painel --web --json` devolve em ~0,1 s (16 KB no escritório d
 - **Logs:** só método, caminho, status e usuário; nada de corpo de requisição, nome, CPF, telefone nem conteúdo de conversa; ids de caso/contato já são apelido ou hash. Erros do `adv` registram o código, não a saída.
 - **CSRF:** `SameSite=Strict` mais token por sessão num cabeçalho em todo `POST`, verificação de `Origin`; ações só por `POST`; `Content-Security-Policy` restrita (sem script de terceiros, sem fontes ou CDN externos), `X-Frame-Options: DENY`.
 - **Outros:** sem `eval`/`innerHTML` com texto de conversa (usar `textContent`; mensagem de cliente é dado hostil); validar `id` de caso e contato por expressão fechada para evitar `../`; limitar tamanho de corpo; documentos só por rota com checagem de caminho dentro da pasta do caso.
+- **Online agora** (pedido do dono, 07/12/2026; padrão do LíderHub; `servidor/presenca.mjs`, rota `/api/online`, teste
+  `painel-web-presenca`): avatares de quem está no painel no canto superior direito, depois do sino (até 3 sobrepostos e
+  "+N"); passar o mouse ou clicar abre "Online agora" com cada pessoa, o ponto do status (Disponível, Em pausa, Offline,
+  escolhido no menu da conta) e "· você". O avatar da barra lateral é só a própria conta, com o ponto. Só na memória do
+  servidor (nada em disco nem no backup); online = pedido com sessão nos últimos **150 s** (a tela pergunta a cada 30 s,
+  também em segundo plano); "Offline" some da lista dos outros; Sair tira na hora. Vai à tela só nome, papel e status:
+  nada de login, aparelho ou endereço.
 
 ## 5. Alerta sonoro
 

@@ -21,6 +21,7 @@ import { modeloDoPainel, modeloDaConversa, modeloDoCaso, modeloDoArquivo, NOMES 
 import { criarAcoes } from './servidor/acoes.mjs';
 import { criarExecutor, ORCAMENTO_PADRAO_USD, TEMPO_MAXIMO_MIN } from './servidor/executor.mjs';
 import { LIMITE_ENVIO_ANEXO } from './servidor/anexos.mjs';
+import { criarPresenca } from './servidor/presenca.mjs';
 import { lerEquipe, lerReferencia } from './servidor/equipe.mjs';
 import { resolverLacunas } from '../ferramentas/lib/escritorio/contratacao.mjs';
 import { GUIAS_APIS, CANAIS_WHATSAPP, LINKS_CONFERIDOS_EM } from '../ferramentas/lib/atendimento/guias-de-apis.mjs';
@@ -110,6 +111,8 @@ const cookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';'
 /** Monta o servidor (os testes usam sem escutar porta). */
 export function criarServidor({ escritorio, https = false, log = console.log, leitor = criarLeitor(escritorio), executor = criarExecutor({ escritorio, leitor, log }), fetchFn = fetch } = {}) {
   const acesso = criarAcesso(escritorio);
+  // Quem está online (só na memória; padrão do LíderHub, avatares no canto superior direito).
+  const presenca = criarPresenca();
   const acoes = criarAcoes(leitor, criarAcoesDeUsuarios(escritorio, acesso), { anexoDaLia: (c, a, s) => executor.anexoDaLia(c, a, s), fetchFn });
   // Escritas uma de cada vez (o caso.json não tem trava) e a mesma Idempotency-Key devolve a mesma resposta.
   let filaDeEscrita = Promise.resolve();
@@ -194,6 +197,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
     if (req.method === 'POST' && caminho === '/sair') {
       if (!mesmaOrigem(req) || req.headers['x-csrf'] !== sessao.csrf) return erro(res, 403, 'csrf', 'Pedido recusado.');
       acesso.sair(sessao.token);
+      presenca.sair(sessao.login);
       return responder(res, 204, '', 'text/plain', { 'Set-Cookie': cookieSessao('', 0) });
     }
     if (caminho === '/trocar-senha' && req.method === 'GET') return senhaPagina(res, 200, sessao);
@@ -380,9 +384,29 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
       } catch (e) { return erro(res, e.status || 500, e.code || 'erro', e.status && e.status < 500 ? e.message : 'Não consegui mandar a pergunta.'); }
     }
     // Lia, a assistente do painel (mesmo executor, fila e cuidado). Perguntar só a advogada (gasta); avaliar, responder
-    // proposta e apagar só na conversa da própria pessoa. A confirmação de uma proposta é uma ação comum (/api/acao).
+    // proposta e apagar só na conversa da própria pessoa. Confirmar uma proposta é feito AQUI (auditoria, 07/12/2026): o
+    // servidor reserva a proposta (no prazo, uma vez só), monta a ação da resposta guardada da Lia e roda a ação comum da
+    // lista fechada (mesmas travas de /api/acao), por quem está logado. Descartar continua em /api/lia/proposta.
+    if (req.method === 'POST' && caminho === '/api/lia/proposta/confirmar') {
+      if (!mesmaOrigem(req) || req.headers['x-csrf'] !== sessao.csrf) return erro(res, 403, 'csrf', 'Pedido recusado. Recarregue a página.');
+      let corpo;
+      try { corpo = JSON.parse(await lerCorpo(req) || '{}'); } catch (e) { return erro(res, e.status || 400, 'corpo', 'Pedido inválido.'); }
+      const quemLia = { nome: sessao.nome, papel: sessao.papel, login: sessao.login };
+      let reserva;
+      try { reserva = executor.reservarProposta(corpo, quemLia); } catch (e) { return erro(res, e.status || 500, e.code || 'erro', e.status && e.status < 500 ? e.message : 'A Lia não conseguiu fazer isso agora.'); }
+      res.acao = reserva.acao.acao;
+      const quemAcao = { ...quemLia, local: pedidoLocal(req, { https }), encerrarOutras: () => acesso.encerrarDe(sessao.login, sessao.token), aparelho: sessao.token.slice(0, 8) };
+      try {
+        const r = await emFila(() => acoes.executar(reserva.acao.acao, reserva.acao, quemAcao));
+        return responder(res, 200, { ok: true, mensagem: r.mensagem, conversa: executor.concluirProposta(corpo, quemLia, reserva.chave, true) });
+      } catch (e) {
+        executor.concluirProposta(corpo, quemLia, reserva.chave, false);
+        return erro(res, e.status || 500, e.code || 'erro', e.status && e.status < 500 ? e.message : 'Não consegui gravar. Nada foi alterado pelo painel; confira no adv.');
+      }
+    }
     const ROTAS_LIA = { '/api/lia/perguntar': (c, q) => executor.perguntar({ ...c, lia: true }, q), '/api/lia/avaliar': (c, q) => ({ conversa: executor.avaliarLia(c, q) }),
-      '/api/lia/proposta': (c, q) => ({ conversa: executor.marcarProposta(c, q) }), '/api/lia/apagar': (c, q) => executor.apagarLia(c, q) };
+      '/api/lia/proposta': (c, q) => { if (String(c.situacao || '') !== 'descartada') throw Object.assign(new Error('Para confirmar, use o botão Confirmar da proposta.'), { status: 400, code: 'situacao' }); return { conversa: executor.marcarProposta(c, q) }; },
+      '/api/lia/apagar': (c, q) => executor.apagarLia(c, q) };
     if (req.method === 'POST' && Object.hasOwn(ROTAS_LIA, caminho)) {
       if (!mesmaOrigem(req) || req.headers['x-csrf'] !== sessao.csrf) return erro(res, 403, 'csrf', 'Pedido recusado. Recarregue a página.');
       let corpo;
@@ -418,6 +442,11 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
       return responder(res, 200, { dados: modeloDoPainel(d, { usuario: quem, usuarios: lerUsuarios(escritorio).map((u) => ({ ...u, aparelhos: acesso.sessoesDe(u.login).length })), mascarar: url.searchParams.get('mascara') !== '0' }), nomes: NOMES, sessao: { ...quem, csrf: sessao.csrf }, somente_leitura: false, versao: VERSAO, versao_arquivos: versaoNoDisco(), executor: executor.estado() });
     }
     if (caminho === '/api/equipe') return responder(res, 200, (EQUIPE ||= lerEquipe(RAIZ_PLUGIN, { versao: VERSAO })));
+    // Online agora: a tela pergunta a cada 30 s com o status escolhido no menu da conta (só nome, papel e status).
+    if (caminho === '/api/online') {
+      presenca.ver(sessao, url.searchParams.get('status'));
+      return responder(res, 200, { online: presenca.online(sessao) });
+    }
     if (caminho === '/api/equipe/referencia') {
       const texto = lerReferencia(RAIZ_PLUGIN, url.searchParams.get('arquivo'));
       return texto == null ? erro(res, 404, 'referencia', 'Referência não encontrada.') : responder(res, 200, { texto });
@@ -606,6 +635,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
     let url;
     try { url = new URL(req.url || '/', 'http://local'); } catch { url = new URL('http://local/'); }
     const sessao = acesso.sessao(cookies(req).adv_sessao);
+    if (sessao && url.pathname.startsWith('/api/')) presenca.ver(sessao);
     try { await rotear(req, res, url, sessao); } catch (e) {
       if (!res.headersSent) erro(res, e.status || 500, e.code || 'erro', e.status && e.status < 500 ? e.message : 'Não consegui ler os dados do escritório.');
     } finally {

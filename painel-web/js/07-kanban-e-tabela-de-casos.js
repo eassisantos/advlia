@@ -298,7 +298,9 @@
     const quadro = el('div', { slot: 'record-table-frame' },
       el('table', { slot: 'record-table', 'data-cartoes': '', 'data-lista-casos': '', 'data-compacta': true, 'data-confortavel': densidadeLista() === 'confortavel' ? true : null, 'data-larguras': fixas ? true : null, style: fixas ? `min-width:${total}px` : null },
         el('thead', {}, el('tr', {}, el('th', { scope: 'col', style: fixas ? 'width:40px' : null }, el('input', { type: 'checkbox', checked: Boolean(todos), 'aria-label': 'Marcar todos da lista', on: { change: (e) => { for (const c of lista) e.target.checked ? E.marcados.add(c.id) : E.marcados.delete(c.id); conteudo(rota()); } } })),
-          cabecalho('caso', 'Caso'), cols.map((k) => cabecalho(k.id, k.nome)), el('th', { scope: 'col', slot: 'abrir-celula' }, el('span', { class: 'sr', text: 'Abrir' })))),
+          cabecalho('caso', 'Caso'), cols.map((k) => cabecalho(k.id, k.nome)), el('th', { scope: 'col', slot: 'abrir-celula' }, el('span', { class: 'sr', text: 'Abrir' }),
+            // Seta das colunas escondidas (auditoria visual, 07/12/2026): o degradê sozinho parecia texto cortado ("amanh").
+            el('button', { type: 'button', slot: 'rolar-colunas', 'aria-label': 'Rolar as colunas', title: 'Rolar as colunas', on: { click: (e) => { const q = e.currentTarget.closest('[data-slot="record-table-frame"]'); const fim = !q.hasAttribute('data-rola-dir'); q.scrollTo({ left: fim ? 0 : q.scrollLeft + q.clientWidth * 0.6, behavior: 'smooth' }); } } }, icone('chevron-right'))))),
         el('tbody', {}, linhas)));
     arrastarParaRolar(quadro);
     marcarRolagem(quadro); // sem barra visível: o degradê na borda direita mostra que há mais colunas

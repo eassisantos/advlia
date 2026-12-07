@@ -169,7 +169,7 @@
     const linha = ([c, rot]) => linhaValor(c.startsWith('escritorio') ? 'briefcase' : 'user-check', rot, valor(c));
     const sec = secaoEditavel('Dados do escritório', `${cheios.length} de ${CAMPOS_DADOS_ESC.length} preenchidos. Vão no contrato, nas procurações e no termo LGPD. Só você vê.`, editar,
       ...cheios.map(linha),
-      vazios.length ? el('details', { slot: 'chaves-catalogo', open: !cheios.length || null }, el('summary', {}, icone('chevron-right', 'chev'), `Mostrar os ${vazios.length} vazios`), ...vazios.map(linha)) : null);
+      vazios.length ? el('details', { slot: 'chaves-catalogo', open: !cheios.length || null }, el('summary', {}, icone('chevron-right', 'chev'), el('span', { 'data-fechado': '' }, `Mostrar os ${vazios.length} vazios`), el('span', { 'data-aberto': '' }, `Esconder os ${vazios.length} vazios`)), ...vazios.map(linha)) : null);
     return sec;
   }
   function telaConfigLixeira() {
@@ -194,10 +194,10 @@
     const hist = (E.lixeira.historico || []).slice(0, 30).map((h) => el('li', {}, icone(h.acao === 'restaurar' ? 'undo-2' : 'trash'),
       el('div', {}, el('div', { text: `${ACAO_HISTORICO[h.acao] || h.acao}: ${h.alvo}` }), el('div', { class: 'peq suave', text: [`${dataBR(h.em)}, ${new Date(h.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`, semFict(h.por), h.motivo].filter(Boolean).join(' · ') }))));
     return paginaAjuste('Lixeira', 'O que foi excluído. Restaurar devolve ao lugar; apagar de vez é só a advogada e não tem volta. A lixeira entra no backup.',
-      secaoAjuste('Na lixeira', linhas.length ? `${linhas.length} item(ns), o mais recente primeiro.` : null,
+      secaoAjuste('Na lixeira', linhas.length ? `${linhas.length} ${linhas.length === 1 ? 'item' : 'itens'}, o mais recente primeiro.` : null,
         ...(linhas.length ? linhas : [vazio('A lixeira está vazia.', null, 'casos, documentos, anotações, prazos e compromissos excluídos ficam aqui até alguém restaurar.')])),
       secaoAjuste('Histórico do escritório', 'Exclusões, restaurações e apagamentos. O de cada caso fica na Linha do tempo dele.',
-        hist.length ? el('ul', { slot: 'lista-linhas' }, hist) : el('p', { class: 'peq suave', text: 'Nada registrado ainda.' })));
+        hist.length ? el('ul', { slot: 'lista-linhas' }, hist) : vazio('Nada registrado ainda.', null, 'cada exclusão, restauração e apagamento do escritório, com quem fez e quando.')));
   }
   function telaConfigEscritorio() {
     const c = D.config;
@@ -419,7 +419,7 @@
     desenharPe();
     return paginaAjuste('Metas e limites', 'A política do escritório para cada etapa: quantos dias um caso pode ficar nela, quantos casos cabem e com quem fica a bola.',
       notaEquipeAjustes(),
-      secaoAjuste('Etapas', 'As 14 etapas são fixas (as mesmas do adv). Os portões, com o carimbo, só andam com a decisão da advogada. Vazio = sem meta ou sem limite.',
+      secaoAjuste('Etapas', `As ${etapas.length} etapas em andamento são fixas (as mesmas do adv; Encerrado não tem meta). Os portões, com o carimbo, só andam com a decisão da advogada. Vazio = sem meta ou sem limite.`,
         el('div', { slot: 'settings-etapas-cab', 'aria-hidden': 'true' }, el('span'), el('span', { text: 'Etapa' }), el('span', { text: 'Meta (dias)' }), el('span', { text: 'Limite (casos)' }), el('span', { text: 'Com quem fica a bola' })),
         el('ol', { slot: 'settings-etapas', 'data-editavel': true }, etapas.map((e, i) => el('li', { 'data-mudou': JSON.stringify(r[e]) !== JSON.stringify(ini[e]) || null },
           el('span', { slot: 'contagem', text: String(i + 1) }),

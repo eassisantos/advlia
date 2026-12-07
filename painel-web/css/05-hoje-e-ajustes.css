@@ -256,3 +256,9 @@ table[data-tabela="contratos"] tr[aria-current="true"] td { background: var(--se
 /* Item 325: rótulo da prévia da avaliação. */
 [data-slot="csat-previa-lado"] { display: grid; gap: 6px; justify-items: center; align-content: start; padding-top: 14px; }
 :root:not([data-ver-comandos]) [data-so-comandos] { display: none; }
+/* "Mostrar/Esconder os N vazios" segue o estado do details (auditoria visual, 07/12/2026). */
+[data-slot="chaves-catalogo"] > summary [data-aberto], [data-slot="chaves-catalogo"][open] > summary [data-fechado] { display: none; }
+[data-slot="chaves-catalogo"][open] > summary [data-aberto] { display: inline; }
+/* Automações desligadas: os interruptores de cada gatilho ficam esmaecidos (continuam clicáveis para deixar escolhido). */
+[data-em-espera] [data-slot="switch"] { opacity: .45; }
+[data-em-espera] [data-slot="switch"]:hover { opacity: .8; }

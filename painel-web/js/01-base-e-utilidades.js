@@ -115,7 +115,7 @@
   const seloCurto = (curto, completo, estado, ic) => el('span', { slot: 'badge', 'data-estado': estado || null, title: completo, 'aria-label': completo }, ic ? icone(ic) : null, curto);
   const contagem = (n, estado) => el('span', { slot: 'contagem', 'data-estado': estado || null, 'aria-label': `${n}` }, String(n));
   const fict = (nome) => { const m = /^(.*?)\s*(\((?:fictício|teste)\))$/.exec(nome || ''); return m ? [m[1], ' ', el('span', { class: 'fict', text: m[2] })] : [nome]; };
-  const avatar = (nome, opts = {}) => el('span', { slot: 'avatar', 'data-tamanho': opts.p ? 'p' : opts.g ? 'g' : null, 'data-ia': opts.ia || null, 'data-pessoa': !opts.ia && D?.equipe?.includes(nome) ? nome : null, title: opts.titulo || semFict(nome), 'aria-hidden': 'true' }, opts.ia ? icone('bot') : iniciais(nome));
+  const avatar = (nome, opts = {}) => el('span', { slot: 'avatar', 'data-tamanho': opts.p ? 'p' : opts.g ? 'g' : null, 'data-ia': opts.ia || null, 'data-pessoa': !opts.ia && D?.equipe?.includes(nome) ? nome : null, title: opts.titulo === '' ? null : opts.titulo || semFict(nome), 'aria-hidden': 'true' }, opts.ia ? icone('bot') : iniciais(nome));
   const diasAte = (iso) => Math.round((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${HOJE}T12:00:00Z`)) / 86_400_000);
   function quando(iso) {
     if (!iso) return '';

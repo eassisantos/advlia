@@ -14,7 +14,8 @@
     // #/lia: a Lia em tela cheia sobre a última tela (a de trás continua desenhada).
     const cheia = r[0] === 'lia';
     if (cheia) r = E.fundo && E.fundo[0] !== 'lia' ? E.fundo : ['escritorio', 'hoje'];
-    else if (LIA.cheia) { LIA.cheia = false; raizDoc.removeAttribute('data-lia-cheia'); if (liaAberta()) desenharLia(); }
+    // Saiu da tela cheia por um link (trilho, busca, sino): a Lia fecha e a tela nova aparece inteira (auditoria visual, 07/12/2026).
+    else if (LIA.cheia) fecharLia({ focarBotao: false });
     const k = casoDaRota(r);
     if (!k) E.fundo = r;
     const mainAntes = document.getElementById('conteudo');
