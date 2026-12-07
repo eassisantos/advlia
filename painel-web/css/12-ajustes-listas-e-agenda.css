@@ -1,0 +1,191 @@
+/* Ajustes editáveis (LíderHub: [Editar dados] → painel lateral de 448; interruptor que grava; Etapas com [Salvar alterações]) */
+[data-slot="settings-section-meta"][data-com-acao] { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+[data-slot="settings-row"][data-editavel] { grid-template-columns: 220px minmax(0, 1fr) auto; }
+[data-slot="settings-row-controle"] { display: flex; justify-content: flex-end; }
+[data-slot="switch"] { width: 36px; height: 20px; border-radius: 999px; background: var(--borda-forte, var(--borda)); position: relative; flex: none; transition: background .15s; }
+[data-slot="switch"][aria-checked="true"] { background: var(--primaria); }
+[data-slot="switch"]:disabled { opacity: .5; cursor: not-allowed; }
+[data-slot="switch-thumb"] { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .15s; }
+[data-slot="switch"][aria-checked="true"] [data-slot="switch-thumb"] { transform: translateX(16px); }
+[data-slot="chip-ajuste"] { display: inline-flex; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 999px; background: var(--elevado); font-size: var(--t-pequeno); }
+dialog[data-slot="painel-ajuste"] { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(448px, 100vw); padding: 0; border: 0; border-left: 1px solid var(--borda); background: var(--painel); color: var(--texto); }
+dialog[data-slot="painel-ajuste"]::backdrop { background: rgb(0 0 0 / .35); }
+[data-slot="painel-ajuste-form"] { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+[data-slot="painel-ajuste-cab"] { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--borda); }
+[data-slot="painel-ajuste-cab"] h2 { font-size: var(--t-texto); }
+[data-slot="painel-ajuste-corpo"] { overflow: auto; padding: 16px; display: grid; gap: 16px; align-content: start; }
+[data-slot="painel-ajuste-pe"] { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--borda); }
+[data-slot="painel-ajuste-pe"] [data-slot="pendencia"]:empty { display: none; }
+[data-slot="campo-ajuste"] { display: grid; gap: 6px; }
+[data-slot="campo-ajuste-rotulo"] { font-weight: 500; font-size: var(--t-pequeno); }
+[data-slot="campo-ajuste-rotulo"] span { color: var(--urgente-ink); margin-left: 2px; }
+[data-slot="campo-ajuste"] input, [data-slot="campo-ajuste"] textarea { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--painel); color: var(--texto); font: inherit; }
+[data-slot="campo-ajuste"] textarea { resize: vertical; }
+[data-slot="campo-ajuste-linha"] { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+[data-slot="settings-etapas-cab"] { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px 110px 200px; gap: 10px; padding: 8px 14px; font-size: 12px; font-weight: 500; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--borda); }
+[data-slot="settings-etapas"][data-editavel] li { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px 110px 200px; gap: 10px; align-items: center; }
+[data-slot="settings-etapas"][data-editavel] input { width: 100%; height: 32px; padding: 4px 8px; border: 1px solid var(--borda); border-radius: var(--raio-p); background: var(--painel); color: var(--texto); font: inherit; }
+[data-slot="settings-etapas"][data-editavel] li[data-mudou] { background: color-mix(in srgb, var(--primaria) 6%, transparent); }
+/* (o rodapé dos ajustes fica na regra de cima: repetir aqui desfazia o "position: static" do celular, auditoria de 03/12/2026) */
+@media (max-width: 720px) {
+  [data-slot="settings-row"][data-editavel] { grid-template-columns: 1fr auto; }
+  [data-slot="settings-row"][data-editavel] [data-slot="settings-row-valor"] { grid-column: 1 / -1; grid-row: 2; }
+  [data-slot="settings-pe"][data-mudou] { position: sticky; bottom: 0; z-index: 5; }
+}
+
+/* Lista compacta (redesenho de Casos e Prazos, 03/12/2026): uma linha por registro, 40 px, texto cortado com … e o
+   inteiro na dica; as ações da linha aparecem ao passar o mouse ou com o foco. */
+[data-slot="record-table"][data-compacta] td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; height: 40px; padding-top: 0; padding-bottom: 0; }
+[data-slot="record-table"][data-compacta] td [data-slot="avatar"] { flex: none; }
+/* Lista de casos (0.95.2): seleção e Caso ficam fixos à esquerda; as outras colunas rolam na horizontal. */
+[data-slot="record-table-frame"] > table[data-lista-casos] { overflow: visible; }
+table[data-lista-casos] th:nth-child(1), table[data-lista-casos] td:nth-child(1) { position: sticky; left: 0; width: 40px; min-width: 40px; max-width: 40px; z-index: 1; }
+table[data-lista-casos] th:nth-child(2), table[data-lista-casos] td:nth-child(2) { position: sticky; left: 40px; width: 240px; min-width: 200px; max-width: 260px; z-index: 1; }
+table[data-lista-casos] th:nth-child(-n+2) { z-index: 3; background: var(--cabeca-tabela); }
+table[data-lista-casos] td:nth-child(-n+2) { background: var(--painel); }
+table[data-lista-casos] tbody tr:hover td:nth-child(-n+2) { background: var(--elevado); }
+@media (min-width: 48rem) {
+  table[data-lista-casos][data-compacta] td { height: 52px; }
+  table[data-lista-casos][data-compacta][data-confortavel] td { height: 64px; }
+}
+[data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]):has(> table[data-lista-casos]) tbody tr { cursor: grab; }
+[data-slot="record-table-frame"][data-arrastando] { user-select: none; }
+[data-slot="record-table-frame"][data-arrastando] tbody tr { cursor: grabbing; }
+/* Lista de casos: rola (roda, trackpad, toque, teclado) sem barra visível. O Caso fica fixo; o degradê à direita avisa que há mais. */
+[data-slot="record-table-frame"]:has(> table[data-lista-casos]) { scrollbar-width: none; margin: 12px 16px 16px; padding: 0; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); }
+[data-slot="record-table-frame"]:has(> table[data-lista-casos])::-webkit-scrollbar { display: none; }
+/* O quadro acompanha o tamanho da lista: cresce com as linhas até a altura da tela e só então rola (lista curta não deixa caixa vazia). */
+[data-slot="record-table-frame"]:has(> table[data-lista-casos]) { flex: 0 1 auto; min-height: 0; }
+/* Caso em duas linhas: nome em cima, benefício embaixo (cortados com reticências, sem quebrar a linha). */
+table[data-lista-casos] [data-slot="caso-nome"], table[data-lista-casos] [data-slot="caso-beneficio"] { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+table[data-lista-casos] [data-slot="caso-beneficio"] { font-size: 12px; color: var(--texto-suave); }
+table[data-lista-casos] [data-slot="caso-pendencia"][data-estado="pendente"] { color: var(--pendente-ink); font-weight: 500; }
+table[data-lista-casos] [data-slot="caso-pendencia"][data-estado="assinado"] { color: var(--assinado-ink); font-weight: 500; }
+/* Próxima ação em duas linhas: o que fazer em cima, quando embaixo (vermelho se venceu). */
+table[data-lista-casos][data-larguras] td [data-slot="acao-celula"] { min-width: 0; max-width: none; }
+table[data-lista-casos] [data-slot="acao-celula"] { display: grid; min-width: 200px; max-width: 280px; line-height: 1.2; }
+table[data-lista-casos] [data-slot="acao-texto"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; }
+table[data-lista-casos] [data-slot="acao-data"] { font-size: 12px; color: var(--texto-suave); }
+table[data-lista-casos] [data-slot="acao-data"][data-estado="urgente"] { color: var(--urgente-ink); font-weight: 600; }
+@media (min-width: 48rem) { table[data-lista-casos] th, table[data-lista-casos] td { padding-left: 10px; padding-right: 10px; } }
+[data-slot="record-table"][data-compacta] [data-slot="badge"] { white-space: nowrap; }
+[data-slot="data-curta"] { font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-slot="data-curta"][data-estado="urgente"], [data-compacta] span[data-estado="urgente"] { color: var(--urgente-ink); font-weight: 600; }
+[data-slot="acoes-linha"] { display: inline-flex; gap: 2px; align-items: center; justify-content: flex-end; }
+[data-slot="acoes-linha"] > :not(:last-child) { opacity: 0; transition: opacity .12s; }
+tr:hover [data-slot="acoes-linha"] > *, tr:focus-within [data-slot="acoes-linha"] > * { opacity: 1; }
+[data-slot="acoes-linha"] button, [data-slot="acoes-linha"] a { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--raio-p, 6px); border: 0; background: transparent; color: var(--texto-suave); cursor: pointer; }
+[data-slot="acoes-linha"] button:hover, [data-slot="acoes-linha"] a:hover { background: var(--painel); color: var(--texto); }
+@media (hover: none) { [data-slot="acoes-linha"] > * { opacity: 1; } }
+@media (max-width: 760px) { [data-slot="record-table"][data-compacta] td { height: auto; white-space: normal; max-width: none; } }
+
+/* Agenda compacta (redesenho de 03/12/2026): uma linha por item; prazo em negrito, ação interna em texto normal. */
+[data-slot="agenda-lista"] { gap: 12px; max-width: 1080px; }
+[data-slot="agenda-dia"] { padding: 6px 4px 4px; }
+[data-slot="agenda-dia-titulo"] { margin: 2px 12px 4px; font-size: 13px; font-weight: 600; }
+[data-slot="agenda-linhas"] { list-style: none; margin: 0; padding: 0; }
+[data-slot="agenda-linha"] { display: grid; grid-template-columns: 16px 96px minmax(0, 1fr) auto 24px auto; gap: 10px; align-items: center; min-height: 40px; padding: 0 12px; border-top: 1px solid var(--borda); border-radius: 6px; }
+[data-slot="agenda-linha"]:first-child { border-top: 0; }
+[data-slot="agenda-linha"]:hover, [data-slot="agenda-linha"]:focus-within { background: var(--elevado); }
+[data-slot="agenda-linha"] > .ic { width: 15px; height: 15px; color: var(--texto-suave); }
+[data-slot="agenda-linha"][data-tipo="prazo"] > .ic { color: var(--texto); }
+[data-slot="agenda-linha"][data-estado="urgente"] > .ic, [data-slot="agenda-linha"][data-estado="urgente"] [data-slot="agenda-quando"] { color: var(--urgente-ink); }
+[data-slot="agenda-quando"] { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--texto-suave); white-space: nowrap; }
+[data-slot="agenda-texto"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-slot="agenda-pend"] { display: inline-flex; gap: 4px; }
+[data-slot="agenda-linha"] [data-slot="acoes-linha"] > * { opacity: 0; }
+[data-slot="agenda-linha"]:hover [data-slot="acoes-linha"] > *, [data-slot="agenda-linha"]:focus-within [data-slot="acoes-linha"] > * { opacity: 1; }
+[data-slot="filter-pills"] { display: inline-flex; gap: 4px; }
+[data-slot="filter-pill"] { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--borda); background: transparent; font: inherit; font-size: 13px; color: var(--texto-suave); cursor: pointer; }
+[data-slot="filter-pill"][aria-pressed="true"] { background: color-mix(in srgb, var(--texto) 9%, var(--casca)); color: var(--texto); border-color: transparent; font-weight: 500; }
+@media (hover: none) { [data-slot="agenda-linha"] [data-slot="acoes-linha"] > * { opacity: 1; } }
+@media (max-width: 47.99rem) { [data-slot="agenda-linha"] { grid-template-columns: 16px minmax(0, 1fr) auto; padding: 8px 10px; } [data-slot="agenda-quando"], [data-slot="agenda-linha"] > span:nth-child(5) { display: none; } [data-slot="agenda-texto"] { white-space: normal; } }
+[data-slot="lista-linhas"] > li[data-selecionado] { background: var(--elevado); border-radius: 6px; }
+[data-slot="detalhe-doc"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 13px; }
+[data-slot="detalhe-doc"] dt { color: var(--texto-suave); }
+[data-slot="detalhe-doc"] dd { margin: 0; overflow-wrap: anywhere; }
+/* Caso aberto (item 193): seções com título em caixa alta, desfecho com a frase entre aspas e o estado no pé. */
+[data-slot="sheet-secao-titulo"] { margin: 4px 0 -8px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+[data-slot="sheet-desfecho"] { display: grid; gap: 6px; justify-items: start; }
+[data-slot="sheet-desfecho"] blockquote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--borda-forte); background: var(--painel); border-radius: 0 6px 6px 0; font-size: 13px; }
+[data-slot="sheet-pe-estado"] { order: 99; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--borda); }
+/* Relatório vazio (item 197): prévia esmaecida por trás e a mensagem no meio. */
+[data-slot="report-vazio"] { position: relative; min-height: 320px; }
+[data-slot="report-previa"] { opacity: .35; filter: grayscale(1); pointer-events: none; display: grid; gap: 16px; }
+[data-slot="report-previa"] [data-slot="report-stat-card"] { display: grid; gap: 8px; min-height: 92px; }
+[data-slot="report-previa"] i, [data-slot="report-previa"] b { display: block; height: 10px; border-radius: 4px; border: 1px dashed var(--borda-forte); }
+[data-slot="report-previa"] b { height: 22px; width: 40%; }
+[data-slot="report-previa"] [data-slot="report-card"] { display: grid; gap: 12px; padding: 20px; }
+[data-slot="report-previa"] [data-slot="report-card"] i { height: 14px; }
+[data-slot="report-vazio-msg"] { position: absolute; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; max-width: 460px; margin: auto; }
+/* Auditoria de UX/UI (03/12/2026). */
+@media (max-width: 47.99rem) {
+  /* Conversas: a linha de escopos vira coluna; os escopos ocupam a largura e rolam por dentro (antes empurravam a página). */
+  [data-slot="inbox-shell"][data-vista="lista"] > [data-slot="inbox-scope-row"] { align-items: stretch; }
+  /* Cartões: a primeira coluna é o título, sem rótulo; campo vazio não aparece. */
+  table[data-cartoes] td[data-titulo] { font-size: 15px; }
+  table[data-cartoes] td[data-titulo]::before { content: none; }
+  table[data-cartoes] tr { gap: 4px; }
+  /* Agenda: quando e responsável na primeira linha, texto inteiro embaixo, sem espaço vazio. */
+  [data-slot="agenda-linha"] { grid-template-columns: 16px minmax(0, 1fr) auto auto; grid-template-areas: "ic q av ac" "ic t t t" "ic p p p"; row-gap: 2px; align-items: start; }
+  [data-slot="agenda-linha"] > .ic { grid-area: ic; margin-top: 2px; }
+  [data-slot="agenda-linha"] [data-slot="agenda-quando"] { display: block; grid-area: q; }
+  [data-slot="agenda-linha"] > [data-slot="agenda-texto"] { grid-area: t; }
+  [data-slot="agenda-linha"] > [data-slot="agenda-pend"] { grid-area: p; }
+  [data-slot="agenda-linha"] > [data-slot="agenda-pend"]:empty { display: none; }
+  [data-slot="agenda-linha"] > span:nth-child(5) { display: inline-flex; grid-area: av; }
+  [data-slot="agenda-linha"] > [data-slot="acoes-linha"] { grid-area: ac; }
+}
+/* Alvos de toque: no toque, botão de ícone com pelo menos 32 px (WCAG 2.5.8 pede 24). */
+@media (pointer: coarse) {
+  [data-slot="acoes-linha"] [data-slot="button"], [data-slot="acoes-linha"] a, [data-slot="kanban-column"] button { min-width: 36px; min-height: 36px; }
+  [data-slot="button"][data-icone] { min-width: var(--alvo); min-height: var(--alvo); }
+  input[type="checkbox"] { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+  [data-slot="dica"] > button { width: 28px; height: 28px; }
+  [data-slot="switch"] { width: 44px; height: 26px; }
+  [data-slot="switch-thumb"] { top: 3px; left: 3px; width: 20px; height: 20px; }
+  [data-slot="switch"][aria-checked="true"] [data-slot="switch-thumb"] { transform: translateX(18px); }
+  [data-slot="agenda-dia-titulo"] > button { min-height: 32px; }
+  [data-slot="case-card-titulo"] a { display: inline-block; min-height: 24px; line-height: 24px; }
+}
+/* Lista compacta: tudo no meio da linha (a caixa de seleção ficava acima do texto). */
+[data-slot="record-table"][data-compacta] td { vertical-align: middle; }
+[data-slot="record-table"] td > input[type="checkbox"], [data-slot="record-table"] th > input[type="checkbox"] { vertical-align: middle; }
+/* Agenda: o seletor de pessoa com a mesma altura e borda dos chips ao lado. */
+[data-slot="toolbar"]:has([data-slot="filter-pills"]) [data-slot="select"][data-tamanho="m"] { height: 28px; min-height: 28px; border-color: var(--borda); border-radius: 999px; font-size: 13px; }
+@media (max-width: 47.99rem) {
+  /* Topo no celular: só a página atual no título, e os ícones que cabem (Atualizar e Tema vão para o menu da conta). */
+  [data-slot="app-header"] { gap: 8px; padding: 0 8px 0 12px; }
+  [data-slot="header-titulo"] { flex: 1 1 0; max-width: none; min-width: 0; }
+  [data-slot="header-titulo"] [data-trilha] { display: none; }
+  [data-slot="header-titulo"] > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-slot="header-acoes"] .so-largo { display: none !important; }
+  [data-slot="header-acoes"] { flex: 0 0 auto; margin-left: auto; gap: 2px; overflow: visible; }
+  [data-slot="header-acoes"] [data-slot="button"][data-icone],
+  [data-slot="header-acoes"] [data-slot="lia-botao"] { min-width: 36px; width: 36px; height: 36px; min-height: 36px; }
+  [data-slot="header-acoes"] a[data-slot="button"] { min-height: 36px; padding: 0 8px; gap: 4px; }
+}
+/* Relatório vazio: a mensagem num cartão sólido por cima da prévia (as linhas tracejadas cruzavam o texto). */
+[data-slot="report-vazio-msg"] { inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 32px)); padding: 20px 24px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: 0 8px 24px rgb(0 0 0 / .08); }
+[data-slot="report-previa"] { min-height: 320px; align-content: start; }
+[data-slot="report-previa"] [data-slot="report-card"] { min-height: 200px; }
+/* Ações da linha da Lista: flutuam sobre o fim da linha (a célula de 40 px cortava os botões e a vizinha cobria o clique). */
+[data-slot="record-table"] td[data-slot="abrir-celula"]:has(> [data-slot="acoes-linha"]) { position: relative; overflow: visible; }
+[data-slot="abrir-celula"] > [data-slot="acoes-linha"] { width: auto; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 2; padding-left: 12px; border-radius: var(--raio-p); }
+tr:hover > [data-slot="abrir-celula"] > [data-slot="acoes-linha"], tr:focus-within > [data-slot="abrir-celula"] > [data-slot="acoes-linha"] { background: linear-gradient(to right, transparent, var(--elevado) 12px); }
+[data-slot="abrir-celula"] > [data-slot="acoes-linha"] > * { opacity: 1; }
+[data-slot="abrir-celula"] > [data-slot="acoes-linha"] > :not(:last-child) { display: none; }
+tr:hover > [data-slot="abrir-celula"] > [data-slot="acoes-linha"] > *, tr:focus-within > [data-slot="abrir-celula"] > [data-slot="acoes-linha"] > * { display: inline-grid; }
+@media (hover: none) { [data-slot="abrir-celula"] > [data-slot="acoes-linha"] > :not(:last-child) { display: inline-grid; } }
+@media (max-width: 47.99rem) {
+  /* Barras de ferramentas no celular (Casos e Agenda): só ícones nos alternadores e nas ações; os chips rolam por dentro. */
+  .rotulo-largo { display: none; }
+  [data-slot="toolbar"] { row-gap: 8px; }
+  [data-slot="toolbar"] > [data-slot="filter-pills"] { flex: 1 1 100%; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  [data-slot="toolbar"] > [data-slot="filter-pill"], [data-slot="filter-pills"] > * { flex: none; }
+  [data-slot="toolbar"] > .espaco { display: none; }
+}
+@media (max-width: 47.99rem) {
+  [data-slot="toolbar"]:has([data-slot="filter-pills"]) [data-slot="select"][data-tamanho="m"] { flex: 1 1 110px; max-width: 150px; min-width: 0; }
+}
+

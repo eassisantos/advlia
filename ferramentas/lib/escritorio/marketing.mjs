@@ -22,7 +22,9 @@ import { canalDoNumero } from '../atendimento/canais.mjs';
 function canaisDoAtendimento(esc) {
   try { return lerConfigAtendimento(esc, { exigir: false }).canais; } catch { return []; }
 }
-import { GERADOR_IMAGEM, gerarImagemFal } from '../fontes/fal.mjs';
+import { GERADOR_IMAGEM } from '../fontes/fal.mjs';
+import { entregasDaEquipe, tarefasDaEquipe } from './marketing-equipe.mjs';
+import { GERACAO } from './marketing-geracao.mjs';
 
 /**
  * Temas dos anúncios, com o padrão que vem com cada um (público, texto, título). O padrão é escolha do ADV (o LíderHub só
@@ -88,7 +90,7 @@ export const CONFERENCIA_OAB = [
  * do copywriter do EMA, 02/12/2026).
  */
 export const TERMOS_DA_LEI = ['período de graça', 'periodo de graça'];
-const sem = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const sem = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** Alertas de um texto: [{ regra, motivo, como, termo }], sem repetir o termo. `como` diz o que fazer (LíderHub, 07/12/2026). */
 export function alertasDoTexto(texto) {
   let t = sem(texto);
@@ -133,11 +135,11 @@ export const ID_CAMPANHA = /^\d{4}-\d{2}-\d{2}-[a-z]+-\d{1,3}$/;
 export const CODIGO_ANUNCIO = /^ADS\.\d{3}\.(IMG|VID)\.[A-Z]+$/;
 const TIPOS_MIDIA = { '.jpg': ['imagem', 'image/jpeg'], '.jpeg': ['imagem', 'image/jpeg'], '.png': ['imagem', 'image/png'], '.mp4': ['video', 'video/mp4'], '.mov': ['video', 'video/quicktime'] };
 
-const agora = () => new Date().toISOString();
-const sha256 = (b) => createHash('sha256').update(b).digest('hex');
+export const agora = () => new Date().toISOString();
+export const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 const pastaCampanhas = (esc) => join(resolve(esc), PASTA_MARKETING, CLIENTE_EMA);
-const lerJ = (arq) => JSON.parse(readFileSync(arq, 'utf8'));
-function gravarJ(arq, obj) {
+export const lerJ = (arq) => JSON.parse(readFileSync(arq, 'utf8'));
+export function gravarJ(arq, obj) {
   const tmp = `${arq}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(obj, null, 2)}\n`);
   renameSync(tmp, arq);
@@ -156,7 +158,7 @@ function garantirCliente(esc, nomeEscritorio = '') {
   }
   return base;
 }
-function pastaDa(esc, id) {
+export function pastaDa(esc, id) {
   if (!ID_CAMPANHA.test(String(id))) throw new ErroAdv('Campanha inválida');
   const p = join(pastaCampanhas(esc), id);
   if (!existsSync(join(p, 'campanha.json'))) throw new ErroAdv(`Campanha ${id} não encontrada`);
@@ -211,7 +213,7 @@ export function criarCampanha(esc, { servico, outro = '', por = '', nomeEscritor
   return c;
 }
 
-function conferirVersao(c, versao) {
+export function conferirVersao(c, versao) {
   if (versao == null) throw new ErroAdv('Informe a versão que a tela mostrou (--versao)');
   if (Number(versao) !== c.versao) throw new ErroAdv(`A campanha mudou depois de aberta (versão ${c.versao}, a tela tinha a ${versao}). Abra de novo para não apagar o que outra pessoa gravou`, { versao: c.versao });
 }
@@ -489,202 +491,6 @@ export function campanhaFicticia({ id, servico, estado = 'rascunho', em, por = '
 /** A campanha para a tela: tudo, mais as pendências. */
 export const campanhaParaTela = (c) => ({ ...c, servico_nome: nomeServico(c), pendencias: pendencias(c), alertas: alertasDaCampanha(c), pacote_atual: Boolean(c.pacote && c.pacote.versao === c.versao) });
 
-// ---------- Equipe do EMA (lote 2) ----------
-//
-// O painel pede, a equipe do EMA (plugin ema, `claude -p --agent ema:<nome>` pelo executor do painel) entrega numa
-// pasta própria da campanha, `equipe/`, e a pessoa escolhe o que usar: nenhum agente grava o `campanha.json` (o que
-// entra na campanha passa pelo `editarCampanha`, com versão, como qualquer edição). Fonte única: TAREFAS_EQUIPE =
-// referencias/marketing.md (teste `marketing`).
-export const PASTA_EQUIPE = 'equipe';
-export const TAREFAS_EQUIPE = {
-  texto: { agente: 'copywriter', nome: 'A equipe escreve', faz: 'opções de texto e título para cada anúncio', arquivo: 'texto.json', por_anuncio: false },
-  peca: { agente: 'diretor-arte-peca', nome: 'A equipe cria a peça', faz: 'especificação e prompt da imagem ou do vídeo de um anúncio', arquivo: 'peca-<anúncio>.json', por_anuncio: true },
-  auditoria: { agente: 'auditor', nome: 'A equipe audita', faz: 'leitura do texto e da peça pelas políticas do Meta e pela publicidade da OAB', arquivo: 'auditoria.md', por_anuncio: false },
-};
-export const MAX_OPCOES_TEXTO = 15;
-const MAX_ENTREGA = 200_000;
-
-const arquivoDaTarefa = (tarefa, anuncio) => (tarefa === 'peca' ? `peca-${anuncio}.json` : TAREFAS_EQUIPE[tarefa].arquivo);
-
-/**
- * O pedido à equipe (texto do prompt), com o caminho de saída relativo ao escritório. A regra da OAB vai escrita: o
- * agente do EMA conhece o Meta, não a publicidade da advocacia.
- */
-export function pedidoDaEquipe(esc, id, { tarefa, anuncio = '', referencia = 'referencias/marketing.md' } = {}) {
-  const t = TAREFAS_EQUIPE[tarefa];
-  if (!t) throw new ErroAdv(`Tarefa inválida: ${Object.keys(TAREFAS_EQUIPE).join(', ')}`);
-  const c = lerCampanha(esc, id);
-  if (c.estado === 'descartada') throw new ErroAdv('Campanha descartada: restaure antes de pedir à equipe');
-  if (t.por_anuncio && !c.anuncios.some((a) => a.codigo === anuncio)) throw new ErroAdv('Diga o anúncio (--anuncio ADS.001.IMG.BPC)');
-  const pasta = `${PASTA_MARKETING}/${CLIENTE_EMA}/${c.id}`;
-  const saida = `${pasta}/${PASTA_EQUIPE}/${arquivoDaTarefa(tarefa, anuncio)}`;
-  const comum = [
-    `Campanha de anúncio de um escritório de advocacia previdenciária: ${pasta}/campanha.json (leia inteiro; não grave nele).`,
-    `O cliente do EMA é o próprio escritório: ${PASTA_MARKETING}/${CLIENTE_EMA}/cliente.md e memoria.md.`,
-    `Publicidade da advocacia: leia ${referencia} (Código de Ética da OAB, art. 39 a 47, e Provimento 205/2021). Anúncio impulsionado não pode oferecer serviço jurídico: o texto explica o direito e convida a tirar dúvidas; sem promessa de resultado, sem valores, gratuidade ou desconto, sem expressão persuasiva ou de comparação, sem induzir a pessoa a entrar com ação. Os termos de alerta da tabela "Alertas de termos" não podem aparecer.`,
-  ];
-  const tarefas = {
-    texto: [
-      `Tema: ${nomeServico(c)}. Escreva opções de texto principal (até ${LIMITES.texto} caracteres; o gancho cabe nos primeiros 125) e de título (até ${LIMITES.titulo}, de preferência até ${LIMITES.titulo_recomendado}) para cada anúncio da campanha (${c.anuncios.map((a) => a.codigo).join(', ')}), com o ângulo diferente entre os anúncios.`,
-      `Grave o seu trabalho completo em ${saida.replace(/\.json$/, '.md')} e, junto, ${saida} com este JSON: {"opcoes":[{"anuncio":"<código>","texto":"…","titulo":"…","hipotese":"uma linha"}]} (até 3 opções por anúncio).`,
-    ],
-    peca: [
-      `Anúncio ${anuncio}: crie a especificação da peça (imagem 4:5, 1440×1800, e 9:16, 1440×2560${c.anuncios.find((a) => a.codigo === anuncio)?.codigo.includes('.VID.') ? '; é vídeo' : ''}) a partir do texto e do título desse anúncio. Sem pessoa real identificável, sem cena de sofrimento explorada, sem documento, logotipo ou marca do INSS ou do governo, sem número de benefício nem valor.`,
-      `Grave ${saida} no formato JSON da sua skill (um objeto, JSON puro).`,
-    ],
-    auditoria: [
-      `Audite o texto, o título, a mensagem pronta, a resposta automática e as peças (${pasta}/midias/ e ${pasta}/${PASTA_EQUIPE}/peca-*.json, se houver) pelas políticas do Meta e pela publicidade da OAB acima.`,
-      `Grave o relatório em ${saida}, no formato da sua skill, com a última linha "VEREDITO: APROVADO" ou "VEREDITO: REPROVADO". Não reescreva a campanha: as correções ficam no relatório.`,
-    ],
-  };
-  return { tarefa, agente: t.agente, anuncio: t.por_anuncio ? anuncio : '', saida, campanha: c.id, versao: c.versao, prompt: [...comum, ...tarefas[tarefa]].join('\n') };
-}
-
-const texto = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max);
-
-/** O que a equipe entregou na pasta `equipe/` da campanha, conferido e cortado (o arquivo do agente é dado, não ordem). */
-export function entregasDaEquipe(esc, id) {
-  const c = lerCampanha(esc, id);
-  const pasta = join(pastaDa(esc, c.id), PASTA_EQUIPE);
-  const desde = Date.parse(c.conteudo_em || c.atualizada_em || c.criada_em || 0);
-  return montarEntregas(c, (nome) => {
-    const arq = join(pasta, nome);
-    if (!existsSync(arq)) return null;
-    const st = statSync(arq);
-    if (!st.isFile() || st.size > MAX_ENTREGA) return { erro: 'arquivo grande demais ou inválido' };
-    const b = readFileSync(arq);
-    // O relógio dos arquivos (kernel) anda em passos de milissegundos atrás do Date.now(): 2 s de folga.
-    return { bruto: b.toString('utf8'), sha256: sha256(b), em: st.mtime.toISOString(), atual: st.mtimeMs + 2000 >= desde };
-  });
-}
-
-/** O mesmo, a partir de arquivos em memória (protótipo e testes): `arquivos` = { 'texto.json': '…', … }. */
-export const entregasDeArquivos = (c, arquivos, em) => montarEntregas(c, (nome) => (arquivos[nome] == null ? null
-  : { bruto: arquivos[nome], sha256: sha256(arquivos[nome]), em, atual: true }));
-
-function montarEntregas(c, ler) {
-  const json = (r) => { if (!r || r.erro) return r; try { return { ...r, dados: JSON.parse(r.bruto) }; } catch { return { ...r, erro: 'o JSON da equipe não abriu' }; } };
-  const codigos = new Set(c.anuncios.map((a) => a.codigo));
-  const t = json(ler('texto.json'));
-  const textoE = t && !t.erro ? { em: t.em, atual: t.atual, sha256: t.sha256,
-    opcoes: (Array.isArray(t.dados?.opcoes) ? t.dados.opcoes : []).slice(0, MAX_OPCOES_TEXTO).map((o, i) => {
-      const op = { n: i + 1, anuncio: codigos.has(o?.anuncio) ? o.anuncio : '', texto: texto(o?.texto, LIMITES.texto * 2), titulo: texto(o?.titulo, LIMITES.titulo * 2), hipotese: texto(o?.hipotese, 300) };
-      return { ...op, alertas: alertasDoTexto(`${op.texto}\n${op.titulo}`), fora_do_limite: op.texto.length > LIMITES.texto || op.titulo.length > LIMITES.titulo };
-    }).filter((o) => o.texto || o.titulo) } : t;
-  const pecas = c.anuncios.map((a) => {
-    const p = json(ler(`peca-${a.codigo}.json`));
-    if (!p) return null;
-    if (p.erro) return { anuncio: a.codigo, erro: p.erro };
-    const d = p.dados || {};
-    const lista = (v, n) => (Array.isArray(v) ? v.slice(0, n).map((x) => texto(typeof x === 'string' ? x : x?.idea || x?.title || '', 300)).filter(Boolean) : []);
-    const prompt = ['style', 'subject', 'scene', 'composition', 'lighting', 'camera', 'mood', 'artDirection'].map((k) => texto(d[k], 600)).filter(Boolean).join('. ');
-    return { anuncio: a.codigo, em: p.em, atual: p.atual, sha256: p.sha256, conceito: texto(d.concept, 600), gancho: texto(d.hook, 400),
-      texto_na_arte: texto(d.textOverlay?.headline, 120), alertas: alertasDoTexto(d.textOverlay?.headline), faltam: lista(d.missingAssets, 10), cuidados: lista(d.complianceNotes, 10),
-      evitar: lista(d.avoid, 15), prompt: prompt ? `${prompt}. Aspect ratio 4:5.` : '', video: Boolean(d.video) };
-  }).filter(Boolean);
-  const au = ler('auditoria.md');
-  const auditoria = au && !au.erro ? { em: au.em, atual: au.atual, sha256: au.sha256, texto: texto(au.bruto, 40_000),
-    veredito: /VEREDITO:\s*\**\s*(APROVADO|REPROVADO)/i.exec(au.bruto.trim().split('\n').slice(-3).join('\n'))?.[1]?.toUpperCase() || '' } : au;
-  return { campanha: c.id, versao: c.versao, texto: textoE, pecas, auditoria };
-}
-
-/** Lista para a tela das tarefas (nome, o que faz, se é por anúncio). */
-export const tarefasDaEquipe = () => Object.entries(TAREFAS_EQUIPE).map(([id, t]) => ({ id, ...t }));
-
-/**
- * Entregas fictícias da equipe (protótipo e demonstração): o formato que os agentes do EMA gravam, com textos
- * informativos (sem oferta de serviço) e uma auditoria. Só para ver a tela; nada disso veio de um agente.
- */
-export function arquivosFicticiosDaEquipe(c) {
-  const tema = nomeServico(c);
-  const a1 = c.anuncios[0].codigo;
-  const opcoes = c.anuncios.flatMap((a, k) => [
-    { anuncio: a.codigo, titulo: `${tema}: quem tem direito?`.slice(0, LIMITES.titulo), hipotese: 'Pergunta sobre a situação, para quem ainda não sabe que o direito existe.',
-      texto: `${tema} (fictício, anúncio ${k + 1}): o direito depende de requisitos definidos em lei. Entender quais são evita pedidos negados por falta de documento.\n\nDúvidas sobre as regras podem ser enviadas pelo WhatsApp.` },
-    { anuncio: a.codigo, titulo: `Documentos para ${tema}`.slice(0, LIMITES.titulo), hipotese: 'Lista prática, para quem já está decidindo pedir.',
-      texto: `Quem vai pedir ${tema} costuma esquecer algum documento (exemplo fictício). Veja quais são exigidos e por que cada um importa.\n\nDúvidas sobre as regras podem ser enviadas pelo WhatsApp.` },
-  ]);
-  const peca = { concept: 'Mesa de cozinha com papéis organizados em pastas: a ideia de "pôr a vida em ordem" sem mostrar sofrimento (fictício).', technique: 'objeto em cena',
-    evidence: 'sem dados de desempenho', testedVariable: '', sourceFiles: [], missingAssets: ['Foto real da equipe do escritório, se quiser trocar a cena por pessoas'],
-    hook: 'A pilha de documentos reconhecível no primeiro quadro', hierarchy: ['Documentos', 'Pergunta', 'Contato'],
-    deliverables: [{ vaga: `${a1}_4x5`, aspectRatio: '4:5', width: 1440, height: 1800, layout: 'Foco no centro, texto no terço superior' }],
-    style: 'natural documentary photography', subject: 'neatly organized paper folders and an open notebook on a wooden kitchen table, no people', scene: 'simple Brazilian home kitchen, morning',
-    composition: 'top-down, single focal point, empty space in the upper third for text', lighting: 'soft window light', camera: '35mm, f/4', mood: 'calm, orderly',
-    artDirection: 'warm neutral tones, no logos, no government symbols', editPrompt: '', typography: 'sem serifa, peso 700, caixa alta e baixa', palette: ['#1F3A5F', '#F4EFE6'],
-    textOverlay: { headline: `${tema}: quais documentos?`, placement: 'terço superior' }, logoPlacement: 'canto inferior direito', avoid: ['people in distress', 'INSS logo', 'money'],
-    complianceNotes: ['Sem logotipo do INSS ou do governo', 'Sem valor de benefício na arte'], alternatives: [], video: null };
-  const auditoria = [`# Auditoria (exemplo fictício) — ${c.id}`, '', 'Resumo: 0 bloqueantes, 0 altos, 1 baixo. VEREDITO abaixo.', '',
-    '| # | Onde | Problema | Regra | Gravidade | Chance de reprovação | Correção (antes → depois) |', '|---|---|---|---|---|---|---|',
-    `| 1 | Título | Pergunta pode soar como atributo pessoal | Meta, atributos pessoais | Baixo | baixa | "${c.titulo}" → manter; não afirma nada sobre a pessoa |`, '',
-    'Publicidade da advocacia: texto informativo, sem oferta de serviço, promessa, valores ou expressão persuasiva.', '', 'VEREDITO: APROVADO', ''].join('\n');
-  return { 'texto.json': JSON.stringify({ opcoes }, null, 2), [`peca-${a1}.json`]: JSON.stringify(peca, null, 2), 'auditoria.md': auditoria };
-}
-
-// ---------- Gerador de mídia (lote 3) ----------
-//
-// Exceção do dono à regra "só APIs gratuitas" (02/12/2026): a imagem de um anúncio gerada por IA (fal,
-// lib/fontes/fal.mjs), a partir do prompt que o diretor de arte do EMA escreveu (equipe/peca-<anúncio>.json). Sempre com
-// confirmação (`confirmar`, depois de mostrar o preço), só a advogada (painel), com teto de gasto por mês e limite por
-// anúncio por dia. O gasto entra no registro quando o fal aceita o envio (dali em diante é cobrado). Fonte única:
-// GERACAO = referencias/marketing.md (teste `marketing`).
-export const GERACAO = { teto_mes_usd: 10, por_anuncio_dia: 5 };
-const arquivoGastos = (esc) => join(resolve(esc), PASTA_MARKETING, 'gastos.json');
-const lerGastos = (esc) => { try { return lerJ(arquivoGastos(esc)); } catch { return []; } };
-
-/** Gasto com geração no mês (AAAA-MM; o mês corrente por padrão), em US$. */
-export function gastoDoMes(esc, mes = agora().slice(0, 7)) {
-  const l = lerGastos(esc).filter((g) => String(g.em).startsWith(mes));
-  return { mes, usd: Math.round(l.reduce((t, g) => t + Number(g.usd || 0), 0) * 1000) / 1000, geracoes: l.length };
-}
-
-/** O que a tela mostra antes de gerar: preço, gasto do mês, teto, se cabe e o prompt da peça. */
-export function estimarGeracao(esc, id, { anuncio } = {}) {
-  const c = lerCampanha(esc, id);
-  const a = c.anuncios.find((x) => x.codigo === anuncio);
-  if (!a) throw new ErroAdv(`Anúncio ${anuncio} não existe nesta campanha`);
-  const peca = entregasDaEquipe(esc, id).pecas.find((p) => p.anuncio === anuncio);
-  const g = gastoDoMes(esc);
-  const hoje = agora().slice(0, 10);
-  const hojeAnuncio = lerGastos(esc).filter((x) => x.campanha === c.id && x.anuncio === anuncio && String(x.em).startsWith(hoje)).length;
-  const motivo = c.estado === 'descartada' ? 'Campanha descartada.'
-    : a.midia?.tipo === 'video' ? 'Este anúncio é de vídeo: o gerador faz só imagem.'
-      : !peca || peca.erro || !peca.prompt ? 'Falta a peça da equipe (o prompt): peça antes "A equipe cria a peça".'
-        : g.usd + GERADOR_IMAGEM.preco_usd > GERACAO.teto_mes_usd + 1e-9 ? `Passaria do teto do mês (US$ ${GERACAO.teto_mes_usd.toFixed(2)}; já foram US$ ${g.usd.toFixed(2)}).`
-          : hojeAnuncio >= GERACAO.por_anuncio_dia ? `Já foram ${GERACAO.por_anuncio_dia} imagens deste anúncio hoje.` : '';
-  return { campanha: c.id, anuncio, versao: c.versao, modelo: GERADOR_IMAGEM.modelo, provedor: GERADOR_IMAGEM.provedor, preco_usd: GERADOR_IMAGEM.preco_usd,
-    resolucao: GERADOR_IMAGEM.resolucao, teto_mes_usd: GERACAO.teto_mes_usd, gasto_mes_usd: g.usd, geracoes_hoje: hojeAnuncio, prompt: peca?.prompt || '', texto_na_arte: peca?.texto_na_arte || '', alertas_da_arte: peca?.alertas || [], peca_atual: Boolean(peca?.atual), pode: !motivo, motivo };
-}
-
-/**
- * Gera a imagem do anúncio e a põe no anúncio. Sem `confirmar`, recusa (o preço tem de ter sido mostrado). A imagem
- * também fica em equipe/geradas/ (histórico). Se a mídia do anúncio mudou durante a geração, não troca: avisa.
- */
-export async function gerarMidia(esc, id, { versao, anuncio, por = '', confirmar = false, chave = '', proporcao = '4:5', gerar = gerarImagemFal } = {}) {
-  const c0 = lerCampanha(esc, id);
-  conferirVersao(c0, versao);
-  const e = estimarGeracao(esc, id, { anuncio });
-  if (!e.pode) throw new ErroAdv(e.motivo);
-  if (!confirmar) throw new ErroAdv(`Confirme o gasto: 1 imagem, US$ ${e.preco_usd.toFixed(2)} (--confirmar)`, e);
-  const midiaAntes = c0.anuncios.find((x) => x.codigo === anuncio).midia?.sha256 || null;
-  const registro = { em: agora(), campanha: c0.id, anuncio, provedor: e.provedor, modelo: e.modelo, usd: e.preco_usd, por, request_id: '' };
-  const r = await gerar({ prompt: e.prompt, proporcao, chave, aoEnviar: (rid) => {
-    registro.request_id = rid;
-    mkdirSync(join(resolve(esc), PASTA_MARKETING), { recursive: true });
-    gravarJ(arquivoGastos(esc), [...lerGastos(esc), registro]);
-  } });
-  const geradas = join(pastaDa(esc, c0.id), PASTA_EQUIPE, 'geradas');
-  mkdirSync(geradas, { recursive: true });
-  const arq = join(geradas, `${anuncio}-${registro.em.replace(/[:.]/g, '-')}.img`);
-  writeFileSync(arq, r.bytes);
-  const ext = tipoDoArquivo(arq);
-  if (ext !== '.png' && ext !== '.jpg') throw new ErroAdv('fal: o arquivo devolvido não é imagem PNG ou JPG');
-  renameSync(arq, arq.replace(/\.img$/, ext));
-  const final = arq.replace(/\.img$/, ext);
-  const c = lerCampanha(esc, id);
-  const a = c.anuncios.find((x) => x.codigo === anuncio);
-  const geracao = { provedor: e.provedor, modelo: e.modelo, usd: e.preco_usd, request_id: r.request_id, prompt_sha256: sha256(e.prompt), ...(e.texto_na_arte ? { texto_na_arte: e.texto_na_arte } : {}) };
-  if (!a || (a.midia?.sha256 || null) !== midiaAntes) {
-    return { campanha: c, posta: false, arquivo: final, aviso: 'A mídia do anúncio mudou enquanto a imagem era gerada: ela ficou em equipe/geradas/, sem trocar a atual.' };
-  }
-  return { campanha: definirMidia(esc, id, { versao: c.versao, anuncio, arquivo: final, por, origem: 'gerada', geracao }), posta: true, arquivo: final };
-}
+// Equipe do EMA e gerador de mídia moram em arquivos próprios (modularização, 0.145.0); quem importa daqui recebe tudo.
+export * from './marketing-equipe.mjs';
+export * from './marketing-geracao.mjs';

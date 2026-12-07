@@ -13,6 +13,7 @@ import { montarDemonstracao } from '../../painel-web/demonstracao.mjs';
 import { criarServidor } from '../../painel-web/servidor.mjs';
 import { gravarUsuario, lerUsuarios } from '../../painel-web/servidor/acesso.mjs';
 import { medirIa } from '../../ferramentas/lib/escritorio/indicadores.mjs';
+import { fonteDoServidor } from '../dados/fonte-do-painel.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ler = (p) => readFileSync(join(RAIZ, p), 'utf8');
@@ -75,7 +76,7 @@ test('itens 309 e 317 a 321 e 355: Integrações em abas, busca, cartão curto, 
 });
 
 test('item 312: o servidor manda a versão dos arquivos e a tela pede para religar quando difere', () => {
-  assert.match(ler('painel-web/servidor.mjs'), /versao: VERSAO, versao_arquivos: versaoNoDisco\(\)/);
+  assert.match(fonteDoServidor(), /versao: VERSAO, versao_arquivos: versaoNoDisco\(\)/);
   assert.match(APP, /VERSAO !== VERSAO_ARQUIVOS/);
   assert.match(APP, /O painel foi atualizado para \$\{VERSAO_ARQUIVOS\}: religue o servidor/);
 });

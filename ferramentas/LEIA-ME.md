@@ -13,11 +13,13 @@ ferramentas/
     nucleo/            erro, datas, tabelas (teto e mínimo), cnj, notificar (aviso na área de trabalho por sistema)
     calculo/           tempo, regras (EC 103), rmi, qualidade de segurado, atrasados
     beneficios/        bpc, rural, maternidade, provas (mapa de provas rurais)
-    escritorio/        caso (contrato da pasta, painel, agenda, prazos do caso), prazos (calendário e contagem), pecas (modelos),
+    escritorio/        caso (contrato da pasta, agenda, prazos do caso; com caso-revisao e caso-painel,
+                       reexportados por ele), prazos (calendário e contagem), pecas (modelos),
                        dia (relatório do dia), painel-web (o que só o painel web usa: dias na etapa e o que espera a
                        advogada, com o SHA-256 de cada arquivo; `adv painel --web`), equipe (frentes, entregas e
                        chamadas de agente por caso; no `adv caso status`), marketing (campanhas de anúncio do
-                       escritório: versão, mídia, pendências, alertas da OAB e o pacote; `adv marketing`), servidor (o servidor
+                       escritório: versão, mídia, pendências, alertas da OAB e o pacote; `adv marketing`; equipe do EMA em marketing-equipe e gerador
+                       de mídia em marketing-geracao, reexportados por ele), servidor (o servidor
                        do escritório: liga e religa o painel com o executor e a Lia; `adv servidor`), automacoes (IA
                        automática até o portão; `adv automacoes`), portoes (aprovar, devolver, assumir), edicao
                        (editar e excluir itens e documentos), lixeira (`adv lixeira`), historico (historico.jsonl)

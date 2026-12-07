@@ -72,10 +72,14 @@ O erro sai sempre como `{code, message, details}`, sem a saída do `adv`. A CSP 
 
 | Arquivo | O quê |
 |---|---|
-| `servidor.mjs` | HTTP, rotas, cabeçalhos, linha de comando |
+| `servidor.mjs` | HTTP, sessão, login e troca de senha, linha de comando; despacha para `servidor/rotas/` |
+| `servidor/rotas/comum.mjs` | limites, tipos, CSP, sprite, origem local e cookies (o `servidor.mjs` reexporta `PORTA_PADRAO`, `CSP`, `pedidoLocal`) |
+| `servidor/rotas/escrita.mjs` | rotas `POST` (ações, modelo, proposta padrão, mídia, timbrado, documento, Lia, executor); devolve `NAO_TRATADO` para o que não é dela |
+| `servidor/rotas/leitura.mjs` | rotas `GET` (`/api/painel`, caso, conversa, equipe, marketing, lixeira…), só pelo `adv … --json` |
 | `servidor/adv.mjs` | lista fechada de leituras do `adv`, ids conferidos |
 | `servidor/modelo.mjs` | do JSON do `adv` para o que a tela usa |
 | `servidor/acoes.mjs` | o que o painel grava: `aprovar`, `devolver` (só advogada), `whatsapp` (assumir, devolver, resolver), `sugestao`, `anotar`, `remarcar`, `agenda` (confirmar, avisado, feito), `prazo` (conferir, cumprir), `google` (prévia; enviar só a advogada) |
+| `servidor/acoes/*.mjs` | as ações por assunto (`portoes-e-whatsapp`, `caso-e-edicao`, `agenda-pedidos-e-ajustes`, `rodar-e-integracoes`, `marketing`) e as validações comuns (`comum`); o `acoes.mjs` monta a lista fechada e confere o papel |
 | `servidor/acesso.mjs` | usuários, senhas, sessões, bloqueio |
 | `servidor/presenca.mjs` | Online agora: quem fez pedido nos últimos 150 s e o status escolhido, só em memória (`/api/online`) |
 | `demonstracao.mjs` | escritório fictício (pela `lib/` do ADV) |

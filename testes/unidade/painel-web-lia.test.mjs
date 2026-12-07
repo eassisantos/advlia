@@ -14,6 +14,7 @@ import { gravarUsuario } from '../../painel-web/servidor/acesso.mjs';
 import { criarServidor } from '../../painel-web/servidor.mjs';
 import { ACOES_DA_LIA, COMANDOS_DA_LIA, OPCOES_NEGADAS, PROPOSTA_MINUTOS, MODELO_LIA, argumentosDaLia, ferramentasDaLia, extrairPropostas, validarProposta,
   contextoDaPergunta, textoDaPergunta, passoHumano, regrasDaLia } from '../../painel-web/servidor/lia.mjs';
+import { fonteDasAcoes } from '../dados/fonte-do-painel.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TMP = mkdtempSync(join(tmpdir(), 'adv-lia-'));
@@ -49,7 +50,7 @@ test('Lia: referência = código (ações, comandos, opções negadas, prazo da 
   assert.ok(ref.includes(`**${PROPOSTA_MINUTOS} minutos**`));
   assert.ok(ref.includes(`**${MODELO_LIA}**`));
   // As ações que a Lia propõe existem na lista fechada do painel.
-  const acoes = readFileSync(join(RAIZ, 'painel-web', 'servidor', 'acoes.mjs'), 'utf8');
+  const acoes = fonteDasAcoes();
   for (const k of Object.keys(ACOES_DA_LIA)) assert.match(acoes, new RegExp(`(^    ${k}: \\{|ACOES\\.${k} = \\{)`, 'm'), k);
 });
 

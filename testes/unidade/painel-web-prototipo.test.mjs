@@ -10,6 +10,7 @@ import { FASES } from '../../ferramentas/lib/atendimento/regras.mjs';
 import { montar, dadosComHash } from '../../painel-web/prototipo/fonte/gerar.mjs';
 import { PORTOES as PORTOES_LIB } from '../../ferramentas/lib/escritorio/painel-web.mjs';
 import { PRAZOS_COMUNS } from '../../ferramentas/lib/escritorio/prazos.mjs';
+import { fonteDoServidor, fonteDasAcoes } from '../dados/fonte-do-painel.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PROTO = join(RAIZ, 'painel-web', 'prototipo');
@@ -151,7 +152,7 @@ test('painel web: todo ícone que a tela pede está em icones.json (senão o bot
   for (const m of app.matchAll(/'(minimize-2|maximize-2)'/g)) pedidos.add(m[1]);
   const faltam = [...pedidos].filter((n) => !icones[n]);
   assert.deepEqual(faltam, []);
-  const s = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
+  const s = fonteDoServidor();
   assert.match(s, /const paginaApp = \(\) =>/, 'a página (com o sprite) é montada a cada acesso, junto do app.js lido do disco');
 });
 
@@ -425,8 +426,8 @@ test('Cabeçalho (auditoria de 04/12/2026): hora da leitura à vista, seção da
 
 test('Roteiros, lote 2: propostas padrão em Ajustes › Atendimento, só da advogada, aprovadas com o hash do texto mostrado', () => {
   const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
-  const srv = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
-  const acoes = readFileSync(join(RAIZ, 'painel-web', 'servidor', 'acoes.mjs'), 'utf8');
+  const srv = fonteDoServidor();
+  const acoes = fonteDasAcoes();
   assert.match(app, /if \(!MODO_API \|\| SESSAO\?\.papel !== 'advogada'\) return null;\n    if \(E\.propostasPadrao === undefined\)/);
   assert.match(app, /postarAcao\(\{ acao: 'proposta_padrao_aprovar', roteiro: p\.roteiro, hash: p\.sha256 \}\)/);
   assert.match(srv, /caminho === '\/api\/propostas-padrao'\) \{\n      if \(sessao\.papel !== 'advogada'\)/);
@@ -436,7 +437,7 @@ test('Roteiros, lote 2: propostas padrão em Ajustes › Atendimento, só da adv
 
 test('Roteiros, lote 5: ligar, ver e critérios em Ajustes › Atendimento, só da advogada; a triagem vai sempre na lista', () => {
   const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
-  const srv = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
+  const srv = fonteDoServidor();
   assert.match(app, /function secaoRoteiros\(\) \{\n    if \(!MODO_API \|\| SESSAO\?\.papel !== 'advogada'\) return null;/);
   assert.match(app, /\(x\.id === r\.id \? ligado : x\.ligado\) \|\| x\.fixo/);
   assert.match(srv, /caminho === '\/api\/roteiros'\) \{\n      if \(sessao\.papel !== 'advogada'\)/);

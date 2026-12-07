@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerEquipe, lerReferencia, frontmatter, partes } from '../../painel-web/servidor/equipe.mjs';
 import { FRENTES } from '../../ferramentas/lib/escritorio/equipe.mjs';
+import { fonteDoServidor } from '../dados/fonte-do-painel.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const AGENTES = readdirSync(join(RAIZ, 'agents')).filter((n) => n.endsWith('.md')).map((n) => n.replace(/\.md$/, ''));
@@ -54,7 +55,7 @@ test('Equipe de IA: frontmatter com lista e corpo em partes', () => {
 
 test('Equipe de IA: a tela segue o LíderHub (trilho com estado, Testar/Mapa, Avançado em 4 abas) e só lê', () => {
   const app = [readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8'), readFileSync(join(RAIZ, 'painel-web', 'publico', 'util.js'), 'utf8')].join('\n');
-  const srv = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
+  const srv = fonteDoServidor();
   assert.match(srv, /caminho === '\/api\/equipe'/);
   assert.match(srv, /caminho === '\/api\/equipe\/referencia'/);
   for (const t of ["t: 'Testar'", "t: 'Respostas'", "t: 'Modelos e mensagens'", "t: 'Integrações'", "t: 'Ativação'", "t: 'Execuções e feedback'"]) assert.ok(app.includes(t), t);

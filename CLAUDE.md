@@ -99,7 +99,7 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   `adv`), `--max-budget-usd` e tempo máximo, regras em `REGRAS_DA_EXECUCAO`. Nunca `bypassPermissions`. Andamento em
   `.painel-web/execucoes/`. Mudou as ferramentas ou as regras: atualize `referencias/roteamento.md` e o teste.
   Parâmetro que a tela lê do endereço (`aba`, `periodo`, `id`, `vista`, `ver`) entra na lista de `gravarNaUrl`
-  (`js/05-filtros-na-url.js`), senão some na regravação.
+  (`js/06-filtros-na-url.js`), senão some na regravação.
   O front fica em `publico/` e serve ao servidor e ao protótipo (`prototipo/`; mudou o front, `node painel-web/prototipo/fonte/gerar.mjs`).
   `publico/nomes.json` repete `ETAPAS`/`BENEFICIOS`/`TIPOS_AGENDA`/`FASES`/`MOTIVOS`, os portões e `PRAZOS_COMUNS` (em `PRAZOS`): testes
   `painel-web-prototipo` e `painel-web-servidor`.
@@ -205,6 +205,11 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   módulos: juntos são um só bloco `(() => { … })()` com o estado compartilhado; o primeiro abre e o último fecha.
   O que não depende de estado nem de DOM mora em `publico/util.js` (`AdvUtil`, testado no Node: teste `util-painel`); se a
   função lê `D`, `N`, `E`, `LIA` ou o documento, fica nos pedaços.
+- Servidor e lib em módulos (0.145.0, teste `modularizacao`): rotas do painel em `painel-web/servidor/rotas/`
+  (`escrita` = POST, `leitura` = GET, recebem o contexto do `criarServidor`), ações em `painel-web/servidor/acoes/` por
+  assunto (o `acoes.mjs` monta a lista fechada); `caso.mjs` e `marketing.mjs` reexportam `caso-revisao`/`caso-painel` e
+  `marketing-equipe`/`marketing-geracao` e guardam as listas de fonte única. Teste que confere código como texto lê pelo
+  `testes/dados/fonte-do-painel.mjs`.
 - CSS do painel em pedaços (decisão do dono, 06/12/2026; `painel-web/css/LEIA-ME.md`, teste `css-modular`): edite
   `painel-web/css/NN-*.css` e rode `npm run css`, que monta o `publico/estilo.css` (servido, embutido no protótipo e lido
   pelos testes; nunca edite ele direto). A ordem é a cascata: regra nova vai no pedaço da tela, não no fim do último.

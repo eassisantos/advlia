@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.145.0 — 07/12/2026
+
+**Modularização dos arquivos grandes** (mesmo comportamento; os 582 testes e a fumaça passam sem mudar o que conferem).
+- **Painel, JavaScript:** de 36 para 45 pedaços em `painel-web/js/` (caso, Lia, marketing, Hoje/Agenda/Produção e o
+  diálogo cortados entre declarações, numeração refeita); o `app.js` montado ficou idêntico byte a byte.
+- **Painel, CSS:** de 11 para 18 pedaços em `painel-web/css/`, na mesma ordem; o `estilo.css` ficou idêntico byte a byte.
+- **Servidor do painel:** as rotas saíram do `servidor.mjs` (61 KB → 21 KB) para `servidor/rotas/` (`comum`, `escrita`
+  com os `POST`, `leitura` com os `GET`); o `servidor.mjs` fica com a sessão, o login, a troca de senha e a linha de
+  comando, monta o contexto uma vez e reexporta `PORTA_PADRAO`, `CSP` e `pedidoLocal`.
+- **Ações do painel:** `servidor/acoes.mjs` (73 KB) virou a lista fechada e a conferência do papel; as ações moram em
+  `servidor/acoes/` por assunto (portões e WhatsApp, caso e edição, agenda/pedidos/ajustes, rodar e integrações,
+  marketing) e as validações em `acoes/comum.mjs`. Os exports de antes continuam no `acoes.mjs`.
+- **Lib:** `lib/escritorio/caso.mjs` ganhou `caso-revisao.mjs` (pesquisa, peça, correções, veredito) e `caso-painel.mjs`
+  (verificar, listar, painel, parecidos, arquivar, excluir); `marketing.mjs` ganhou `marketing-equipe.mjs` e
+  `marketing-geracao.mjs`. As listas de fonte única continuam em `caso.mjs` e `marketing.mjs`, que reexportam as partes:
+  quem importava de lá não muda.
+- **Testes:** `testes/dados/fonte-do-painel.mjs` junta o código do servidor e das ações para os testes que conferem uma
+  regra no texto; teste novo `modularizacao` (cada módulo carrega sozinho e as fachadas exportam tudo).
+- **Auditoria da divisão:** importações sem uso tiradas, contexto só com o que cada módulo usa (nada de cópia de
+  variável que muda), nenhum nome sem origem (conferido com o compilador TypeScript em modo JavaScript) e todas as rotas
+  de leitura e algumas ações conferidas no servidor de demonstração sem erro 500.
+
 ## 0.144.0 — 07/12/2026
 
 **Auditoria da Lia** (assistente do painel; `referencias/lia.md`).

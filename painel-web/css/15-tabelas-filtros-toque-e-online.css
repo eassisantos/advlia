@@ -1,0 +1,94 @@
+/* Tabela simples dentro de um cartão (Rotinas, Execuções, campos do modelo): estava sem estilo nenhum (auditoria de
+   03/12/2026: colunas grudadas e o cabeçalho "7 dias" encostado na borda). No celular, data-cartoes vira cartões. */
+[data-slot="table"] { width: 100%; border-collapse: collapse; }
+[data-slot="table"] th { padding: 10px 12px 8px; text-align: left; vertical-align: bottom; white-space: nowrap; font-size: var(--t-selo); font-weight: 600; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--borda); }
+[data-slot="table"] td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--borda); }
+[data-slot="table"] tbody tr:last-child td { border-bottom: 0; }
+[data-slot="table"] tr[data-clicavel] { cursor: pointer; }
+[data-slot="table"] tr[data-clicavel]:hover td { background: var(--elevado); }
+
+/* Cabeçalho em 1280–1440 px (auditoria de 03/12/2026): o caminho ("Configurações › Rotinas") era cortado e a data
+   quebrava em duas linhas. Quem encolhe primeiro são as pílulas (com reticências); o caminho e a data não. */
+[data-slot="header-titulo"] { max-width: 40%; flex-shrink: .1; }
+[data-slot="header-chip"] { min-width: 0; flex-shrink: 10; }
+[data-slot="header-chip"] > span { min-width: 0; white-space: nowrap; }
+[data-slot="header-data"] { white-space: nowrap; }
+[data-slot="header-busca"] { flex-shrink: 2; min-width: 120px; }
+@media (max-width: 1099px) { [data-slot="header-data"] { display: none; } }
+/* Filtros em grupo: o rótulo não quebra dentro do botão; com data-quebra, os botões descem de linha em vez de
+   alargar o painel (linha do tempo do caso, auditoria de 03/12/2026). */
+[data-slot="toggle-group"] button { white-space: nowrap; }
+[data-slot="toggle-group"][data-quebra] { display: flex; flex-wrap: wrap; justify-self: start; max-width: 100%; }
+/* Barra de filtros dos ajustes (Pessoas): no celular, desce de linha em vez de cortar a busca e o botão. */
+[data-slot="settings-filtros"] { flex-wrap: wrap; }
+[data-slot="settings-filtros"] > [data-slot="conversation-busca"] { min-width: 160px; }
+/* Pílulas de filtro fora da barra (Execuções): descem de linha em vez de passar da borda no celular. */
+[data-slot="filter-pills"] { flex-wrap: wrap; }
+/* Lista de conversas: a ordenação ("Mais recentes ⌄") passava 24 px da coluna; sem espaço, desce de linha. */
+[data-slot="conversation-list-tabs-row"] { flex-wrap: wrap; row-gap: 6px; }
+/* Abaixo de 1536 px, as pílulas do cabeçalho ficam só com o ícone (o nome segue no aria-label e na dica). */
+@media (max-width: 1535px) {
+  [data-slot="header-chip"] { flex-shrink: 0; padding: 0 8px; }
+  [data-slot="header-chip"] > span { display: none; }
+}
+/* Tabela larga dentro de um cartão dos ajustes (Rotinas em 1024 px) rola de lado em vez de ser cortada. */
+[data-slot="settings-section-content"]:has(> [data-slot="table"]) { overflow-x: auto; }
+[data-slot="settings-row-comando"] { max-width: 100%; }
+/* Resultado dentro do diálogo de "Rodar" (simulação da assistente, peça criada). */
+[data-slot="dialog-resultado"]:empty { display: none; }
+[data-slot="dialog-resultado"] { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--borda); }
+[data-slot="balao-simulado"] { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--elevado); white-space: pre-wrap; max-width: 92%; }
+/* Operações › Agora: o que pede atenção, no topo. */
+[data-slot="operacoes-alertas"] { display: grid; gap: 6px; padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); }
+[data-slot="operacoes-alertas"] p[data-estado] { color: var(--e-ink); }
+
+/* Edição na célula da Lista: o valor é o botão; o lápis aparece ao passar o mouse ou focar. */
+:is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"] { display: flex; align-items: center; gap: 6px; width: calc(100% + 12px); min-height: 32px; margin: 0 -6px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+:is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"] > :first-child { flex: 1; }
+:is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"] > svg:last-child { flex: none; width: 13px; height: 13px; opacity: 0; color: var(--texto-suave); }
+:is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"]:is(:hover, :focus-visible) { border-color: var(--texto-suave); }
+:is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"]:is(:hover, :focus-visible) > svg:last-child { opacity: 1; }
+[data-slot="menu-popover"][data-tipo="celula"] { max-height: min(60vh, 420px); overflow-y: auto; }
+[data-slot="menu-popover"][data-tipo="celula"] [data-slot="menu-item"] { justify-content: space-between; }
+[data-slot="celula-form"] { display: grid; gap: 8px; padding: 6px; }
+[data-slot="celula-form"] input { width: 100%; min-width: 0; }
+/* Na Lista as células são editáveis: as ações rápidas só se abrem sobre a coluna vizinha quando o ponteiro (ou o foco) está na célula Abrir. */
+@media (hover: hover) {
+  table[data-lista-casos] tr > [data-slot="abrir-celula"]:not(:hover, :focus-within) > [data-slot="acoes-linha"] { background: none; }
+  table[data-lista-casos] tr > [data-slot="abrir-celula"]:not(:hover, :focus-within) > [data-slot="acoes-linha"] > :not(:last-child) { display: none; }
+}
+[data-slot="sheet-campos"] [data-slot="celula-editar"] { min-height: 28px; }
+[data-slot="gaveta-navegar"] { display: inline-flex; align-items: center; gap: 2px; }
+[data-slot="gaveta-navegar"] > span { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 47.99rem) { [data-slot="gaveta-navegar"] > span { display: none; } }
+
+
+/* Toque (auditoria, 07/12/2026): no celular e no tablet, os botões da Lia têm pelo menos 40 px. */
+@media (pointer: coarse) {
+  [data-slot="lia-icone"], [data-slot="lia-caixa-pe"] [data-slot="lia-icone"], [data-slot="lia-enviar"], [data-slot="lia-apagar"] { width: 40px; height: 40px; }
+  [data-slot="lia-pilula"], [data-slot="lia-perguntas"] [data-slot="lia-pilula"] { min-height: 40px; }
+  [data-slot="lia-mencao"] { min-height: 40px; }
+  [data-slot="lia-pensou"] { min-height: 40px; }
+  [data-slot="lia-ver-todas"] { min-height: 40px; padding: 0 8px; }
+}
+
+/* Online agora (pedido do dono, 07/12/2026; padrão do LíderHub): avatares sobrepostos no canto superior direito, depois do
+   sino; o quadro lista cada pessoa com o ponto do status. O avatar da barra lateral é só a própria conta, com o ponto. */
+[data-slot="online-botao"] { display: inline-flex; align-items: center; padding: 2px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+[data-slot="online-botao"]:hover { background: var(--elevado); }
+[data-slot="online-botao"] > [data-slot="avatar"] { box-shadow: 0 0 0 2px var(--casca, var(--fundo)); }
+[data-slot="online-botao"] > [data-slot="avatar"] + [data-slot="avatar"] { margin-left: -3px; }
+[data-slot="online-mais"] { margin-left: 4px; padding: 0 4px; font-size: 11px; font-weight: 600; color: var(--texto-suave); }
+[data-slot="menu-popover"][data-tipo="online"] { padding: 0; overflow: hidden; }
+[data-slot="online-cab"] { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--borda); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
+[data-slot="online-total"] { display: inline-flex; align-items: center; gap: 6px; color: var(--texto); letter-spacing: 0; }
+[data-slot="online-total"] > i { width: 8px; height: 8px; border-radius: 50%; background: var(--assinado-ink); }
+[data-slot="online-lista"] { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; max-height: 320px; overflow-y: auto; }
+[data-slot="online-item"] { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--raio-p); }
+[data-slot="online-texto"] { display: grid; min-width: 0; }
+[data-slot="online-nome"] { font-size: var(--t-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-slot="online-avatar"], [data-slot="conta-botao"][data-status] { position: relative; display: inline-flex; flex: none; }
+[data-slot="online-avatar"]::after, [data-slot="conta-botao"][data-status]::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--assinado-ink); box-shadow: 0 0 0 2px var(--painel); }
+[data-slot="conta-botao"][data-status]::after { box-shadow: 0 0 0 2px var(--trilho-fundo, var(--painel)); }
+:is([data-slot="online-avatar"], [data-slot="conta-botao"])[data-status="pausa"]::after { background: var(--pendente-ink); }
+:is([data-slot="online-avatar"], [data-slot="conta-botao"])[data-status="offline"]::after { background: var(--borda-forte, var(--texto-suave)); }

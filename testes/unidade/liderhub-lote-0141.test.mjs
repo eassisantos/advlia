@@ -15,6 +15,7 @@ import { LIMITES } from '../../ferramentas/lib/atendimento/regras.mjs';
 import { TAMANHO_MAXIMO } from '../../ferramentas/lib/atendimento/envio.mjs';
 import { TIPOS_ACAO, proximaAcao, definirNotaDoCaso, criarCaso, lerCaso, LIMITE_NOTA_CASO, atualizarCampos } from '../../ferramentas/lib/escritorio/caso.mjs';
 import { casosPorTelefone } from '../../ferramentas/lib/atendimento/cliente.mjs';
+import { fonteDoServidor } from '../dados/fonte-do-painel.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ler = (p) => readFileSync(join(RAIZ, p), 'utf8');
@@ -160,7 +161,7 @@ test('menus de ordenar usam o rótulo da tela, nunca o nome do campo (item 223)'
 test('o PDF do caso pode abrir no visor do painel (mesma origem) e em nenhum outro lugar', async () => {
   assert.match(CSP, /frame-src 'self'/);
   assert.match(CSP, /frame-ancestors 'none'/);
-  assert.match(ler('painel-web/servidor.mjs'), /CSP_PDF_NO_VISOR = "default-src 'none'; frame-ancestors 'self'"/);
+  assert.match(fonteDoServidor(), /CSP_PDF_NO_VISOR = "default-src 'none'; frame-ancestors 'self'"/);
 });
 
 test('a Agenda guarda visão, período, de quem e o item na URL (item 232)', () => {

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criarPresenca, ONLINE_SEGUNDOS, STATUS_PRESENCA } from '../../painel-web/servidor/presenca.mjs';
+import { fonteDoServidor } from '../dados/fonte-do-painel.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ADV = { login: 'advogada', nome: 'Advogada (fictício)', papel: 'advogada' };
@@ -51,7 +52,7 @@ test('Online agora: quem não pede há mais de ONLINE_SEGUNDOS sai; Sair tira na
 test('Online agora: documento = código, rota no servidor, botão depois do sino e ponto do status na conta', () => {
   const doc = readFileSync(join(RAIZ, 'docs', 'painel-web-stack.md'), 'utf8');
   assert.ok(doc.includes(`**${ONLINE_SEGUNDOS} s**`) && doc.includes('/api/online'));
-  const srv = readFileSync(join(RAIZ, 'painel-web', 'servidor.mjs'), 'utf8');
+  const srv = fonteDoServidor();
   assert.match(srv, /caminho === '\/api\/online'/);
   assert.match(srv, /presenca\.sair\(sessao\.login\)/);
   const app = readFileSync(join(RAIZ, 'painel-web', 'publico', 'app.js'), 'utf8');
