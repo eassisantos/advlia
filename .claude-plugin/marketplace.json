@@ -1,0 +1,14 @@
+{
+  "name": "adv-local",
+  "description": "Marketplace local do ADV (Advocacia Previdenciária).",
+  "owner": {
+    "name": "Emmerson Assis"
+  },
+  "plugins": [
+    {
+      "name": "adv",
+      "source": "./",
+      "description": "Equipe de advocacia previdenciária com cálculo da EC 103, intimações do DJEN, DataJud e prazos."
+    }
+  ]
+}

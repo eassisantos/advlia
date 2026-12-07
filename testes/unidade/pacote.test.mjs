@@ -25,3 +25,19 @@ test('o pacote confere o zip gerado e recusa arquivo de segredo', () => {
   for (const n of ['.env', '.env.local', 'whatsapp/servico/.env', 'certs/x.pem', 'chaves', 'dados/escritorio/caso.json', '.painel-web/sessoes.json']) assert.ok(proibido.test(n), n);
   for (const n of ['.env.example', 'painel-web/servidor.mjs', 'referencias/apis.md', 'docker/entrypoint.sh']) assert.ok(!proibido.test(n), n);
 });
+
+test('o pacote instala como plugin do Claude Code: manifesto, marketplace, ganchos e MCP em sintonia', () => {
+  const json = (rel) => JSON.parse(readFileSync(join(RAIZ, rel), 'utf8'));
+  const versao = json('package.json').version;
+  // 07/12/2026: o adv-docker nasceu sem a .claude-plugin/ e o pacote não instalava (retorno da conta claude).
+  assert.equal(json('.claude-plugin/plugin.json').version, versao, '.claude-plugin/plugin.json fora da versão');
+  assert.equal(json('plugin.json').version, versao, 'plugin.json (Antigravity) fora da versão');
+  const mk = json('.claude-plugin/marketplace.json');
+  assert.equal(mk.name, 'adv-local');
+  assert.deepEqual(mk.plugins.map((p) => [p.name, p.source]), [['adv', './']]);
+  const ganchos = json('hooks/hooks.json');
+  assert.deepEqual(ganchos.modules, ['../modulo/register.tsx']);
+  for (const g of ganchos.hooks.SessionStart.flatMap((x) => x.hooks)) assert.match(g.command, /\$\{CLAUDE_PLUGIN_ROOT\}\/ferramentas\/ganchos\//);
+  assert.match(json('.mcp.json').mcpServers['adv-dados'].args[0], /^\$\{CLAUDE_PLUGIN_ROOT\}\/servidor\/index\.mjs$/);
+  for (const p of ["'.claude-plugin/*'", "'hooks/*'", "'.mcp.json'", "'.claude-plugin'"]) assert.ok(!new RegExp(`(excluir|push)\\([^)]*${p.replace(/[.*]/g, '\\$&')}`).test(PACOTE) && !PACOTE.match(/const excluir = \[[^\]]*/)[0].includes(p), `pacote.mjs exclui ${p}`);
+});

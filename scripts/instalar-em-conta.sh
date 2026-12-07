@@ -19,10 +19,13 @@ for conta in "${contas[@]}"; do
   [ -d "$conta" ] || { echo "pulando $conta: pasta não existe" >&2; continue; }
   echo "== $conta"
   export CLAUDE_CONFIG_DIR="$conta"
-  # Marketplace: adiciona na primeira vez; depois só atualiza.
-  if claude plugin marketplace list 2>/dev/null | grep -q "adv-local"; then
+  # Marketplace: adiciona na primeira vez; depois só atualiza. Se o adv-local aponta para outra pasta (ex.: o pacote
+  # novo foi descompactado em outro lugar), troca para esta: o "update" só relê a pasta antiga (07/12/2026).
+  atual="$(claude plugin marketplace list --json 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const m=JSON.parse(s).find((x)=>x.name==='adv-local');process.stdout.write(m?.path||'')}catch{}})")"
+  if [ -n "$atual" ] && [ "$(cd "$atual" 2>/dev/null && pwd -P)" = "$RAIZ" ]; then
     claude plugin marketplace update adv-local
   else
+    [ -n "$atual" ] && { echo "adv-local apontava para $atual; passa a apontar para $RAIZ"; claude plugin marketplace remove adv-local; }
     claude plugin marketplace add "$RAIZ"
   fi
   # Plugin: instala ou atualiza.

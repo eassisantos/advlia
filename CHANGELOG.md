@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.146.1 — 07/12/2026
+
+**O pacote volta a se instalar como plugin do Claude Code** (retorno da conta `claude`, 07/12/2026).
+- O `adv-docker` nasceu (0.124.0) só com os manifestos do Antigravity (`plugin.json`, `hooks.json`, `mcp_config.json`
+  na raiz) e o zip não tinha a `.claude-plugin/marketplace.json` que o `instalar-em-conta.sh` exige. Voltam, ao lado
+  dos do Antigravity: `.claude-plugin/plugin.json` e `marketplace.json` (`adv-local`), `hooks/hooks.json` (relatório do
+  dia, ao ligar e o módulo do `/adv`) e `.mcp.json` (`adv-dados`), iguais aos do `plugin-claude/adv` com a versão atual.
+- `instalar-em-conta.sh` e `instalar-windows.ps1`: se o marketplace `adv-local` aponta para outra pasta, passam a
+  apontar para a do pacote (antes só rodavam `update`, que relê a pasta antiga e deixava a versão velha). Provado numa
+  conta temporária: 0.123.4 de `plugin-claude/adv` → 0.146.1 do pacote.
+- Teste `pacote`: os dois manifestos na mesma versão do `package.json`, marketplace, ganchos e MCP com
+  `${CLAUDE_PLUGIN_ROOT}`, e nada disso excluído do zip.
+
 ## 0.146.0 — 07/12/2026
 
 **Melhorias de baixa prioridade da auditoria visual.**

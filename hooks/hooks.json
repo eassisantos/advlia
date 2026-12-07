@@ -1,0 +1,30 @@
+{
+  "description": "ADV: relatório do dia na primeira sessão do dia (adv dia; desligue com adv config --relatorio-diario nao) e o módulo do /adv (modulo/), que só abre o painel web quando a pessoa digita /adv; ao ligar (gancho ao-ligar), só se ligado: organiza a pasta casos/ sem IA (adv config --organizar-ao-ligar sim).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/ferramentas/ganchos/inicio-do-dia.mjs\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/ferramentas/ganchos/ao-ligar.mjs\"",
+            "timeout": 45
+          }
+        ]
+      }
+    ]
+  },
+  "modules": [
+    "../modulo/register.tsx"
+  ]
+}

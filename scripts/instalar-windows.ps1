@@ -21,8 +21,15 @@ if (-not (Tem 'pdftotext')) { Write-Host 'Recomendado: Poppler, para ler o CNIS 
 if (-not (Tem 'tesseract')) { Write-Host 'Recomendado: Tesseract, para ler documento fotografado (winget install UB-Mannheim.TesseractOCR).' }
 
 # Marketplace: adiciona na primeira vez; depois só atualiza. Plugin: instala ou atualiza.
-if ((& claude plugin marketplace list 2>$null) -match 'adv-local') { & claude plugin marketplace update adv-local }
-else { & claude plugin marketplace add $Raiz }
+# Se o adv-local aponta para outra pasta (pacote novo descompactado em outro lugar), troca para esta: o "update" só relê
+# a pasta antiga (07/12/2026).
+$atual = $null
+try { $atual = ((& claude plugin marketplace list --json 2>$null) | ConvertFrom-Json | Where-Object { $_.name -eq 'adv-local' }).path } catch { }
+if ($atual -and ((Resolve-Path $atual -ErrorAction SilentlyContinue).Path -eq (Resolve-Path $Raiz).Path)) { & claude plugin marketplace update adv-local }
+else {
+  if ($atual) { Write-Host "adv-local apontava para $atual; passa a apontar para $Raiz"; & claude plugin marketplace remove adv-local }
+  & claude plugin marketplace add $Raiz
+}
 if ((& claude plugin list 2>$null) -match 'adv@adv-local') { & claude plugin update adv@adv-local }
 else { & claude plugin install adv@adv-local }
 
