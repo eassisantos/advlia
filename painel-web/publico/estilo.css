@@ -741,7 +741,15 @@ dialog[data-slot="dialog"]::backdrop { background: var(--veu); backdrop-filter: 
 [data-slot="dialog-corpo"] label { display: grid; gap: 6px; font-weight: 500; }
 [data-slot="dialog-corpo"] input, [data-slot="dialog-corpo"] textarea { min-height: var(--alvo); padding: 6px 10px; border-radius: var(--raio-p); border: 1px solid var(--borda-forte); background: var(--painel); font-weight: 400; }
 [data-slot="dialog-pe"] { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--borda); }
-[data-slot="toast"] { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; border-radius: var(--raio-g); background: var(--texto); color: var(--fundo); box-shadow: var(--sombra-flutuante); display: flex; gap: 10px; align-items: flex-start; }
+/* Aviso branco (referencia-ui/25): fundo do painel, borda de 1 px, raio 8, sombra 0 4 12 a 10%. */
+[data-slot="toast"] { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: min(356px, calc(100vw - 32px)); padding: 14px 16px; border: 1px solid var(--borda); border-radius: var(--raio-p); background: var(--painel); color: var(--texto); box-shadow: 0 4px 12px rgb(16 24 40 / .10); display: flex; gap: 10px; align-items: flex-start; }
+[data-slot="toast"] > .ic { margin-top: 2px; color: var(--novo-ink); }
+[data-slot="toast"][data-estado="urgente"] > .ic { color: var(--urgente-ink); }
+/* Pergunta de saída com três escolhas (referencia-ui/25): ícone num círculo de 48, texto centrado, botões empilhados. */
+dialog[data-saida] [data-slot="dialog-corpo"] { justify-items: center; text-align: center; padding-bottom: 16px; }
+dialog[data-saida] [data-slot="dialog-pe"] { border-top: 0; padding-top: 0; padding-bottom: 16px; }
+[data-slot="dialogo-icone"] { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--primaria); background: color-mix(in srgb, var(--primaria) 12%, var(--painel)); }
+[data-slot="dialogo-icone"] .ic { width: 20px; height: 20px; }
 [data-slot="voltar"] { display: none; align-items: center; justify-content: center; gap: 4px; min-height: var(--alvo); min-width: var(--alvo); border-radius: var(--raio-p); color: var(--texto-suave); font-weight: 500; }
 [data-slot="tabs-secao"] { display: none; }
 

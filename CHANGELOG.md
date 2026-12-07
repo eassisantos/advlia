@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.139.0 — 07/12/2026
+
+**Painel: os três itens do sistema visual que ficaram fora da 0.138.0** (`referencia-ui/25`).
+- **Aviso branco:** fundo do painel, borda de 1 px, raio 8, `padding 14 16`, 356 px de largura e sombra `0 4px 12px` a
+  10%. O ícone fica azul, ou vermelho no aviso de erro. Antes, o aviso era escuro.
+- **Pergunta de saída com três escolhas centrada, com ícone:** "Salvar as alterações?" (campanha) e "Guardar o
+  rascunho?" (`data-saida`): ícone num círculo de 48 px na cor primária clara, título e texto centrados, botões empilhados
+  sem a linha de cima. As perguntas de duas escolhas continuam como estavam.
+- **Véu mais leve:** `--veu` passa de 42% para 10% no tema claro e de 60% para 35% no escuro; o desfoque de 4 px separa
+  o diálogo e a gaveta do fundo.
+
 ## 0.138.0 — 07/12/2026
 
 **Painel: sistema visual ajustado pela quarta auditoria do LíderHub** (`internos/conhecendomike/referencia-ui/25-sistema-visual-medido.md`).

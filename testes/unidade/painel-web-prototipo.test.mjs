@@ -390,6 +390,11 @@ test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia
   assert.match(css, /dialog\[data-slot="dialog"\]::backdrop \{ background: var\(--veu\); backdrop-filter: blur\(4px\); \}/);
   assert.match(css, /dialog\[data-slot="sheet"\]::backdrop \{ background: var\(--veu\); backdrop-filter: blur\(4px\); \}/);
   assert.match(css, /\[data-slot="button"\] \{[^}]*border-radius: var\(--raio\);/);
+  // 0.139.0: aviso branco, pergunta de saída centrada com ícone e véu leve.
+  assert.match(tokens, /--veu: rgb\(16 24 40 \/ \.10\);/);
+  assert.match(css, /\[data-slot="toast"\] \{[^}]*background: var\(--painel\); color: var\(--texto\);/);
+  assert.match(css, /dialog\[data-saida\] \[data-slot="dialog-corpo"\] \{ justify-items: center; text-align: center;/);
+  assert.equal((app.match(/'data-saida': true/g) || []).length, 2, 'as duas perguntas de saída com três escolhas');
   assert.match(css, /\[data-slot="campo-contado"\] > \[data-slot="contador-vivo"\] \{ position: absolute;/);
   // Produção: cada número com a definição (fonte e limite)
   for (const k of ['perdidos', 'no_interno', 'no_fatal', 'sem_conferencia', 'taxa_exito', 'base', 'favoraveis', 'sem_desfecho', 'protocolados', 'encerrados', 'por_semana', 'reprovadas', 'ia', 'opus']) {

@@ -65,8 +65,8 @@
     if (naCampanha(rotaAtual) && !naCampanha(location.hash) && sujoEd(edAberto)) {
       const destino = location.hash;
       history.replaceState(null, '', rotaAtual);
-      const d = el('dialog', { slot: 'dialog', 'data-estreito': true, role: 'alertdialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
-        el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Salvar as alterações?' }), el('p', { class: 'suave', text: 'O que você mudou neste passo ainda não foi salvo.' })),
+      const d = el('dialog', { slot: 'dialog', 'data-estreito': true, 'data-saida': true, role: 'alertdialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+        el('div', { slot: 'dialog-corpo' }, el('span', { slot: 'dialogo-icone' }, icone('file-pen-line')), el('h2', { id: 'dlg-t', text: 'Salvar as alterações?' }), el('p', { class: 'suave', text: 'O que você mudou neste passo ainda não foi salvo.' })),
         el('div', { slot: 'dialog-pe', 'data-empilhado': true },
           el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit', value: 'salvar' }, 'Salvar e sair'),
           el('button', { slot: 'button', 'data-variante': 'contorno', type: 'submit', value: 'sair' }, 'Sair sem salvar'),

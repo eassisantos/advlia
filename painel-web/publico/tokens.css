@@ -15,7 +15,7 @@
   /* 07/12/2026 (referencia-ui/25): sombra curta nos flutuantes; a borda de 1 px que eles já têm faz o anel. */
   --sombra-flutuante: 0 4px 12px rgb(16 24 40 / .08), 0 2px 4px rgb(16 24 40 / .05);
   --sombra-cartao: 0 1px 2px rgb(16 24 40 / .08), 0 1px 3px rgb(16 24 40 / .06);
-  --veu: rgb(16 24 40 / .42);
+  --veu: rgb(16 24 40 / .10); /* 07/12/2026 (referencia-ui/25): véu leve; o desfoque de 4 px separa o diálogo do fundo */
   color-scheme: light;
 }
 :root[data-tema="escuro"] {
@@ -27,7 +27,7 @@
   --urgente-ink: #ff8a7a; --pendente-ink: #f0c062; --assinado-ink: #7fd1a2; --novo-ink: #8db8f2;
   --sombra-flutuante: 0 4px 12px rgb(0 0 0 / .45), 0 2px 4px rgb(0 0 0 / .3);
   --sombra-cartao: 0 1px 2px rgb(0 0 0 / .35);
-  --veu: rgb(0 0 0 / .6);
+  --veu: rgb(0 0 0 / .35);
   color-scheme: dark;
 }
 :root {

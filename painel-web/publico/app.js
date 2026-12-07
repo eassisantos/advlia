@@ -259,8 +259,8 @@
     };
     form.addEventListener('input', () => { d._erroEnvio = ''; conferir(); }); form.addEventListener('change', conferir); form.addEventListener('click', () => setTimeout(conferir));
     const perguntarSaida = () => {
-      const q = el('dialog', { slot: 'dialog', 'data-estreito': true, role: 'alertdialog', 'aria-labelledby': 'dlg-r' }, el('form', { method: 'dialog' },
-        el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-r', text: 'Guardar o rascunho?' }), el('p', { class: 'suave', text: 'O texto ainda não foi gravado. Guardado, ele volta quando você abrir isto de novo nesta aba; fechar a aba apaga.' })),
+      const q = el('dialog', { slot: 'dialog', 'data-estreito': true, 'data-saida': true, role: 'alertdialog', 'aria-labelledby': 'dlg-r' }, el('form', { method: 'dialog' },
+        el('div', { slot: 'dialog-corpo' }, el('span', { slot: 'dialogo-icone' }, icone('file-pen-line')), el('h2', { id: 'dlg-r', text: 'Guardar o rascunho?' }), el('p', { class: 'suave', text: 'O texto ainda não foi gravado. Guardado, ele volta quando você abrir isto de novo nesta aba; fechar a aba apaga.' })),
         el('div', { slot: 'dialog-pe', 'data-empilhado': true },
           el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit', value: 'guardar' }, icone('file-pen-line'), 'Guardar rascunho'),
           el('button', { slot: 'button', 'data-variante': 'contorno', type: 'submit', value: 'sair' }, 'Sair sem guardar'),
@@ -8793,8 +8793,8 @@
     if (naCampanha(rotaAtual) && !naCampanha(location.hash) && sujoEd(edAberto)) {
       const destino = location.hash;
       history.replaceState(null, '', rotaAtual);
-      const d = el('dialog', { slot: 'dialog', 'data-estreito': true, role: 'alertdialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
-        el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Salvar as alterações?' }), el('p', { class: 'suave', text: 'O que você mudou neste passo ainda não foi salvo.' })),
+      const d = el('dialog', { slot: 'dialog', 'data-estreito': true, 'data-saida': true, role: 'alertdialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+        el('div', { slot: 'dialog-corpo' }, el('span', { slot: 'dialogo-icone' }, icone('file-pen-line')), el('h2', { id: 'dlg-t', text: 'Salvar as alterações?' }), el('p', { class: 'suave', text: 'O que você mudou neste passo ainda não foi salvo.' })),
         el('div', { slot: 'dialog-pe', 'data-empilhado': true },
           el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit', value: 'salvar' }, 'Salvar e sair'),
           el('button', { slot: 'button', 'data-variante': 'contorno', type: 'submit', value: 'sair' }, 'Sair sem salvar'),
