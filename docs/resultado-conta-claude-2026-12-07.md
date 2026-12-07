@@ -2,12 +2,11 @@
 
 Só dados fictícios (escritório de demonstração). Pendências em `pendencias-conta-claude-2026-12-07.md`.
 
-## A. Plugin na conta `claude`: NÃO atualizado (segue 0.123.4)
-- `adv-0.146.0.zip`: SHA-256 ok, sem `.env`, `adv ajuda` mostra 0.146.0.
-- O zip não tem `.claude-plugin/marketplace.json`, exigido por `scripts/instalar-em-conta.sh`.
-- `~/plugins/adv` não existe; o plugin vem de `plugin-claude/adv` (usado também pela `claude1` e pelos timers), cujo git
-  não tem o histórico do `adv-docker`.
-- Falta: pacote instalável como plugin do Claude Code, ou decidir onde o plugin 0.146.0 deve morar.
+## A. Plugin: feito com a 0.146.1 (novo bloco A)
+- `adv-0.146.1.zip`: SHA-256 ok, sem `.env`, com `marketplace.json`; descompactado em `~/plugins/adv`.
+- `claude plugin list` nas duas contas: Version 0.146.1, lido de `/home/mrson/plugins/adv`.
+- Timers: `ExecStart` agora em `/home/mrson/plugins/adv`; `adv ajuda` mostra 0.146.1; `adv config` igual ao de antes.
+- A 0.146.0 não instalava (sem `.claude-plugin/`). Não foi preciso voltar.
 
 ## B. Container: feito
 `adv-painel adv-painel:0.146.0 (healthy)`, `/entrar` 200, versão 0.146.0. Não precisou voltar. `0.140.0` parado e guardado.
