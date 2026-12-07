@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.137.0 — 07/12/2026
+
+**Painel e `adv marketing`: o que ficou da segunda criação no LíderHub** (campanha nova do zero, para validar as mudanças;
+`internos/conhecendomike/referencia-ui/24-marketing-criacao-real.md`, seções 6 e 7). Cinco itens:
+- **O texto escrito na imagem passa pelos alertas da OAB.** O "Texto na arte" da peça da equipe ganhou `alertas`
+  (`alertasDoTexto`), mostrados na peça. A imagem gerada guarda esse texto em `midia.geracao.texto_na_arte`, que entra
+  em `alertasDaCampanha` ("texto na arte do anúncio N"), no passo 6 e no pacote. Imagem enviada pela pessoa continua
+  com a conferência da advogada. O LíderHub não confere a arte, e a imagem do assistente dele saiu com frase de
+  atributo pessoal e oferta de serviço. Testes `marketing` e `painel-web-executor`; `referencias/marketing.md`.
+- **"Sem imagem? A equipe cria"** sob o envio de mídia, enquanto o anúncio não tem imagem: leva à peça da equipe e põe o
+  foco no botão dela. Não pede nada sozinho.
+- **Selo "Da equipe"** no texto e no título enquanto são iguais a uma sugestão da equipe; some na primeira mudança.
+  Inspirado no "Alterado pelo Mike" do LíderHub.
+- **Esc nos balões do WhatsApp desfaz** o que foi escrito desde que a pessoa entrou no balão. A resposta automática
+  passa a aceitar Enter (quebra de linha); a mensagem pronta continua terminando com Enter.
+- **Medidas do passo 3 e da prévia iguais às do LíderHub:**
+  - o passo ocupa o resto da tela, centrado em 768 px;
+  - imagem e texto ficam em duas colunas (13rem + resto, 32 px entre elas) só quando o passo tem 36rem ou mais
+    (`@container`);
+  - a caixa da mídia tem 208 px;
+  - a prévia é um painel de 384 px colado à direita, com borda e fundo apagado, e cartão de 336 px.
+
 ## 0.136.0 — 07/12/2026
 
 **Painel: Marketing › Anúncios, terceira passada no LíderHub** (criação real de uma campanha de teste, com imagem pedida

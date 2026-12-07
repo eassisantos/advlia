@@ -33,6 +33,11 @@ O painel avisa enquanto a pessoa escreve e repete no passo 6. É um alerta por p
 contêm um termo de alerta não contam: período de graça (Lei 8.213/91, art. 15: o tempo em que se mantém a qualidade de
 segurado; não é gratuidade).
 
+O texto escrito na imagem também passa pelos alertas (0.137.0): o "Texto na arte" da peça da equipe, na tela da peça, e,
+na imagem gerada a partir dela, o mesmo texto guardado em `midia.geracao.texto_na_arte`, que entra nos alertas da campanha
+("texto na arte do anúncio N") e no pacote. Imagem enviada pela pessoa não tem o texto lido: a conferência da advogada
+(item 1) cobre a imagem.
+
 | Regra | Motivo | O que fazer | Termos |
 |---|---|---|---|
 | art. 6º | promessa de resultado | Explique o direito em vez de garantir o resultado. | garantido, garantida, garantimos, garantia de, 100%, com certeza, sem risco, você vai receber, vai conseguir, resultado certo, causa ganha, ganhamos, vitória |

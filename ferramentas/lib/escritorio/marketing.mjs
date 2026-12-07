@@ -101,9 +101,14 @@ export function alertasDoTexto(texto) {
   }
   return achados;
 }
-/** Alertas da campanha inteira (textos, título, mensagem pronta e saudação), com onde estão. */
+/**
+ * Alertas da campanha inteira (textos, título, mensagem pronta, saudação e o texto escrito na imagem gerada), com onde
+ * estão. O texto da arte entra porque o LíderHub não confere a imagem e a dele saiu com o que o filtro barra no texto
+ * (referencia-ui/24, 07/12/2026).
+ */
 export function alertasDaCampanha(c) {
-  const onde = [...c.anuncios.map((a) => [`texto do anúncio ${Number(a.codigo.slice(4, 7))}`, a.texto]), ['título', c.titulo], ['mensagem pronta', c.whatsapp.mensagem], ['saudação', c.whatsapp.saudacao]];
+  const onde = [...c.anuncios.map((a) => [`texto do anúncio ${Number(a.codigo.slice(4, 7))}`, a.texto]), ['título', c.titulo], ['mensagem pronta', c.whatsapp.mensagem], ['saudação', c.whatsapp.saudacao],
+    ...c.anuncios.filter((a) => a.midia?.geracao?.texto_na_arte).map((a) => [`texto na arte do anúncio ${Number(a.codigo.slice(4, 7))}`, a.midia.geracao.texto_na_arte])];
   return onde.flatMap(([o, t]) => alertasDoTexto(t).map((a) => ({ ...a, onde: o })));
 }
 /** Faixas prontas de idade (como o LíderHub: Todas, 3 faixas, 65 ou mais e Outra). */
@@ -574,7 +579,7 @@ function montarEntregas(c, ler) {
     const lista = (v, n) => (Array.isArray(v) ? v.slice(0, n).map((x) => texto(typeof x === 'string' ? x : x?.idea || x?.title || '', 300)).filter(Boolean) : []);
     const prompt = ['style', 'subject', 'scene', 'composition', 'lighting', 'camera', 'mood', 'artDirection'].map((k) => texto(d[k], 600)).filter(Boolean).join('. ');
     return { anuncio: a.codigo, em: p.em, atual: p.atual, sha256: p.sha256, conceito: texto(d.concept, 600), gancho: texto(d.hook, 400),
-      texto_na_arte: texto(d.textOverlay?.headline, 120), faltam: lista(d.missingAssets, 10), cuidados: lista(d.complianceNotes, 10),
+      texto_na_arte: texto(d.textOverlay?.headline, 120), alertas: alertasDoTexto(d.textOverlay?.headline), faltam: lista(d.missingAssets, 10), cuidados: lista(d.complianceNotes, 10),
       evitar: lista(d.avoid, 15), prompt: prompt ? `${prompt}. Aspect ratio 4:5.` : '', video: Boolean(d.video) };
   }).filter(Boolean);
   const au = ler('auditoria.md');
@@ -647,7 +652,7 @@ export function estimarGeracao(esc, id, { anuncio } = {}) {
         : g.usd + GERADOR_IMAGEM.preco_usd > GERACAO.teto_mes_usd + 1e-9 ? `Passaria do teto do mês (US$ ${GERACAO.teto_mes_usd.toFixed(2)}; já foram US$ ${g.usd.toFixed(2)}).`
           : hojeAnuncio >= GERACAO.por_anuncio_dia ? `Já foram ${GERACAO.por_anuncio_dia} imagens deste anúncio hoje.` : '';
   return { campanha: c.id, anuncio, versao: c.versao, modelo: GERADOR_IMAGEM.modelo, provedor: GERADOR_IMAGEM.provedor, preco_usd: GERADOR_IMAGEM.preco_usd,
-    resolucao: GERADOR_IMAGEM.resolucao, teto_mes_usd: GERACAO.teto_mes_usd, gasto_mes_usd: g.usd, geracoes_hoje: hojeAnuncio, prompt: peca?.prompt || '', peca_atual: Boolean(peca?.atual), pode: !motivo, motivo };
+    resolucao: GERADOR_IMAGEM.resolucao, teto_mes_usd: GERACAO.teto_mes_usd, gasto_mes_usd: g.usd, geracoes_hoje: hojeAnuncio, prompt: peca?.prompt || '', texto_na_arte: peca?.texto_na_arte || '', alertas_da_arte: peca?.alertas || [], peca_atual: Boolean(peca?.atual), pode: !motivo, motivo };
 }
 
 /**
@@ -677,7 +682,7 @@ export async function gerarMidia(esc, id, { versao, anuncio, por = '', confirmar
   const final = arq.replace(/\.img$/, ext);
   const c = lerCampanha(esc, id);
   const a = c.anuncios.find((x) => x.codigo === anuncio);
-  const geracao = { provedor: e.provedor, modelo: e.modelo, usd: e.preco_usd, request_id: r.request_id, prompt_sha256: sha256(e.prompt) };
+  const geracao = { provedor: e.provedor, modelo: e.modelo, usd: e.preco_usd, request_id: r.request_id, prompt_sha256: sha256(e.prompt), ...(e.texto_na_arte ? { texto_na_arte: e.texto_na_arte } : {}) };
   if (!a || (a.midia?.sha256 || null) !== midiaAntes) {
     return { campanha: c, posta: false, arquivo: final, aviso: 'A mídia do anúncio mudou enquanto a imagem era gerada: ela ficou em equipe/geradas/, sem trocar a atual.' };
   }

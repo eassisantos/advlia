@@ -254,6 +254,9 @@ test('marketing: entregas da equipe — conferidas, cortadas, com alertas; antig
   assert.equal(e.texto.opcoes[0].fora_do_limite, true);
   assert.equal(e.texto.opcoes[1].anuncio, '', 'anúncio desconhecido não é ligado a nenhum');
   assert.equal(e.pecas[0].erro, 'o JSON da equipe não abriu');
+  writeFileSync(join(pasta, `peca-${c.anuncios[0].codigo}.json`), JSON.stringify({ textOverlay: { headline: 'Aposentadoria garantida' } }));
+  assert.deepEqual(m.entregasDaEquipe(esc, c.id).pecas[0].alertas.map((a) => a.regra), ['art. 6º'], 'o texto da arte passa pelos alertas');
+  writeFileSync(join(pasta, `peca-${c.anuncios[0].codigo}.json`), '{ não é json');
   assert.equal(e.auditoria.veredito, 'REPROVADO');
   assert.equal(e.auditoria.atual, true);
   // A campanha mudou depois: a entrega fica "antes da última mudança".

@@ -9147,7 +9147,7 @@
   function escolherArquivo(cb) { const i = el('input', { type: 'file', accept: ACEITA_MIDIA, hidden: true, on: { change: () => { if (i.files[0]) cb(i.files[0]); i.remove(); } } }); document.body.append(i); i.click(); setTimeout(() => i.remove(), 60_000); }
   function miniaturaMidia(ed, a, tamanho) {
     if (!a?.midia) return null;
-    if (!MODO_API) return el('span', { slot: 'midia-ficticia', style: `--t:${tamanho}px`, title: a.midia.arquivo }, icone(a.midia.tipo === 'video' ? 'video' : 'image'), el('span', { class: 'peq', text: 'imagem fictícia' }));
+    if (!MODO_API) return el('span', { slot: 'midia-ficticia', style: `--t:${tamanho}px`, title: a.midia.arquivo }, icone(a.midia.tipo === 'video' ? 'video' : 'image'), tamanho < 60 ? null : el('span', { class: 'peq', text: 'imagem fictícia' }));
     return a.midia.tipo === 'video' ? el('video', { src: urlMidia(ed.id, a), muted: true, playsInline: true, preload: 'metadata', 'aria-label': `Vídeo do anúncio ${nAnuncio(a.codigo)}` })
       : el('img', { src: urlMidia(ed.id, a), alt: `Imagem do anúncio ${nAnuncio(a.codigo)}` });
   }
@@ -9178,8 +9178,8 @@
     if ((ed.equipe.execucoes || []).some((x) => !FIM_EXECUCAO.includes(x.estado))) ed.timerEquipe = setTimeout(() => { if (MK().ed === ed) carregarEquipe(ed); }, 4000);
   }
   /** Bloco que se redesenha sozinho quando a equipe muda (fica registrado enquanto estiver na tela). */
-  function blocoEquipe(ed, desenhar) {
-    const caixa = el('div', { slot: 'equipe' }, desenhar());
+  function blocoEquipe(ed, desenhar, id) {
+    const caixa = el('div', { slot: 'equipe', id }, desenhar());
     (ed.blocos ||= []).push({ caixa, desenhar });
     return caixa;
   }
@@ -9222,6 +9222,7 @@
     const a = ed.c.anuncios[i];
     const tx = eq?.entregas?.texto;
     const opcoes = (tx?.opcoes || []).filter((o) => !o.anuncio || o.anuncio === a.codigo);
+    ed.selosEquipe?.();
     const usar = (o) => {
       ed.m.anuncios[i].texto = o.texto; if (o.titulo) ed.m.titulo = o.titulo;
       redesenharEd(`texto-${i}`);
@@ -9252,6 +9253,8 @@
       p && !p.erro ? [antiga(p),
         p.conceito ? el('p', { class: 'peq', text: p.conceito }) : null,
         p.texto_na_arte ? el('p', { class: 'peq' }, el('span', { class: 'suave', text: 'Texto na arte: ' }), el('strong', { text: p.texto_na_arte })) : null,
+        // O texto escrito na imagem passa pelos mesmos alertas do texto (o LíderHub não confere a arte; referencia-ui/24).
+        listaAlertas((p.alertas || []).map((x) => ({ ...x, onde: 'texto na arte' }))),
         p.faltam.length ? el('div', { class: 'peq' }, el('span', { class: 'suave', text: 'Falta: ' }), p.faltam.join('; ')) : null,
         p.cuidados.length ? el('div', { class: 'peq' }, el('span', { class: 'suave', text: 'Cuidados: ' }), p.cuidados.join('; ')) : null,
         p.prompt ? el('div', { slot: 'equipe-prompt' }, el('code', { text: p.prompt }), botao('Copiar o prompt', { variante: 'fantasma', icone: 'copy', on: { click: () => copiar(p.prompt, 'Prompt da peça copiado.') } })) : null,
@@ -9322,7 +9325,7 @@
       ed.c.anuncios.length < L.anuncios ? el('button', { type: 'button', slot: 'plan-anuncio-novo', on: { click: () => (MODO_API ? escolherArquivo((f) => mudarAnunciosMkt(ed, { adicionar: true, depois: () => enviarMidia(MK().ed, MK().ed.c.anuncios.length - 1, f) })) : mudarAnunciosMkt(ed, { adicionar: true })) } }, icone('plus'), 'Adicionar anúncio') : null);
     const enviando = ed.enviando === i;
     const caixa = a.midia
-      ? el('div', { slot: 'midia-box', 'data-com': true }, miniaturaMidia(ed, a, 167), a.midia.origem === 'gerada' ? selo('Gerada por IA', 'novo', 'sparkles') : null,
+      ? el('div', { slot: 'midia-box', 'data-com': true }, miniaturaMidia(ed, a, 208), a.midia.origem === 'gerada' ? selo('Gerada por IA', 'novo', 'sparkles') : null,
         el('div', { slot: 'midia-acoes' }, botao('Trocar', { variante: 'contorno', escrita: true, on: { click: () => escolherArquivo((f) => enviarMidia(ed, i, f)) } }),
           botao(`Tirar a mídia do anúncio ${n}`, { variante: 'contorno', soIcone: true, icone: 'x', escrita: true, on: { click: () => tirarMidiaMkt(ed, a) } })))
       : el('label', { slot: 'midia-box', 'data-enviando': enviando || null, on: { dragover: (e) => { e.preventDefault(); e.currentTarget.dataset.arrastando = ''; }, dragleave: (e) => { delete e.currentTarget.dataset.arrastando; }, drop: (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) enviarMidia(ed, i, f); } } },
@@ -9332,30 +9335,49 @@
     const contTexto = el('span', { slot: 'contador-vivo' }, contadorMkt(am.texto.length, L.texto));
     const contTitulo = el('span', { slot: 'contador-vivo' }, contadorMkt(m.titulo.length, L.titulo, L.titulo_recomendado));
     const alertas = el('div', { slot: 'alertas-vivo' }, listaAlertas(alertasAoVivo(`${am.texto}\n${m.titulo}`)));
-    const viver = () => { alertas.replaceChildren(...[listaAlertas(alertasAoVivo(`${am.texto}\n${m.titulo}`))].filter(Boolean)); atualizarPrevia(ed); };
+    // Selo "Da equipe" enquanto o campo é igual a uma sugestão da equipe (LíderHub: "Alterado pelo Mike"); some na primeira mudança.
+    const opcoesEq = () => equipeMkt(ed)?.entregas?.texto?.opcoes || [];
+    const seloEq = (igual) => el('span', { slot: 'selo-equipe', hidden: !igual, title: 'Igual à sugestão da equipe do EMA. Mude à vontade.' }, icone('users'), 'Da equipe');
+    const daEquipeTexto = () => Boolean(am.texto) && opcoesEq().some((o) => o.texto === am.texto);
+    const daEquipeTitulo = () => Boolean(m.titulo) && opcoesEq().some((o) => o.titulo === m.titulo);
+    const seloTexto = seloEq(daEquipeTexto()); const seloTitulo = seloEq(daEquipeTitulo());
+    // Os selos acompanham a digitação e a chegada das sugestões (sugestoesTexto chama ed.selosEquipe ao redesenhar).
+    ed.selosEquipe = () => { seloTexto.hidden = !daEquipeTexto(); seloTitulo.hidden = !daEquipeTitulo(); };
+    const viver = () => { alertas.replaceChildren(...[listaAlertas(alertasAoVivo(`${am.texto}\n${m.titulo}`))].filter(Boolean)); ed.selosEquipe(); atualizarPrevia(ed); };
+    // "Sem imagem? A equipe cria" (LíderHub: "Sem imagem? O Mike cria"): leva à peça da equipe, sem pedir nada sozinho.
+    const irPeca = () => { const b = document.getElementById('equipe-peca'); b?.scrollIntoView({ behavior: 'smooth', block: 'center' }); b?.querySelector('button:not([disabled])')?.focus({ preventScroll: true }); };
+    const semImagem = a.midia || enviando ? null : el('p', { slot: 'sem-imagem', class: 'peq suave' }, icone('sparkles'), 'Sem imagem? ',
+      el('button', { type: 'button', slot: 'link', title: 'Leva à peça da equipe: o diretor de arte descreve a imagem e escreve o prompt; a advogada pode gerar a imagem.', on: { click: irPeca } }, 'A equipe cria'));
     return [
       chips, varios ? el('p', { class: 'peq suave', text: 'Cada anúncio tem imagem e texto próprios. O Meta mostra mais o que trouxer mais conversas.' }) : null,
       el('div', { slot: 'plan-creatives-step' },
-        el('div', {}, el('div', { slot: 'plan-rotulo', text: varios ? `Imagem ou vídeo do anúncio ${n}` : 'Qual imagem ou vídeo?' }), caixa, erroCampo(ed, 'midia')),
+        el('div', {}, el('div', { slot: 'plan-rotulo', text: varios ? `Imagem ou vídeo do anúncio ${n}` : 'Qual imagem ou vídeo?' }), caixa, semImagem, erroCampo(ed, 'midia')),
         el('div', { slot: 'plan-campos' },
           el('div', { slot: 'plan-rotulo', text: varios ? `O que o anúncio ${n} diz?` : 'O que o anúncio diz?' }),
           // LíderHub (referencia-ui/23): o contador fica dentro do campo, no canto de baixo à direita.
-          el('label', { slot: 'plan-campo' }, el('span', { slot: 'plan-campo-cab' }, 'Texto principal'),
+          el('label', { slot: 'plan-campo' }, el('span', { slot: 'plan-campo-cab' }, 'Texto principal', seloTexto),
             el('span', { slot: 'campo-contado' }, el('textarea', { slot: 'textarea', rows: '7', id: `texto-${i}`, ...ariaErro(ed, `texto:${am.codigo}`), on: { input: (e) => { am.texto = e.target.value; contTexto.replaceChildren(contadorMkt(am.texto.length, L.texto)); viver(); } } }, am.texto), contTexto),
             erroCampo(ed, `texto:${am.codigo}`)),
-          el('label', { slot: 'plan-campo' }, el('span', { slot: 'plan-campo-cab' }, 'Título do anúncio'),
+          el('label', { slot: 'plan-campo' }, el('span', { slot: 'plan-campo-cab' }, 'Título do anúncio', seloTitulo),
             el('span', { slot: 'campo-contado', 'data-linha': '' }, el('input', { slot: 'input', value: m.titulo, id: 'titulo', ...ariaErro(ed, 'titulo'), on: { input: (e) => { m.titulo = e.target.value; contTitulo.replaceChildren(contadorMkt(m.titulo.length, L.titulo, L.titulo_recomendado)); viver(); } } }), contTitulo),
             el('span', { class: 'peq suave', text: `Aparece em negrito, embaixo da imagem. Vale para todos os anúncios. Até ${L.titulo_recomendado} caracteres cabe inteiro no celular.` }), erroCampo(ed, 'titulo')),
           alertas,
           varios ? el('button', { type: 'button', slot: 'link', 'data-perigo': true, on: { click: () => tirarAnuncio(ed, a) } }, icone('trash'), `Tirar o anúncio ${n}`) : null)),
       blocoEquipe(ed, () => sugestoesTexto(ed, i)),
-      blocoEquipe(ed, () => pecaDaEquipe(ed, a)),
+      blocoEquipe(ed, () => pecaDaEquipe(ed, a), 'equipe-peca'),
     ];
   }
   function passo4(ed) {
     const w = ed.m.whatsapp; const L = MK().opcoes.limites;
     const cont = el('span', { slot: 'contador-vivo' }, contadorMkt(w.mensagem.length, L.mensagem));
     const contSaud = el('span', { slot: 'contador-vivo' }, contadorMkt((w.saudacao || '').length, L.saudacao));
+    // Balão: Enter termina e Esc desfaz o que foi escrito desde que entrou no balão (o LíderHub grava a quebra e ignora o Esc).
+    // A resposta automática aceita quebra de linha (Enter); a mensagem pronta é uma linha só.
+    const teclasBalao = ({ enterTermina }) => ({ focus: (e) => { e.target.dataset.antes = e.target.value; },
+      keydown: (e) => {
+        if (e.key === 'Enter' && enterTermina) { e.preventDefault(); e.target.blur(); }
+        if (e.key === 'Escape' && e.target.dataset.antes != null && e.target.value !== e.target.dataset.antes) { e.preventDefault(); e.stopPropagation(); e.target.value = e.target.dataset.antes; e.target.dispatchEvent(new Event('input', { bubbles: true })); e.target.blur(); }
+      } });
     return [
       el('label', { slot: 'plan-campo' }, 'Número do WhatsApp',
         el('input', { slot: 'input', type: 'tel', value: w.numero, placeholder: '+55 11 90000-0000', maxlength: '40', autocomplete: 'off', ...ariaErro(ed, 'numero'), on: { input: (e) => { w.numero = e.target.value; } } }),
@@ -9363,10 +9385,10 @@
       el('div', { slot: 'plan-chat-preview' },
         el('p', { class: 'peq suave', text: 'A conversa começa assim. Escreva nos balões para mudar.' }),
         el('div', { slot: 'chat-lado', 'data-lado': 'pessoa' }, el('span', { class: 'peq suave', text: 'A pessoa manda (já vem escrito)' }),
-          el('textarea', { slot: 'balao', rows: '2', 'aria-label': 'Mensagem pronta', ...ariaErro(ed, 'mensagem'), on: { input: (e) => { w.mensagem = e.target.value; cont.replaceChildren(contadorMkt(w.mensagem.length, L.mensagem)); atualizarPrevia(ed); }, keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } } } }, w.mensagem),
+          el('textarea', { slot: 'balao', rows: '2', 'aria-label': 'Mensagem pronta', ...ariaErro(ed, 'mensagem'), on: { input: (e) => { w.mensagem = e.target.value; cont.replaceChildren(contadorMkt(w.mensagem.length, L.mensagem)); atualizarPrevia(ed); }, ...teclasBalao({ enterTermina: true }) } }, w.mensagem),
           cont, erroCampo(ed, 'mensagem')),
         el('div', { slot: 'chat-lado', 'data-lado': 'escritorio' }, el('span', { class: 'peq suave', text: 'O escritório responde na hora' }),
-          el('textarea', { slot: 'balao', rows: '3', maxlength: String(L.saudacao), 'aria-label': 'Resposta automática do escritório', on: { input: (e) => { w.saudacao = e.target.value; contSaud.replaceChildren(contadorMkt(w.saudacao.length, L.saudacao)); atualizarPrevia(ed); } } }, w.saudacao), contSaud)),
+          el('textarea', { slot: 'balao', rows: '3', maxlength: String(L.saudacao), 'aria-label': 'Resposta automática do escritório', on: { input: (e) => { w.saudacao = e.target.value; contSaud.replaceChildren(contadorMkt(w.saudacao.length, L.saudacao)); atualizarPrevia(ed); }, ...teclasBalao({ enterTermina: false }) } }, w.saudacao), contSaud)),
       el('p', { slot: 'plan-nota', class: 'peq suave' }, icone('info'), 'O código no fim da mensagem (ADS.001) diz de qual anúncio a conversa veio: o atendimento mostra a origem.'),
     ];
   }
@@ -9447,7 +9469,7 @@
       el('div', { class: 'peq mono', title: c.pacote.hash }, `SHA-256 ${curtoHash(c.pacote.hash)} `, el('button', { type: 'button', slot: 'link', on: { click: () => copiar(c.pacote.hash, 'Hash do pacote copiado.') } }, 'Copiar')))) : null;
     return [resumo, prontidao, alertas, blocoEquipe(ed, () => auditoriaDaEquipe(ed)), conferencia, nome, pacote];
   }
-  /** Prévia ao vivo (LíderHub: coluna de 384 px, cartão de 336, Feed e WhatsApp). */
+  /** Prévia ao vivo (LíderHub: painel de 384 px, cartão de 336, Feed e WhatsApp). */
   function previaMkt(ed) {
     const col = el('aside', { slot: 'plan-preview-column', 'aria-label': 'Prévia do anúncio' });
     col._ed = ed;
@@ -9474,8 +9496,8 @@
         el('div', { slot: 'previa-balao', 'data-lado': 'pessoa' }, m.whatsapp.mensagem || 'Mensagem pronta'),
         m.whatsapp.saudacao ? el('div', { slot: 'previa-balao', 'data-lado': 'escritorio' }, m.whatsapp.saudacao) : null),
       el('p', { class: 'peq suave', text: 'Já vem escrita; a pessoa só toca em enviar.' }));
-    col.replaceChildren(el('div', { slot: 'previa-cab' }, el('strong', { text: 'Prévia' }), el('span', { class: 'mono peq suave', title: 'número · formato · tema', text: a.codigo }), el('span', { class: 'espaco' }), toggle),
-      ed.previa === 'whats' ? whats : feed);
+    col.replaceChildren(el('div', { slot: 'previa-cartao' }, el('div', { slot: 'previa-cab' }, el('div', {}, el('strong', { text: 'Prévia' }), el('div', { class: 'mono peq suave', title: 'número · formato · tema', text: a.codigo })), el('span', { class: 'espaco' }), toggle),
+      ed.previa === 'whats' ? whats : feed));
   }
   window.addEventListener('beforeunload', (e) => { if (rota()[0] === 'marketing' && sujoEd(MK().ed)) e.preventDefault(); });
 

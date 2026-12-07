@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SERVICOS, LIMITES, ALERTAS_OAB, CONFERENCIA_OAB, TAREFAS_EQUIPE, TERMOS_DA_LEI, criarCampanha, editarCampanha, mudarAnuncios, definirMidia, tirarMidia,
-  descartarCampanha, gerarPacote, listarCampanhas, lerCampanha, pendencias, alertasDoTexto, canonico, campanhaFicticia, campanhaParaTela,
+  descartarCampanha, gerarPacote, listarCampanhas, lerCampanha, pendencias, alertasDoTexto, alertasDaCampanha, canonico, campanhaFicticia, campanhaParaTela,
 } from '../../ferramentas/lib/escritorio/marketing.mjs';
 import { montarDemonstracao, pngFicticio } from '../../painel-web/demonstracao.mjs';
 import { criarServidor } from '../../painel-web/servidor.mjs';
@@ -43,6 +43,11 @@ test('temas: o texto padrão informa, cabe no limite e não dispara alerta da OA
   assert.deepEqual(alertasDoTexto('Aposentadoria GARANTIDA e consulta grátis!').map((a) => a.regra), ['art. 6º', 'art. 3º, I']);
   assert.deepEqual(alertasDoTexto('Garantias do segurado'), [], 'palavra inteira, não pedaço');
   assert.deepEqual(alertasDoTexto('Durante o período de graça a proteção continua.'), [], 'termo da lei');
+  // Texto escrito na imagem gerada também é conferido (LíderHub não confere; referencia-ui/24).
+  const comArte = { titulo: 'ok', whatsapp: { mensagem: 'ok', saudacao: '' }, anuncios: [
+    { codigo: 'ADS.001.IMG.BPC', texto: 'ok', midia: { origem: 'gerada', geracao: { texto_na_arte: 'GESTANTE: fale com um advogado e contrate já' } } },
+    { codigo: 'ADS.002.IMG.BPC', texto: 'ok', midia: { origem: 'enviada' } }] };
+  assert.deepEqual(alertasDaCampanha(comArte).map((a) => [a.onde, a.termo]), [['texto na arte do anúncio 1', 'contrate']]);
   assert.equal(alertasDoTexto('Período de graça e consulta de graça').length, 1);
 });
 
@@ -219,6 +224,9 @@ test('gerador de mídia (fal, pago): preço antes, confirmação, teto do mês, 
     assert.equal(g.posta, true);
     const m = g.campanha.anuncios[0].midia;
     assert.deepEqual([m.origem, m.geracao.modelo, m.geracao.request_id], ['gerada', GERADOR_IMAGEM.modelo, 'r1']);
+    // O texto da arte fica guardado com a imagem gerada e entra nos alertas da campanha (0.137.0).
+    assert.equal(m.geracao.texto_na_arte, entregasDaEquipe(esc, c.id).pecas[0].texto_na_arte);
+    assert.ok(m.geracao.texto_na_arte);
     assert.deepEqual(readFileSync(join(esc, 'marketing', 'escritorio', c.id, 'midias', m.arquivo)), img);
     assert.equal(vistos[0].corpo.aspect_ratio, '4:5');
     assert.equal(vistos[0].corpo.prompt, entregasDaEquipe(esc, c.id).pecas[0].prompt);

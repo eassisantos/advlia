@@ -372,6 +372,14 @@ test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia
   assert.equal((app.match(/slot: 'campo-contado'/g) || []).length, 3);
   // revisão com mudança por salvar: o botão principal vira [Salvar] (LíderHub, 07/12/2026)
   assert.match(app, /sujoEd\(ed\) && !descartada \? botao\('Salvar'/);
+  // 0.137.0: "Sem imagem? A equipe cria", selo "Da equipe", alertas do texto da arte, Esc nos balões e medidas do passo 3.
+  assert.match(app, /slot: 'sem-imagem'/);
+  assert.match(app, /'Da equipe'/);
+  assert.match(app, /onde: 'texto na arte'/);
+  assert.match(app, /e\.key === 'Escape' && e\.target\.dataset\.antes != null/);
+  assert.match(app, /teclasBalao\(\{ enterTermina: false \}\)/);
+  assert.match(css, /@container \(min-width: 36rem\) \{ \[data-slot="plan-creatives-step"\] \{ grid-template-columns: 13rem minmax\(0, 1fr\)/);
+  assert.match(css, /\[data-slot="plan-corpo"\] \{[^}]*grid-template-columns: minmax\(0, 1fr\) 384px/);
   assert.match(css, /\[data-slot="campo-contado"\] > \[data-slot="contador-vivo"\] \{ position: absolute;/);
   // Produção: cada número com a definição (fonte e limite)
   for (const k of ['perdidos', 'no_interno', 'no_fatal', 'sem_conferencia', 'taxa_exito', 'base', 'favoraveis', 'sem_desfecho', 'protocolados', 'encerrados', 'por_semana', 'reprovadas', 'ia', 'opus']) {
