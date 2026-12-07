@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.143.0 — 07/12/2026
+
+**Lote 0.143.0 do LíderHub: configurações, ajustes e contratos** (itens 306 a 355 de `docs/painel-web-backlog-liderhub.md`,
+ref 34; 50 feitos).
+- **Diálogos:** id de título único a cada abertura (sem `dlg-t` repetido); a pergunta de saída não se empilha; diálogo
+  aberto fecha ao mudar de tela, menos alerta, o que tem mudança e o marcado com `data-fica`. Erro em português embaixo do
+  campo, com borda, `aria-invalid` e `aria-describedby`, em todo diálogo e painel de ajuste (no lugar da dica nativa).
+- **Ajustes:** largura única (`scrollbar-gutter: stable`); [Ajuda] no topo de cada página, com o que ela faz e quem pode
+  mudar; [Mostrar comandos] só para a advogada e nunca no celular ("Pelo terminal" de Pessoas só com ele); aviso do
+  navegador ao sair com Alertas, Metas ou um painel de ajuste com mudança; selo de pendência na coluna (Integrações,
+  Atendimento, Pessoas); interruptor do celular volta a ser pílula; "Com quem fica a bola" inteiro no celular.
+- **Sobre:** a versão com que o servidor foi ligado e a dos arquivos (`versao_arquivos` no `/api/painel`); quando
+  diferem, "O painel foi atualizado: religue o servidor".
+- **Integrações:** abas Serviços e Chaves (`?aba=`), busca, grade de 2 colunas, cartão curto (selo + [Conectar] ou
+  [Gerenciar]) e painel lateral do serviço com passo a passo, as chaves dele, [Testar conexão] e o guia; resultado do
+  teste no cartão com a hora; "Como configurar a Meta" e "a Evolution". Chaves com nome legível (`ROTULO_CHAVE`/
+  `nomeChave` em `util.js`), o nome técnico na dica, também em "Falta conectar".
+- **Pessoas e papéis:** desativar e reativar o acesso sem apagar o cadastro (ação `usuario_desativar`, só a advogada;
+  ninguém se desativa nem a última advogada ativa; a sessão cai na hora; o login de quem está desativada responde como
+  senha errada); filtro Ativas, Desativadas e Todas; "Último acesso" (gravado no login); papel com bolinha de cor;
+  [Gerenciar] na linha abre o painel da pessoa (papel, situação, aparelhos abertos, duas etapas, desde quando); cartões no
+  celular.
+- **Minha conta:** aparelhos com tempo relativo, o atual só com o selo, [Desconectar] nos outros (ação
+  `conta_desconectar`, só sessões da própria pessoa) e [Sair dos outros aparelhos] no cabeçalho; "Borrar imagens" com
+  dois cartões de prévia.
+- **Escritório:** "N de 9 preenchidos" e os vazios recolhidos em Dados do escritório; a lista Equipe diz quem entra no
+  painel e leva a Pessoas. **MCP:** [Copiar pedido] com texto e "Copiado" por 2 s.
+- **Atendimento (WhatsApp):** cinco abas na URL (Assistente, Roteiros e propostas, Avisos e avaliação, Contrato e canais,
+  Testar); canais em tabela com número para copiar; motivos de fechamento com categoria (só leitura); prévia da avaliação
+  com o texto e as estrelas mesmo desligada; atalho para Mensagens prontas.
+- **Uso de IA:** período de 7, 30 ou 90 dias na URL (`medirIa` devolve `registros` [dia, modelo, agente]); "Por onde"
+  (Lia, conversas, pedidos, automações, marketing) com o gasto que a API informou nas execuções do painel.
+- **Contratos:** painel lateral do contrato com o id na URL (documentos, quem assina com o estado de cada assinante e até
+  quando o link vale, histórico, PDF assinado, [Abrir o caso]); filtros de período e ambiente; contagem por situação;
+  tabela que cabe sem rolar (Modelo em coluna, as datas em "Último passo"). `adv assinatura status` passa a guardar o
+  estado de cada assinante (sem o nome) e o prazo do link.
+- **Mensagens prontas:** prévia sem Markdown com as variáveis em fichas (`partesDaPrevia`), "quando usar" sem comando de
+  terminal (`quandoSemComando`) e ⋯ por cartão (copiar o texto, ver inteira, copiar o atalho).
+- Correção: o endereço guardava só os filtros conhecidos e apagava `?aba=`, `?periodo=`, `?id=` e `?vista=`.
+- Teste novo `liderhub-lote-0143`; `painel-web-servidor` e `painel-web-prototipo` atualizados.
+
 ## 0.142.0 — 07/12/2026
 
 **Lote 0.142.0 do LíderHub: início, notificações, Kanban, celular e contatos** (itens 252 a 304 de

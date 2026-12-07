@@ -1,4 +1,69 @@
   // ---------- aviso flutuante e diálogo ----------
+  // Item 306: dois diálogos abertos juntos não repetem o id do título (`dlg-t`): ao abrir, o título ganha um id único e o
+  // `aria-labelledby` aponta para ele.
+  let nDialogo = 0;
+  const abrirModal0 = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    const id = this.getAttribute('aria-labelledby');
+    const h = id && !/-\d+$/.test(id) ? this.querySelector(`#${CSS.escape(id)}`) : null;
+    if (h) { const novo = `${id}-${++nDialogo}`; h.id = novo; this.setAttribute('aria-labelledby', novo); }
+    return abrirModal0.call(this);
+  };
+  /** Item 307: algum campo do diálogo mudou desde que ele abriu? (texto, marca ou escolha). */
+  const dialogoMudou = (d) => [...d.querySelectorAll('input, textarea, select')].some((c) => (c.type === 'checkbox' || c.type === 'radio' ? c.checked !== c.defaultChecked
+    : c.tagName === 'SELECT' ? [...c.options].some((o) => o.selected !== o.defaultSelected) : c.value !== c.defaultValue));
+  /**
+   * Item 307: ao mudar de tela, fecha os diálogos modais abertos que não têm mudança (o "Novo compromisso" ficava aberto
+   * por cima da tela nova). Pergunta de saída (`alertdialog`) e diálogo com algo escrito ficam: a pessoa decide; a folha do caso e a gaveta
+   * seguem o endereço e se redesenham sozinhas.
+   */
+  /**
+   * Item 310 (0.143.0; LíderHub: a mensagem fica embaixo do campo, com borda vermelha): nos diálogos e painéis, o campo
+   * inválido que a pessoa já mexeu (ou deixou) mostra o erro em português embaixo dele, com `aria-invalid` e
+   * `aria-describedby`. Some quando o campo fica certo. Vale para todo diálogo, sem mudar cada tela.
+   */
+  let nErroCampo = 0;
+  function mensagemDoCampo(c) {
+    const v = c.validity;
+    const nome = minuscula(rotuloDoCampo(c) || 'este campo');
+    if (v.valueMissing) return c.type === 'checkbox' ? 'Marque para continuar.' : `Preencha ${nome}.`;
+    if (v.customError) return c.validationMessage;
+    if (v.typeMismatch) return c.type === 'email' ? 'E-mail incompleto: confira o @ e o domínio.' : c.type === 'url' ? 'Endereço incompleto: comece por https://.' : 'Formato não reconhecido.';
+    if (v.patternMismatch) return c.title || c.getAttribute('data-formato') || 'Formato não reconhecido.';
+    if (v.tooShort) return `Pelo menos ${c.minLength} caracteres (agora ${c.value.length}).`;
+    if (v.tooLong) return `No máximo ${c.maxLength} caracteres.`;
+    if (v.rangeUnderflow) return `O mínimo é ${c.min}.`;
+    if (v.rangeOverflow) return `O máximo é ${c.max}.`;
+    if (v.stepMismatch) return 'Use um número inteiro.';
+    if (v.badInput) return 'Valor não reconhecido.';
+    return '';
+  }
+  function mostrarErroCampo(c) {
+    const m = c.checkValidity() ? '' : mensagemDoCampo(c);
+    let p = c._erroCampo;
+    if (!m) { if (p) { p.remove(); c._erroCampo = null; c.removeAttribute('aria-invalid'); c.setAttribute('aria-describedby', (c.getAttribute('aria-describedby') || '').split(' ').filter((x) => x !== p.id).join(' ')); if (!c.getAttribute('aria-describedby')) c.removeAttribute('aria-describedby'); } return; }
+    if (!p) {
+      p = el('p', { slot: 'erro-campo', id: `erro-campo-${++nErroCampo}`, role: 'alert' });
+      c.after(p);
+      c._erroCampo = p;
+      c.setAttribute('aria-describedby', [c.getAttribute('aria-describedby'), p.id].filter(Boolean).join(' '));
+    }
+    p.textContent = m;
+    c.setAttribute('aria-invalid', 'true');
+  }
+  const campoDeDialogo = (c) => c?.willValidate && c.closest?.('dialog') && !c.closest('[data-sem-erro-inline]') && /^(INPUT|TEXTAREA|SELECT)$/.test(c.tagName) && c.type !== 'hidden';
+  document.addEventListener('input', (e) => { const c = e.target; if (!campoDeDialogo(c)) return; c.dataset.mexeu = '1'; if (c._erroCampo) mostrarErroCampo(c); }, true);
+  document.addEventListener('change', (e) => { const c = e.target; if (campoDeDialogo(c) && c._erroCampo) mostrarErroCampo(c); }, true);
+  document.addEventListener('focusout', (e) => { const c = e.target; if (campoDeDialogo(c) && (c.dataset.mexeu || c.value)) mostrarErroCampo(c); }, true);
+  // Envio com campo inválido (painéis sem o botão desligado): a mensagem aparece em vez da dica nativa do navegador.
+  document.addEventListener('invalid', (e) => { const c = e.target; if (!campoDeDialogo(c)) return; e.preventDefault(); mostrarErroCampo(c);
+    const d = c.closest('dialog'); if (d && d.querySelector(':invalid') === c) c.focus(); }, true);
+  function fecharDialogosAoMudarDeTela() {
+    for (const d of [...document.querySelectorAll('dialog[open]')]) {
+      if (!d.matches(':modal') || d.dataset.slot === 'sheet' || d.getAttribute('role') === 'alertdialog' || d.hasAttribute('data-fica') || d.querySelector('dialog[open]') || dialogoMudou(d)) continue;
+      d.close();
+    }
+  }
   let avisoTimer;
   /** Aviso flutuante. `acao` = [rótulo, função] mostra um botão (ex.: Desfazer), como o aviso do LíderHub. */
   function avisar(texto, comando, acao, erro) {

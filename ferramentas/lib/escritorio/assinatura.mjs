@@ -72,7 +72,10 @@ export async function situacaoDaAssinatura(pasta, { cfg, baixar, data = hojeLoca
       arquivo = join('documentos', '07-contrato-e-procuracao', `${data}_${a.documento}_requerente_assinado${a.sandbox ? '_sandbox' : ''}.pdf`);
       writeFileSync(join(pasta, arquivo), await baixar(r.signed_file)); // o link dura 60 min: baixa na hora
     }
-    alterarCaso(pasta, (c) => { Object.assign(c.contrato.assinatura.find((x) => x.token === a.token), { status: r.status, ...(assinado ? { assinado_em: a.assinado_em || data } : {}), ...(arquivo ? { arquivo_assinado: arquivo } : {}) }); });
+    // Item 345 (0.143.0): o estado de cada assinante (sem o nome: o caso já sabe quem é) e até quando o link vale.
+    const signatarios = (r.signers || []).map((x) => ({ status: String(x.status || ''), visto_em: String(x.last_view_at || '') }));
+    alterarCaso(pasta, (c) => { Object.assign(c.contrato.assinatura.find((x) => x.token === a.token), { status: r.status, ...(assinado ? { assinado_em: a.assinado_em || data } : {}), ...(arquivo ? { arquivo_assinado: arquivo } : {}),
+      ...(signatarios.length ? { signatarios } : {}), ...(r.date_limit_to_sign ? { prazo: String(r.date_limit_to_sign).slice(0, 10) } : {}) }); });
     saida.push({ documento: a.documento, status: r.status, signatarios: (r.signers || []).map((s) => ({ nome: s.name, status: s.status })), arquivo_assinado: arquivo, sandbox: a.sandbox });
   }
   return saida;

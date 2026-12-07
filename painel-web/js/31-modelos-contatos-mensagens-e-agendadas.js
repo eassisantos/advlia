@@ -87,9 +87,18 @@
       el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Visão' }, [['cards', 'Cartões', 'layout-grid'], ['lista', 'Lista', 'list']].map(([v, t, ic]) => el('button', { type: 'button', 'aria-pressed': String((E.visaoMsg || 'cards') === v), on: { click: () => { E.visaoMsg = v; conteudo(rota()); } } }, icone(ic), t)))),
       !l.length ? vazio(MODO_API ? 'Nenhuma mensagem em modelos/mensagens.' : 'A demonstração estática não traz as mensagens. Veja no servidor.')
         : lista ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' }, el('thead', {}, el('tr', {}, ['Mensagem', 'Quando usar', 'Campos'].map((t) => el('th', { scope: 'col', text: t })))),
-          el('tbody', {}, vis.map((m) => el('tr', { tabindex: '0', on: { click: () => abrir(m), keydown: (e) => { if (e.key === 'Enter') abrir(m); } } }, el('td', {}, el('strong', { text: nomeMsg(m) }), el('div', { class: 'peq suave', text: `/${m.nome}` })), el('td', { class: 'peq', text: m.quando || '—' }), el('td', { class: 'peq suave', text: m.campos.length ? m.campos.join(', ') : '—' }))))))
-          : el('div', { slot: 'report-corpo' }, el('div', { slot: 'modelos-grade' }, vis.map((m) => el('button', { type: 'button', slot: 'mensagem-cartao', on: { click: () => abrir(m) } },
-            el('strong', { text: nomeMsg(m) }), el('code', { class: 'peq', text: `/${m.nome}` }), el('span', { class: 'peq suave', text: m.quando || ' ' }), el('span', { slot: 'mensagem-trecho', text: m.texto.slice(0, 140) }))))),
+          el('tbody', {}, vis.map((m) => el('tr', { tabindex: '0', on: { click: () => abrir(m), keydown: (e) => { if (e.key === 'Enter') abrir(m); } } }, el('td', {}, el('strong', { text: nomeMsg(m) }), el('div', { class: 'peq suave', text: `/${m.nome}` })), el('td', { class: 'peq', text: quandoSemComando(m.quando) || '—' }), el('td', { class: 'peq suave', text: m.campos.length ? m.campos.join(', ') : '—' }))))))
+          // Itens 350 a 352: prévia limpa com as variáveis em fichas, "quando usar" sem comando e ⋯ por cartão.
+          : el('div', { slot: 'report-corpo' }, el('div', { slot: 'modelos-grade' }, vis.map((m) => el('div', { slot: 'mensagem-cartao', role: 'button', tabindex: '0', 'data-cartao-msg': m.nome,
+              on: { click: (e) => { if (!e.target.closest('[slot="coluna-menu"]')) abrir(m); }, keydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(m); } } } },
+            el('div', { class: 'linha', style: 'justify-content:space-between;gap:8px' }, el('strong', { text: nomeMsg(m) }),
+              el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Ações de ${nomeMsg(m)}`, 'aria-haspopup': 'menu', on: { click: (e) => { e.stopPropagation(); popoverEm(e.currentTarget, 'msg', nomeMsg(m), (_r, fechar) => [
+                el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(m.texto, 'Texto copiado. As variáveis ({{…}}) ficam para preencher.'); } } }, icone('copy'), 'Copiar o texto'),
+                el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); abrir(m); } } }, icone('maximize-2'), 'Ver inteira'),
+                el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(`/${m.nome}`, 'Atalho copiado: digite no compositor da conversa.'); } } }, icone('hash'), 'Copiar o atalho'),
+              ], 220); } } }, icone('ellipsis'))),
+            el('code', { class: 'peq', text: `/${m.nome}` }), el('span', { class: 'peq suave', text: quandoSemComando(m.quando) || ' ' }),
+            el('span', { slot: 'mensagem-trecho' }, ...partesDaPrevia(m.texto, 150).map((p) => (p.v ? el('span', { slot: 'chip-variavel', title: `{{${p.v}}}`, text: p.nome }) : p.t))))))),
       el('p', { class: 'peq suave', style: 'padding:0 16px 24px', text: 'Os textos ficam em modelos/mensagens do plugin. O painel não envia: a mensagem entra na sugestão de resposta, e quem envia é a assistente ou a equipe, pelo WhatsApp.' })];
   }
   /**
@@ -149,7 +158,7 @@
     const desenharP = () => { const c = contato(contatoSel.value); tela.replaceChildren(el('div', { slot: 'celular' }, bolhaWhatsApp(c ? resolverVariaveis(m.texto, c) : m.texto.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '[$1]')))); };
     contatoSel.addEventListener('change', desenharP);
     const d = el('dialog', { slot: 'dialog', 'data-largo': true, 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
-      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: nomeMsg(m) }), el('p', { class: 'peq suave', text: `/${m.nome}${m.quando ? ` · ${m.quando}` : ''}` }),
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: nomeMsg(m) }), el('p', { class: 'peq suave', text: `/${m.nome}${m.quando ? ` · ${quandoSemComando(m.quando)}` : ''}` }),
         el('div', { slot: 'mensagem-previa' }, el('div', {}, campo('Prévia com o contato', contatoSel), tela),
           el('div', {}, el('div', { slot: 'onde-entra' }, icone('route'), el('div', {}, el('strong', { text: `Onde entra no processo: ${ONDE_ENTRA_MSG[grupoMsg(m)][0]}` }), el('p', { class: 'peq suave', text: ONDE_ENTRA_MSG[grupoMsg(m)][1] }))),
             camposDoModelo([...m.texto.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map((x) => x[1]), () => d.close()), textoComLacunas(m.texto)))),

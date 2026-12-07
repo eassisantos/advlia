@@ -26,6 +26,8 @@
       if (E.agendaItem) q.set('item', E.agendaItem);
     }
     if (r[0] === 'marketing') { const antes = qMkt(); for (const k of ['passo', 'situacao']) if (antes.get(k)) q.set(k, antes.get(k)); }
+    // 0.143.0: parâmetros que a própria tela lê (aba de Ajustes, período do Uso de IA, contrato aberto, vista) ficam.
+    { const antes = new URLSearchParams(location.hash.split('?')[1] || ''); for (const k of ['aba', 'periodo', 'id', 'vista', 'ver']) if (antes.get(k) && !q.has(k)) q.set(k, antes.get(k)); }
     const base = location.hash.split('?')[0] || '#/';
     const novo = q.toString() ? `${base}?${q}` : base;
     if (novo !== (location.hash || '#/')) { history.replaceState(null, '', novo); rotaAtual = location.hash; }

@@ -81,9 +81,15 @@
         el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('lock'), 'Trocar a senha'),
           el('div', { slot: 'settings-row-valor' }, MODO_API ? el('a', { slot: 'button', 'data-variante': 'contorno', href: '/trocar-senha' }, icone('key-round'), 'Trocar a senha') : el('span', { class: 'suave', text: 'no servidor: /trocar-senha' })), el('span'))),
       secaoAjuste('Privacidade na tela (LGPD)', 'Preferências visuais deste navegador para proteger documentos e dados ao atender ou compartilhar a tela.',
-        linhaValor('eye-off', 'Borrar imagens sensíveis', E.lgpdBorrar ? 'Ligado (imagens do caso abrem borradas até clicar em Revelar)' : 'Desligado',
-          el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdBorrar)), 'aria-label': 'Borrar imagens sensíveis',
-            on: { click: () => { E.lgpdBorrar = !E.lgpdBorrar; try { E.lgpdBorrar ? localStorage.setItem('adv-lgpd-borrar', '1') : localStorage.removeItem('adv-lgpd-borrar'); } catch {} E.reveladosDoc.clear(); conteudo(rota()); } } }, el('i'))),
+        // Item 329 (LíderHub: dois cartões de prévia, Borrar e Não borrar): a escolha vê como a imagem do caso aparece.
+        el('div', { slot: 'settings-row', 'data-escolha-borrar': '' },
+          el('div', { slot: 'settings-row-rotulo' }, icone('eye-off'), 'Imagens dos documentos'),
+          el('div', { slot: 'escolha-previa', role: 'radiogroup', 'aria-label': 'Imagens sensíveis' }, [[true, 'Borrar', 'Abrem borradas até clicar em Revelar.'], [false, 'Não borrar', 'Abrem como são.']].map(([v, t, d]) =>
+            el('label', { slot: 'escolha-previa-item', 'data-borrada': v ? '' : null },
+              el('span', { class: 'linha', style: 'gap:6px' }, el('input', { type: 'radio', name: 'lgpd-borrar', checked: Boolean(E.lgpdBorrar) === v,
+                on: { change: () => { E.lgpdBorrar = v; try { v ? localStorage.setItem('adv-lgpd-borrar', '1') : localStorage.removeItem('adv-lgpd-borrar'); } catch {} E.reveladosDoc.clear(); conteudo(rota()); } } }), el('strong', { text: t })),
+              el('span', { slot: 'escolha-previa-img', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), v ? el('span', { text: 'Revelar' }) : null),
+              el('span', { class: 'peq suave', text: d }))))),
         linhaValor('shield-check', 'Mascarar dados pessoais na tela', E.lgpdMascarar ? 'Ligado (CPF, RG, telefone, e-mail e senhas mascarados na ficha e nas conversas)' : 'Desligado',
           el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdMascarar)), 'aria-label': 'Mascarar dados pessoais na tela',
             on: { click: () => { E.lgpdMascarar = !E.lgpdMascarar; E.revelarPII = false; try { E.lgpdMascarar ? localStorage.setItem('adv-lgpd-mascarar', '1') : localStorage.removeItem('adv-lgpd-mascarar'); } catch {} REVELADOS.clear(); ASSINATURA = null; atualizar(true); conteudo(rota()); } } }, el('i')))),
@@ -105,12 +111,20 @@
       d.ativa ? botao('Desligar…', { icone: 'shield', variante: 'fantasma', on: { click: () => desligarDuasEtapas() } }) : botao('Ligar…', { icone: 'shield-check', variante: 'primario', on: { click: () => ligarDuasEtapas(acaoConta, reler) } })),
       d.ativa && d.recuperacao_restantes <= 2 ? el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: `Restam ${d.recuperacao_restantes} código(s) de recuperação. Para gerar novos, desligue e ligue de novo (o aplicativo ganha uma chave nova).` }) : null);
     const aps = sg.aparelhos || [];
+    // Itens 327 e 328 (LíderHub: "Último acesso: ontem · IP", [Desconectar] por linha e [Sair dos outros aparelhos] no
+    // cabeçalho da seção): o aparelho atual só com o selo; os outros com [Desconectar].
+    const outros = aps.filter((a) => !a.atual).length;
     const aparelhos = secaoAjuste('Aparelhos conectados', 'Onde a sua conta está aberta agora. A sessão dura 12 horas; reiniciar o servidor do escritório desconecta todos.',
       ...aps.map((a) => linhaValor(/Android|iPhone/.test(a.aparelho) ? 'smartphone' : 'monitor', a.aparelho,
-        el('span', {}, a.atual ? selo('Este aparelho', 'assinado', 'check') : null, el('span', { class: 'peq suave', text: ` ${a.ip ? `${a.ip} · ` : ''}entrou ${dataBR(a.criada)} ${new Date(a.criada).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · último uso ${new Date(a.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` })),
-        a.atual ? botao('Sair deste aparelho', { icone: 'log-out', variante: 'fantasma', on: { click: sair } }) : null)),
-      el('div', { style: 'padding:8px 16px 12px' }, botao('Sair dos outros aparelhos', { icone: 'log-out', disabled: aps.filter((a) => !a.atual).length === 0,
-        on: { click: () => acaoConta({ acao: 'conta_sair_outros' }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } })));
+        el('span', { 'data-aparelho': '' }, a.atual ? selo('Este aparelho', 'assinado', 'check') : null,
+          el('span', { class: 'peq suave' }, a.atual ? ' usando agora' : ' último uso ', a.atual ? null : el('time', { datetime: a.ultimo, title: dataHoraCompleta(a.ultimo), text: haQuantoTempo(a.ultimo) }),
+            a.ip ? ` · IP ${a.ip}` : '', ' · entrou ', el('time', { datetime: a.criada, title: dataHoraCompleta(a.criada), text: haQuantoTempo(a.criada) }))),
+        a.atual ? null : el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-perigo-texto': '', 'aria-label': `Desconectar ${a.aparelho}`,
+          on: { click: () => acaoConta({ acao: 'conta_desconectar', id: a.id }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } }, 'Desconectar'))));
+    const meta = aparelhos.querySelector('[data-slot="settings-section-meta"]');
+    meta.setAttribute('data-com-acao', '');
+    meta.replaceChildren(el('div', {}, ...meta.childNodes), botao('Sair dos outros aparelhos', { icone: 'log-out', variante: 'contorno', disabled: outros === 0,
+      on: { click: () => acaoConta({ acao: 'conta_sair_outros' }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } }));
     return [duas, aparelhos];
   }
   /** Ligar: 1) chave para o aplicativo; 2) o primeiro código confirma; 3) os códigos de recuperação, uma vez. */
@@ -168,7 +182,12 @@
   function telaConfigSobre() {
     return paginaAjuste('Sobre o painel', 'Versão e de onde vêm os dados.',
       secaoAjuste('Versão', null,
-        linhaAjuste('info', 'Plugin adv', VERSAO || (MODO_API ? '—' : 'protótipo'), null),
+        linhaAjuste('cpu', 'Servidor (ligado com)', VERSAO || (MODO_API ? '—' : 'protótipo'), null),
+        MODO_API ? linhaAjuste('monitor', 'Tela (arquivos do plugin)', VERSAO_ARQUIVOS || '—', null) : null,
+        // Item 312: o plugin mudou com o servidor ligado; a tela é a nova, o servidor ainda roda a anterior.
+        MODO_API && VERSAO && VERSAO_ARQUIVOS && VERSAO !== VERSAO_ARQUIVOS ? el('div', { slot: 'aviso-conectar', role: 'note', 'data-versao-diferente': '' }, icone('refresh-cw'),
+          el('div', {}, el('strong', { text: `O painel foi atualizado para ${VERSAO_ARQUIVOS}: religue o servidor` }),
+            el('p', { class: 'peq', text: `O servidor ainda roda a ${VERSAO}. No computador do escritório, feche o painel e abra de novo pelo /adv (ou rode adv servidor parar e depois adv servidor). Até lá, algumas telas novas podem não ter dados.` }))) : null,
         linhaAjuste('refresh-cw', 'Última leitura', D.atualizado_em ? `${dataBR(D.atualizado_em)} ${new Date(D.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : '', null)),
       secaoAjuste('Dados', 'O painel lê só pelo adv (nunca os arquivos direto) e grava só pela lista fechada de ações, cada uma um comando adv.',
         linhaAjuste('folder-open', 'Pasta do escritório', D.config?.escritorio || '', null),

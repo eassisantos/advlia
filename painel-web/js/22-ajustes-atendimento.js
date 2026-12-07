@@ -130,6 +130,38 @@
     });
     return secaoAjuste('Propostas padrão', 'Por assunto. A assistente só apresenta a aprovada, exatamente como está; sem ela, quem pergunta preço vai para você.', ...linhas);
   }
+  /** Item 324 (LíderHub: motivos de fechamento em tabela com categoria): a lista fechada, só para ler. */
+  function secaoMotivosFechamento() {
+    const mot = Object.entries(N.MOTIVOS_FECHAMENTO || {});
+    const cat = N.CATEGORIAS_FECHAMENTO || {};
+    if (!mot.length) return null;
+    return secaoAjuste('Motivos de fechamento', 'O que a equipe escolhe ao resolver uma conversa. A lista é fixa (vem do adv), para o relatório comparar mês com mês.',
+      el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
+        el('thead', {}, el('tr', {}, ['Motivo', 'Categoria'].map((t) => el('th', { scope: 'col', text: t })))),
+        el('tbody', {}, mot.map(([, m]) => el('tr', {}, el('td', { 'data-rotulo': 'Motivo', text: m.nome }), el('td', { 'data-rotulo': 'Categoria' }, selo(cat[m.categoria] || m.categoria))))))));
+  }
+  /** Item 323 (LíderHub: canais em tabela com número para copiar e situação): os números do WhatsApp do escritório. */
+  function secaoCanaisAtendimento() {
+    if (MODO_API && !E.chaves) { carregar('chaves', '/api/chaves', (r) => { E.chaves = r; }); return secaoAjuste('Canais do WhatsApp', null, esqueleto('Lendo os canais…', 2)); }
+    const canais = (E.chaves?.canais_do_escritorio || []).filter((c) => !c.implicito);
+    const conectar = el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/config/integracoes' }, icone('plug-zap'), 'Conectar em Integrações');
+    if (!canais.length) return secaoAjuste('Canais do WhatsApp', 'Um número só: o do serviço do escritório. Para ter mais de um (atendimento e marketing), use adv whatsapp canal no computador do escritório.', el('div', { style: 'padding:12px 16px' }, conectar));
+    const situacao = (c) => {
+      const t = E.testeIntegracao?.[`${c.provedor === 'evolution' ? 'evolution' : 'lia'}:${c.id}`];
+      return !t ? el('span', { class: 'suave', text: 'não testado' }) : t.estado === 'erro' ? selo('Fora do ar', 'urgente') : t.conectado === false ? selo('QR Code pendente', 'pendente') : selo('No ar', 'assinado');
+    };
+    return secaoAjuste('Canais do WhatsApp', 'A resposta sai sempre pelo canal em que a pessoa escreveu. Para conectar ou testar um número, use Integrações.',
+      el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '', 'data-tabela': 'canais' },
+        el('thead', {}, el('tr', {}, ['Canal', 'Função', 'Tipo', 'Número', 'Situação'].map((t) => el('th', { scope: 'col', text: t })))),
+        el('tbody', {}, canais.map((c) => el('tr', {},
+          el('td', { 'data-rotulo': 'Canal' }, el('strong', { text: c.nome || `WhatsApp ${c.id}` })),
+          el('td', { 'data-rotulo': 'Função', text: PAPEL_CANAL[c.funcao] || c.funcao }),
+          el('td', { 'data-rotulo': 'Tipo', text: c.provedor === 'evolution' ? 'Não oficial (QR Code)' : 'Oficial (Meta)' }),
+          el('td', { 'data-rotulo': 'Número' }, c.numero ? el('span', { class: 'linha', style: 'gap:4px' }, el('span', { class: 'mono', text: c.numero }),
+            el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Copiar o número ${c.numero}`, title: 'Copiar o número', on: { click: () => copiar(c.numero, 'Número copiado.') } }, icone('copy'))) : el('span', { class: 'suave', text: '—' })),
+          el('td', { 'data-rotulo': 'Situação' }, situacao(c))))))),
+      el('div', { style: 'padding:12px 16px' }, conectar));
+  }
   function telaConfigAtendimento() {
     const a = D.atendimento;
     if (!a) return semConfig('Atendimento (WhatsApp)');
@@ -182,18 +214,23 @@
         campos: [campoAj('Modelo', el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, mod, (() => { const s2 = el('span', { hidden: mod.value !== 'claude-opus-5-5' }, SELO_CREDITOS()); mod.addEventListener('change', () => { s2.hidden = mod.value !== 'claude-opus-5-5'; }); return s2; })()), 'Opus custa mais por mensagem; Haiku é o mais barato.', true), campoAj('Esforço', esf.no), campoAj('Benefícios que atende', ben, 'Um por linha, do jeito que a assistente fala.')],
         ler: () => ({ 'modelo.id': mod.value, 'modelo.esforco': esf.valor()[0], 'escritorio.beneficios': ben.value.split('\n').map((x) => x.trim()).filter(Boolean) }), salvar: salvarA });
     };
-    return paginaAjuste('Atendimento (WhatsApp)', 'Como a assistente atende. Os dados do escritório e do contratado (quem o cliente contrata) ficam em Ajustes › Escritório, que só a advogada vê; as chaves, só no arquivo das chaves.',
-      notaEquipeAjustes(),
-      secaoLiaNoAr(),
+    // Item 316 (LíderHub: configuração em abas com endereço próprio): a página de 12 blocos vira 5 abas (`?aba=`).
+    const ABAS_AT = [['assistente', 'Assistente'], ['roteiros', 'Roteiros e propostas'], ['avisos', 'Avisos e avaliação'], ['contrato', 'Contrato e canais'], ['testar', 'Testar']];
+    const abaAt = (location.hash.match(/[?&]aba=([a-z]+)/) || [])[1];
+    const aba = ABAS_AT.some(([v]) => v === abaAt) ? abaAt : 'assistente';
+    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Atendimento', style: 'border:0;padding:0;background:none;position:static;flex-wrap:wrap' },
+      ABAS_AT.map(([v, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(aba === v), on: { click: () => { location.hash = `#/config/atendimento${v === 'assistente' ? '' : `?aba=${v}`}`; } } }, t)));
+    const porAba = {
+      assistente: () => [secaoLiaNoAr(),
       (() => {
-        if (!MODO_API || !E.chaves) return avisoConectar(/WhatsApp Business|API do Claude/, CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
-        const vars = E.chaves.apis.flatMap((a) => a.variaveis);
-        const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
-        const usaEvo = provedorWhatsApp(tem) === 'evolution';
-        if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) return null;
-        return avisoConectar(usaEvo ? /Evolution API|API do Claude/ : /WhatsApp Business|API do Claude/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
-      })(),
-      secaoEditavel('O escritório', 'Como a assistente apresenta o escritório.', editarEscritorio,
+          if (!MODO_API || !E.chaves) return avisoConectar(/WhatsApp Business|API do Claude/, CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
+          const vars = E.chaves.apis.flatMap((a) => a.variaveis);
+          const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
+          const usaEvo = provedorWhatsApp(tem) === 'evolution';
+          if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) return null;
+          return avisoConectar(usaEvo ? /Evolution API|API do Claude/ : /WhatsApp Business|API do Claude/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
+        })(),
+        secaoEditavel('O escritório', 'Como a assistente apresenta o escritório.', editarEscritorio,
         linhaValor('landmark', 'Nome', esc.nome), linhaValor('user-check', 'Como chama a advogada', esc.advogada), linhaValor('map-pin', 'Cidade/UF', esc.cidade_uf),
         linhaValor('file-text', 'Texto da consulta', esc.consulta_texto), linhaValor('shield', 'Aviso de privacidade', esc.link_privacidade)),
       secaoEditavel('Horário', 'Quando a equipe responde; fora disso a assistente diz quando volta.', editarHorario,
@@ -203,15 +240,15 @@
         linhaValor('calendar', 'Dias e horários', a.consultas.dias.length ? `${diasSemana(a.consultas.dias)} · ${(a.consultas.horarios || []).join(', ')}` : ''),
         linhaValor('users', 'Modalidades', (a.consultas.modalidades || []).map((m) => (m === 'video' ? 'Vídeo' : 'Presencial')).join(', ')),
         linhaValor('hourglass', 'Antecedência e janela', `${a.consultas.antecedencia_dias ?? '—'} dia(s) de antecedência · até ${a.consultas.janela_dias ?? '—'} dias`)),
-      secaoEditavel('A assistente', 'Modelo, esforço e o que ela atende.', editarAssistente,
+        secaoEditavel('A assistente', 'Modelo, esforço e o que ela atende.', editarAssistente,
         linhaValor('bot', 'Modelo', el('span', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, `${nomeModelo[a.modelo.id] || a.modelo.id || '—'}${a.modelo.esforco ? ` · esforço ${(nomeEsforco[a.modelo.esforco] || a.modelo.esforco).toLowerCase()}` : ''}`, a.modelo.id === 'claude-opus-5-5' ? SELO_CREDITOS() : null)),
         linhaValor('briefcase', 'Benefícios que atende', (a.beneficios || []).join(', ')),
         linhaValor('sticky-note', 'Tom (voz da advogada)', [a.voz.tratamento, a.voz.estilo].filter(Boolean).join(' · ') || 'padrão')),
-      ...[secaoRoteiros()].flat(),
-      secaoPropostasPadrao(),
-      secaoAjuste('Avisos', 'Mudam na hora.',
+      ],
+      roteiros: () => [...[secaoRoteiros()].flat(), secaoPropostasPadrao()],
+      avisos: () => [secaoAjuste('Avisos', 'Mudam na hora.',
         linhaValor('bell', 'Lembretes de compromisso', a.lembretes ? 'Sim, 7 e 1 dia antes' : 'Não', interruptor('Lembretes de compromisso', a.lembretes, (v) => salvarA({ 'lembretes.compromissos': v })))),
-      secaoAjuste('Avaliação do atendimento (CSAT)', 'Pesquisa automática de satisfação ao resolver uma conversa (janela de 24 h aberta).',
+        secaoAjuste('Avaliação do atendimento (CSAT)', 'Pesquisa automática de satisfação ao resolver uma conversa (janela de 24 h aberta).',
         el('div', { slot: 'csat-previa-grade', 'data-desligado': !a.avaliacao || null },
           el('div', { slot: 'csat-previa-controles' },
             linhaValor('star', 'Avaliação ao resolver', a.avaliacao ? 'Ativada (nota de 1 a 5)' : 'Desligada', interruptor('Avaliação ao resolver', a.avaliacao, (v) => salvarA({ 'avaliacao.pedir': v }))),
@@ -219,18 +256,27 @@
               ? 'Ao resolver um atendimento dentro da janela de 24 h, quem atende pode enviar a pesquisa abaixo. Notas e comentários aparecem em Gestão › Atendimento.'
               : 'Ligue acima para que a equipe possa pedir uma avaliação de 1 a 5 estrelas ao encerrar atendimentos.' }),
             el('div', { style: 'padding:0 16px 12px' }, el('a', { slot: 'button', 'data-variante': 'fantasma', href: '#/atendimento/relatorio' }, icone('chart-column'), 'Ver relatório de satisfação'))),
+          // Item 325 (LíderHub: "Prévia · como o cliente recebe", com o texto e as estrelas mesmo desligada).
+          el('div', { slot: 'csat-previa-lado' }, el('span', { class: 'peq suave', text: a.avaliacao ? 'Prévia · como o cliente recebe' : 'Prévia · como o cliente receberia (desligada)' }),
           el('div', { slot: 'celular', 'aria-label': 'Prévia da pesquisa de avaliação no celular' },
             el('div', { slot: 'celular-tela' },
               el('div', { slot: 'celular-topo' }, avatar(esc.nome || 'Escritório', { p: true }), el('span', { text: esc.nome || 'Escritório' })),
               el('div', { slot: 'celular-bolha' },
-                el('p', { text: a.avaliacao
-                  ? 'Olá! Como foi o seu atendimento hoje? Responda com uma nota de 1 a 5 estrelas (e, se quiser, deixe um comentário).'
-                  : 'Pesquisa de avaliação desativada — nenhuma mensagem será enviada ao resolver.' }),
-                a.avaliacao ? el('div', { slot: 'csat-estrelas', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(() => icone('star'))) : null),
-              el('div', { slot: 'celular-hora', text: 'agora ✓✓' }))))),
-      secaoAjuste('Contratado (no contrato)', 'Quem aparece como contratado. Editável pela advogada em Ajustes › Escritório.',
+                el('p', { text: 'Olá! Como foi o seu atendimento hoje? Responda com uma nota de 1 a 5 estrelas (e, se quiser, deixe um comentário).' }),
+                el('div', { slot: 'csat-estrelas', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(() => icone('star')))),
+              el('div', { slot: 'celular-hora', text: 'agora ✓✓' })))))),
+        // Item 326: as mensagens prontas moram em Conversas; daqui, um atalho.
+        secaoAjuste('Mensagens prontas', 'Textos que a equipe usa nas conversas (respostas rápidas, lembretes e convites). Ficam em Conversas.',
+          linhaValor('message-square-text', 'Mensagens prontas', `${(D.mensagens || []).length || 'nenhuma'} mensage${(D.mensagens || []).length === 1 ? 'm' : 'ns'}`,
+            el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/atendimento/mensagens' }, icone('arrow-right'), 'Abrir'))),
+        secaoMotivosFechamento()],
+      contrato: () => [secaoAjuste('Contratado (no contrato)', 'Quem aparece como contratado. Editável pela advogada em Ajustes › Escritório.',
         linhaValor('user-check', 'Nome e OAB', [a.contratado.nome, a.contratado.oab].filter(Boolean).join(' · '),
           podeAjustar() ? el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/config/escritorio' }, icone('pencil'), 'Editar em Escritório') : null),
         linhaAjuste('landmark', 'Foro', a.contratado.foro, null)),
-      secaoAjuste('Testar', null, el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('bot'), 'Simular uma mensagem'), el('div', { slot: 'settings-row-valor', class: 'suave', text: 'modelo falso, sem rede' }), el('div', {}, botao('Testar a assistente', { icone: 'play', on: { click: testarAssistente } })))));
+        secaoCanaisAtendimento()],
+      testar: () => [secaoAjuste('Testar', null, el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('bot'), 'Simular uma mensagem'), el('div', { slot: 'settings-row-valor', class: 'suave', text: 'modelo falso, sem rede' }), el('div', {}, botao('Testar a assistente', { icone: 'play', on: { click: testarAssistente } }))))],
+    };
+    return paginaAjuste('Atendimento (WhatsApp)', 'Como a assistente atende. Os dados do escritório e do contratado (quem o cliente contrata) ficam em Ajustes › Escritório, que só a advogada vê; as chaves, só no arquivo das chaves.',
+      notaEquipeAjustes(), abas, ...porAba[aba]().flat().filter(Boolean));
   }

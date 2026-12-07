@@ -337,3 +337,64 @@ Remarcar e Anotar no padrão "Nova atividade".
 | 303 | — (achado do ADV) | Contatos e lista de conversas: quando a última mensagem é mídia, dizer "[áudio]", "[foto]", "[documento]"; nunca a hora com um ponto solto ("08:32 ·") | 33 | feito (0.142.0) |
 | 304 | — (achado do ADV) | Documentos › Faltando: tirar a borda tracejada que atravessa as células de "O que falta" (parece uma caixa quebrada); separador igual ao das outras linhas | 33 | feito (0.142.0) |
 | 305 | [Adicionar contato] na lista de Contatos | — | 33 | não entra (o contato nasce pela conversa do WhatsApp, um por telefone; o caso nasce em [Novo caso]) |
+| 306 | — (achado do ADV) | Ajustes: com uma mudança pendente, duas tentativas de sair abriam dois "Descartar alterações?" empilhados (o de baixo coberto, os dois com `id="dlg-t"`); um aviso por vez e ids únicos | 34 | feito (0.143.0) |
+| 307 | — (achado do ADV) | Diálogo aberto (ex.: Novo compromisso) fecha quando o endereço muda (Voltar, sino, link); se tiver mudança, pergunta antes | 34 | feito (0.143.0) |
+| 308 | — (achado do ADV) | Celular: o interruptor não vira círculo (hoje 36 × 36, sem a bolinha, por causa da altura mínima de toque); fica 44 × 26 com a área de toque por fora | 34 | feito (0.143.0) |
+| 309 | — (achado do ADV) | Integrações › Comunicação: os dois [Como configurar] iguais lado a lado viram "Como configurar a Meta" e "Como configurar a Evolution" | 34 | feito (0.143.0) |
+| 310 | Erro junto do campo, borda vermelha | Painéis de ajuste e diálogos: campo obrigatório vazio mostra a mensagem em português embaixo do campo, borda de erro, `aria-invalid` e `aria-describedby` (hoje só a dica nativa "Preencha este campo.") | 34 | feito (0.143.0) |
+| 311 | Aviso do navegador ao sair com mudança não salva ("Tudo é salvo de uma vez") | Ajustes (Alertas, Metas e painéis abertos): aviso ao fechar a aba ou recarregar com mudança pendente, como já fazem Modelos e Marketing | 34 | feito (0.143.0) |
+| 312 | — (achado do ADV) | Sobre o painel: a versão do servidor e a da tela lado a lado; quando diferem, "O painel foi atualizado: religue o servidor" (hoje mostra 0.141.0 com a tela já na 0.142.0) | 34 | feito (0.143.0) |
+| 313 | Largura única nas páginas de configuração (801) | Ajustes: uma largura só para todas as páginas (hoje 772 em seis e 781 em quatro) | 34 | feito (0.143.0) |
+| 314 | [Docs] no topo de toda página de configuração | Ajustes: [Ajuda] no topo de todas as páginas, abrindo "Sobre esta tela" com o que a página faz e quem pode mudar | 34 | feito (0.143.0) |
+| 315 | — (achado do ADV) | Ajustes: [Mostrar comandos] só para a advogada e nunca no celular (não há terminal no celular) | 34 | feito (0.143.0) |
+| 316 | Página de configuração dividida em abas com endereço próprio (Mensagens rápidas | Motivos de fechamento | Avaliação) | Ajustes › Atendimento (WhatsApp), hoje 3.175 px com 12 blocos, em abas na URL (`?aba=`): Assistente (situação, escritório, horário, consultas), Roteiros e propostas, Avisos e avaliação, Contrato, Testar | 34 | feito (0.143.0) |
+| 317 | Integrações | Aplicativos | Credenciais da API em abas | Ajustes › Integrações e chaves (2.823 px) em abas na URL: Serviços e Chaves | 34 | feito (0.143.0) |
+| 318 | Busca "Buscar integrações…" | Integrações: busca que filtra os cartões pelo nome e pela categoria | 34 | feito (0.143.0) |
+| 319 | Cartões de integração em duas colunas | Integrações: cartões em duas colunas em todas as categorias (hoje só o Jurídico) | 34 | feito (0.143.0) |
+| 320 | Cartão com logotipo, uma linha e [Conectar] | Integrações: o cartão mostra o selo ("Falta 1 chave", "Ligado") e um botão; o bloco bege "Falta conectar: …" sai do cartão (hoje repete o que a lista de chaves já diz) | 34 | feito (0.143.0) |
+| 321 | [Conectar canal] abre painel de 672 com as opções explicadas | Integrações: [Conectar] abre um painel lateral do serviço com os passos, as chaves dele com o estado, [Testar conexão] e o link Como configurar | 34 | feito (0.143.0) |
+| 322 | — (achado do ADV) | Chaves com nome legível na frente ("Token do WhatsApp (Meta)", "Chave do Claude") e o nome técnico (`WHATSAPP_TOKEN`) na dica e no terminal; vale para os avisos do Atendimento | 34 | feito (0.143.0) |
+| 323 | Canais em tabela: Nome, Tipo, Número com copiar, Status, ⋯, filtro de status | Ajustes › Atendimento: canais do WhatsApp em tabela (nome, função, tipo oficial ou não oficial, número com copiar, situação) no lugar do cartão em Integrações | 34 | feito (0.143.0) |
+| 324 | Motivos de fechamento em tabela com Categoria | Ajustes › Atendimento: os motivos de fechamento e as categorias à vista, só leitura (lista fechada de `MOTIVOS_FECHAMENTO`) | 34 | feito (0.143.0) |
+| 325 | "Prévia · como o cliente recebe" com o texto e as estrelas, mesmo desligada | Avaliação do atendimento: a prévia mostra a mensagem e as estrelas mesmo com a pesquisa desligada, com o rótulo "Prévia · como o cliente recebe" | 34 | feito (0.143.0) |
+| 326 | Mensagens rápidas dentro das configurações do atendimento | Ajustes › Atendimento: link "Mensagens prontas" (que moram em Conversas) | 34 | feito (0.143.0) |
+| 327 | "Último acesso: ontem" nos aparelhos | Minha conta › Aparelhos: "último uso há 2 h", "ontem" (data completa na dica), no lugar de "entrou 07/12/2026 14:30 · último uso 15:44" | 34 | feito (0.143.0) |
+| 328 | [Sair dos outros aparelhos] no cabeçalho da seção, [Desconectar] por linha, sem botão no aparelho atual | Minha conta › Aparelhos: o aparelho atual só com o selo; [Desconectar] nos outros; [Sair dos outros aparelhos] no cabeçalho da seção | 34 | feito (0.143.0) |
+| 329 | Dois cartões de prévia (Borrar / Não borrar) | Minha conta › Privacidade: "Borrar imagens sensíveis" com dois cartões de prévia para escolher, no lugar do interruptor sozinho | 34 | feito (0.143.0) |
+| 330 | Cargo como selo com bolinha de cor | Pessoas e papéis: papel como selo com bolinha (Advogada e Equipe), igual em toda parte | 34 | feito (0.143.0) |
+| 331 | [Gerenciar acesso] abre painel de 448 com cargo, permissões, detalhes e [Remover] no rodapé | Pessoas e papéis: painel lateral da pessoa com papel, duas etapas, aparelhos abertos, desde quando e último acesso, e [Remover] no rodapé | 34 | feito (0.143.0) |
+| 332 | Ação visível na linha ([Gerenciar acesso]) | Pessoas e papéis: botão [Gerenciar] visível na linha, não só no ⋯ | 34 | feito (0.143.0) |
+| 333 | Filtro Situação (Ativos) na lista de membros | Pessoas e papéis: desativar o acesso sem apagar a pessoa (o nome continua no histórico); filtro Ativas, Desativadas e Todas; só a advogada | 34 | feito (0.143.0) |
+| 334 | — (achado do ADV) | Pessoas e papéis: coluna "Último acesso" (relativo, com a data na dica) | 34 | feito (0.143.0) |
+| 335 | — (achado do ADV) | Pessoas e papéis no celular: lista de cartões (nome, login, papel, situação) no lugar da tabela que rola de lado | 34 | feito (0.143.0) |
+| 336 | — (achado do ADV) | Pessoas e papéis: o bloco "Pelo terminal" só aparece com [Mostrar comandos] | 34 | feito (0.143.0) |
+| 337 | — (achado do ADV) | Escritório: "Equipe" (nomes para escolher responsável) e Pessoas e papéis não são duas listas soltas: cada nome diz se entra no painel e há link para Pessoas | 34 | feito (0.143.0) |
+| 338 | — (achado do ADV) | Escritório › Dados do escritório: "N de 9 preenchidos" no título e as linhas vazias recolhidas em "Mostrar os N vazios" | 34 | feito (0.143.0) |
+| 339 | [Copiar pedido] com texto em cada pedido | Ajustes › MCP: [Copiar pedido] com texto e "Copiado" por 2 s (hoje só o ícone) | 34 | feito (0.143.0) |
+| 340 | Consumo por onde: Agente de IA, Mike, IA no atendimento, Automações, Testes | Gestão › Uso de IA: chamadas por onde (Lia, atendente do WhatsApp, pedidos da equipe, automações, testes), além de por modelo | 34 | feito (0.143.0) |
+| 341 | Período do consumo escolhível | Gestão › Uso de IA: período 7, 30 ou 90 dias na URL (hoje fixo em 90) | 34 | feito (0.143.0) |
+| 342 | Clique no contrato abre painel de 560 na própria lista | Documentos › Contratos: a linha abre um painel lateral do contrato com o id na URL (situação, quem assina, histórico, PDFs) sem sair para a ficha do caso; [Abrir o caso] no painel | 34 | feito (0.143.0) |
+| 343 | Filtro Período (Hoje, 7 e 30 dias, Este mês, Mês passado, calendário) | Documentos › Contratos: filtro de período (gerado, enviado ou assinado) | 34 | feito (0.143.0) |
+| 344 | Colunas Contrato · Contato · Status · Modelo · …, sem rolagem | Documentos › Contratos: a tabela cabe em 1152 (hoje rola de lado), com Modelo em coluna própria | 34 | feito (0.143.0) |
+| 345 | Quem assina com "Ainda não abriu" e até quando o link vale | Contratos: estado de cada signatário e validade do link, quando o retorno do ZapSign trouxer | 34 | feito (0.143.0) |
+| 346 | Histórico do contrato no painel | Contratos: histórico (pacote gerado, aprovado, enviado, assinado) a partir do `historico.jsonl` do caso | 34 | feito (0.143.0) |
+| 347 | PDF assinado e PDF original no painel | Contratos: baixar o PDF original e o assinado pelo painel do contrato | 34 | feito (0.143.0) |
+| 348 | Filtro Assinador | Documentos › Contratos: filtro Ambiente (sandbox ou produção) | 34 | feito (0.143.0) |
+| 349 | Filtro Status com as opções | Documentos › Contratos: cada situação do filtro com a contagem ("Assinado 13") | 34 | feito (0.143.0) |
+| 350 | Cartão da mensagem rápida com o texto limpo | Conversas › Mensagens prontas: a prévia do cartão com o Markdown já formatado (sem `**` nem crases) e as variáveis como fichas ("nome do cliente") | 34 | feito (0.143.0) |
+| 351 | — (achado do ADV) | Mensagens prontas: sem comando de terminal na descrição (`adv agenda avisado --quando 7d|1d`); no lugar, o que fazer no painel | 34 | feito (0.143.0) |
+| 352 | ⋯ por cartão de mensagem rápida | Mensagens prontas: ⋯ por cartão com Copiar o texto e Ver inteira | 34 | feito (0.143.0) |
+| 353 | — (achado do ADV) | Metas e limites: o rótulo "Com quem fica a bola" igual no celular (hoje "Bola") | 34 | feito (0.143.0) |
+| 354 | Selo de pendência na navegação das configurações | Coluna de Ajustes: selo nas páginas com algo a resolver (Integrações com chaves faltando, Atendimento com o servidor desligado) | 34 | feito (0.143.0) |
+| 355 | — (achado do ADV) | Integrações: [Testar conexão] mostra o resultado no próprio cartão (ok, ou o erro em português) e a hora do teste | 34 | feito (0.143.0) |
+| 356 | Pipeline com etapas editáveis (nome, ícone, cor, ordem) | — | 34 | não entra (as 14 etapas são fonte única (`ETAPAS`)) |
+| 357 | Serviços com preço e SKU | — | 34 | não entra (os benefícios são lista fechada (`BENEFICIOS`); honorários vão na proposta) |
+| 358 | Origem do lead editável | — | 34 | não entra (a origem do caso é campo do cadastro, sem lista própria a manter) |
+| 359 | Campos personalizados (0 de 20, Contato e Negócio) | — | 34 | não entra (os campos são lista fechada (`CAMPOS_*`)) |
+| 360 | Tags do contato | — | 34 | não entra (o ADV classifica por etapa, benefício e fase) |
+| 361 | "Ver telefone dos contatos" por pessoa | — | 34 | não entra (a regra é única: a equipe vê os 2 últimos dígitos (LGPD, decisão de 03/12/2026)) |
+| 362 | Times (Atendimento, Financeiro, Suporte) | — | 34 | não entra (o painel tem dois papéis; as frentes são da equipe de IA) |
+| 363 | Notificação por e-mail | — | 34 | não entra (o painel não manda e-mail) |
+| 364 | Plano, cobrança, créditos e recarga automática | — | 34 | não entra (o ADV não vende créditos; o gasto aparece no Uso de IA) |
+| 365 | Credenciais da API e Aplicativos dentro do atendimento | — | 34 | não entra (o ADV não tem API de escrita nem apps de terceiros no painel) |
+| 366 | Sair da organização e workspaces | — | 34 | não entra (um escritório por instalação) |

@@ -122,11 +122,14 @@ export function medirIa(casos, { desde, data }) {
   const por_modelo = {}, por_etapa = {};
   const agentes = {};
   const comRegistro = new Set();
+  // Item 341 (0.143.0): cada chamada (dia, modelo, agente), para a tela escolher 7, 30 ou 90 dias sem pedir de novo.
+  const registros = [];
   let total = 0;
   for (const c of casos) {
     for (const x of c.ia || []) {
       if (!x.em || x.em < desde || x.em > data) continue;
       total++;
+      registros.push([x.em, x.modelo, x.agente]);
       comRegistro.add(c.id);
       por_modelo[x.modelo] = (por_modelo[x.modelo] || 0) + 1;
       por_etapa[x.etapa] = (por_etapa[x.etapa] || 0) + 1;
@@ -139,5 +142,6 @@ export function medirIa(casos, { desde, data }) {
     total, casos_com_registro: comRegistro.size, por_modelo, por_etapa,
     por_agente: Object.values(agentes).sort((a, b) => b.chamadas - a.chamadas || a.agente.localeCompare(b.agente)),
     pct_opus: pct(por_modelo.opus || 0, total),
+    registros: registros.sort((a, b) => a[0].localeCompare(b[0])).slice(-3000),
   };
 }

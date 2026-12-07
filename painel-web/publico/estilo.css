@@ -1216,6 +1216,64 @@ mark[data-slot="lacuna"][data-campo] .ic, [data-slot="badge"][data-campo] .ic { 
 dialog [data-slot="escolher-filtros"] label[data-slot="conversation-busca"] { display: flex; align-items: center; min-width: 200px; font-weight: 400; }
 dialog [data-slot="escolher-filtros"] label[data-slot="conversation-busca"] input { border: 0; padding: 0; box-shadow: none; }
 
+
+/* ---------- 0.143.0: Ajustes do LíderHub (itens 313 a 336 e 355) ---------- */
+/* Item 313: a mesma largura com ou sem barra de rolagem. */
+[data-slot="conteudo"], [data-slot="settings-page"] { scrollbar-gutter: stable; }
+[data-acoes-ajuste] { margin-left: auto; }
+@media (max-width: 47.99rem) { [data-acoes-ajuste] .so-largo { display: none !important; } [data-slot="painel-ajuste"] .so-largo { display: none !important; } }
+[data-ajuda-ajuste] { gap: 6px; }
+/* Itens 319 e 320: grade de 2 colunas e cartão curto. */
+[data-slot="integracoes-grade"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container ajustes (max-width: 640px) { [data-slot="integracoes-grade"] { grid-template-columns: 1fr; } }
+[data-slot="integracao-cartao"] [data-slot="integracao-acoes"] { margin-top: auto; }
+[data-slot="servico-bloco"] { display: grid; gap: 8px; }
+[data-slot="servico-bloco"] h3 { font-size: var(--t-pequeno); font-weight: 600; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .03em; }
+[data-slot="servico-chaves"] { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+[data-slot="servico-chaves"] li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: var(--raio); }
+[data-slot="servico-chaves"] li > span:not([data-slot]) { flex: 1; min-width: 0; }
+/* Item 330: papel com bolinha de cor. */
+[data-slot="badge"][data-papel]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--texto-suave); }
+[data-slot="badge"][data-papel="advogada"]::before { background: var(--primaria); }
+[data-slot="badge"][data-papel="equipe"]::before { background: var(--assinado-ink); }
+/* Itens 331 a 334: painel da pessoa e linha que abre. */
+[data-slot="pessoa-detalhes"] { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; margin: 0; }
+[data-slot="pessoa-detalhes"] dt { color: var(--texto-suave); font-size: var(--t-pequeno); }
+[data-slot="pessoa-detalhes"] dd { margin: 0; min-width: 0; }
+[data-slot="pessoa-acoes"] { display: grid; gap: 8px; justify-items: start; }
+table[data-tabela="pessoas"] tr[data-abre] { cursor: pointer; }
+table[data-tabela="pessoas"] tr[data-desativada] td:not([data-abrir]) { opacity: .6; }
+table[data-tabela="pessoas"] td[data-abrir] { width: 1%; text-align: right; }
+@media (max-width: 47.99rem) { table[data-tabela="pessoas"] td[data-abrir], table[data-tabela="contratos"] td[data-abrir] { display: flex !important; justify-content: flex-end; width: auto; } table[data-tabela="pessoas"] td[data-abrir]::before, table[data-tabela="contratos"] td[data-abrir]::before { display: none; } }
+/* Itens 327 e 328: aparelhos, com a ação da seção no cabeçalho. */
+[data-perigo-texto] { color: var(--urgente-ink); }
+/* Item 329: prévia do borrar. */
+[data-slot="escolha-previa"] { display: grid; grid-template-columns: repeat(2, minmax(0, 180px)); gap: 10px; }
+[data-slot="escolha-previa-item"] { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--borda); border-radius: var(--raio); cursor: pointer; }
+[data-slot="escolha-previa-item"]:has(input:checked) { border-color: var(--primaria); box-shadow: 0 0 0 1px var(--primaria); }
+[data-slot="escolha-previa-img"] { position: relative; display: grid; gap: 5px; padding: 10px; height: 64px; border-radius: var(--raio-p); background: var(--elevado); overflow: hidden; }
+[data-slot="escolha-previa-img"] i { display: block; height: 7px; border-radius: 4px; background: var(--texto-suave); opacity: .45; }
+[data-slot="escolha-previa-img"] i:nth-child(2) { width: 70%; } [data-slot="escolha-previa-img"] i:nth-child(3) { width: 45%; }
+[data-borrada] [data-slot="escolha-previa-img"] i { filter: blur(3px); }
+[data-slot="escolha-previa-img"] > span { position: absolute; inset: auto 8px 8px auto; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--painel); border: 1px solid var(--borda); }
+/* Item 310: erro embaixo do campo nos diálogos e painéis. */
+dialog [aria-invalid="true"] { border-color: var(--urgente-ink); box-shadow: 0 0 0 1px var(--urgente-ink); }
+dialog [data-slot="erro-campo"] { margin: 4px 0 0; color: var(--urgente-ink); font-size: var(--t-pequeno); }
+/* Itens 342 a 347: painel do contrato (560) e a linha do tempo dele. */
+dialog[data-slot="painel-ajuste"][data-largo] { width: min(560px, 100vw); }
+[data-slot="contrato-historico"] { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+[data-slot="contrato-historico"] li { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 8px; }
+table[data-tabela="contratos"] td[data-abrir] { width: 1%; white-space: nowrap; text-align: right; }
+table[data-tabela="contratos"] td[data-abrir] > * + * { margin-left: 4px; }
+table[data-tabela="contratos"] tr[aria-current="true"] td { background: var(--selecionado); }
+/* Item 350: variável como ficha na prévia da mensagem. */
+[data-slot="chip-variavel"] { display: inline-block; padding: 0 6px; margin: 0 1px; border-radius: 999px; background: var(--elevado); border: 1px solid var(--borda); font-size: .9em; line-height: 1.5; }
+[data-slot="mensagem-cartao"][role="button"] { cursor: pointer; text-align: left; }
+/* Item 339: botão copiado. */
+[data-copiado] { color: var(--assinado-ink); }
+/* Item 325: rótulo da prévia da avaliação. */
+[data-slot="csat-previa-lado"] { display: grid; gap: 6px; justify-items: center; align-content: start; padding-top: 14px; }
+:root:not([data-ver-comandos]) [data-so-comandos] { display: none; }
 /* ---------- Contraste entre as áreas (pedido do dono, 02/12/2026: "parece um quadro branco") ----------
    Trilho escuro, coluna da seção clara, cabeçalho e barras brancas sobre o fundo cinza, cartões brancos com sombra,
    colunas do Kanban num cinza mais fundo e a primária marcando o que está selecionado. Só tokens de tokens.css. */
@@ -1710,7 +1768,12 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
   [data-slot="select"][data-tamanho="m"] { min-height: var(--alvo); height: auto; }
   [data-slot="saved-view"] { min-height: var(--alvo); }
   [data-slot="conversation-busca"] input { min-height: calc(var(--alvo) - 4px); }
-  [data-slot="switch"] { width: 44px; min-height: 36px; height: 28px; }
+  /* Item 308: o interruptor mantém a forma (44 × 26); a área de toque de 36 fica por fora, no ::after (antes, a altura
+     mínima de 36 com a largura base de 36 virava um círculo cinza sem a bolinha). */
+  :root [data-slot="switch"] { width: 44px; height: 26px; min-height: 0; }
+  :root [data-slot="switch"]::after { content: ""; position: absolute; inset: -5px -2px; }
+  :root [data-slot="switch-thumb"] { top: 3px; left: 3px; width: 20px; height: 20px; }
+  :root [data-slot="switch"][aria-checked="true"] [data-slot="switch-thumb"] { transform: translateX(18px); }
   :root[data-lia-cheia] [data-slot="lia-sugestoes"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Lia: anexos (fichas acima da caixa, arrastar e soltar) e ditado (microfone com tempo; Esc cancela). */

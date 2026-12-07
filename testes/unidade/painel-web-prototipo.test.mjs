@@ -349,7 +349,8 @@ test('Itens 198 e 204 (LíderHub doc 21): modelos com uso e miniatura na lista; 
   // 204: só sim/não do PDF (nunca o caminho), filtro só com os modelos em uso, ordenação só em pacote e assinado
   assert.match(lib, /modelo: String\(caso\.contrato\.modelo \|\| ''\), pdf_assinado: \(caso\.contrato\.assinatura \|\| \[\]\)\.some\(\(a\) => Boolean\(a\.arquivo_assinado\)\)/);
   assert.match(app, /const modelosUsados = \[\.\.\.new Set\(todos\.map\(\(c\) => c\.contrato\?\.modelo\)\.filter\(Boolean\)\)\]\.sort\(\)/);
-  assert.match(app, /\[\['Caso'\], \['Situação'\], \['Documentos'\], \['Pacote aprovado', 'pacote'\], \['Enviado'\], \['Assinado', 'assinado'\], \['Ambiente'\], \['PDF assinado'\], \[''\]\]/);
+  // 0.143.0 (item 344): Modelo em coluna própria e as três datas em "Último passo" (ordenável), para caber em 1152.
+  assert.match(app, /\[\['Caso'\], \['Situação'\], \['Modelo'\], \['Documentos'\], \['Último passo', 'ultimo'\], \['Ambiente'\], \[''\]\]/);
 });
 
 test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia, botão que aponta o quadro, contador no campo, números com fonte', () => {

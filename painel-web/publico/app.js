@@ -10,10 +10,11 @@
   let HOJE = D ? D.hoje : '';
   let SESSAO = null;
   let VERSAO = '';
+  let VERSAO_ARQUIVOS = '';
   /** Executor da equipe no servidor (claude -p): { ligado, orcamento_usd, tempo_maximo_min, rodando, fila } ou null. */
   let EXECUTOR = null;
   const raiz = document.getElementById('app');
-  const { previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO } = AdvUtil;
+  const { previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, ROTULO_CHAVE, nomeChave, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, quandoSemComando, partesDaPrevia, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO } = AdvUtil;
 
   /** Nó da bolha. Com a máscara ligada o servidor já manda o texto mascarado; se houver marca de máscara, "Mostrar dados"
    *  pede a conversa inteira sem máscara (um clique, só nesta tela; some ao atualizar o painel). */
@@ -189,6 +190,71 @@
   const pendentes = () => D.aprovacoes.filter((a) => !E.aprovados.has(a.id));
 
   // ---------- aviso flutuante e diálogo ----------
+  // Item 306: dois diálogos abertos juntos não repetem o id do título (`dlg-t`): ao abrir, o título ganha um id único e o
+  // `aria-labelledby` aponta para ele.
+  let nDialogo = 0;
+  const abrirModal0 = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    const id = this.getAttribute('aria-labelledby');
+    const h = id && !/-\d+$/.test(id) ? this.querySelector(`#${CSS.escape(id)}`) : null;
+    if (h) { const novo = `${id}-${++nDialogo}`; h.id = novo; this.setAttribute('aria-labelledby', novo); }
+    return abrirModal0.call(this);
+  };
+  /** Item 307: algum campo do diálogo mudou desde que ele abriu? (texto, marca ou escolha). */
+  const dialogoMudou = (d) => [...d.querySelectorAll('input, textarea, select')].some((c) => (c.type === 'checkbox' || c.type === 'radio' ? c.checked !== c.defaultChecked
+    : c.tagName === 'SELECT' ? [...c.options].some((o) => o.selected !== o.defaultSelected) : c.value !== c.defaultValue));
+  /**
+   * Item 307: ao mudar de tela, fecha os diálogos modais abertos que não têm mudança (o "Novo compromisso" ficava aberto
+   * por cima da tela nova). Pergunta de saída (`alertdialog`) e diálogo com algo escrito ficam: a pessoa decide; a folha do caso e a gaveta
+   * seguem o endereço e se redesenham sozinhas.
+   */
+  /**
+   * Item 310 (0.143.0; LíderHub: a mensagem fica embaixo do campo, com borda vermelha): nos diálogos e painéis, o campo
+   * inválido que a pessoa já mexeu (ou deixou) mostra o erro em português embaixo dele, com `aria-invalid` e
+   * `aria-describedby`. Some quando o campo fica certo. Vale para todo diálogo, sem mudar cada tela.
+   */
+  let nErroCampo = 0;
+  function mensagemDoCampo(c) {
+    const v = c.validity;
+    const nome = minuscula(rotuloDoCampo(c) || 'este campo');
+    if (v.valueMissing) return c.type === 'checkbox' ? 'Marque para continuar.' : `Preencha ${nome}.`;
+    if (v.customError) return c.validationMessage;
+    if (v.typeMismatch) return c.type === 'email' ? 'E-mail incompleto: confira o @ e o domínio.' : c.type === 'url' ? 'Endereço incompleto: comece por https://.' : 'Formato não reconhecido.';
+    if (v.patternMismatch) return c.title || c.getAttribute('data-formato') || 'Formato não reconhecido.';
+    if (v.tooShort) return `Pelo menos ${c.minLength} caracteres (agora ${c.value.length}).`;
+    if (v.tooLong) return `No máximo ${c.maxLength} caracteres.`;
+    if (v.rangeUnderflow) return `O mínimo é ${c.min}.`;
+    if (v.rangeOverflow) return `O máximo é ${c.max}.`;
+    if (v.stepMismatch) return 'Use um número inteiro.';
+    if (v.badInput) return 'Valor não reconhecido.';
+    return '';
+  }
+  function mostrarErroCampo(c) {
+    const m = c.checkValidity() ? '' : mensagemDoCampo(c);
+    let p = c._erroCampo;
+    if (!m) { if (p) { p.remove(); c._erroCampo = null; c.removeAttribute('aria-invalid'); c.setAttribute('aria-describedby', (c.getAttribute('aria-describedby') || '').split(' ').filter((x) => x !== p.id).join(' ')); if (!c.getAttribute('aria-describedby')) c.removeAttribute('aria-describedby'); } return; }
+    if (!p) {
+      p = el('p', { slot: 'erro-campo', id: `erro-campo-${++nErroCampo}`, role: 'alert' });
+      c.after(p);
+      c._erroCampo = p;
+      c.setAttribute('aria-describedby', [c.getAttribute('aria-describedby'), p.id].filter(Boolean).join(' '));
+    }
+    p.textContent = m;
+    c.setAttribute('aria-invalid', 'true');
+  }
+  const campoDeDialogo = (c) => c?.willValidate && c.closest?.('dialog') && !c.closest('[data-sem-erro-inline]') && /^(INPUT|TEXTAREA|SELECT)$/.test(c.tagName) && c.type !== 'hidden';
+  document.addEventListener('input', (e) => { const c = e.target; if (!campoDeDialogo(c)) return; c.dataset.mexeu = '1'; if (c._erroCampo) mostrarErroCampo(c); }, true);
+  document.addEventListener('change', (e) => { const c = e.target; if (campoDeDialogo(c) && c._erroCampo) mostrarErroCampo(c); }, true);
+  document.addEventListener('focusout', (e) => { const c = e.target; if (campoDeDialogo(c) && (c.dataset.mexeu || c.value)) mostrarErroCampo(c); }, true);
+  // Envio com campo inválido (painéis sem o botão desligado): a mensagem aparece em vez da dica nativa do navegador.
+  document.addEventListener('invalid', (e) => { const c = e.target; if (!campoDeDialogo(c)) return; e.preventDefault(); mostrarErroCampo(c);
+    const d = c.closest('dialog'); if (d && d.querySelector(':invalid') === c) c.focus(); }, true);
+  function fecharDialogosAoMudarDeTela() {
+    for (const d of [...document.querySelectorAll('dialog[open]')]) {
+      if (!d.matches(':modal') || d.dataset.slot === 'sheet' || d.getAttribute('role') === 'alertdialog' || d.hasAttribute('data-fica') || d.querySelector('dialog[open]') || dialogoMudou(d)) continue;
+      d.close();
+    }
+  }
   let avisoTimer;
   /** Aviso flutuante. `acao` = [rótulo, função] mostra um botão (ex.: Desfazer), como o aviso do LíderHub. */
   function avisar(texto, comando, acao, erro) {
@@ -843,11 +909,27 @@
       { id: 'config', nome: 'Ajustes', curto: 'Ajustes', /* 04/12/2026: um nome só (era Configurações no submenu) */ icone: 'settings', soLargo: true, grupos: [
         // Item 188 (LíderHub: trilho com rótulos de grupo e o avançado à parte): configurar, acompanhar e, embaixo, o técnico.
         { nome: 'Minha conta', itens: [{ id: 'conta', nome: 'Minha conta', icone: 'user' }, { id: 'alertas', nome: 'Alertas e sons', icone: 'volume-2' }] },
-        { nome: 'Escritório', itens: [{ id: 'escritorio', nome: 'Escritório', icone: 'briefcase' }, { id: 'pessoas', nome: 'Pessoas e papéis', icone: 'users' }, { id: 'metas', nome: 'Metas e limites', icone: 'gauge' }] },
-        { nome: 'Atendimento', itens: [{ id: 'atendimento', nome: 'Atendimento (WhatsApp)', icone: 'message-square-text' }, { id: 'lia', nome: 'Lia do painel', icone: 'sparkles' }] },
-        { nome: 'Técnico', itens: [{ id: 'integracoes', nome: 'Integrações e chaves', icone: 'blocks' }, { id: 'mcp', nome: 'MCP', icone: 'plug' }, { id: 'sobre', nome: 'Sobre o painel', icone: 'info' }] },
+        { nome: 'Escritório', itens: [{ id: 'escritorio', nome: 'Escritório', icone: 'briefcase' }, { id: 'pessoas', nome: 'Pessoas e papéis', icone: 'users', ...pendenciaAjuste('pessoas') }, { id: 'metas', nome: 'Metas e limites', icone: 'gauge' }] },
+        // Item 354 (LíderHub: selo de pendência na navegação das configurações): o que precisa de atenção em cada página.
+        { nome: 'Atendimento', itens: [{ id: 'atendimento', nome: 'Atendimento (WhatsApp)', icone: 'message-square-text', ...pendenciaAjuste('atendimento') }, { id: 'lia', nome: 'Lia do painel', icone: 'sparkles' }] },
+        { nome: 'Técnico', itens: [{ id: 'integracoes', nome: 'Integrações e chaves', icone: 'blocks', ...pendenciaAjuste('integracoes') }, { id: 'mcp', nome: 'MCP', icone: 'plug' }, { id: 'sobre', nome: 'Sobre o painel', icone: 'info' }] },
       ] },
     ];
+  }
+
+  /**
+   * Item 354: selo das páginas de Ajustes com algo a resolver. Integrações: chaves que faltam nos serviços em uso (só
+   * depois de ler /api/chaves). Atendimento: o servidor do escritório fora do ar. Pessoas: primeiro acesso pendente.
+   */
+  function pendenciaAjuste(id) {
+    if (id === 'integracoes' && MODO_API && E.chaves === undefined && !E.chavesPedidas && SESSAO?.papel === 'advogada' && rota()[0] === 'config') { E.chavesPedidas = true; carregar('chaves', '/api/chaves', (r) => { E.chaves = r; }, { tudo: true }); }
+    if (id === 'integracoes' && MODO_API && E.chaves) {
+      const n = (E.chaves.apis || []).filter((a) => a.situacao === 'em uso' && a.variaveis.some((v) => !v.preenchida && !['GOOGLE_AGENDA_ID', 'ZAPSIGN_WEBHOOK_SEGREDO', 'ZAPSIGN_AMBIENTE'].includes(v.nome))).length;
+      return n ? { n, estado: 'pendente' } : {};
+    }
+    if (id === 'atendimento') { const sv = D?.config?.servidor; return sv && sv.ligado_alguma_vez && !sv.no_ar ? { n: 1, estado: 'urgente' } : {}; }
+    if (id === 'pessoas') { const n = (D?.usuarios || []).filter((u) => u.primeiro_acesso && !u.desativada_em).length; return n ? { n, estado: 'pendente' } : {}; }
+    return {};
   }
 
   // ---------- casca ----------
@@ -1582,6 +1664,8 @@
       if (E.agendaItem) q.set('item', E.agendaItem);
     }
     if (r[0] === 'marketing') { const antes = qMkt(); for (const k of ['passo', 'situacao']) if (antes.get(k)) q.set(k, antes.get(k)); }
+    // 0.143.0: parâmetros que a própria tela lê (aba de Ajustes, período do Uso de IA, contrato aberto, vista) ficam.
+    { const antes = new URLSearchParams(location.hash.split('?')[1] || ''); for (const k of ['aba', 'periodo', 'id', 'vista', 'ver']) if (antes.get(k) && !q.has(k)) q.set(k, antes.get(k)); }
     const base = location.hash.split('?')[0] || '#/';
     const novo = q.toString() ? `${base}?${q}` : base;
     if (novo !== (location.hash || '#/')) { history.replaceState(null, '', novo); rotaAtual = location.hash; }
@@ -5851,10 +5935,42 @@
       on: { click: (e) => { const n = !verComandos(); try { localStorage.setItem('adv-ver-comandos', n ? '1' : '0'); } catch { /* vale até recarregar */ } document.documentElement.toggleAttribute('data-ver-comandos', n); e.currentTarget.setAttribute('aria-pressed', String(n)); e.currentTarget.lastChild.textContent = n ? 'Esconder comandos' : 'Mostrar comandos'; } } },
       icone('square-terminal'), el('span', { text: v ? 'Esconder comandos' : 'Mostrar comandos' }));
   }
+  /**
+   * Item 314 (LíderHub: [Docs] no topo de toda página de configuração): o que cada página de Ajustes faz e quem pode
+   * mudar. Abre pelo [Ajuda] do cabeçalho.
+   */
+  const AJUDA_AJUSTES = {
+    conta: ['Quem você é no painel, a sua senha, a privacidade da tela, a verificação em duas etapas e os aparelhos onde a sua conta está aberta.', 'Cada pessoa muda a própria conta.'],
+    alertas: ['O som e o aviso na tela de cada evento (prazo urgente, conversa que precisa de pessoa, aprovação…). Vale só para este navegador.', 'Cada pessoa escolhe os próprios sons.'],
+    escritorio: ['Quem assina as peças e o contrato, a lista de nomes da equipe e os dados que entram no contrato e nas procurações.', 'Só a advogada muda; a equipe vê.'],
+    pessoas: ['Quem entra no painel, com que papel, e o que cada papel pode fazer. A senha fica guardada cifrada no computador do escritório.', 'Só a advogada cadastra, muda o papel, desativa ou remove.'],
+    metas: ['Quantos dias um caso pode ficar em cada etapa, quantos casos cabem nela e com quem fica a bola. Alimenta "Acima da meta" e os alertas.', 'Só a advogada muda; a equipe vê.'],
+    atendimento: ['Como a assistente do WhatsApp atende: horário, roteiros, propostas, avisos, avaliação e os canais.', 'Só a advogada muda; a equipe vê.'],
+    lia: ['A Lia é a assistente do painel: só consulta. Aqui ficam a situação dela e as respostas marcadas como úteis ou não úteis.', 'A equipe vê; quem liga a Lia é o servidor do escritório.'],
+    integracoes: ['Os serviços de fora que o ADV usa (DataJud, DJEN, ZapSign, Google Agenda, WhatsApp, Claude) e as chaves de cada um. O painel nunca mostra o valor de uma chave.', 'Só a advogada grava chaves, e só no próprio computador do escritório.'],
+    mcp: ['Como ligar o servidor de dados do ADV a uma IA (Claude, Antigravity) e pedidos prontos para copiar.', 'Qualquer pessoa pode copiar os pedidos.'],
+    sobre: ['A versão do painel e do servidor, de onde vêm os dados e o que fica guardado neste navegador.', 'Só leitura.'],
+    lixeira: ['O que foi excluído e ainda pode voltar.', 'A equipe restaura; apagar de vez é só da advogada.'],
+  };
+  function botaoAjudaAjuste() {
+    const a = AJUDA_AJUSTES[rota()[1] || 'escritorio'];
+    if (!a) return null;
+    return el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-ajuda-ajuste': '', 'aria-haspopup': 'dialog',
+      on: { click: (e) => popoverEm(e.currentTarget, 'ajuda-ajuste', 'Sobre esta página', (_r, fechar) => [
+        el('p', { class: 'peq', style: 'padding:4px 8px', text: a[0] }),
+        el('p', { class: 'peq suave', style: 'padding:0 8px 6px' }, icone('lock'), ' ', a[1]),
+        el('div', { slot: 'menu-separador' }),
+        el('a', { slot: 'menu-item', href: '#/escritorio/como-funciona', on: { click: fechar } }, icone('workflow'), 'Como funciona o escritório'),
+      ], 300) } }, icone('circle-question-mark'), el('span', { text: 'Ajuda' }));
+  }
+  /** Item 315: [Mostrar comandos] só para a advogada (quem cuida do computador do escritório) e nunca no celular. */
+  const podeVerComandos = () => !MODO_API || SESSAO?.papel === 'advogada';
   const paginaAjuste = (titulo, descricao, ...secoes) => {
+    const acoes = el('div', { class: 'linha', 'data-acoes-ajuste': '', style: 'gap:4px' });
     const pg = el('div', { slot: 'settings-page' },
-      el('header', { slot: 'settings-cabecalho' }, el('div', { class: 'linha', style: 'justify-content:space-between;gap:8px;flex-wrap:wrap' }, el('h1', { text: titulo })), el('p', { class: 'suave', text: descricao })), ...secoes);
-    if (pg.querySelector('[data-slot="settings-row-comando"]')) pg.querySelector('[data-slot="settings-cabecalho"] > .linha').append(botaoComandos());
+      el('header', { slot: 'settings-cabecalho' }, el('div', { class: 'linha', style: 'justify-content:space-between;gap:8px;flex-wrap:wrap' }, el('h1', { text: titulo }), acoes), el('p', { class: 'suave', text: descricao })), ...secoes);
+    if (podeVerComandos() && pg.querySelector('[data-slot="settings-row-comando"], [data-so-comandos]')) { const b = botaoComandos(); b.classList.add('so-largo'); acoes.append(b); }
+    const aj = botaoAjudaAjuste(); if (aj) acoes.append(aj);
     return pg;
   };
   const secaoAjuste = (titulo, descricao, ...conteudo) => el('section', { slot: 'settings-section', 'aria-label': titulo },
@@ -5971,8 +6087,14 @@
           catch (e) { E.dadosEsc = antes; throw e; }
         } });
     };
-    return secaoEditavel('Dados do escritório', 'Contrato, procurações e termo LGPD. Só você vê.', editar,
-      ...CAMPOS_DADOS_ESC.map(([c, rot]) => linhaValor(c.startsWith('escritorio') ? 'briefcase' : 'user-check', rot, valor(c))));
+    // Item 338: "N de 9 preenchidos" no título e as linhas vazias recolhidas.
+    const cheios = CAMPOS_DADOS_ESC.filter(([c]) => valor(c));
+    const vazios = CAMPOS_DADOS_ESC.filter(([c]) => !valor(c));
+    const linha = ([c, rot]) => linhaValor(c.startsWith('escritorio') ? 'briefcase' : 'user-check', rot, valor(c));
+    const sec = secaoEditavel('Dados do escritório', `${cheios.length} de ${CAMPOS_DADOS_ESC.length} preenchidos. Vão no contrato, nas procurações e no termo LGPD. Só você vê.`, editar,
+      ...cheios.map(linha),
+      vazios.length ? el('details', { slot: 'chaves-catalogo', open: !cheios.length || null }, el('summary', {}, icone('chevron-right', 'chev'), `Mostrar os ${vazios.length} vazios`), ...vazios.map(linha)) : null);
+    return sec;
   }
   function telaConfigLixeira() {
     if (!MODO_API) return paginaAjuste('Lixeira', 'O que foi excluído, para restaurar ou apagar de vez.', secaoAjuste('Na demonstração', null, vazio('A demonstração estática não tem lixeira.', null, 'no servidor ligado, o que a equipe exclui fica aqui até alguém restaurar ou a advogada apagar de vez.')));
@@ -6025,7 +6147,11 @@
         linhaValor('badge', 'OAB', c.oabs.join(', ')),
         linhaValor('landmark', 'Justiça padrão', c.justica === 'estadual' ? 'Estadual' : 'Federal')),
       secaoEditavel('Equipe', 'Os nomes para escolher responsável. Quem entra no painel: Pessoas e papéis.', equipe,
-        linhaValor('users', 'Nomes', (c.equipe || []).length ? el('span', {}, ...(c.equipe || []).map((x) => el('span', { slot: 'chip-ajuste', text: semFict(x) }))) : '')),
+        // Item 337: cada nome diz se entra no painel (mesmo nome em Pessoas e papéis) e há caminho para lá.
+        linhaValor('users', 'Nomes', (c.equipe || []).length ? el('span', { class: 'linha', style: 'gap:6px;flex-wrap:wrap' }, ...(c.equipe || []).map((x) => {
+          const entra = (D.usuarios || []).some((u) => !u.desativada_em && semFict(u.nome).toLowerCase().split(/[ ,]/)[0] && semFict(x).toLowerCase().includes(semFict(u.nome).toLowerCase().split(/[ ,]/)[0]));
+          return el('span', { slot: 'chip-ajuste', title: entra ? 'Entra no painel (Pessoas e papéis)' : 'Só nome para escolher responsável; não entra no painel' }, entra ? icone('user-check') : null, semFict(x));
+        })) : '', el('a', { slot: 'button', 'data-variante': 'fantasma', href: '#/config/pessoas' }, icone('users'), 'Quem entra: Pessoas e papéis'))),
       secaoDadosDoEscritorio(),
       secaoAjuste('Pastas', 'Onde o adv lê e grava os casos. Muda só no terminal (o painel não mexe em pasta).',
         linhaAjuste('folder-open', 'Pasta do escritório', c.escritorio, 'adv config --escritorio <pasta>'),
@@ -6088,47 +6214,95 @@
     dialogo({ titulo: `Remover ${semFict(u.nome)} do painel?`, descricao: 'Ela deixa de entrar na hora (as sessões abertas caem). O que ela fez continua no registro dos casos. Para voltar, cadastre de novo.', campos: [], confirmar: 'Remover', perigo: true,
       comando: () => `node painel-web/servidor.mjs usuario remover ${u.login}`, pedido: () => ({ acao: 'usuario_remover', login: u.login }) });
   }
+  /** Item 330: papel como selo com bolinha de cor (LíderHub: cargo em Membros), igual em toda parte. */
+  const seloPapel = (papel) => el('span', { slot: 'badge', 'data-papel': papel === 'advogada' ? 'advogada' : 'equipe' }, papel === 'advogada' ? 'Advogada' : 'Equipe');
+  /** Item 333: desativar ou reativar o acesso, sem apagar o cadastro nem o nome nos registros. */
+  function desativarPessoa(u) {
+    const reativar = Boolean(u.desativada_em);
+    dialogo({ titulo: reativar ? `Reativar ${semFict(u.nome)}?` : `Desativar ${semFict(u.nome)}?`,
+      descricao: reativar ? 'Ela volta a entrar com a mesma senha.' : 'Ela deixa de entrar na hora (as sessões abertas caem). O cadastro e o que ela fez continuam; dá para reativar depois.',
+      campos: [], confirmar: reativar ? 'Reativar' : 'Desativar', perigo: !reativar,
+      comando: () => 'no painel (Pessoas e papéis)', pedido: () => ({ acao: 'usuario_desativar', login: u.login, desativar: !reativar }) });
+  }
+  const ultimoAcesso = (u) => (u.ultimo_acesso ? el('time', { datetime: u.ultimo_acesso, title: dataHoraCompleta(u.ultimo_acesso), text: haQuantoTempo(u.ultimo_acesso) }) : el('span', { class: 'suave', text: 'ainda não entrou' }));
+  const situacaoPessoa = (u) => (u.desativada_em ? selo('Desativada', null, 'user-x') : u.primeiro_acesso ? selo('Primeiro acesso pendente', 'pendente', 'key-round') : el('span', { class: 'peq suave', text: u.criado_em ? `desde ${dataBR(u.criado_em.slice(0, 10))}` : 'ativa' }));
+  /**
+   * Item 331 (LíderHub: [Gerenciar acesso] abre painel de 448 com cargo, permissões, detalhes e [Remover] no rodapé):
+   * o painel da pessoa, com o que a advogada pode fazer por ela.
+   */
+  function painelPessoa(u, { advogada, eu, ultima }) {
+    const d = el('dialog', { slot: 'painel-ajuste', 'data-pessoa': u.login, 'aria-labelledby': 'pessoa-t' });
+    const fechar = () => d.close();
+    const acao = (ic, t, fn, extra = {}) => el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', disabled: !advogada || null, ...extra, on: { click: () => { fechar(); fn(); } } }, icone(ic), t);
+    const proprio = u.login === eu;
+    const linha = (rot, valor) => [el('dt', { text: rot }), el('dd', {}, valor)];
+    d.append(el('div', { slot: 'painel-ajuste-form' },
+      el('header', { slot: 'painel-ajuste-cab' }, el('div', { class: 'linha', style: 'gap:10px' }, avatar(u.nome), el('div', {}, el('h2', { id: 'pessoa-t' }, ...fict(u.nome)), el('p', { class: 'peq suave' }, el('code', { text: u.login })))),
+        el('button', { type: 'button', slot: 'lia-icone', 'aria-label': 'Fechar', title: 'Fechar', on: { click: fechar } }, icone('x'))),
+      el('div', { slot: 'painel-ajuste-corpo' },
+        el('dl', { slot: 'pessoa-detalhes' },
+          ...linha('Papel', [seloPapel(u.papel), el('span', { class: 'peq suave', text: ` ${PODE_PAPEL[u.papel] || ''}` })]),
+          ...linha('Situação', situacaoPessoa(u)),
+          ...linha('Último acesso', ultimoAcesso(u)),
+          ...(u.aparelhos != null ? linha('Aparelhos abertos', el('span', { text: u.aparelhos ? `${u.aparelhos} agora` : 'nenhum agora' })) : []),
+          ...linha('Verificação em duas etapas', u.duas_etapas ? selo('Ligada', 'assinado', 'shield-check') : el('span', { class: 'suave', text: 'desligada' })),
+          ...linha('No painel desde', el('span', { text: u.criado_em ? `${dataBR(u.criado_em.slice(0, 10))}${u.criado_por ? `, por ${semFict(u.criado_por)}` : ''}` : '—' }))),
+        proprio ? el('p', { class: 'peq suave', text: 'É você: a sua conta fica em Minha conta.' }) : el('div', { slot: 'pessoa-acoes' },
+          acao('badge', 'Mudar o papel…', () => mudarPapel(u), { disabled: !advogada || (u.papel === 'advogada' && ultima) || null }),
+          acao('key-round', 'Redefinir a senha…', () => redefinirSenha(u)),
+          u.duas_etapas ? acao('shield', 'Desligar a verificação…', () => dialogo({ titulo: `Desligar a verificação de ${semFict(u.nome)}?`,
+            descricao: 'Para quem perdeu o celular e os códigos de recuperação. As sessões abertas dela caem; no próximo login, entra só com a senha e pode ligar de novo.', confirmar: 'Desligar', perigo: true, campos: [],
+            comando: () => `node painel-web/servidor.mjs usuario duas-etapas-desligar ${u.login}`, pedido: () => ({ acao: 'usuario_duas_etapas_desligar', login: u.login }) })) : null,
+          acao(u.desativada_em ? 'user-check' : 'user-minus', u.desativada_em ? 'Reativar o acesso…' : 'Desativar o acesso…', () => desativarPessoa(u), { disabled: !advogada || (!u.desativada_em && ultima) || null }))),
+      el('footer', { slot: 'painel-ajuste-pe' },
+        !proprio ? el('button', { type: 'button', slot: 'button', 'data-variante': 'perigo', disabled: !advogada || ultima || null, title: ultima ? 'O escritório precisa de pelo menos uma advogada' : null, on: { click: () => { fechar(); removerPessoa(u); } } }, icone('user-x'), 'Remover do painel') : null,
+        el('span', { class: 'espaco' }), el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', on: { click: fechar } }, 'Fechar'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
   function telaConfigPessoas() {
     const us = D.usuarios;
     if (!us) return semConfig('Pessoas e papéis');
     const advogada = !MODO_API || SESSAO?.papel === 'advogada';
     const eu = SESSAO?.login || D.usuario?.login || '';
-    const nAdv = us.filter((u) => u.papel === 'advogada').length;
+    const nAdv = us.filter((u) => u.papel === 'advogada' && !u.desativada_em).length;
     const filtro = E.papelPessoas || '';
+    const sit = E.situacaoPessoas || 'ativas';
     const q = (E.buscaPessoas || '').trim().toLowerCase();
-    const lista = us.filter((u) => !filtro || u.papel === filtro).filter((u) => !q || `${semFict(u.nome)} ${u.login}`.toLowerCase().includes(q));
+    const lista = us.filter((u) => !filtro || u.papel === filtro)
+      .filter((u) => sit === 'todas' || (sit === 'desativadas' ? Boolean(u.desativada_em) : !u.desativada_em))
+      .filter((u) => !q || `${semFict(u.nome)} ${u.login}`.toLowerCase().includes(q));
     const papel = el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Papel', on: { change: (e) => { E.papelPessoas = e.target.value; conteudo(rota()); } } },
       [['', 'Todos os papéis'], ['advogada', 'Advogada'], ['equipe', 'Equipe']].map(([v, t]) => el('option', { value: v, text: t, selected: filtro === v })));
-    const menu = (u) => {
-      const proprio = u.login === eu;
-      const ultima = u.papel === 'advogada' && nAdv <= 1;
-      return el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Ações de ${semFict(u.nome)}`, title: proprio ? 'Você (a sua conta fica em Minha conta)' : 'Ações', disabled: !advogada || proprio || null, 'aria-haspopup': 'menu',
-        on: { click: (e) => popoverEm(e.currentTarget, 'pessoa', `Ações de ${semFict(u.nome)}`, (r, fechar) => [
-          el('button', { type: 'button', slot: 'menu-item', disabled: (u.papel === 'advogada' && ultima) || null, title: ultima ? 'O escritório precisa de pelo menos uma advogada' : null, on: { click: () => { fechar(); mudarPapel(u); } } }, icone('badge'), 'Mudar o papel…'),
-          el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); redefinirSenha(u); } } }, icone('key-round'), 'Redefinir a senha…'),
-          u.duas_etapas && u.login !== SESSAO?.login ? el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); dialogo({ titulo: `Desligar a verificação de ${semFict(u.nome)}?`,
-            descricao: 'Para quem perdeu o celular e os códigos de recuperação. As sessões abertas dela caem; no próximo login, entra só com a senha e pode ligar de novo.', confirmar: 'Desligar', perigo: true, campos: [],
-            comando: () => `node painel-web/servidor.mjs usuario duas-etapas-desligar ${u.login}`, pedido: () => ({ acao: 'usuario_duas_etapas_desligar', login: u.login }) }); } } }, icone('shield'), 'Desligar a verificação em duas etapas…') : null,
-          el('div', { slot: 'menu-separador' }),
-          el('button', { type: 'button', slot: 'menu-item', 'data-perigo': true, disabled: ultima || null, title: ultima ? 'O escritório precisa de pelo menos uma advogada' : null, on: { click: () => { fechar(); removerPessoa(u); } } }, icone('user-x'), 'Remover do painel…'),
-        ], 224) } }, icone('ellipsis'));
-    };
+    const nDesat = us.filter((u) => u.desativada_em).length;
+    const situacao = el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Situação', on: { change: (e) => { E.situacaoPessoas = e.target.value; conteudo(rota()); } } },
+      [['ativas', 'Ativas'], ['desativadas', `Desativadas${nDesat ? ` (${nDesat})` : ''}`], ['todas', 'Todas']].map(([v, t]) => el('option', { value: v, text: t, selected: sit === v })));
+    const ultimaDe = (u) => u.papel === 'advogada' && !u.desativada_em && nAdv <= 1;
+    const abrir = (u) => painelPessoa(u, { advogada, eu, ultima: ultimaDe(u) });
+    const ativos = us.filter((u) => !u.desativada_em).length;
+    const pelo = secaoAjuste('Pelo terminal', 'O mesmo cadastro também funciona no computador do escritório (útil para a primeira advogada).',
+      linhaAjuste('user-plus', 'Nova pessoa', el('span', { class: 'suave', text: 'pede a senha no terminal' }), 'node painel-web/servidor.mjs usuario novo <login> --nome "Nome" --papel advogada|equipe'),
+      linhaAjuste('x', 'Remover', el('span', { class: 'suave', text: 'na hora' }), 'node painel-web/servidor.mjs usuario remover <login>'));
+    // Item 336: o bloco do terminal só aparece com [Mostrar comandos].
+    pelo.setAttribute('data-so-comandos', '');
     return paginaAjuste('Pessoas e papéis', 'Quem entra no painel e o que cada papel pode fazer. Advogada aprova, decide e cadastra; Equipe opera casos e conversas (sem aprovar).',
-      secaoAjuste('Quem usa o painel', `${us.length} pessoa${us.length > 1 ? 's' : ''} com acesso. A senha fica guardada cifrada no computador do escritório; ninguém, nem o painel, consegue lê-la.`,
-        el('div', { slot: 'settings-filtros' }, papel,
+      secaoAjuste('Quem usa o painel', `${ativos} pessoa${ativos > 1 ? 's' : ''} com acesso${nDesat ? ` e ${nDesat} desativada${nDesat > 1 ? 's' : ''}` : ''}. A senha fica guardada cifrada no computador do escritório; ninguém, nem o painel, consegue lê-la.`,
+        el('div', { slot: 'settings-filtros' }, papel, situacao,
           el('label', { slot: 'conversation-busca', style: 'margin:0;flex:1;max-width:280px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar por nome ou login', 'aria-label': 'Buscar pessoa', value: E.buscaPessoas || '',
             on: { input: (e) => { E.buscaPessoas = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const n = document.querySelector('[aria-label="Buscar pessoa"]'); n?.focus(); n?.setSelectionRange(pos, pos); } } })),
           el('span', { style: 'margin-left:auto' }), botao('Nova pessoa', { variante: 'primario', escrita: true, advogada: true, icone: 'user-plus', on: { click: novaPessoa } })),
-        el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' },
-          el('thead', {}, el('tr', {}, ['Pessoa', 'Login', 'Papel', 'Situação', ''].map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
-          el('tbody', {}, lista.map((u) => el('tr', {},
-            el('td', {}, el('span', { class: 'linha' }, avatar(u.nome, { p: true }), ...fict(u.nome), u.login === eu ? el('span', { class: 'peq suave', text: ' (você)' }) : null)), el('td', {}, el('code', { text: u.login })),
-            el('td', {}, selo(u.papel === 'advogada' ? 'Advogada' : 'Equipe', u.papel === 'advogada' ? 'assinado' : null)),
-            el('td', {}, u.primeiro_acesso ? selo('Primeiro acesso pendente', 'pendente', 'key-round') : el('span', { class: 'peq suave', text: u.criado_em ? `desde ${dataBR(u.criado_em.slice(0, 10))}` : 'ativa' }), u.duas_etapas ? comDica(selo('2 etapas', 'assinado', 'shield-check'), 'Entra com senha e o código do aplicativo autenticador.') : null),
-            el('td', { style: 'width:40px' }, menu(u)))))))),
-      secaoAjuste('Pelo terminal', 'O mesmo cadastro também funciona no computador do escritório (útil para a primeira advogada).',
-        linhaAjuste('user-plus', 'Nova pessoa', el('span', { class: 'suave', text: 'pede a senha no terminal' }), 'node painel-web/servidor.mjs usuario novo <login> --nome "Nome" --papel advogada|equipe'),
-        linhaAjuste('x', 'Remover', el('span', { class: 'suave', text: 'na hora' }), 'node painel-web/servidor.mjs usuario remover <login>')));
+        lista.length ? el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-tabela': 'pessoas', 'data-cartoes': '' },
+          el('thead', {}, el('tr', {}, ['Pessoa', 'Login', 'Papel', 'Situação', 'Último acesso', ''].map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
+          el('tbody', {}, lista.map((u) => el('tr', { 'data-abre': '', 'data-desativada': u.desativada_em ? '' : null, on: { click: (e) => { if (!e.target.closest('button, a')) abrir(u); } } },
+            el('td', { 'data-rotulo': 'Pessoa' }, el('span', { class: 'linha' }, avatar(u.nome, { p: true }), ...fict(u.nome), u.login === eu ? el('span', { class: 'peq suave', text: ' (você)' }) : null)),
+            el('td', { 'data-rotulo': 'Login' }, el('code', { text: u.login })),
+            el('td', { 'data-rotulo': 'Papel' }, seloPapel(u.papel)),
+            el('td', { 'data-rotulo': 'Situação' }, situacaoPessoa(u), u.duas_etapas ? comDica(selo('2 etapas', 'assinado', 'shield-check'), 'Entra com senha e o código do aplicativo autenticador.') : null),
+            el('td', { 'data-rotulo': 'Último acesso', class: 'peq' }, ultimoAcesso(u)),
+            // Item 332: ação visível na linha, não só no ⋯.
+            el('td', { 'data-abrir': '' }, el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'p', 'aria-label': `Gerenciar ${semFict(u.nome)}`, on: { click: () => abrir(u) } }, 'Gerenciar'))))))) 
+          : vazio(sit === 'desativadas' ? 'Ninguém desativado.' : 'Ninguém com esse filtro.')),
+      pelo);
   }
   /**
    * Metas e limites (LíderHub: Pipeline › Etapas, formulário em lista com [Cancelar] [Salvar alterações] desligado até
@@ -6177,7 +6351,7 @@
           // No celular os títulos das colunas somem: cada campo leva o seu rótulo (auditoria de 05/12/2026).
           el('label', { slot: 'meta-campo' }, el('span', { slot: 'meta-campo-rotulo', 'aria-hidden': 'true', text: 'Meta (dias)' }), numero(e, 'meta', 365, 'Meta em dias')),
           el('label', { slot: 'meta-campo' }, el('span', { slot: 'meta-campo-rotulo', 'aria-hidden': 'true', text: 'Limite (casos)' }), numero(e, 'limite', 999, 'Limite de casos')),
-          el('label', { slot: 'meta-campo' }, el('span', { slot: 'meta-campo-rotulo', 'aria-hidden': 'true', text: 'Bola' }), el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': `Bola: ${nomeEtapa(e)}`, disabled: !pode, on: { change: (ev) => { E.rascunhoMetas = r; r[e] = { ...r[e], bola: ev.target.value }; ev.target.closest('li').toggleAttribute('data-mudou', JSON.stringify(r[e]) !== JSON.stringify(ini[e])); desenharPe(); } } },
+          el('label', { slot: 'meta-campo' }, el('span', { slot: 'meta-campo-rotulo', 'aria-hidden': 'true', text: 'Com quem fica a bola' }), el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': `Bola: ${nomeEtapa(e)}`, disabled: !pode, on: { change: (ev) => { E.rascunhoMetas = r; r[e] = { ...r[e], bola: ev.target.value }; ev.target.closest('li').toggleAttribute('data-mudou', JSON.stringify(r[e]) !== JSON.stringify(ini[e])); desenharPe(); } } },
             Object.entries(nomeDono).map(([v, t]) => el('option', { value: v, text: t, selected: r[e].bola === v })))))))),
       pode ? pe : null);
   }
@@ -6238,6 +6412,13 @@
     const naTela = novos.filter(([ev]) => cfg.eventos[ev.id]?.tela !== false);
     if (naTela.length) avisar(`Novo: ${naTela.map(([ev, n]) => `${ev.nome.toLowerCase()}${n > 1 ? ` (${n})` : ''}`).join(', ')}.`);
   }
+  /**
+   * Item 311 (0.143.0; LíderHub: aviso do navegador ao sair com mudança não salva): Alertas, Metas e um painel de ajuste
+   * aberto com mudança avisam ao fechar a aba ou recarregar, como Modelos e Marketing.
+   */
+  const ajusteSujo = () => (rota()[0] === 'config' && ((E.rascunhoAlertas && JSON.stringify(E.rascunhoAlertas) !== JSON.stringify(lerAlertas())) || E.metasMudadas > 0))
+    || [...document.querySelectorAll('dialog[open][data-slot="painel-ajuste"]')].some((d) => dialogoMudou(d));
+  window.addEventListener('beforeunload', (e) => { if (ajusteSujo()) e.preventDefault(); });
   function telaConfigAlertas() {
     const salvo = lerAlertas();
     const rascunho = E.rascunhoAlertas || JSON.parse(JSON.stringify(salvo));
@@ -6415,6 +6596,38 @@
     });
     return secaoAjuste('Propostas padrão', 'Por assunto. A assistente só apresenta a aprovada, exatamente como está; sem ela, quem pergunta preço vai para você.', ...linhas);
   }
+  /** Item 324 (LíderHub: motivos de fechamento em tabela com categoria): a lista fechada, só para ler. */
+  function secaoMotivosFechamento() {
+    const mot = Object.entries(N.MOTIVOS_FECHAMENTO || {});
+    const cat = N.CATEGORIAS_FECHAMENTO || {};
+    if (!mot.length) return null;
+    return secaoAjuste('Motivos de fechamento', 'O que a equipe escolhe ao resolver uma conversa. A lista é fixa (vem do adv), para o relatório comparar mês com mês.',
+      el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
+        el('thead', {}, el('tr', {}, ['Motivo', 'Categoria'].map((t) => el('th', { scope: 'col', text: t })))),
+        el('tbody', {}, mot.map(([, m]) => el('tr', {}, el('td', { 'data-rotulo': 'Motivo', text: m.nome }), el('td', { 'data-rotulo': 'Categoria' }, selo(cat[m.categoria] || m.categoria))))))));
+  }
+  /** Item 323 (LíderHub: canais em tabela com número para copiar e situação): os números do WhatsApp do escritório. */
+  function secaoCanaisAtendimento() {
+    if (MODO_API && !E.chaves) { carregar('chaves', '/api/chaves', (r) => { E.chaves = r; }); return secaoAjuste('Canais do WhatsApp', null, esqueleto('Lendo os canais…', 2)); }
+    const canais = (E.chaves?.canais_do_escritorio || []).filter((c) => !c.implicito);
+    const conectar = el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/config/integracoes' }, icone('plug-zap'), 'Conectar em Integrações');
+    if (!canais.length) return secaoAjuste('Canais do WhatsApp', 'Um número só: o do serviço do escritório. Para ter mais de um (atendimento e marketing), use adv whatsapp canal no computador do escritório.', el('div', { style: 'padding:12px 16px' }, conectar));
+    const situacao = (c) => {
+      const t = E.testeIntegracao?.[`${c.provedor === 'evolution' ? 'evolution' : 'lia'}:${c.id}`];
+      return !t ? el('span', { class: 'suave', text: 'não testado' }) : t.estado === 'erro' ? selo('Fora do ar', 'urgente') : t.conectado === false ? selo('QR Code pendente', 'pendente') : selo('No ar', 'assinado');
+    };
+    return secaoAjuste('Canais do WhatsApp', 'A resposta sai sempre pelo canal em que a pessoa escreveu. Para conectar ou testar um número, use Integrações.',
+      el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '', 'data-tabela': 'canais' },
+        el('thead', {}, el('tr', {}, ['Canal', 'Função', 'Tipo', 'Número', 'Situação'].map((t) => el('th', { scope: 'col', text: t })))),
+        el('tbody', {}, canais.map((c) => el('tr', {},
+          el('td', { 'data-rotulo': 'Canal' }, el('strong', { text: c.nome || `WhatsApp ${c.id}` })),
+          el('td', { 'data-rotulo': 'Função', text: PAPEL_CANAL[c.funcao] || c.funcao }),
+          el('td', { 'data-rotulo': 'Tipo', text: c.provedor === 'evolution' ? 'Não oficial (QR Code)' : 'Oficial (Meta)' }),
+          el('td', { 'data-rotulo': 'Número' }, c.numero ? el('span', { class: 'linha', style: 'gap:4px' }, el('span', { class: 'mono', text: c.numero }),
+            el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Copiar o número ${c.numero}`, title: 'Copiar o número', on: { click: () => copiar(c.numero, 'Número copiado.') } }, icone('copy'))) : el('span', { class: 'suave', text: '—' })),
+          el('td', { 'data-rotulo': 'Situação' }, situacao(c))))))),
+      el('div', { style: 'padding:12px 16px' }, conectar));
+  }
   function telaConfigAtendimento() {
     const a = D.atendimento;
     if (!a) return semConfig('Atendimento (WhatsApp)');
@@ -6467,18 +6680,23 @@
         campos: [campoAj('Modelo', el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, mod, (() => { const s2 = el('span', { hidden: mod.value !== 'claude-opus-5-5' }, SELO_CREDITOS()); mod.addEventListener('change', () => { s2.hidden = mod.value !== 'claude-opus-5-5'; }); return s2; })()), 'Opus custa mais por mensagem; Haiku é o mais barato.', true), campoAj('Esforço', esf.no), campoAj('Benefícios que atende', ben, 'Um por linha, do jeito que a assistente fala.')],
         ler: () => ({ 'modelo.id': mod.value, 'modelo.esforco': esf.valor()[0], 'escritorio.beneficios': ben.value.split('\n').map((x) => x.trim()).filter(Boolean) }), salvar: salvarA });
     };
-    return paginaAjuste('Atendimento (WhatsApp)', 'Como a assistente atende. Os dados do escritório e do contratado (quem o cliente contrata) ficam em Ajustes › Escritório, que só a advogada vê; as chaves, só no arquivo das chaves.',
-      notaEquipeAjustes(),
-      secaoLiaNoAr(),
+    // Item 316 (LíderHub: configuração em abas com endereço próprio): a página de 12 blocos vira 5 abas (`?aba=`).
+    const ABAS_AT = [['assistente', 'Assistente'], ['roteiros', 'Roteiros e propostas'], ['avisos', 'Avisos e avaliação'], ['contrato', 'Contrato e canais'], ['testar', 'Testar']];
+    const abaAt = (location.hash.match(/[?&]aba=([a-z]+)/) || [])[1];
+    const aba = ABAS_AT.some(([v]) => v === abaAt) ? abaAt : 'assistente';
+    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Atendimento', style: 'border:0;padding:0;background:none;position:static;flex-wrap:wrap' },
+      ABAS_AT.map(([v, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(aba === v), on: { click: () => { location.hash = `#/config/atendimento${v === 'assistente' ? '' : `?aba=${v}`}`; } } }, t)));
+    const porAba = {
+      assistente: () => [secaoLiaNoAr(),
       (() => {
-        if (!MODO_API || !E.chaves) return avisoConectar(/WhatsApp Business|API do Claude/, CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
-        const vars = E.chaves.apis.flatMap((a) => a.variaveis);
-        const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
-        const usaEvo = provedorWhatsApp(tem) === 'evolution';
-        if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) return null;
-        return avisoConectar(usaEvo ? /Evolution API|API do Claude/ : /WhatsApp Business|API do Claude/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
-      })(),
-      secaoEditavel('O escritório', 'Como a assistente apresenta o escritório.', editarEscritorio,
+          if (!MODO_API || !E.chaves) return avisoConectar(/WhatsApp Business|API do Claude/, CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
+          const vars = E.chaves.apis.flatMap((a) => a.variaveis);
+          const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
+          const usaEvo = provedorWhatsApp(tem) === 'evolution';
+          if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) return null;
+          return avisoConectar(usaEvo ? /Evolution API|API do Claude/ : /WhatsApp Business|API do Claude/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'A assistente só responde, e os lembretes e a avaliação só saem, depois que as chaves do WhatsApp (Meta ou Evolution API) e do Claude estiverem preenchidas.');
+        })(),
+        secaoEditavel('O escritório', 'Como a assistente apresenta o escritório.', editarEscritorio,
         linhaValor('landmark', 'Nome', esc.nome), linhaValor('user-check', 'Como chama a advogada', esc.advogada), linhaValor('map-pin', 'Cidade/UF', esc.cidade_uf),
         linhaValor('file-text', 'Texto da consulta', esc.consulta_texto), linhaValor('shield', 'Aviso de privacidade', esc.link_privacidade)),
       secaoEditavel('Horário', 'Quando a equipe responde; fora disso a assistente diz quando volta.', editarHorario,
@@ -6488,15 +6706,15 @@
         linhaValor('calendar', 'Dias e horários', a.consultas.dias.length ? `${diasSemana(a.consultas.dias)} · ${(a.consultas.horarios || []).join(', ')}` : ''),
         linhaValor('users', 'Modalidades', (a.consultas.modalidades || []).map((m) => (m === 'video' ? 'Vídeo' : 'Presencial')).join(', ')),
         linhaValor('hourglass', 'Antecedência e janela', `${a.consultas.antecedencia_dias ?? '—'} dia(s) de antecedência · até ${a.consultas.janela_dias ?? '—'} dias`)),
-      secaoEditavel('A assistente', 'Modelo, esforço e o que ela atende.', editarAssistente,
+        secaoEditavel('A assistente', 'Modelo, esforço e o que ela atende.', editarAssistente,
         linhaValor('bot', 'Modelo', el('span', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, `${nomeModelo[a.modelo.id] || a.modelo.id || '—'}${a.modelo.esforco ? ` · esforço ${(nomeEsforco[a.modelo.esforco] || a.modelo.esforco).toLowerCase()}` : ''}`, a.modelo.id === 'claude-opus-5-5' ? SELO_CREDITOS() : null)),
         linhaValor('briefcase', 'Benefícios que atende', (a.beneficios || []).join(', ')),
         linhaValor('sticky-note', 'Tom (voz da advogada)', [a.voz.tratamento, a.voz.estilo].filter(Boolean).join(' · ') || 'padrão')),
-      ...[secaoRoteiros()].flat(),
-      secaoPropostasPadrao(),
-      secaoAjuste('Avisos', 'Mudam na hora.',
+      ],
+      roteiros: () => [...[secaoRoteiros()].flat(), secaoPropostasPadrao()],
+      avisos: () => [secaoAjuste('Avisos', 'Mudam na hora.',
         linhaValor('bell', 'Lembretes de compromisso', a.lembretes ? 'Sim, 7 e 1 dia antes' : 'Não', interruptor('Lembretes de compromisso', a.lembretes, (v) => salvarA({ 'lembretes.compromissos': v })))),
-      secaoAjuste('Avaliação do atendimento (CSAT)', 'Pesquisa automática de satisfação ao resolver uma conversa (janela de 24 h aberta).',
+        secaoAjuste('Avaliação do atendimento (CSAT)', 'Pesquisa automática de satisfação ao resolver uma conversa (janela de 24 h aberta).',
         el('div', { slot: 'csat-previa-grade', 'data-desligado': !a.avaliacao || null },
           el('div', { slot: 'csat-previa-controles' },
             linhaValor('star', 'Avaliação ao resolver', a.avaliacao ? 'Ativada (nota de 1 a 5)' : 'Desligada', interruptor('Avaliação ao resolver', a.avaliacao, (v) => salvarA({ 'avaliacao.pedir': v }))),
@@ -6504,20 +6722,29 @@
               ? 'Ao resolver um atendimento dentro da janela de 24 h, quem atende pode enviar a pesquisa abaixo. Notas e comentários aparecem em Gestão › Atendimento.'
               : 'Ligue acima para que a equipe possa pedir uma avaliação de 1 a 5 estrelas ao encerrar atendimentos.' }),
             el('div', { style: 'padding:0 16px 12px' }, el('a', { slot: 'button', 'data-variante': 'fantasma', href: '#/atendimento/relatorio' }, icone('chart-column'), 'Ver relatório de satisfação'))),
+          // Item 325 (LíderHub: "Prévia · como o cliente recebe", com o texto e as estrelas mesmo desligada).
+          el('div', { slot: 'csat-previa-lado' }, el('span', { class: 'peq suave', text: a.avaliacao ? 'Prévia · como o cliente recebe' : 'Prévia · como o cliente receberia (desligada)' }),
           el('div', { slot: 'celular', 'aria-label': 'Prévia da pesquisa de avaliação no celular' },
             el('div', { slot: 'celular-tela' },
               el('div', { slot: 'celular-topo' }, avatar(esc.nome || 'Escritório', { p: true }), el('span', { text: esc.nome || 'Escritório' })),
               el('div', { slot: 'celular-bolha' },
-                el('p', { text: a.avaliacao
-                  ? 'Olá! Como foi o seu atendimento hoje? Responda com uma nota de 1 a 5 estrelas (e, se quiser, deixe um comentário).'
-                  : 'Pesquisa de avaliação desativada — nenhuma mensagem será enviada ao resolver.' }),
-                a.avaliacao ? el('div', { slot: 'csat-estrelas', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(() => icone('star'))) : null),
-              el('div', { slot: 'celular-hora', text: 'agora ✓✓' }))))),
-      secaoAjuste('Contratado (no contrato)', 'Quem aparece como contratado. Editável pela advogada em Ajustes › Escritório.',
+                el('p', { text: 'Olá! Como foi o seu atendimento hoje? Responda com uma nota de 1 a 5 estrelas (e, se quiser, deixe um comentário).' }),
+                el('div', { slot: 'csat-estrelas', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(() => icone('star')))),
+              el('div', { slot: 'celular-hora', text: 'agora ✓✓' })))))),
+        // Item 326: as mensagens prontas moram em Conversas; daqui, um atalho.
+        secaoAjuste('Mensagens prontas', 'Textos que a equipe usa nas conversas (respostas rápidas, lembretes e convites). Ficam em Conversas.',
+          linhaValor('message-square-text', 'Mensagens prontas', `${(D.mensagens || []).length || 'nenhuma'} mensage${(D.mensagens || []).length === 1 ? 'm' : 'ns'}`,
+            el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/atendimento/mensagens' }, icone('arrow-right'), 'Abrir'))),
+        secaoMotivosFechamento()],
+      contrato: () => [secaoAjuste('Contratado (no contrato)', 'Quem aparece como contratado. Editável pela advogada em Ajustes › Escritório.',
         linhaValor('user-check', 'Nome e OAB', [a.contratado.nome, a.contratado.oab].filter(Boolean).join(' · '),
           podeAjustar() ? el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/config/escritorio' }, icone('pencil'), 'Editar em Escritório') : null),
         linhaAjuste('landmark', 'Foro', a.contratado.foro, null)),
-      secaoAjuste('Testar', null, el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('bot'), 'Simular uma mensagem'), el('div', { slot: 'settings-row-valor', class: 'suave', text: 'modelo falso, sem rede' }), el('div', {}, botao('Testar a assistente', { icone: 'play', on: { click: testarAssistente } })))));
+        secaoCanaisAtendimento()],
+      testar: () => [secaoAjuste('Testar', null, el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('bot'), 'Simular uma mensagem'), el('div', { slot: 'settings-row-valor', class: 'suave', text: 'modelo falso, sem rede' }), el('div', {}, botao('Testar a assistente', { icone: 'play', on: { click: testarAssistente } }))))],
+    };
+    return paginaAjuste('Atendimento (WhatsApp)', 'Como a assistente atende. Os dados do escritório e do contratado (quem o cliente contrata) ficam em Ajustes › Escritório, que só a advogada vê; as chaves, só no arquivo das chaves.',
+      notaEquipeAjustes(), abas, ...porAba[aba]().flat().filter(Boolean));
   }
   /**
    * Item 182 (LíderHub: aviso de integração que não bloqueia, "Dá para salvar agora…"): quando faltam chaves de uma
@@ -6531,7 +6758,7 @@
     if (!faltam.length) return null;
     const jaEmIntegracoes = rota()[0] === 'config' && rota()[1] === 'integracoes';
     return el('div', { slot: 'aviso-conectar', role: 'note' }, icone('plug-zap'),
-      el('div', {}, el('strong', { text: `Falta conectar: ${faltam.join(', ')}` }), el('p', { class: 'peq', text: `Dá para salvar os ajustes agora. ${oQue}` })),
+      el('div', {}, el('strong', { title: faltam.join(', '), text: `Falta conectar: ${faltam.map(nomeChave).join(', ')}` }), el('p', { class: 'peq', text: `Dá para salvar os ajustes agora. ${oQue}` })),
       jaEmIntegracoes
         ? el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', on: { click: () => {
             const secao = document.querySelector('[data-chaves-secao]');
@@ -6556,10 +6783,10 @@
       const r = await postarAcao({ acao: 'integracao_testar', tipo, ...(canal ? { canal } : {}) });
       // Evolution: "ok" é a API respondendo; o número só está no ar com a instância conectada (estado open).
       const parado = tipo === 'evolution' && r.resultado && r.resultado.conectado === false;
-      E.testeIntegracao[k] = { estado: parado ? 'pendente' : 'ok', texto: r.mensagem || 'Conexão OK.', conectado: r.resultado?.conectado };
+      E.testeIntegracao[k] = { estado: parado ? 'pendente' : 'ok', texto: r.mensagem || 'Conexão OK.', conectado: r.resultado?.conectado, em: new Date().toISOString() };
       avisar(r.mensagem || 'Conexão OK.');
     } catch (e) {
-      E.testeIntegracao[k] = { estado: 'erro', texto: e.message };
+      E.testeIntegracao[k] = { estado: 'erro', texto: e.message, em: new Date().toISOString() };
       avisar(e.message, null, null, true);
     }
     conteudo(rota());
@@ -6626,13 +6853,13 @@
       el('ol', { slot: 'guia-passos' }, g.passos.map((t) => el('li', { text: t }))),
       Object.keys(g.variaveis || {}).length ? [el('h3', { text: 'O que vai em cada chave' }),
         el('dl', { slot: 'guia-chaves' }, Object.entries(g.variaveis).flatMap(([n, t]) => [
-          el('dt', {}, el('code', { text: n }), ' ', selo(estado(n) ? 'preenchida' : 'vazia', estado(n) ? 'assinado' : null)), el('dd', { class: 'peq', text: t })]))] : null,
+          el('dt', { title: n }, el('strong', { text: nomeChave(n) }), ' ', selo(estado(n) ? 'preenchida' : 'vazia', estado(n) ? 'assinado' : null)), el('dd', { class: 'peq', text: t })]))] : null,
       g.avisos?.length ? el('div', { slot: 'aviso-conectar', role: 'note' }, icone('triangle-exclamation-point'), el('div', {}, el('ul', { class: 'peq' }, g.avisos.map((t) => el('li', { text: t }))))) : null,
       g.links?.length ? [el('h3', { text: 'Links oficiais' }), el('ul', { slot: 'guia-links' }, g.links.map(linkOficial))] : null,
       el('p', { class: 'peq suave', text: `Grave cada chave em Chaves das APIs (lápis ao lado do nome), só no computador do escritório. Nunca cole a chave em chat ou e-mail. Links conferidos em ${E.chaves?.links_conferidos_em || '—'}; os sites mudam os menus de vez em quando.` }));
   }
   const apiDoGuia = (re) => (E.chaves?.apis || []).find((a) => re.test(a.api) && a.guia);
-  const btnGuia = (re) => { const a = apiDoGuia(re); return a ? botao('Como configurar', { variante: 'fantasma', icone: 'book-open-text', on: { click: () => abrirGuiaApi(a) } }) : null; };
+  const btnGuia = (re, rotulo = 'Como configurar') => { const a = apiDoGuia(re); return a ? botao(rotulo, { variante: 'fantasma', icone: 'book-open-text', on: { click: () => abrirGuiaApi(a) } }) : null; };
   function abrirCanaisWhatsApp() {
     const c = E.chaves?.canais_whatsapp;
     if (!c) return;
@@ -6642,27 +6869,64 @@
         el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: '' }), ...c.colunas.map((t) => el('th', { scope: 'col', text: t })))),
         el('tbody', {}, c.linhas.map(([r, ...v]) => el('tr', {}, el('th', { scope: 'row', text: r }), ...v.map((t) => el('td', { text: t }))))))),
       el('div', { slot: 'aviso-conectar', role: 'note' }, icone('lightbulb'), el('div', {}, el('strong', { text: 'Recomendação' }), el('p', { class: 'peq', text: c.recomendacao }))),
-      el('div', { slot: 'integracao-acoes' }, btnGuia(/^WhatsApp Business Cloud API/), btnGuia(/^Evolution API/)));
+      el('div', { slot: 'integracao-acoes' }, btnGuia(/^WhatsApp Business Cloud API/, 'Como configurar a Meta'), btnGuia(/^Evolution API/, 'Como configurar a Evolution')));
   }
+  /** Item 355: o resultado do último teste fica no cartão, com a hora. */
+  function resultadoTeste(k) {
+    const t = E.testeIntegracao?.[k];
+    if (!t) return null;
+    const st = t.estado === 'ok' ? 'assinado' : t.estado === 'erro' ? 'urgente' : 'pendente';
+    const ic = t.estado === 'ok' ? 'circle-check' : t.estado === 'erro' ? 'triangle-exclamation-point' : 'clock';
+    const hora = t.em ? new Date(t.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+    return el('div', { slot: 'integracao-teste', role: 'status' }, selo(t.estado === 'ok' ? 'Online' : t.estado === 'erro' ? 'Falha' : t.estado === 'testando' ? 'Testando…' : 'Atenção', st, ic),
+      el('span', { class: 'peq suave', text: `${t.texto}${hora ? ` · testado às ${hora}` : ''}` }));
+  }
+  /**
+   * Item 321 (LíderHub: [Conectar] abre painel lateral com o passo a passo, os campos e [Testar]): o painel do serviço,
+   * com o que ele faz, os passos do guia, as chaves dele (nome legível e se está preenchida), testar e o guia completo.
+   */
+  function painelServico(sv) {
+    const d = el('dialog', { slot: 'painel-ajuste', 'data-servico': sv.id, 'aria-labelledby': 'servico-t' });
+    const fechar = () => d.close();
+    const apis = sv.re && E.chaves ? (E.chaves.apis || []).filter((a) => sv.re.test(a.api)) : [];
+    const guia = apis.find((a) => a.guia);
+    const pode = MODO_API && SESSAO?.papel === 'advogada' && E.chaves?.local;
+    const corpo = el('div', { slot: 'painel-ajuste-corpo' });
+    const desenhar = () => corpo.replaceChildren(...[
+      el('p', { class: 'suave', text: sv.frase }),
+      el('div', { class: 'linha', style: 'gap:8px' }, selo(sv.estado[0], sv.estado[1])),
+      guia?.guia?.passos?.length ? el('section', { slot: 'servico-bloco' }, el('h3', { text: 'Passo a passo' }), el('ol', { slot: 'guia-passos' }, guia.guia.passos.map((t) => el('li', { text: t })))) : null,
+      apis.some((a) => a.variaveis.length) ? el('section', { slot: 'servico-bloco' }, el('h3', { text: 'Chaves' }),
+        el('ul', { slot: 'servico-chaves' }, apis.flatMap((a) => a.variaveis).map((v) => el('li', { title: v.nome },
+          icone(v.preenchida ? 'circle-check' : 'key-round'), el('span', { text: nomeChave(v.nome) }),
+          selo(v.origem === 'ambiente' ? 'no ambiente' : v.preenchida ? 'preenchida' : 'vazia', v.preenchida ? 'assinado' : null),
+          pode ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-tamanho': 'p', on: { click: () => { fechar(); definirChave(v); } } }, v.preenchida ? 'Trocar' : 'Gravar') : null))),
+        !pode && MODO_API ? el('p', { class: 'peq suave' }, icone('lock'), SESSAO?.papel !== 'advogada' ? ' Só a advogada grava chaves.' : ' Só no próprio computador do escritório (localhost).') : null) : null,
+      sv.testar || sv.chaveTeste ? el('section', { slot: 'servico-bloco' }, el('h3', { text: 'Conexão' }), resultadoTeste(sv.chaveTeste) || el('p', { class: 'peq suave', text: 'Ainda não testada nesta sessão.' })) : null,
+      sv.extra?.length ? el('div', { slot: 'integracao-acoes' }, ...sv.extra) : null,
+      sv.cmd && podeVerComandos() ? el('div', { slot: 'settings-row-comando', 'data-sempre': '', class: 'so-largo' }, el('code', { text: sv.cmd }),
+        el('button', { type: 'button', 'aria-label': `Copiar o comando: ${sv.cmd}`, title: 'Copiar o comando', on: { click: () => copiar(sv.cmd, CMD_COPIADO) } }, icone('copy'))) : null].filter(Boolean));
+    desenhar();
+    d.append(el('div', { slot: 'painel-ajuste-form' },
+      el('header', { slot: 'painel-ajuste-cab' }, el('div', { class: 'linha', style: 'gap:10px' }, el('span', { slot: 'report-stat-icone' }, icone(sv.ic)),
+        el('h2', { id: 'servico-t', text: sv.estado[1] === 'assinado' ? sv.nome : `Conectar ${sv.nome}` })),
+        el('button', { type: 'button', slot: 'lia-icone', 'aria-label': 'Fechar', title: 'Fechar', on: { click: fechar } }, icone('x'))),
+      corpo,
+      el('footer', { slot: 'painel-ajuste-pe' },
+        guia ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', on: { click: () => abrirGuiaApi(guia) } }, icone('book-open-text'), sv.rotuloGuia || 'Como configurar') : null,
+        el('span', { class: 'espaco' }),
+        MODO_API && sv.testar ? botao('Testar conexão', { variante: 'contorno', escrita: true, advogada: true, icone: 'plug-zap', on: { click: async () => { await sv.testar(); desenhar(); } } }) : null,
+        el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', on: { click: fechar } }, 'Fechar'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
+  /**
+   * Integrações (itens 317 a 322 e 355, 0.143.0; LíderHub: Configurações › Integrações): abas Serviços e Chaves, busca,
+   * grade de 2 colunas e cartões curtos (ícone, nome, frase, selo e um botão). O resto mora no painel [Conectar].
+   */
   function telaConfigIntegracoes() {
     const c = D.config || {};
-    const statusTeste = (tipo) => {
-      const t = E.testeIntegracao?.[tipo];
-      if (!t) return null;
-      const st = t.estado === 'ok' ? 'assinado' : t.estado === 'erro' ? 'urgente' : 'pendente';
-      const ic = t.estado === 'ok' ? 'circle-check' : t.estado === 'erro' ? 'triangle-exclamation-point' : 'clock';
-      return el('div', { slot: 'integracao-teste' }, selo(t.estado === 'ok' ? 'Online' : t.estado === 'erro' ? 'Falha' : 'Testando…', st, ic), el('span', { class: 'peq suave', text: t.texto }));
-    };
-    const btnTestar = (tipo) => (MODO_API ? botao('Testar conexão', { variante: 'contorno', escrita: true, advogada: true, icone: 'plug-zap', on: { click: () => testarConexaoPainel(tipo) } }) : null);
-    const card = (ic, nome, frase, estado, cmd, extra = null, tipoTeste = null) => el('div', { slot: 'integracao-cartao' },
-      el('div', { slot: 'integracao-topo' },
-        el('span', { slot: 'report-stat-icone' }, icone(ic)),
-        el('strong', { text: nome }),
-        selo(estado[0], estado[1])),
-      el('p', { slot: 'integracao-desc', class: 'peq suave', text: frase }),
-      cmd ? el('div', { slot: 'settings-row-comando' }, el('code', { text: cmd }), el('button', { type: 'button', 'aria-label': `Copiar o comando: ${cmd}`, title: 'Copiar o comando', on: { click: () => copiar(cmd, CMD_COPIADO) } }, icone('copy'))) : null,
-      (extra || tipoTeste) ? el('div', { slot: 'integracao-acoes' }, extra, tipoTeste ? btnTestar(tipoTeste) : null, tipoTeste ? statusTeste(tipoTeste) : null) : null);
-    // Opcionais não contam como faltando: GOOGLE_AGENDA_ID vazio = agenda principal; webhook e ambiente do ZapSign são opcionais.
+    const aba = /[?&]aba=chaves\b/.test(location.hash) ? 'chaves' : 'servicos';
     const OPCIONAIS_DO_SELO = new Set(['GOOGLE_AGENDA_ID', 'ZAPSIGN_WEBHOOK_SEGREDO', 'ZAPSIGN_AMBIENTE']);
     if (MODO_API && !E.chaves) carregar('chaves', '/api/chaves', (r) => { E.chaves = r; });
     const vars = E.chaves ? E.chaves.apis.flatMap((a) => a.variaveis) : [];
@@ -6673,37 +6937,49 @@
       if (!E.chaves) return ['Chaves não conferidas', 'pendente'];
       const vs = (E.chaves.apis || []).filter((a) => re.test(a.api)).flatMap((a) => a.variaveis).filter((v) => !OPCIONAIS_DO_SELO.has(v.nome));
       const faltam = vs.filter((v) => !v.preenchida).length;
-      return !vs.length ? ['Fora do painel', null] : faltam ? [`Falta${faltam > 1 ? "m" : ""} ${faltam} chave${faltam > 1 ? "s" : ""}`, 'pendente'] : ['Chaves preenchidas', 'assinado'];
+      return !vs.length ? ['Fora do painel', null] : faltam ? [`Falta${faltam > 1 ? 'm' : ''} ${faltam} chave${faltam > 1 ? 's' : ''}`, 'pendente'] : ['Conectado', 'assinado'];
     };
-    const usaEvo = provedorWhatsApp(temVar) === 'evolution';
-    const metaWaOk = CHAVES_WHATSAPP.every(temVar);
-    const evoWaOk = CHAVES_EVOLUTION.every(temVar);
-    return paginaAjuste('Integrações', 'Conexões do ADV com serviços externos. O painel nunca expõe chaves: mostra o status, permite testar conexões e parear o WhatsApp.',
-      secaoAjuste('Jurídico', null, el('div', { slot: 'integracoes-grade' },
-        card('scale', 'DataJud (CNJ)', 'Capa e movimentos dos processos, só leitura.', c.datajud_chave_propria ? ['Chave própria', 'assinado'] : ['Chave pública do CNJ', 'assinado'], 'adv processo --numero <CNJ>', btnGuia(/^DataJud/), 'datajud'),
-        card('scroll-text', 'DJEN (Diário de Justiça)', 'Intimações lidas pela vigia, sem chave.', D.intimacoes?.ultima_leitura ? ['Lendo', 'assinado'] : ['Sem leitura ainda', 'pendente'], 'adv vigia intimacoes', botaoRodarRotina('intimacoes', false)))),
-      secaoAjuste('Assinaturas e documentos', null, el('div', { slot: 'integracoes-grade' },
-        card('signature', 'ZapSign', 'Assinatura do pacote aprovado; sandbox por padrão.', pelasChaves(/ZapSign/), 'adv assinatura status --caso casos/<id>', btnGuia(/^ZapSign/), 'zapsign')),
-        avisoConectar(/ZapSign/, ['ZAPSIGN_API_TOKEN'], 'O pacote de contratação continua sendo gerado e aprovado; só o envio para assinatura espera a chave.')),
-      secaoAjuste('Agendamento', null, el('div', { slot: 'integracoes-grade' },
-        card('calendar-days', 'Google Agenda', 'Só compromissos do escritório, evento privado, nunca apaga.', pelasChaves(/Google Agenda/), 'adv agenda google testar',
-          [btnGuia(/^Google Agenda/), MODO_API && googleOk ? botao('Prévia e envio…', { variante: 'contorno', icone: 'calendar-days', on: { click: () => { ir('prazos/agenda'); setTimeout(() => previaGoogle(), 80); } } }) : null], 'google')),
-        avisoConectar(/Google Agenda/, ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN'], 'A agenda do painel funciona; só a cópia para o Google Agenda espera a configuração.')),
-      secaoAjuste('IA do painel e Webhooks', 'Executor nativo via API Anthropic (Lia e Especialistas no Docker) e rotas de webhook em HTTPS.', el('div', { slot: 'integracoes-grade' },
-        card('sparkles', 'Anthropic API (Lia e Especialistas)',
-          EXECUTOR?.ligado ? `Executor ativo (${EXECUTOR.modo === 'anthropic-api' ? 'API Messages nativa' : 'Claude CLI'}).` : 'Desligado. No computador do escritório, o /adv liga o painel com o executor (adv config --painel-executor sim); no Docker, ADV_EXECUTOR=1 no .env. HTTPS só é exigido quando o painel abre para a rede.',
-          temVar('ANTHROPIC_API_KEY') ? [EXECUTOR?.ligado ? 'Pronta e ativa' : 'Chave configurada', 'assinado'] : ['Sem chave', 'pendente'],
-          null, btnGuia(/^API do Claude/), 'anthropic'),
-        card('globe', 'Webhooks (WhatsApp e ZapSign)',
-          [temVar('WHATSAPP_APP_SECRET') ? 'Meta HMAC OK' : null, temVar('EVOLUTION_WEBHOOK_TOKEN') ? 'Evolution OK' : null, temVar('ZAPSIGN_WEBHOOK_SEGREDO') ? 'ZapSign Bearer OK' : null].filter(Boolean).join(' · ') || 'Defina os segredos de webhook em Chaves para validar assinaturas em produção.',
-          (temVar('ZAPSIGN_WEBHOOK_SEGREDO') || temVar('WHATSAPP_APP_SECRET') || temVar('EVOLUTION_WEBHOOK_TOKEN')) ? ['Assinatura ativa', 'assinado'] : ['Sem segredo', 'pendente'],
-          '/webhook (Meta) · /webhook/evolution · /zapsign', null, 'lia')),
-        avisoConectar(/Anthropic/, ['ANTHROPIC_API_KEY'], 'Sem a chave da API, o restante do painel funciona; só a Lia e os especialistas ficam desligados.')),
-      secaoAjuste('Comunicação', 'Dois jeitos de ligar o WhatsApp: a API oficial da Meta ou o não oficial por QR Code (Evolution API).', el('div', { slot: 'integracoes-grade' },
-        ...cartoesDosCanais(temVar, card)),
-        E.chaves?.canais_whatsapp ? el('div', { slot: 'integracao-acoes' }, botao('Oficial ou não oficial? Compare', { variante: 'contorno', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } }), btnGuia(/^WhatsApp Business Cloud API/), btnGuia(/^Evolution API/)) : null,
-        !(metaWaOk || evoWaOk) ? avisoConectar(usaEvo ? /Evolution API/ : /WhatsApp Business Cloud API/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'O atendimento no painel funciona; só o envio e o recebimento automático no WhatsApp esperam essas chaves.') : null),
-      secaoChaves());
+    const teste = (tipo, canal = '') => ({ chaveTeste: canal ? `${tipo}:${canal}` : tipo, testar: () => testarConexaoPainel(tipo, canal) });
+    const servicos = [
+      { id: 'datajud', grupo: 'Jurídico', ic: 'scale', nome: 'DataJud (CNJ)', frase: 'Capa e movimentos dos processos, só leitura.', estado: c.datajud_chave_propria ? ['Chave própria', 'assinado'] : ['Chave pública do CNJ', 'assinado'], cmd: 'adv processo --numero <CNJ>', re: /^DataJud/, ...teste('datajud') },
+      { id: 'djen', grupo: 'Jurídico', ic: 'scroll-text', nome: 'DJEN (Diário de Justiça)', frase: 'Intimações lidas pela vigia, sem chave.', estado: D.intimacoes?.ultima_leitura ? ['Lendo', 'assinado'] : ['Sem leitura ainda', 'pendente'], cmd: 'adv vigia intimacoes', extra: [botaoRodarRotina('intimacoes', false)] },
+      { id: 'zapsign', grupo: 'Assinaturas e documentos', ic: 'signature', nome: 'ZapSign', frase: 'Assinatura do pacote aprovado; sandbox por padrão.', estado: pelasChaves(/ZapSign/), cmd: 'adv assinatura status --caso casos/<id>', re: /^ZapSign/, ...teste('zapsign') },
+      { id: 'google', grupo: 'Agendamento', ic: 'calendar-days', nome: 'Google Agenda', frase: 'Só compromissos do escritório, evento privado, nunca apaga.', estado: pelasChaves(/Google Agenda/), cmd: 'adv agenda google testar', re: /^Google Agenda/, ...teste('google'),
+        extra: [MODO_API && googleOk ? botao('Prévia e envio…', { variante: 'contorno', icone: 'calendar-days', on: { click: () => { document.querySelector('dialog[data-servico]')?.close(); ir('prazos/agenda'); setTimeout(() => previaGoogle(), 80); } } }) : null].filter(Boolean) },
+      { id: 'anthropic', grupo: 'IA do painel e avisos', ic: 'sparkles', nome: 'Claude (Lia e especialistas)',
+        frase: EXECUTOR?.ligado ? `Executor ativo (${EXECUTOR.modo === 'anthropic-api' ? 'API Messages nativa' : 'Claude CLI'}).` : 'A Lia e os especialistas usam a API do Claude. O executor liga junto com o painel no computador do escritório.',
+        estado: temVar('ANTHROPIC_API_KEY') ? [EXECUTOR?.ligado ? 'Pronta e ativa' : 'Conectado', 'assinado'] : ['Sem chave', 'pendente'], re: /^API do Claude|Anthropic/, ...teste('anthropic') },
+      { id: 'webhooks', grupo: 'IA do painel e avisos', ic: 'globe', nome: 'Avisos recebidos (WhatsApp e ZapSign)',
+        frase: [temVar('WHATSAPP_APP_SECRET') ? 'Meta conferida' : null, temVar('EVOLUTION_WEBHOOK_TOKEN') ? 'Evolution conferida' : null, temVar('ZAPSIGN_WEBHOOK_SEGREDO') ? 'ZapSign conferido' : null].filter(Boolean).join(' · ') || 'Os segredos que conferem que o aviso veio mesmo do WhatsApp ou do ZapSign.',
+        estado: (temVar('ZAPSIGN_WEBHOOK_SEGREDO') || temVar('WHATSAPP_APP_SECRET') || temVar('EVOLUTION_WEBHOOK_TOKEN')) ? ['Assinatura ativa', 'assinado'] : ['Sem segredo', 'pendente'],
+        cmd: '/webhook (Meta) · /webhook/evolution · /zapsign', ...teste('lia') },
+      ...cartoesDosCanais(temVar).map((x) => ({ ...x, grupo: 'Comunicação (WhatsApp)' })),
+    ];
+    const q = (E.buscaIntegracao || '').trim().toLowerCase();
+    const achados = servicos.filter((x) => !q || `${x.nome} ${x.frase} ${x.grupo}`.toLowerCase().includes(q));
+    const cartao = (x) => {
+      const ok = x.estado[1] === 'assinado';
+      return el('div', { slot: 'integracao-cartao', 'data-servico': x.id },
+        el('div', { slot: 'integracao-topo' }, el('span', { slot: 'report-stat-icone' }, icone(x.ic)), el('strong', { text: x.nome }), selo(x.estado[0], x.estado[1])),
+        el('p', { slot: 'integracao-desc', class: 'peq suave', text: x.frase }),
+        resultadoTeste(x.chaveTeste),
+        el('div', { slot: 'integracao-acoes' }, el('button', { type: 'button', slot: 'button', 'data-variante': ok ? 'contorno' : 'primario', 'aria-haspopup': 'dialog', 'aria-label': `${ok ? 'Gerenciar' : 'Conectar'} ${x.nome}`,
+          on: { click: () => painelServico(x) } }, icone(ok ? 'settings' : 'plug-zap'), ok ? 'Gerenciar' : 'Conectar')));
+    };
+    // A mesma conta do selo na coluna de Ajustes (item 354): serviços em uso com chave obrigatória faltando.
+    const faltando = pendenciaAjuste('integracoes').n || 0;
+    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Integrações', style: 'border:0;padding:0;background:none;position:static' },
+      [['servicos', 'Serviços', faltando], ['chaves', 'Chaves', 0]].map(([v, t, n]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(aba === v),
+        on: { click: () => { location.hash = `#/config/integracoes${v === 'servicos' ? '' : '?aba=chaves'}`; } } }, t, n ? [' ', contagem(n)] : null)));
+    const busca = el('label', { slot: 'conversation-busca', style: 'margin:0;flex:1;max-width:320px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar serviço', 'aria-label': 'Buscar serviço', value: E.buscaIntegracao || '',
+      on: { input: (e) => { E.buscaIntegracao = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const n = document.querySelector('[aria-label="Buscar serviço"]'); n?.focus(); n?.setSelectionRange(pos, pos); } } }));
+    const grupos = [...new Set(achados.map((x) => x.grupo))];
+    const conteudoAba = aba === 'chaves' ? [secaoChaves()] : [
+      el('div', { slot: 'settings-filtros' }, busca, E.chaves?.canais_whatsapp ? el('span', { style: 'margin-left:auto' }, botao('WhatsApp: oficial ou não oficial?', { variante: 'fantasma', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } })) : null),
+      ...(grupos.length ? grupos.map((g) => secaoAjuste(g, null, el('div', { slot: 'integracoes-grade' }, ...achados.filter((x) => x.grupo === g).map(cartao))))
+        : [vazio('Nenhum serviço com esse nome.', botao('Limpar a busca', { on: { click: () => { E.buscaIntegracao = ''; conteudo(rota()); } } }))])];
+    return paginaAjuste('Integrações', 'Conexões do ADV com serviços de fora. O painel nunca mostra o valor de uma chave: mostra se está preenchida, testa a conexão e pareia o WhatsApp.',
+      abas, ...conteudoAba);
   }
   /**
    * Provedor do WhatsApp: o servidor diz qual (regra única de lib/atendimento/provedor.mjs, `adv chaves --situacao`).
@@ -6713,42 +6989,54 @@
     if (E.chaves?.provedor_whatsapp) return E.chaves.provedor_whatsapp;
     return !tem('WHATSAPP_TOKEN') && !tem('WHATSAPP_PHONE_NUMBER_ID') && (tem('EVOLUTION_API_URL') || tem('EVOLUTION_API_KEY') || tem('EVOLUTION_INSTANCE')) ? 'evolution' : 'meta';
   }
-  function cartoesDosCanais(temVar, card) {
+  /** Os números de WhatsApp do escritório como serviços (um cartão por canal; sem canal, o do serviço). */
+  function cartoesDosCanais(temVar) {
     const canais = (E.chaves?.canais_do_escritorio || []).filter((c) => !c.implicito);
-    if (!canais.length) return [cartaoWhatsApp(card)];
+    if (!canais.length) return [cartaoWhatsApp(temVar)];
     return canais.map((c) => {
       const evo = c.provedor === 'evolution';
       const cred = (evo ? ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY'] : ['WHATSAPP_TOKEN', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN']).every(temVar);
-      const t = E.testeIntegracao?.[`${evo ? 'evolution' : 'lia'}:${c.id}`];
+      const tipo = evo ? 'evolution' : 'lia';
+      const t = E.testeIntegracao?.[`${tipo}:${c.id}`];
       const estado = !cred ? ['Faltam chaves', 'pendente']
         : t?.estado === 'erro' ? ['Fora do ar', 'urgente']
           : evo && t ? (t.conectado ? ['Conectado', 'assinado'] : ['QR Code pendente', 'pendente'])
             : t?.estado === 'ok' ? ['No ar', 'assinado'] : ['Não testado', null];
-      const acoes = [
-        MODO_API && cred ? botao('Testar conexão', { variante: 'contorno', escrita: true, advogada: true, icone: 'plug-zap', on: { click: () => testarConexaoPainel(evo ? 'evolution' : 'lia', c.id) } }) : null,
-        MODO_API && evo && cred ? botao('Conectar (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal(c.id) } }) : null,
-        t ? el('span', { class: 'peq suave', text: t.texto }) : null];
-      return card(c.funcao === 'marketing' ? 'megaphone' : 'message-circle', c.nome || `WhatsApp ${c.id}`,
-        `${PAPEL_CANAL[c.funcao] || c.funcao}. ${evo ? 'Não oficial (Evolution, QR Code)' : 'Oficial (API da Meta)'}${c.numero ? ` · ${c.numero}` : ''}.`,
-        estado, `adv whatsapp canais`, acoes.filter(Boolean));
+      return { id: `canal-${c.id}`, ic: c.funcao === 'marketing' ? 'megaphone' : 'message-circle', nome: c.nome || `WhatsApp ${c.id}`,
+        frase: `${PAPEL_CANAL[c.funcao] || c.funcao}. ${evo ? 'Não oficial (Evolution, QR Code)' : 'Oficial (API da Meta)'}${c.numero ? ` · ${c.numero}` : ''}.`,
+        estado, cmd: 'adv whatsapp canais', re: evo ? /^Evolution API/ : /^WhatsApp Business Cloud API/, rotuloGuia: evo ? 'Como configurar a Evolution' : 'Como configurar a Meta',
+        ...(cred ? { chaveTeste: `${tipo}:${c.id}`, testar: () => testarConexaoPainel(tipo, c.id) } : {}),
+        extra: [MODO_API && evo && cred ? botao('Conectar (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal(c.id) } }) : null].filter(Boolean) };
     });
   }
-  function cartaoWhatsApp(card) {
-    const nome = 'WhatsApp (serviço do escritório)';
-    const frase = 'Responde a quem escreveu; a equipe envia pelo painel, em conversa assumida, pelo serviço.';
-    if (!D.atendimento) return card('message-circle', nome, frase, ['Sem configuração', 'pendente'], 'adv whatsapp config');
-    const vars = E.chaves ? E.chaves.apis.flatMap((a) => a.variaveis) : null;
-    if (!vars) return card('message-circle', nome, `${frase} As chaves do serviço são conferidas no servidor.`, ['Chaves não conferidas', 'pendente'], 'adv chaves --situacao');
-    const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
+  function cartaoWhatsApp(tem) {
+    const base = { id: 'whatsapp', ic: 'message-circle', nome: 'WhatsApp (serviço do escritório)', frase: 'Responde a quem escreveu; a equipe envia pelo painel, em conversa assumida, pelo serviço.' };
+    if (!D.atendimento) return { ...base, estado: ['Sem configuração', 'pendente'], cmd: 'adv whatsapp config' };
+    if (!E.chaves) return { ...base, frase: `${base.frase} As chaves do serviço são conferidas no servidor.`, estado: ['Chaves não conferidas', 'pendente'], cmd: 'adv chaves --situacao' };
     const usaEvo = provedorWhatsApp(tem) === 'evolution';
     const evoCred = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE'].every(tem);
-    const btnQr = MODO_API && usaEvo && evoCred ? botao('Conectar WhatsApp (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal() } }) : null;
     const qual = usaEvo ? 'Evolution API' : 'Meta Cloud API';
-    if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) {
-      return card('message-circle', nome, `${frase} Provedor pronto: ${qual}.`, [`Chaves preenchidas (${qual})`, 'assinado'], 'adv servidor estado', btnQr, evoCred ? 'evolution' : null);
-    }
     const faltam = (usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).filter((n) => !tem(n));
-    return card('message-circle', nome, `${frase} Provedor selecionado: ${qual}.`, [`Falta${faltam.length > 1 ? 'm' : ''} ${faltam.length} chave${faltam.length > 1 ? 's' : ''}`, 'pendente'], 'adv chaves --situacao', btnQr, evoCred ? 'evolution' : null);
+    return { ...base, frase: `${base.frase} Provedor: ${qual}.`, re: usaEvo ? /^Evolution API/ : /^WhatsApp Business Cloud API/, rotuloGuia: usaEvo ? 'Como configurar a Evolution' : 'Como configurar a Meta',
+      estado: faltam.length ? [`Falta${faltam.length > 1 ? 'm' : ''} ${faltam.length} chave${faltam.length > 1 ? 's' : ''}`, 'pendente'] : ['Conectado', 'assinado'],
+      cmd: faltam.length ? 'adv chaves --situacao' : 'adv servidor estado',
+      ...(evoCred ? { chaveTeste: 'evolution', testar: () => testarConexaoPainel('evolution') } : {}),
+      extra: [MODO_API && usaEvo && evoCred ? botao('Conectar WhatsApp (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal() } }) : null].filter(Boolean) };
+  }
+  /** Gravar ou trocar uma chave (só a advogada, só no próprio computador do escritório). */
+  function definirChave(v) {
+    const inp = el('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', maxlength: 4096, required: !v.preenchida || null, 'data-rotulo': v.nome, placeholder: v.preenchida ? 'Cole a nova chave (vazio apaga)' : 'Cole a chave', 'aria-label': `Valor de ${nomeChave(v.nome)}` });
+    if (!v.preenchida) inp.addEventListener('input', () => inp.setCustomValidity(inp.value.trim() ? '' : 'Cole o valor da chave'));
+    dialogo({
+      titulo: `${v.preenchida ? 'Trocar' : 'Gravar'}: ${nomeChave(v.nome)}`,
+      descricao: 'Vai direto para o arquivo das chaves (permissão 600), fora do painel e do backup. O painel nunca mostra a chave de volta. O serviço do WhatsApp lê o arquivo ao iniciar: reinicie-o depois no computador do escritório.',
+      campos: [el('p', { class: 'peq suave' }, 'Nome técnico: ', el('code', { text: v.nome })), campo('Chave', inp), el('p', { class: 'peq suave', text: 'Não cole a chave em chat, e-mail ou documento.' })],
+      confirmar: 'Gravar', perigo: false,
+      comando: () => `adv chaves --definir ${v.nome} (valor pela entrada padrão)`,
+      pedido: () => ({ acao: 'chave', nome: v.nome, valor: inp.value }),
+    });
+    setTimeout(() => inp.focus());
+    document.querySelector('dialog[data-slot="dialog"]')?.addEventListener('close', () => { inp.value = ''; E.chaves = null; });
   }
   /**
    * Chaves das APIs (decisão do dono, 02/12/2026): o painel mostra só se cada uma está preenchida. Colar uma chave só
@@ -6760,27 +7048,13 @@
     const k = E.chaves;
     const pode = SESSAO?.papel === 'advogada' && k.local;
     const motivo = SESSAO?.papel !== 'advogada' ? 'Só a advogada grava chaves.' : !k.local ? 'Só no próprio computador do escritório: abra em http://localhost ou grave pelo terminal (.env).' : '';
-    const definir = (v) => {
-      const inp = el('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', maxlength: 4096, required: !v.preenchida || null, 'data-rotulo': v.nome, placeholder: v.preenchida ? 'Cole a nova chave (vazio apaga)' : 'Cole a chave', 'aria-label': `Valor de ${v.nome}` });
-      if (!v.preenchida) inp.addEventListener('input', () => inp.setCustomValidity(inp.value.trim() ? '' : 'Cole o valor da chave'));
-      dialogo({
-        titulo: `${v.preenchida ? 'Trocar' : 'Gravar'} ${v.nome}`,
-        descricao: 'Vai direto para o arquivo das chaves (permissão 600), fora do painel e do backup. O painel nunca mostra a chave de volta. O serviço do WhatsApp lê o arquivo ao iniciar: reinicie-o depois no computador do escritório.',
-        campos: [campo('Chave', inp), el('p', { class: 'peq suave', text: 'Não cole a chave em chat, e-mail ou documento.' })],
-        confirmar: 'Gravar', perigo: false,
-        comando: () => `adv chaves --definir ${v.nome} (valor pela entrada padrão)`,
-        pedido: () => ({ acao: 'chave', nome: v.nome, valor: inp.value }),
-      });
-      setTimeout(() => inp.focus());
-      document.querySelector('dialog[data-slot="dialog"]')?.addEventListener('close', () => { inp.value = ''; E.chaves = null; });
-    };
     const visivel = (a) => a.situacao !== 'catálogo' || a.variaveis.some((v) => v.preenchida);
     const escondidas = k.apis.filter((a) => !visivel(a));
     const linhaApi = (a) => el('div', { slot: 'settings-row', 'data-chave-linha': true, 'data-api-nome': a.api },
         el('div', { slot: 'settings-row-rotulo' }, icone(a.variaveis.every((v) => v.preenchida) ? 'circle-check' : 'key-round'), a.api),
         el('div', { slot: 'settings-row-valor' }, el('div', { slot: 'chaves-lista' }, a.variaveis.map((v) => el('span', { slot: 'chave-item', 'data-preenchida': v.preenchida || null },
-          el('code', { text: v.nome }), v.origem === 'ambiente' ? el('span', { title: 'Definida no ambiente do computador: vale antes do arquivo das chaves.' }, selo('no ambiente', 'assinado')) : selo(v.preenchida ? 'preenchida' : 'vazia', v.preenchida ? 'assinado' : null),
-          pode ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `${v.preenchida ? 'Trocar' : 'Gravar'} ${v.nome}`, title: v.preenchida ? 'Trocar' : 'Gravar', on: { click: () => definir(v) } }, icone('pencil')) : null)))),
+          el('span', { title: v.nome, text: nomeChave(v.nome) }), v.origem === 'ambiente' ? el('span', { title: 'Definida no ambiente do computador: vale antes do arquivo das chaves.' }, selo('no ambiente', 'assinado')) : selo(v.preenchida ? 'preenchida' : 'vazia', v.preenchida ? 'assinado' : null),
+          pode ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `${v.preenchida ? 'Trocar' : 'Gravar'} ${nomeChave(v.nome)}`, title: v.preenchida ? 'Trocar' : 'Gravar', on: { click: () => definirChave(v) } }, icone('pencil')) : null)))),
         el('div', { slot: 'settings-row-acao' }, a.guia ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'aria-label': `Como configurar: ${a.api}`, on: { click: () => abrirGuiaApi(a) } }, icone('book-open-text'), 'Como configurar') : null));
     const sec = secaoAjuste('Chaves das APIs', k.existe ? 'O arquivo das chaves existe. Aqui aparece só se cada chave está preenchida, nunca o valor.' : 'O arquivo das chaves ainda não existe: ao gravar a primeira, o adv cria o modelo (permissão 600).',
       motivo ? el('p', { slot: 'settings-nota' }, icone('lock'), motivo) : null,
@@ -6793,7 +7067,10 @@
   }
   function telaConfigMcp() {
     const pedido = ([t, p]) => {
-      const copiarBtn = botao(`Copiar o pedido de ${t}`, { variante: 'fantasma', soIcone: true, icone: 'copy', on: { click: () => copiar(p, 'Pedido copiado.') } });
+      // Item 339 (LíderHub: [Copiar] com texto e "Copiado" por 2 s).
+      const copiarBtn = el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'p', 'aria-label': `Copiar o pedido de ${t}`,
+        on: { click: (e) => { const b = e.currentTarget; copiar(p, 'Pedido copiado.'); b.replaceChildren(icone('check'), 'Copiado'); b.dataset.copiado = ''; clearTimeout(b._t);
+          b._t = setTimeout(() => { b.replaceChildren(icone('copy'), 'Copiar pedido'); delete b.dataset.copiado; }, 2000); } } }, icone('copy'), 'Copiar pedido');
       return el('div', { slot: 'settings-row' },
         el('div', { slot: 'settings-row-rotulo' }, icone('message-square-text'), t),
         el('div', { slot: 'settings-row-valor', class: 'peq suave', text: p }),
@@ -6888,9 +7165,15 @@
         el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('lock'), 'Trocar a senha'),
           el('div', { slot: 'settings-row-valor' }, MODO_API ? el('a', { slot: 'button', 'data-variante': 'contorno', href: '/trocar-senha' }, icone('key-round'), 'Trocar a senha') : el('span', { class: 'suave', text: 'no servidor: /trocar-senha' })), el('span'))),
       secaoAjuste('Privacidade na tela (LGPD)', 'Preferências visuais deste navegador para proteger documentos e dados ao atender ou compartilhar a tela.',
-        linhaValor('eye-off', 'Borrar imagens sensíveis', E.lgpdBorrar ? 'Ligado (imagens do caso abrem borradas até clicar em Revelar)' : 'Desligado',
-          el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdBorrar)), 'aria-label': 'Borrar imagens sensíveis',
-            on: { click: () => { E.lgpdBorrar = !E.lgpdBorrar; try { E.lgpdBorrar ? localStorage.setItem('adv-lgpd-borrar', '1') : localStorage.removeItem('adv-lgpd-borrar'); } catch {} E.reveladosDoc.clear(); conteudo(rota()); } } }, el('i'))),
+        // Item 329 (LíderHub: dois cartões de prévia, Borrar e Não borrar): a escolha vê como a imagem do caso aparece.
+        el('div', { slot: 'settings-row', 'data-escolha-borrar': '' },
+          el('div', { slot: 'settings-row-rotulo' }, icone('eye-off'), 'Imagens dos documentos'),
+          el('div', { slot: 'escolha-previa', role: 'radiogroup', 'aria-label': 'Imagens sensíveis' }, [[true, 'Borrar', 'Abrem borradas até clicar em Revelar.'], [false, 'Não borrar', 'Abrem como são.']].map(([v, t, d]) =>
+            el('label', { slot: 'escolha-previa-item', 'data-borrada': v ? '' : null },
+              el('span', { class: 'linha', style: 'gap:6px' }, el('input', { type: 'radio', name: 'lgpd-borrar', checked: Boolean(E.lgpdBorrar) === v,
+                on: { change: () => { E.lgpdBorrar = v; try { v ? localStorage.setItem('adv-lgpd-borrar', '1') : localStorage.removeItem('adv-lgpd-borrar'); } catch {} E.reveladosDoc.clear(); conteudo(rota()); } } }), el('strong', { text: t })),
+              el('span', { slot: 'escolha-previa-img', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), v ? el('span', { text: 'Revelar' }) : null),
+              el('span', { class: 'peq suave', text: d }))))),
         linhaValor('shield-check', 'Mascarar dados pessoais na tela', E.lgpdMascarar ? 'Ligado (CPF, RG, telefone, e-mail e senhas mascarados na ficha e nas conversas)' : 'Desligado',
           el('button', { type: 'button', slot: 'switch', role: 'switch', 'aria-checked': String(Boolean(E.lgpdMascarar)), 'aria-label': 'Mascarar dados pessoais na tela',
             on: { click: () => { E.lgpdMascarar = !E.lgpdMascarar; E.revelarPII = false; try { E.lgpdMascarar ? localStorage.setItem('adv-lgpd-mascarar', '1') : localStorage.removeItem('adv-lgpd-mascarar'); } catch {} REVELADOS.clear(); ASSINATURA = null; atualizar(true); conteudo(rota()); } } }, el('i')))),
@@ -6912,12 +7195,20 @@
       d.ativa ? botao('Desligar…', { icone: 'shield', variante: 'fantasma', on: { click: () => desligarDuasEtapas() } }) : botao('Ligar…', { icone: 'shield-check', variante: 'primario', on: { click: () => ligarDuasEtapas(acaoConta, reler) } })),
       d.ativa && d.recuperacao_restantes <= 2 ? el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: `Restam ${d.recuperacao_restantes} código(s) de recuperação. Para gerar novos, desligue e ligue de novo (o aplicativo ganha uma chave nova).` }) : null);
     const aps = sg.aparelhos || [];
+    // Itens 327 e 328 (LíderHub: "Último acesso: ontem · IP", [Desconectar] por linha e [Sair dos outros aparelhos] no
+    // cabeçalho da seção): o aparelho atual só com o selo; os outros com [Desconectar].
+    const outros = aps.filter((a) => !a.atual).length;
     const aparelhos = secaoAjuste('Aparelhos conectados', 'Onde a sua conta está aberta agora. A sessão dura 12 horas; reiniciar o servidor do escritório desconecta todos.',
       ...aps.map((a) => linhaValor(/Android|iPhone/.test(a.aparelho) ? 'smartphone' : 'monitor', a.aparelho,
-        el('span', {}, a.atual ? selo('Este aparelho', 'assinado', 'check') : null, el('span', { class: 'peq suave', text: ` ${a.ip ? `${a.ip} · ` : ''}entrou ${dataBR(a.criada)} ${new Date(a.criada).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · último uso ${new Date(a.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` })),
-        a.atual ? botao('Sair deste aparelho', { icone: 'log-out', variante: 'fantasma', on: { click: sair } }) : null)),
-      el('div', { style: 'padding:8px 16px 12px' }, botao('Sair dos outros aparelhos', { icone: 'log-out', disabled: aps.filter((a) => !a.atual).length === 0,
-        on: { click: () => acaoConta({ acao: 'conta_sair_outros' }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } })));
+        el('span', { 'data-aparelho': '' }, a.atual ? selo('Este aparelho', 'assinado', 'check') : null,
+          el('span', { class: 'peq suave' }, a.atual ? ' usando agora' : ' último uso ', a.atual ? null : el('time', { datetime: a.ultimo, title: dataHoraCompleta(a.ultimo), text: haQuantoTempo(a.ultimo) }),
+            a.ip ? ` · IP ${a.ip}` : '', ' · entrou ', el('time', { datetime: a.criada, title: dataHoraCompleta(a.criada), text: haQuantoTempo(a.criada) }))),
+        a.atual ? null : el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-perigo-texto': '', 'aria-label': `Desconectar ${a.aparelho}`,
+          on: { click: () => acaoConta({ acao: 'conta_desconectar', id: a.id }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } }, 'Desconectar'))));
+    const meta = aparelhos.querySelector('[data-slot="settings-section-meta"]');
+    meta.setAttribute('data-com-acao', '');
+    meta.replaceChildren(el('div', {}, ...meta.childNodes), botao('Sair dos outros aparelhos', { icone: 'log-out', variante: 'contorno', disabled: outros === 0,
+      on: { click: () => acaoConta({ acao: 'conta_sair_outros' }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } }));
     return [duas, aparelhos];
   }
   /** Ligar: 1) chave para o aplicativo; 2) o primeiro código confirma; 3) os códigos de recuperação, uma vez. */
@@ -6975,7 +7266,12 @@
   function telaConfigSobre() {
     return paginaAjuste('Sobre o painel', 'Versão e de onde vêm os dados.',
       secaoAjuste('Versão', null,
-        linhaAjuste('info', 'Plugin adv', VERSAO || (MODO_API ? '—' : 'protótipo'), null),
+        linhaAjuste('cpu', 'Servidor (ligado com)', VERSAO || (MODO_API ? '—' : 'protótipo'), null),
+        MODO_API ? linhaAjuste('monitor', 'Tela (arquivos do plugin)', VERSAO_ARQUIVOS || '—', null) : null,
+        // Item 312: o plugin mudou com o servidor ligado; a tela é a nova, o servidor ainda roda a anterior.
+        MODO_API && VERSAO && VERSAO_ARQUIVOS && VERSAO !== VERSAO_ARQUIVOS ? el('div', { slot: 'aviso-conectar', role: 'note', 'data-versao-diferente': '' }, icone('refresh-cw'),
+          el('div', {}, el('strong', { text: `O painel foi atualizado para ${VERSAO_ARQUIVOS}: religue o servidor` }),
+            el('p', { class: 'peq', text: `O servidor ainda roda a ${VERSAO}. No computador do escritório, feche o painel e abra de novo pelo /adv (ou rode adv servidor parar e depois adv servidor). Até lá, algumas telas novas podem não ter dados.` }))) : null,
         linhaAjuste('refresh-cw', 'Última leitura', D.atualizado_em ? `${dataBR(D.atualizado_em)} ${new Date(D.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : '', null)),
       secaoAjuste('Dados', 'O painel lê só pelo adv (nunca os arquivos direto) e grava só pela lista fechada de ações, cada uma um comando adv.',
         linhaAjuste('folder-open', 'Pasta do escritório', D.config?.escritorio || '', null),
@@ -6983,20 +7279,46 @@
       secaoAjuste('Atalhos', null, el('div', { slot: 'settings-row' }, el('div', { slot: 'settings-row-rotulo' }, icone('type'), 'Teclado'), el('div', { slot: 'settings-row-valor', class: 'suave', text: 'aperte ? em qualquer tela' }), el('span'))));
   }
   // ---------- Uso de IA (item 58, LíderHub: Créditos › Consumo) ----------
+  /** Item 340 (LíderHub: consumo por onde): de onde veio cada execução do executor do painel. */
+  const ORIGEM_USO = [['lia', 'Lia (assistente do painel)', 'sparkles'], ['conversa', 'Conversas com especialistas', 'message-square'], ['pedido', 'Pedidos da equipe', 'clipboard-list'],
+    ['automacao', 'Automações', 'repeat'], ['marketing', 'Equipe de marketing', 'megaphone']];
+  const origemDoUso = (x) => (x.tipo === 'pedido' && x.origem === 'automacao' ? 'automacao' : x.tipo);
+  /**
+   * Gestão › Uso de IA (itens 340 e 341, 0.143.0): período de 7, 30 ou 90 dias na URL (`?periodo=`), chamadas dos agentes
+   * nos casos por modelo e, do executor do painel, por onde (Lia, conversas, pedidos, automações, marketing) com o gasto.
+   */
   function telaUsoIA() {
     const ia = D.producao?.ia;
-    const barra = el('div', { slot: 'toolbar' }, el('h1', { text: 'Uso de IA' }), D.producao ? el('span', { class: 'peq suave', text: `últimos ${D.producao.janela} dias` }) : null);
-    if (!ia) return [barra, vazio(MODO_API ? 'Sem chamadas de IA registradas no período.' : 'A demonstração estática não traz o uso de IA.')];
-    const mods = Object.entries(ia.por_modelo || {}).sort((a, b) => b[1] - a[1]);
+    const p = Number((location.hash.match(/[?&]periodo=(7|30|90)\b/) || [])[1] || 30);
+    const desdeP = somaDias(HOJE, -p);
+    const periodos = el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Período' }, [7, 30, 90].map((n) =>
+      el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(p === n), on: { click: () => { location.hash = `#/escritorio/ia${n === 30 ? '' : `?periodo=${n}`}`; } } }, `${n} dias`)));
+    const barra = el('div', { slot: 'toolbar' }, el('h1', { text: 'Uso de IA' }), el('span', { class: 'espaco' }), periodos);
+    if (MODO_API && E.execTodas === undefined) carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; });
+    const regs = (ia?.registros || []).filter(([em]) => em >= desdeP);
+    const porModelo = ia?.registros ? regs.reduce((o, [, m]) => ({ ...o, [m]: (o[m] || 0) + 1 }), {}) : (ia?.por_modelo || {});
+    const total = ia?.registros ? regs.length : (ia?.total || 0);
+    const pctOpus = total ? Math.round(((porModelo.opus || 0) / total) * 100) : null;
+    const mods = Object.entries(porModelo).sort((a, b) => b[1] - a[1]);
     const max = Math.max(1, ...mods.map(([, n]) => n));
+    const execs = (E.execTodas || []).filter((x) => String(x.criada_em || '').slice(0, 10) >= desdeP);
+    const porOrigem = ORIGEM_USO.map(([k, t, ic]) => { const l = execs.filter((x) => origemDoUso(x) === k); return { k, t, ic, n: l.length, usd: l.reduce((s2, x) => s2 + (Number(x.custo_usd) || 0), 0) }; });
+    const maxO = Math.max(1, ...porOrigem.map((o) => o.n));
+    const gasto = porOrigem.reduce((s2, o) => s2 + o.usd, 0);
+    if (!total && !execs.length && !(MODO_API && E.execTodas === undefined)) return [barra, vazio(MODO_API ? `Sem uso de IA registrado nos últimos ${p} dias.` : 'A demonstração estática não traz o uso de IA.')];
     return [barra, el('div', { slot: 'report-corpo' },
       el('div', { slot: 'report-stat-row' },
-        cartaoNumero({ ic: 'cpu', rotulo: 'Chamadas', valor: ia.total, apoio: 'registradas pela equipe do adv', texto: 'Quantas vezes a equipe do adv chamou um modelo no período (cada agente registra a chamada).' }),
-        cartaoNumero({ ic: 'percent', rotulo: 'No modelo maior', valor: ia.pct_opus == null ? null : `${ia.pct_opus}%`, apoio: 'opus (julgamento jurídico)', semDado: 'nenhuma chamada registrada', estado: ia.pct_opus > 60 ? 'pendente' : null, texto: 'Parcela das chamadas no modelo mais caro. O roteamento manda para o opus só o julgamento jurídico (referencias/roteamento.md).' }),
-        cartaoNumero({ ic: 'list', rotulo: 'Modelos usados', valor: mods.length, apoio: 'no período', texto: 'Quantos modelos diferentes foram chamados.' })),
-      el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo' })),
-        mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado.' })),
-      el('p', { class: 'peq suave', text: 'O ADV não usa créditos: aqui é só o registro das chamadas, para conferir se o roteamento entre modelos está sendo seguido.' }))];
+        cartaoNumero({ ic: 'cpu', rotulo: 'Chamadas nos casos', valor: total, apoio: `últimos ${p} dias`, texto: 'Quantas vezes um agente da equipe do adv foi chamado num caso (cada agente registra a chamada).' }),
+        cartaoNumero({ ic: 'percent', rotulo: 'No modelo maior', valor: pctOpus == null ? null : `${pctOpus}%`, apoio: 'opus (julgamento jurídico)', semDado: 'nenhuma chamada registrada', estado: pctOpus > 60 ? 'pendente' : null, texto: 'Parte das chamadas que usou o modelo maior. O roteamento reserva o opus para o julgamento jurídico.' }),
+        cartaoNumero({ ic: 'play', rotulo: 'Execuções do painel', valor: MODO_API ? execs.length : null, apoio: gasto ? `${usd(gasto)} no período` : 'sem gasto registrado', semDado: 'só no servidor', texto: 'O que o executor do painel rodou (Lia, conversas, pedidos, automações e marketing) e quanto a API cobrou.' })),
+      el('div', { slot: 'report-chart-row' },
+        el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('route')), el('h2', { text: 'Por onde' })),
+          MODO_API ? porOrigem.map((o) => el('div', { slot: 'report-barra', title: o.usd ? `${usd(o.usd)}` : null }, el('span', { class: 'linha', style: 'gap:6px' }, icone(o.ic), o.t), el('i', { style: `width:${(o.n / maxO) * 100}%` }), el('span', { text: o.usd ? `${o.n} · ${usd(o.usd)}` : String(o.n) })))
+            : el('p', { class: 'suave', text: 'No servidor do escritório, mostra o que rodou pela Lia, pelas conversas, pelos pedidos, pelas automações e pelo marketing.' }),
+          el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' })),
+        el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo (nos casos)' })),
+          mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado no período.' }))),
+      el('p', { class: 'peq suave', text: 'As chamadas nos casos contam vezes, não dinheiro; o gasto em dólar é o que a API informou nas execuções do painel. O total da conta fica no console da Anthropic.' }))];
   }
   // ---------- Documentos (decisão do dono, 03/12/2026: seção própria; item 68, LíderHub: Arquivos) ----------
   const docsAOrganizar = () => ativos().reduce((t, c) => t + (c.documento_novo || 0), 0);
@@ -8360,64 +8682,143 @@
     if (ap) return ['aprovacao', 'Aguarda a advogada', 'pendente'];
     return ['sem', 'Sem pacote', null];
   }
+  /** Estado de quem assina (ZapSign: new, link-opened, signed…), em palavras. */
+  const ASSINANTE = { new: ['Ainda não abriu', null], 'link-opened': ['Abriu o link', 'pendente'], signed: ['Assinou', 'assinado'], refused: ['Recusou', 'urgente'] };
+  const PERIODOS_CONTRATO = [['', 'Todo o período'], ['hoje', 'Hoje'], ['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['mes', 'Este mês'], ['mes-passado', 'Mês passado']];
+  /** Última data do contrato (pacote aprovado, enviado ou assinado) e o que ela foi. */
+  const ultimoPassoContrato = (ct) => [['assinado', ct?.assinado_em], ['enviado', ct?.enviado_em], ['pacote aprovado', ct?.pacote_aprovado_em]].filter(([, d]) => d).sort((a, b) => String(b[1]).localeCompare(String(a[1])))[0] || null;
+  function noPeriodoContrato(d, per) {
+    if (!per) return true;
+    if (!d) return false;
+    const dia = String(d).slice(0, 10);
+    if (per === 'hoje') return dia === HOJE;
+    if (per === '7' || per === '30') return dia >= somaDias(HOJE, -Number(per)) && dia <= HOJE;
+    const mes = HOJE.slice(0, 7);
+    if (per === 'mes') return dia.startsWith(mes);
+    const [a, m] = mes.split('-').map(Number);
+    const ant = m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, '0')}`;
+    return dia.startsWith(ant);
+  }
+  async function baixarPdfAssinado(c, b) {
+    if (b) b.disabled = true;
+    try {
+      const r = await fetch(`/api/caso/contrato/pdf?caso=${encodeURIComponent(c.id)}`);
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'PDF assinado não encontrado na pasta do caso.'); }
+      const urlB = URL.createObjectURL(await r.blob());
+      const a = el('a', { href: urlB, download: `${c.id}-contrato-assinado.pdf` });
+      document.body.append(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(urlB); a.remove(); }, 500);
+    } catch (e) { avisar(e.message, null, null, true); } finally { if (b) b.disabled = false; }
+  }
+  /**
+   * Itens 342 e 345 a 347 (0.143.0; LíderHub: clique no contrato abre painel de 560 na própria lista): situação, quem
+   * assina (com até quando o link vale, quando o ZapSign informa), histórico, PDFs e [Abrir o caso]. O id fica na URL.
+   */
+  function corpoPainelContrato(c) {
+    const [, t, est] = situacaoContrato(c);
+    const ct = c.contrato || {};
+    const det = c.detalhe?.contrato || null;
+    const bloco = (titulo, ...filhos) => el('section', { slot: 'servico-bloco' }, el('h3', { text: titulo }), ...filhos);
+    const quando = (d) => (d ? dataBR(String(d).slice(0, 10)) : '—');
+    const eventos = [
+      ct.pacote_aprovado_em ? [ct.pacote_aprovado_em, 'stamp', `Pacote aprovado${det?.pacote_aprovado_por ? ` por ${semFict(det.pacote_aprovado_por)}` : ''}`] : null,
+      ...(det?.assinatura || []).map((a) => (a.criado_em ? [a.criado_em, 'send', `Enviado para assinar: ${a.documento}${a.sandbox ? ' (sandbox)' : ''}`] : null)),
+      ...(det?.assinatura || []).map((a) => (a.assinado_em ? [a.assinado_em, 'signature', `Assinado: ${a.documento}`] : null)),
+      ...(D.registro || []).filter((r) => r.caso === c.id && r.tipo === 'contrato').map((r) => [r.em || r.data, r.decisao === 'aprovar' || r.decisao === 'aprovado' ? 'circle-check' : 'undo-2', `${r.decisao === 'devolver' ? 'Devolvido' : 'Decisão'} da advogada${r.por ? ` (${semFict(r.por)})` : ''}${r.motivo ? `: ${r.motivo}` : ''}`]),
+      ...(c.detalhe?.alteracoes || []).filter((a) => a.grupo === 'contrato').map((a) => [a.em, 'pencil', `${nomeCampo(a.campo)} mudou${a.por ? ` (${semFict(a.por)})` : ''}`]),
+    ].filter(Boolean).sort((a, b) => String(b[0]).localeCompare(String(a[0])));
+    return [
+      el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, selo(t, est), ct.modelo ? el('span', { class: 'peq suave', text: nomeModelo(`documentos/${ct.modelo}`) }) : null, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : null),
+      bloco('Documentos', det?.pacote_documentos?.length ? el('ul', { slot: 'servico-chaves' }, det.pacote_documentos.map((d) => el('li', {}, icone('file-text'), el('span', { text: d }))))
+        : el('p', { class: 'peq suave', text: ct.documentos ? `${ct.documentos} no pacote` : MODO_API && !c.detalhe ? 'Lendo…' : 'Nenhum pacote ainda.' })),
+      bloco('Quem assina', det?.assinatura?.length ? el('ul', { slot: 'servico-chaves' }, det.assinatura.map((a) => {
+        const [st, se, si] = STATUS_ZAPSIGN[a.status] || [a.status || 'Enviado', 'pendente', 'clock'];
+        return el('li', { style: 'flex-wrap:wrap' }, icone(si), el('span', {}, el('strong', { text: a.documento }),
+          (a.signatarios || []).length ? el('span', { class: 'peq suave', text: ` · ${a.signatarios.map((x, i) => `${a.signatarios.length > 1 ? `assinante ${i + 1}: ` : ''}${(ASSINANTE[x.status] || [x.status])[0].toLowerCase()}`).join('; ')}` }) : null,
+          a.prazo ? el('span', { class: 'peq suave', text: ` · link vale até ${dataBR(a.prazo)}` }) : null), selo(st, se));
+      })) : el('p', { class: 'peq suave', text: ct.envios ? 'Lendo…' : 'Ainda não foi enviado para assinar.' }),
+        det?.assinatura?.length && !det.assinatura.some((a) => (a.signatarios || []).length) ? el('p', { class: 'peq suave', text: 'O estado de cada assinante aparece depois de conferir no ZapSign (adv assinatura status, no computador do escritório).' }) : null),
+      bloco('Histórico', eventos.length ? el('ol', { slot: 'contrato-historico' }, eventos.map(([d, ic, txt]) => el('li', {}, icone(ic), el('span', { text: txt }), el('time', { class: 'peq suave', datetime: d, text: quando(d) }))))
+        : el('p', { class: 'peq suave', text: MODO_API && !c.detalhe ? 'Lendo…' : 'Nada ainda.' })),
+      bloco('Arquivos', el('div', { slot: 'integracao-acoes' },
+        ct.pdf_assinado && MODO_API ? el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', on: { click: (e) => baixarPdfAssinado(c, e.currentTarget) } }, icone('download'), 'PDF assinado') : null,
+        el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/casos/${encodeURIComponent(c.id)}/contrato` }, icone('printer'), 'Documentos do pacote (imprimir ou salvar PDF)'))),
+    ];
+  }
+  function painelContrato(c) {
+    let d = document.querySelector(`dialog[data-contrato="${CSS.escape(c.id)}"]`);
+    if (MODO_API && !c.detalhe) carregar(`caso:${c.id}`, `/api/caso?id=${encodeURIComponent(c.id)}`, (r) => { c.detalhe = r; });
+    if (d) { d.querySelector('[data-slot="painel-ajuste-corpo"]').replaceChildren(...corpoPainelContrato(c).filter(Boolean)); return; }
+    d = el('dialog', { slot: 'painel-ajuste', 'data-largo': '', 'data-contrato': c.id, 'aria-labelledby': 'contrato-t' });
+    const fechar = () => d.close();
+    d.append(el('div', { slot: 'painel-ajuste-form' },
+      el('header', { slot: 'painel-ajuste-cab' }, el('div', {}, el('h2', { id: 'contrato-t' }, 'Contrato de ', ...fict(c.apelido)), el('p', { class: 'peq suave', text: nomeBeneficio(c.beneficio) })),
+        el('button', { type: 'button', slot: 'lia-icone', 'aria-label': 'Fechar', title: 'Fechar', on: { click: fechar } }, icone('x'))),
+      el('div', { slot: 'painel-ajuste-corpo' }, ...corpoPainelContrato(c)),
+      el('footer', { slot: 'painel-ajuste-pe' }, el('span', { class: 'espaco' }), el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', on: { click: fechar } }, 'Fechar'),
+        el('a', { slot: 'button', 'data-variante': 'primario', href: `#/casos/${encodeURIComponent(c.id)}/contrato` }, icone('arrow-right'), 'Abrir o caso'))));
+    d.addEventListener('close', () => { d.remove(); if (new RegExp(`[?&]id=${encodeURIComponent(c.id)}\\b`).test(location.hash)) history.replaceState(null, '', location.hash.replace(/[?&]id=[^&]*/, '').replace(/\?$/, '')); });
+    document.body.append(d); d.showModal();
+  }
   function telaContratos() {
     const SIT = [['', 'Todas as situações'], ['aprovacao', 'Aguarda a advogada'], ['aprovado', 'Aprovado, falta enviar'], ['aguardando', 'Aguardando o cliente'], ['recusado', 'Recusado ou expirado'], ['assinado', 'Assinado'], ['sem', 'Sem pacote']];
     const f = E.sitContrato || '';
     const q = (E.buscaContrato || '').toLowerCase();
     // Item 204 (LíderHub doc 21): filtro Modelo só com os modelos em uso e ordenação só pelas datas (pacote e assinatura).
     const mSel = E.modeloContrato || '';
+    const per = E.periodoContrato || '';
+    const amb = E.ambienteContrato || '';
     const nomeModeloContrato = (m) => nomeModelo(`documentos/${m}`);
     const ord = E.ordemContrato || null;
     const todos = D.casos.filter((c) => c.etapa !== 'encerrado' || c.contrato || c.assinatura === 'assinado');
     const modelosUsados = [...new Set(todos.map((c) => c.contrato?.modelo).filter(Boolean))].sort();
-    const dataDe = (c, col) => (col === 'pacote' ? c.contrato?.pacote_aprovado_em : c.contrato?.assinado_em) || '';
-    const lista = todos.filter((c) => (!f || situacaoContrato(c)[0] === f) && (!mSel || c.contrato?.modelo === mSel) && (!q || semFict(c.apelido).toLowerCase().includes(q)))
+    const dataDe = (c, col) => (col === 'pacote' ? c.contrato?.pacote_aprovado_em : col === 'ultimo' ? ultimoPassoContrato(c.contrato)?.[1] : c.contrato?.assinado_em) || '';
+    const lista = todos.filter((c) => (!f || situacaoContrato(c)[0] === f) && (!mSel || c.contrato?.modelo === mSel) && (!q || semFict(c.apelido).toLowerCase().includes(q))
+      && noPeriodoContrato(ultimoPassoContrato(c.contrato)?.[1], per) && (!amb || (c.contrato?.envios && (amb === 'sandbox') === Boolean(c.contrato.sandbox))))
       .sort((a, b) => (!ord ? 0 : (dataDe(a, ord.col) || (ord.dir === 'desc' ? '' : '9')).localeCompare(dataDe(b, ord.col) || (ord.dir === 'desc' ? '' : '9')) * (ord.dir === 'desc' ? -1 : 1)));
     const cab = (t, col) => { if (!col) return el('th', { scope: 'col', text: t }); const ativo = ord?.col === col;
       return el('th', { scope: 'col', 'aria-sort': ativo ? (ord.dir === 'desc' ? 'descending' : 'ascending') : null },
         el('button', { type: 'button', slot: 'ordenar', title: `Ordenar por ${t}`, on: { click: () => { E.ordemContrato = ativo && ord.dir === 'desc' ? { col, dir: 'asc' } : ativo ? null : { col, dir: 'desc' }; conteudo(rota()); } } },
           t, icone(ativo ? (ord.dir === 'desc' ? 'chevron-down' : 'chevron-up') : 'chevrons-up-down'))); };
     const n = (k) => todos.filter((c) => situacaoContrato(c)[0] === k).length;
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Contratos' }), el('span', { class: 'peq suave', text: `${n('assinado')} assinados · ${n('aguardando')} aguardando · ${n('aprovacao')} com a advogada` }),
-      el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Situação', on: { change: (e) => { E.sitContrato = e.target.value; conteudo(rota()); } } }, SIT.map(([v, t]) => el('option', { value: v, text: v ? `${t} (${n(v)})` : t, selected: f === v }))),
-      modelosUsados.length ? el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Modelo do contrato', on: { change: (e) => { E.modeloContrato = e.target.value; conteudo(rota()); } } },
-        [['', 'Todos os modelos'], ...modelosUsados.map((m) => [m, `${nomeModeloContrato(m)} (${todos.filter((c) => c.contrato?.modelo === m).length})`])].map(([v, t]) => el('option', { value: v, text: t, selected: mSel === v }))) : null,
+    const comEnvio = todos.filter((c) => c.contrato?.envios);
+    // O painel do contrato abre pelo endereço (`?id=`), para voltar e compartilhar o mesmo lugar.
+    const idAberto = decodeURIComponent((location.hash.match(/[?&]id=([^&]+)/) || [])[1] || '');
+    const aberto = idAberto && D.casos.find((c) => c.id === idAberto);
+    if (aberto) setTimeout(() => painelContrato(aberto)); else setTimeout(() => document.querySelectorAll('dialog[data-contrato]').forEach((d) => d.close()));
+    const abrir = (c) => { location.hash = `#/documentos/contratos?id=${encodeURIComponent(c.id)}`; };
+    const sel = (rotulo, valor, opcoes, mudar) => el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': rotulo, on: { change: (e) => { mudar(e.target.value); conteudo(rota()); } } }, opcoes.map(([v, t]) => el('option', { value: v, text: t, selected: valor === v })));
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Contratos' }),
+      // Item 349: cada situação com a contagem.
+      sel('Situação', f, SIT.map(([v, t]) => [v, `${t} (${v ? n(v) : todos.length})`]), (v) => { E.sitContrato = v; }),
+      // Item 343: período pela última data do contrato (pacote aprovado, enviado ou assinado).
+      sel('Período', per, PERIODOS_CONTRATO, (v) => { E.periodoContrato = v; }),
+      modelosUsados.length ? sel('Modelo do contrato', mSel, [['', 'Todos os modelos'], ...modelosUsados.map((m) => [m, `${nomeModeloContrato(m)} (${todos.filter((c) => c.contrato?.modelo === m).length})`])], (v) => { E.modeloContrato = v; }) : null,
+      // Item 348: ambiente do envio (sandbox ou produção).
+      comEnvio.length ? sel('Ambiente', amb, [['', 'Todos os ambientes'], ['producao', `Produção (${comEnvio.filter((c) => !c.contrato.sandbox).length})`], ['sandbox', `Sandbox (${comEnvio.filter((c) => c.contrato.sandbox).length})`]], (v) => { E.ambienteContrato = v; }) : null,
       botao('Exportar planilha', { variante: 'fantasma', icone: 'download', on: { click: () => baixarCsv('contratos', ['Caso', 'Benefício', 'Situação', 'Modelo', 'Documentos assinados', 'Documentos', 'Pacote aprovado', 'Enviado', 'Assinado', 'Ambiente', 'PDF assinado na pasta'], lista.map((c) => { const ct = c.contrato || {}; return [semFict(c.apelido), nomeBeneficio(c.beneficio), situacaoContrato(c)[1], ct.modelo || '', ct.assinados ?? '', ct.envios || ct.documentos || '', ct.pacote_aprovado_em || '', ct.enviado_em || '', ct.assinado_em || (c.assinatura === 'assinado' ? 'sim' : ''), ct.envios ? (ct.sandbox ? 'sandbox' : 'produção') : '', ct.pdf_assinado ? 'sim' : '']; })) } }),
       el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:200px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar caso', 'aria-label': 'Buscar contrato pelo caso', value: E.buscaContrato || '', on: { input: (e) => { E.buscaContrato = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const x = document.querySelector('[aria-label="Buscar contrato pelo caso"]'); x?.focus(); x?.setSelectionRange(pos, pos); } } })),
       el('span', { class: 'espaco' }),
       el('a', { slot: 'button', 'data-variante': 'primario', href: '#/documentos/contratos/novo' }, icone('plus'), 'Novo contrato')),
-      el('p', { slot: 'tela-descricao', text: 'O contrato de cada caso: o pacote, a aprovação da advogada, o envio para assinar e a assinatura.' }),
-      lista.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' }, el('caption', { class: 'sr', text: 'Contratos. Use as setas para cima e para baixo para andar entre as linhas; Enter abre o contrato do caso.' }),
-        el('thead', {}, el('tr', {}, [['Caso'], ['Situação'], ['Documentos'], ['Pacote aprovado', 'pacote'], ['Enviado'], ['Assinado', 'assinado'], ['Ambiente'], ['PDF assinado'], ['']].map(([t, col]) => cab(t, col)))),
-        el('tbody', {}, lista.map((c) => { const [, t, est] = situacaoContrato(c); const ct = c.contrato || {}; const abrir = () => ir(`casos/${encodeURIComponent(c.id)}/contrato`);
-          return el('tr', { tabindex: '0', 'data-estado': est === 'urgente' ? 'urgente' : null, on: { click: abrir, keydown: (e) => { if (e.key === 'Enter') abrir(); } } },
-            // O modelo vai embaixo da situação (uma coluna a menos: a tabela já rolava para o lado).
-            el('td', {}, el('strong', {}, ...fict(c.apelido)), el('div', { class: 'peq suave', text: nomeBeneficio(c.beneficio) })), el('td', {}, selo(t, est), ct.modelo ? el('div', { class: 'peq suave', text: nomeModeloContrato(ct.modelo) }) : null),
-            el('td', { text: ct.envios ? `${ct.assinados}/${ct.envios} assinados` : ct.documentos ? `${ct.documentos} no pacote` : '—' }),
-            el('td', { text: ct.pacote_aprovado_em ? dataBR(ct.pacote_aprovado_em) : '—' }), el('td', { text: ct.enviado_em ? dataBR(ct.enviado_em) : '—' }),
-            el('td', { text: ct.assinado_em ? dataBR(ct.assinado_em) : c.assinatura === 'assinado' ? 'sim' : '—' }), el('td', {}, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : '—'),
-            // O PDF assinado fica em documentos/07-contrato-e-procuracao/ do caso: aqui baixa direto pelo servidor sem expor caminho.
-            el('td', {}, ct.pdf_assinado
-              ? MODO_API
-                ? el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', title: 'Baixar PDF assinado do contrato',
-                    on: { click: async (ev) => {
-                      ev.stopPropagation();
-                      const b = ev.currentTarget; b.disabled = true;
-                      try {
-                        const r = await fetch(`/api/caso/contrato/pdf?caso=${encodeURIComponent(c.id)}`);
-                        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'PDF assinado não encontrado na pasta do caso.'); }
-                        const blob = await r.blob();
-                        const urlB = URL.createObjectURL(blob);
-                        const a = el('a', { href: urlB, download: `${c.id}-contrato-assinado.pdf` });
-                        document.body.append(a); a.click();
-                        setTimeout(() => { URL.revokeObjectURL(urlB); a.remove(); }, 500);
-                      } catch (e) { avisar(e.message, null, null, true); } finally { b.disabled = false; }
-                    } } }, icone('download'), 'Baixar PDF')
-                : el('span', { class: 'linha peq', title: 'O PDF assinado (baixado do ZapSign) está em documentos/07-contrato-e-procuracao/ do caso' }, icone('circle-check'), 'Na pasta')
-              : el('span', { class: 'suave', text: '—' })),
-            el('td', { slot: 'abrir-celula' }, el('a', { href: `#/casos/${encodeURIComponent(c.id)}/contrato`, tabindex: '-1', 'aria-label': `Abrir o contrato de ${semFict(c.apelido)}` }, icone('maximize-2'))));
-        })))) : vazio('Nenhum contrato com esse filtro.')];
+      el('p', { slot: 'tela-descricao', text: `O contrato de cada caso: o pacote, a aprovação da advogada, o envio para assinar e a assinatura. ${n('assinado')} assinados · ${n('aguardando')} aguardando · ${n('aprovacao')} com a advogada.` }),
+      lista.length ? el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '', 'data-tabela': 'contratos' }, el('caption', { class: 'sr', text: 'Contratos. Use as setas para cima e para baixo para andar entre as linhas; Enter abre o painel do contrato.' }),
+        // Item 344: Modelo em coluna própria e as três datas numa só ("Último passo"), para caber sem rolar de lado.
+        el('thead', {}, el('tr', {}, [['Caso'], ['Situação'], ['Modelo'], ['Documentos'], ['Último passo', 'ultimo'], ['Ambiente'], ['']].map(([t, col]) => cab(t, col)))),
+        el('tbody', {}, lista.map((c) => { const [, t, est] = situacaoContrato(c); const ct = c.contrato || {}; const up = ultimoPassoContrato(ct);
+          return el('tr', { tabindex: '0', 'data-estado': est === 'urgente' ? 'urgente' : null, 'aria-current': idAberto === c.id ? 'true' : null, on: { click: (e) => { if (!e.target.closest('button, a')) abrir(c); }, keydown: (e) => { if (e.key === 'Enter') abrir(c); } } },
+            el('td', { 'data-rotulo': 'Caso' }, el('strong', {}, ...fict(c.apelido)), el('div', { class: 'peq suave', text: nomeBeneficio(c.beneficio) })),
+            el('td', { 'data-rotulo': 'Situação' }, selo(t, est)),
+            el('td', { 'data-rotulo': 'Modelo', class: 'peq', text: ct.modelo ? nomeModeloContrato(ct.modelo) : '—' }),
+            el('td', { 'data-rotulo': 'Documentos', text: ct.envios ? `${ct.assinados}/${ct.envios} assinados` : ct.documentos ? `${ct.documentos} no pacote` : '—' }),
+            el('td', { 'data-rotulo': 'Último passo' }, up ? [el('span', { text: dataBR(String(up[1]).slice(0, 10)) }), el('div', { class: 'peq suave', text: up[0] })] : el('span', { class: 'suave', text: '—' })),
+            el('td', { 'data-rotulo': 'Ambiente' }, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : el('span', { class: 'suave', text: '—' })),
+            el('td', { 'data-abrir': '' }, ct.pdf_assinado && MODO_API ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': `Baixar o PDF assinado de ${semFict(c.apelido)}`, title: 'Baixar o PDF assinado',
+              on: { click: (ev) => { ev.stopPropagation(); baixarPdfAssinado(c, ev.currentTarget); } } }, icone('download'))
+              : ct.pdf_assinado ? el('span', { class: 'linha peq', title: 'O PDF assinado está em documentos/07-contrato-e-procuracao/ do caso' }, icone('circle-check')) : null,
+              el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'p', on: { click: () => abrir(c) } }, 'Abrir')));
+        })))) : vazio(todos.length ? 'Nenhum contrato com esse filtro.' : 'Nenhum contrato ainda.', todos.length ? botao('Limpar os filtros', { on: { click: () => { E.sitContrato = ''; E.modeloContrato = ''; E.periodoContrato = ''; E.ambienteContrato = ''; E.buscaContrato = ''; conteudo(rota()); } } }) : null)];
   }
+
   /** Contatos do WhatsApp (item 37): lista só de leitura, com fase, situação, caso e última mensagem. */
   /**
    * Colunas de Contatos (itens 297 a 299, LíderHub: Canal, Conversas, Criado em e [Colunas visíveis]). "Contato" não sai;
@@ -8507,9 +8908,18 @@
       el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Visão' }, [['cards', 'Cartões', 'layout-grid'], ['lista', 'Lista', 'list']].map(([v, t, ic]) => el('button', { type: 'button', 'aria-pressed': String((E.visaoMsg || 'cards') === v), on: { click: () => { E.visaoMsg = v; conteudo(rota()); } } }, icone(ic), t)))),
       !l.length ? vazio(MODO_API ? 'Nenhuma mensagem em modelos/mensagens.' : 'A demonstração estática não traz as mensagens. Veja no servidor.')
         : lista ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' }, el('thead', {}, el('tr', {}, ['Mensagem', 'Quando usar', 'Campos'].map((t) => el('th', { scope: 'col', text: t })))),
-          el('tbody', {}, vis.map((m) => el('tr', { tabindex: '0', on: { click: () => abrir(m), keydown: (e) => { if (e.key === 'Enter') abrir(m); } } }, el('td', {}, el('strong', { text: nomeMsg(m) }), el('div', { class: 'peq suave', text: `/${m.nome}` })), el('td', { class: 'peq', text: m.quando || '—' }), el('td', { class: 'peq suave', text: m.campos.length ? m.campos.join(', ') : '—' }))))))
-          : el('div', { slot: 'report-corpo' }, el('div', { slot: 'modelos-grade' }, vis.map((m) => el('button', { type: 'button', slot: 'mensagem-cartao', on: { click: () => abrir(m) } },
-            el('strong', { text: nomeMsg(m) }), el('code', { class: 'peq', text: `/${m.nome}` }), el('span', { class: 'peq suave', text: m.quando || ' ' }), el('span', { slot: 'mensagem-trecho', text: m.texto.slice(0, 140) }))))),
+          el('tbody', {}, vis.map((m) => el('tr', { tabindex: '0', on: { click: () => abrir(m), keydown: (e) => { if (e.key === 'Enter') abrir(m); } } }, el('td', {}, el('strong', { text: nomeMsg(m) }), el('div', { class: 'peq suave', text: `/${m.nome}` })), el('td', { class: 'peq', text: quandoSemComando(m.quando) || '—' }), el('td', { class: 'peq suave', text: m.campos.length ? m.campos.join(', ') : '—' }))))))
+          // Itens 350 a 352: prévia limpa com as variáveis em fichas, "quando usar" sem comando e ⋯ por cartão.
+          : el('div', { slot: 'report-corpo' }, el('div', { slot: 'modelos-grade' }, vis.map((m) => el('div', { slot: 'mensagem-cartao', role: 'button', tabindex: '0', 'data-cartao-msg': m.nome,
+              on: { click: (e) => { if (!e.target.closest('[slot="coluna-menu"]')) abrir(m); }, keydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(m); } } } },
+            el('div', { class: 'linha', style: 'justify-content:space-between;gap:8px' }, el('strong', { text: nomeMsg(m) }),
+              el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Ações de ${nomeMsg(m)}`, 'aria-haspopup': 'menu', on: { click: (e) => { e.stopPropagation(); popoverEm(e.currentTarget, 'msg', nomeMsg(m), (_r, fechar) => [
+                el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(m.texto, 'Texto copiado. As variáveis ({{…}}) ficam para preencher.'); } } }, icone('copy'), 'Copiar o texto'),
+                el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); abrir(m); } } }, icone('maximize-2'), 'Ver inteira'),
+                el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(`/${m.nome}`, 'Atalho copiado: digite no compositor da conversa.'); } } }, icone('hash'), 'Copiar o atalho'),
+              ], 220); } } }, icone('ellipsis'))),
+            el('code', { class: 'peq', text: `/${m.nome}` }), el('span', { class: 'peq suave', text: quandoSemComando(m.quando) || ' ' }),
+            el('span', { slot: 'mensagem-trecho' }, ...partesDaPrevia(m.texto, 150).map((p) => (p.v ? el('span', { slot: 'chip-variavel', title: `{{${p.v}}}`, text: p.nome }) : p.t))))))),
       el('p', { class: 'peq suave', style: 'padding:0 16px 24px', text: 'Os textos ficam em modelos/mensagens do plugin. O painel não envia: a mensagem entra na sugestão de resposta, e quem envia é a assistente ou a equipe, pelo WhatsApp.' })];
   }
   /**
@@ -8569,7 +8979,7 @@
     const desenharP = () => { const c = contato(contatoSel.value); tela.replaceChildren(el('div', { slot: 'celular' }, bolhaWhatsApp(c ? resolverVariaveis(m.texto, c) : m.texto.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '[$1]')))); };
     contatoSel.addEventListener('change', desenharP);
     const d = el('dialog', { slot: 'dialog', 'data-largo': true, 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
-      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: nomeMsg(m) }), el('p', { class: 'peq suave', text: `/${m.nome}${m.quando ? ` · ${m.quando}` : ''}` }),
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: nomeMsg(m) }), el('p', { class: 'peq suave', text: `/${m.nome}${m.quando ? ` · ${quandoSemComando(m.quando)}` : ''}` }),
         el('div', { slot: 'mensagem-previa' }, el('div', {}, campo('Prévia com o contato', contatoSel), tela),
           el('div', {}, el('div', { slot: 'onde-entra' }, icone('route'), el('div', {}, el('strong', { text: `Onde entra no processo: ${ONDE_ENTRA_MSG[grupoMsg(m)][0]}` }), el('p', { class: 'peq suave', text: ONDE_ENTRA_MSG[grupoMsg(m)][1] }))),
             camposDoModelo([...m.texto.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map((x) => x[1]), () => d.close()), textoComLacunas(m.texto)))),
@@ -9614,10 +10024,13 @@
     if (guarda) {
       const destino = location.hash;
       history.replaceState(null, '', rotaAtual);
-      const d = el('dialog', { slot: 'dialog', role: 'alertdialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+      // Item 306: a pergunta já está aberta (segunda tentativa de sair): não abre outra por cima, só guarda o destino novo.
+      const aberta = document.querySelector('dialog[open][data-guarda-saida]');
+      if (aberta) { aberta.dataset.destino = destino; return; }
+      const d = el('dialog', { slot: 'dialog', role: 'alertdialog', 'data-guarda-saida': '', 'data-destino': destino, 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
         el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Descartar alterações?' }), el('p', { class: 'suave', text: typeof guarda.texto === 'function' ? guarda.texto() : guarda.texto })),
         el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', 'data-variante': 'contorno', type: 'submit', value: 'ficar' }, 'Continuar editando'), el('button', { slot: 'button', 'data-variante': 'perigo', type: 'submit', value: 'descartar' }, 'Descartar'))));
-      d.addEventListener('close', () => { const v = d.returnValue; d.remove(); if (v === 'descartar') { guarda.descartar(); location.hash = destino; } });
+      d.addEventListener('close', () => { const v = d.returnValue; d.remove(); if (v === 'descartar') { guarda.descartar(); location.hash = d.dataset.destino || destino; } });
       document.body.append(d); abrirPergunta(d, 'ficar');
       return;
     }
@@ -9651,6 +10064,7 @@
       return;
     }
     rotaAtual = location.hash;
+    fecharDialogosAoMudarDeTela();
     lerDaUrl();
     E.confirmando = null; document.querySelector('[data-slot="filter-popover"],[data-slot="menu-popover"]')?.remove(); if (D) desenhar(true);
   });
@@ -10433,13 +10847,13 @@
     try {
       const r = await api(`/api/painel?${[forcar ? 'fresco=1' : '', parametroMascara()].filter(Boolean).join('&')}`);
       // `atualizado_em` muda a cada leitura: fica fora da comparação (senão toda releitura seria "novidade").
-      const assinatura = JSON.stringify([{ ...r.dados, atualizado_em: null }, r.nomes, r.versao, r.executor, r.sessao?.nome, r.sessao?.papel]);
+      const assinatura = JSON.stringify([{ ...r.dados, atualizado_em: null }, r.nomes, r.versao, r.versao_arquivos, r.executor, r.sessao?.nome, r.sessao?.papel]);
       mudou = assinatura !== ASSINATURA;
       SESSAO = r.sessao;
       if (mudou) {
         ASSINATURA = assinatura;
         const anterior = D;
-        D = r.dados; N = r.nomes; HOJE = D.hoje; VERSAO = r.versao || ''; EXECUTOR = r.executor || null;
+        D = r.dados; N = r.nomes; HOJE = D.hoje; VERSAO = r.versao || ''; VERSAO_ARQUIVOS = r.versao_arquivos || VERSAO; EXECUTOR = r.executor || null;
         const rt = rota();
         const casoAberto = rt[0] === 'casos' ? rt[1] : null;
         // A conversa aberta (tela de atendimento ou gaveta) é relida; as outras, só quando forem abertas de novo.

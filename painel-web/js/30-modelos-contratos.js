@@ -168,61 +168,140 @@
     if (ap) return ['aprovacao', 'Aguarda a advogada', 'pendente'];
     return ['sem', 'Sem pacote', null];
   }
+  /** Estado de quem assina (ZapSign: new, link-opened, signed…), em palavras. */
+  const ASSINANTE = { new: ['Ainda não abriu', null], 'link-opened': ['Abriu o link', 'pendente'], signed: ['Assinou', 'assinado'], refused: ['Recusou', 'urgente'] };
+  const PERIODOS_CONTRATO = [['', 'Todo o período'], ['hoje', 'Hoje'], ['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['mes', 'Este mês'], ['mes-passado', 'Mês passado']];
+  /** Última data do contrato (pacote aprovado, enviado ou assinado) e o que ela foi. */
+  const ultimoPassoContrato = (ct) => [['assinado', ct?.assinado_em], ['enviado', ct?.enviado_em], ['pacote aprovado', ct?.pacote_aprovado_em]].filter(([, d]) => d).sort((a, b) => String(b[1]).localeCompare(String(a[1])))[0] || null;
+  function noPeriodoContrato(d, per) {
+    if (!per) return true;
+    if (!d) return false;
+    const dia = String(d).slice(0, 10);
+    if (per === 'hoje') return dia === HOJE;
+    if (per === '7' || per === '30') return dia >= somaDias(HOJE, -Number(per)) && dia <= HOJE;
+    const mes = HOJE.slice(0, 7);
+    if (per === 'mes') return dia.startsWith(mes);
+    const [a, m] = mes.split('-').map(Number);
+    const ant = m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, '0')}`;
+    return dia.startsWith(ant);
+  }
+  async function baixarPdfAssinado(c, b) {
+    if (b) b.disabled = true;
+    try {
+      const r = await fetch(`/api/caso/contrato/pdf?caso=${encodeURIComponent(c.id)}`);
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'PDF assinado não encontrado na pasta do caso.'); }
+      const urlB = URL.createObjectURL(await r.blob());
+      const a = el('a', { href: urlB, download: `${c.id}-contrato-assinado.pdf` });
+      document.body.append(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(urlB); a.remove(); }, 500);
+    } catch (e) { avisar(e.message, null, null, true); } finally { if (b) b.disabled = false; }
+  }
+  /**
+   * Itens 342 e 345 a 347 (0.143.0; LíderHub: clique no contrato abre painel de 560 na própria lista): situação, quem
+   * assina (com até quando o link vale, quando o ZapSign informa), histórico, PDFs e [Abrir o caso]. O id fica na URL.
+   */
+  function corpoPainelContrato(c) {
+    const [, t, est] = situacaoContrato(c);
+    const ct = c.contrato || {};
+    const det = c.detalhe?.contrato || null;
+    const bloco = (titulo, ...filhos) => el('section', { slot: 'servico-bloco' }, el('h3', { text: titulo }), ...filhos);
+    const quando = (d) => (d ? dataBR(String(d).slice(0, 10)) : '—');
+    const eventos = [
+      ct.pacote_aprovado_em ? [ct.pacote_aprovado_em, 'stamp', `Pacote aprovado${det?.pacote_aprovado_por ? ` por ${semFict(det.pacote_aprovado_por)}` : ''}`] : null,
+      ...(det?.assinatura || []).map((a) => (a.criado_em ? [a.criado_em, 'send', `Enviado para assinar: ${a.documento}${a.sandbox ? ' (sandbox)' : ''}`] : null)),
+      ...(det?.assinatura || []).map((a) => (a.assinado_em ? [a.assinado_em, 'signature', `Assinado: ${a.documento}`] : null)),
+      ...(D.registro || []).filter((r) => r.caso === c.id && r.tipo === 'contrato').map((r) => [r.em || r.data, r.decisao === 'aprovar' || r.decisao === 'aprovado' ? 'circle-check' : 'undo-2', `${r.decisao === 'devolver' ? 'Devolvido' : 'Decisão'} da advogada${r.por ? ` (${semFict(r.por)})` : ''}${r.motivo ? `: ${r.motivo}` : ''}`]),
+      ...(c.detalhe?.alteracoes || []).filter((a) => a.grupo === 'contrato').map((a) => [a.em, 'pencil', `${nomeCampo(a.campo)} mudou${a.por ? ` (${semFict(a.por)})` : ''}`]),
+    ].filter(Boolean).sort((a, b) => String(b[0]).localeCompare(String(a[0])));
+    return [
+      el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, selo(t, est), ct.modelo ? el('span', { class: 'peq suave', text: nomeModelo(`documentos/${ct.modelo}`) }) : null, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : null),
+      bloco('Documentos', det?.pacote_documentos?.length ? el('ul', { slot: 'servico-chaves' }, det.pacote_documentos.map((d) => el('li', {}, icone('file-text'), el('span', { text: d }))))
+        : el('p', { class: 'peq suave', text: ct.documentos ? `${ct.documentos} no pacote` : MODO_API && !c.detalhe ? 'Lendo…' : 'Nenhum pacote ainda.' })),
+      bloco('Quem assina', det?.assinatura?.length ? el('ul', { slot: 'servico-chaves' }, det.assinatura.map((a) => {
+        const [st, se, si] = STATUS_ZAPSIGN[a.status] || [a.status || 'Enviado', 'pendente', 'clock'];
+        return el('li', { style: 'flex-wrap:wrap' }, icone(si), el('span', {}, el('strong', { text: a.documento }),
+          (a.signatarios || []).length ? el('span', { class: 'peq suave', text: ` · ${a.signatarios.map((x, i) => `${a.signatarios.length > 1 ? `assinante ${i + 1}: ` : ''}${(ASSINANTE[x.status] || [x.status])[0].toLowerCase()}`).join('; ')}` }) : null,
+          a.prazo ? el('span', { class: 'peq suave', text: ` · link vale até ${dataBR(a.prazo)}` }) : null), selo(st, se));
+      })) : el('p', { class: 'peq suave', text: ct.envios ? 'Lendo…' : 'Ainda não foi enviado para assinar.' }),
+        det?.assinatura?.length && !det.assinatura.some((a) => (a.signatarios || []).length) ? el('p', { class: 'peq suave', text: 'O estado de cada assinante aparece depois de conferir no ZapSign (adv assinatura status, no computador do escritório).' }) : null),
+      bloco('Histórico', eventos.length ? el('ol', { slot: 'contrato-historico' }, eventos.map(([d, ic, txt]) => el('li', {}, icone(ic), el('span', { text: txt }), el('time', { class: 'peq suave', datetime: d, text: quando(d) }))))
+        : el('p', { class: 'peq suave', text: MODO_API && !c.detalhe ? 'Lendo…' : 'Nada ainda.' })),
+      bloco('Arquivos', el('div', { slot: 'integracao-acoes' },
+        ct.pdf_assinado && MODO_API ? el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', on: { click: (e) => baixarPdfAssinado(c, e.currentTarget) } }, icone('download'), 'PDF assinado') : null,
+        el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/casos/${encodeURIComponent(c.id)}/contrato` }, icone('printer'), 'Documentos do pacote (imprimir ou salvar PDF)'))),
+    ];
+  }
+  function painelContrato(c) {
+    let d = document.querySelector(`dialog[data-contrato="${CSS.escape(c.id)}"]`);
+    if (MODO_API && !c.detalhe) carregar(`caso:${c.id}`, `/api/caso?id=${encodeURIComponent(c.id)}`, (r) => { c.detalhe = r; });
+    if (d) { d.querySelector('[data-slot="painel-ajuste-corpo"]').replaceChildren(...corpoPainelContrato(c).filter(Boolean)); return; }
+    d = el('dialog', { slot: 'painel-ajuste', 'data-largo': '', 'data-contrato': c.id, 'aria-labelledby': 'contrato-t' });
+    const fechar = () => d.close();
+    d.append(el('div', { slot: 'painel-ajuste-form' },
+      el('header', { slot: 'painel-ajuste-cab' }, el('div', {}, el('h2', { id: 'contrato-t' }, 'Contrato de ', ...fict(c.apelido)), el('p', { class: 'peq suave', text: nomeBeneficio(c.beneficio) })),
+        el('button', { type: 'button', slot: 'lia-icone', 'aria-label': 'Fechar', title: 'Fechar', on: { click: fechar } }, icone('x'))),
+      el('div', { slot: 'painel-ajuste-corpo' }, ...corpoPainelContrato(c)),
+      el('footer', { slot: 'painel-ajuste-pe' }, el('span', { class: 'espaco' }), el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', on: { click: fechar } }, 'Fechar'),
+        el('a', { slot: 'button', 'data-variante': 'primario', href: `#/casos/${encodeURIComponent(c.id)}/contrato` }, icone('arrow-right'), 'Abrir o caso'))));
+    d.addEventListener('close', () => { d.remove(); if (new RegExp(`[?&]id=${encodeURIComponent(c.id)}\\b`).test(location.hash)) history.replaceState(null, '', location.hash.replace(/[?&]id=[^&]*/, '').replace(/\?$/, '')); });
+    document.body.append(d); d.showModal();
+  }
   function telaContratos() {
     const SIT = [['', 'Todas as situações'], ['aprovacao', 'Aguarda a advogada'], ['aprovado', 'Aprovado, falta enviar'], ['aguardando', 'Aguardando o cliente'], ['recusado', 'Recusado ou expirado'], ['assinado', 'Assinado'], ['sem', 'Sem pacote']];
     const f = E.sitContrato || '';
     const q = (E.buscaContrato || '').toLowerCase();
     // Item 204 (LíderHub doc 21): filtro Modelo só com os modelos em uso e ordenação só pelas datas (pacote e assinatura).
     const mSel = E.modeloContrato || '';
+    const per = E.periodoContrato || '';
+    const amb = E.ambienteContrato || '';
     const nomeModeloContrato = (m) => nomeModelo(`documentos/${m}`);
     const ord = E.ordemContrato || null;
     const todos = D.casos.filter((c) => c.etapa !== 'encerrado' || c.contrato || c.assinatura === 'assinado');
     const modelosUsados = [...new Set(todos.map((c) => c.contrato?.modelo).filter(Boolean))].sort();
-    const dataDe = (c, col) => (col === 'pacote' ? c.contrato?.pacote_aprovado_em : c.contrato?.assinado_em) || '';
-    const lista = todos.filter((c) => (!f || situacaoContrato(c)[0] === f) && (!mSel || c.contrato?.modelo === mSel) && (!q || semFict(c.apelido).toLowerCase().includes(q)))
+    const dataDe = (c, col) => (col === 'pacote' ? c.contrato?.pacote_aprovado_em : col === 'ultimo' ? ultimoPassoContrato(c.contrato)?.[1] : c.contrato?.assinado_em) || '';
+    const lista = todos.filter((c) => (!f || situacaoContrato(c)[0] === f) && (!mSel || c.contrato?.modelo === mSel) && (!q || semFict(c.apelido).toLowerCase().includes(q))
+      && noPeriodoContrato(ultimoPassoContrato(c.contrato)?.[1], per) && (!amb || (c.contrato?.envios && (amb === 'sandbox') === Boolean(c.contrato.sandbox))))
       .sort((a, b) => (!ord ? 0 : (dataDe(a, ord.col) || (ord.dir === 'desc' ? '' : '9')).localeCompare(dataDe(b, ord.col) || (ord.dir === 'desc' ? '' : '9')) * (ord.dir === 'desc' ? -1 : 1)));
     const cab = (t, col) => { if (!col) return el('th', { scope: 'col', text: t }); const ativo = ord?.col === col;
       return el('th', { scope: 'col', 'aria-sort': ativo ? (ord.dir === 'desc' ? 'descending' : 'ascending') : null },
         el('button', { type: 'button', slot: 'ordenar', title: `Ordenar por ${t}`, on: { click: () => { E.ordemContrato = ativo && ord.dir === 'desc' ? { col, dir: 'asc' } : ativo ? null : { col, dir: 'desc' }; conteudo(rota()); } } },
           t, icone(ativo ? (ord.dir === 'desc' ? 'chevron-down' : 'chevron-up') : 'chevrons-up-down'))); };
     const n = (k) => todos.filter((c) => situacaoContrato(c)[0] === k).length;
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Contratos' }), el('span', { class: 'peq suave', text: `${n('assinado')} assinados · ${n('aguardando')} aguardando · ${n('aprovacao')} com a advogada` }),
-      el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Situação', on: { change: (e) => { E.sitContrato = e.target.value; conteudo(rota()); } } }, SIT.map(([v, t]) => el('option', { value: v, text: v ? `${t} (${n(v)})` : t, selected: f === v }))),
-      modelosUsados.length ? el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Modelo do contrato', on: { change: (e) => { E.modeloContrato = e.target.value; conteudo(rota()); } } },
-        [['', 'Todos os modelos'], ...modelosUsados.map((m) => [m, `${nomeModeloContrato(m)} (${todos.filter((c) => c.contrato?.modelo === m).length})`])].map(([v, t]) => el('option', { value: v, text: t, selected: mSel === v }))) : null,
+    const comEnvio = todos.filter((c) => c.contrato?.envios);
+    // O painel do contrato abre pelo endereço (`?id=`), para voltar e compartilhar o mesmo lugar.
+    const idAberto = decodeURIComponent((location.hash.match(/[?&]id=([^&]+)/) || [])[1] || '');
+    const aberto = idAberto && D.casos.find((c) => c.id === idAberto);
+    if (aberto) setTimeout(() => painelContrato(aberto)); else setTimeout(() => document.querySelectorAll('dialog[data-contrato]').forEach((d) => d.close()));
+    const abrir = (c) => { location.hash = `#/documentos/contratos?id=${encodeURIComponent(c.id)}`; };
+    const sel = (rotulo, valor, opcoes, mudar) => el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': rotulo, on: { change: (e) => { mudar(e.target.value); conteudo(rota()); } } }, opcoes.map(([v, t]) => el('option', { value: v, text: t, selected: valor === v })));
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Contratos' }),
+      // Item 349: cada situação com a contagem.
+      sel('Situação', f, SIT.map(([v, t]) => [v, `${t} (${v ? n(v) : todos.length})`]), (v) => { E.sitContrato = v; }),
+      // Item 343: período pela última data do contrato (pacote aprovado, enviado ou assinado).
+      sel('Período', per, PERIODOS_CONTRATO, (v) => { E.periodoContrato = v; }),
+      modelosUsados.length ? sel('Modelo do contrato', mSel, [['', 'Todos os modelos'], ...modelosUsados.map((m) => [m, `${nomeModeloContrato(m)} (${todos.filter((c) => c.contrato?.modelo === m).length})`])], (v) => { E.modeloContrato = v; }) : null,
+      // Item 348: ambiente do envio (sandbox ou produção).
+      comEnvio.length ? sel('Ambiente', amb, [['', 'Todos os ambientes'], ['producao', `Produção (${comEnvio.filter((c) => !c.contrato.sandbox).length})`], ['sandbox', `Sandbox (${comEnvio.filter((c) => c.contrato.sandbox).length})`]], (v) => { E.ambienteContrato = v; }) : null,
       botao('Exportar planilha', { variante: 'fantasma', icone: 'download', on: { click: () => baixarCsv('contratos', ['Caso', 'Benefício', 'Situação', 'Modelo', 'Documentos assinados', 'Documentos', 'Pacote aprovado', 'Enviado', 'Assinado', 'Ambiente', 'PDF assinado na pasta'], lista.map((c) => { const ct = c.contrato || {}; return [semFict(c.apelido), nomeBeneficio(c.beneficio), situacaoContrato(c)[1], ct.modelo || '', ct.assinados ?? '', ct.envios || ct.documentos || '', ct.pacote_aprovado_em || '', ct.enviado_em || '', ct.assinado_em || (c.assinatura === 'assinado' ? 'sim' : ''), ct.envios ? (ct.sandbox ? 'sandbox' : 'produção') : '', ct.pdf_assinado ? 'sim' : '']; })) } }),
       el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:200px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar caso', 'aria-label': 'Buscar contrato pelo caso', value: E.buscaContrato || '', on: { input: (e) => { E.buscaContrato = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const x = document.querySelector('[aria-label="Buscar contrato pelo caso"]'); x?.focus(); x?.setSelectionRange(pos, pos); } } })),
       el('span', { class: 'espaco' }),
       el('a', { slot: 'button', 'data-variante': 'primario', href: '#/documentos/contratos/novo' }, icone('plus'), 'Novo contrato')),
-      el('p', { slot: 'tela-descricao', text: 'O contrato de cada caso: o pacote, a aprovação da advogada, o envio para assinar e a assinatura.' }),
-      lista.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' }, el('caption', { class: 'sr', text: 'Contratos. Use as setas para cima e para baixo para andar entre as linhas; Enter abre o contrato do caso.' }),
-        el('thead', {}, el('tr', {}, [['Caso'], ['Situação'], ['Documentos'], ['Pacote aprovado', 'pacote'], ['Enviado'], ['Assinado', 'assinado'], ['Ambiente'], ['PDF assinado'], ['']].map(([t, col]) => cab(t, col)))),
-        el('tbody', {}, lista.map((c) => { const [, t, est] = situacaoContrato(c); const ct = c.contrato || {}; const abrir = () => ir(`casos/${encodeURIComponent(c.id)}/contrato`);
-          return el('tr', { tabindex: '0', 'data-estado': est === 'urgente' ? 'urgente' : null, on: { click: abrir, keydown: (e) => { if (e.key === 'Enter') abrir(); } } },
-            // O modelo vai embaixo da situação (uma coluna a menos: a tabela já rolava para o lado).
-            el('td', {}, el('strong', {}, ...fict(c.apelido)), el('div', { class: 'peq suave', text: nomeBeneficio(c.beneficio) })), el('td', {}, selo(t, est), ct.modelo ? el('div', { class: 'peq suave', text: nomeModeloContrato(ct.modelo) }) : null),
-            el('td', { text: ct.envios ? `${ct.assinados}/${ct.envios} assinados` : ct.documentos ? `${ct.documentos} no pacote` : '—' }),
-            el('td', { text: ct.pacote_aprovado_em ? dataBR(ct.pacote_aprovado_em) : '—' }), el('td', { text: ct.enviado_em ? dataBR(ct.enviado_em) : '—' }),
-            el('td', { text: ct.assinado_em ? dataBR(ct.assinado_em) : c.assinatura === 'assinado' ? 'sim' : '—' }), el('td', {}, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : '—'),
-            // O PDF assinado fica em documentos/07-contrato-e-procuracao/ do caso: aqui baixa direto pelo servidor sem expor caminho.
-            el('td', {}, ct.pdf_assinado
-              ? MODO_API
-                ? el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', title: 'Baixar PDF assinado do contrato',
-                    on: { click: async (ev) => {
-                      ev.stopPropagation();
-                      const b = ev.currentTarget; b.disabled = true;
-                      try {
-                        const r = await fetch(`/api/caso/contrato/pdf?caso=${encodeURIComponent(c.id)}`);
-                        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'PDF assinado não encontrado na pasta do caso.'); }
-                        const blob = await r.blob();
-                        const urlB = URL.createObjectURL(blob);
-                        const a = el('a', { href: urlB, download: `${c.id}-contrato-assinado.pdf` });
-                        document.body.append(a); a.click();
-                        setTimeout(() => { URL.revokeObjectURL(urlB); a.remove(); }, 500);
-                      } catch (e) { avisar(e.message, null, null, true); } finally { b.disabled = false; }
-                    } } }, icone('download'), 'Baixar PDF')
-                : el('span', { class: 'linha peq', title: 'O PDF assinado (baixado do ZapSign) está em documentos/07-contrato-e-procuracao/ do caso' }, icone('circle-check'), 'Na pasta')
-              : el('span', { class: 'suave', text: '—' })),
-            el('td', { slot: 'abrir-celula' }, el('a', { href: `#/casos/${encodeURIComponent(c.id)}/contrato`, tabindex: '-1', 'aria-label': `Abrir o contrato de ${semFict(c.apelido)}` }, icone('maximize-2'))));
-        })))) : vazio('Nenhum contrato com esse filtro.')];
+      el('p', { slot: 'tela-descricao', text: `O contrato de cada caso: o pacote, a aprovação da advogada, o envio para assinar e a assinatura. ${n('assinado')} assinados · ${n('aguardando')} aguardando · ${n('aprovacao')} com a advogada.` }),
+      lista.length ? el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '', 'data-tabela': 'contratos' }, el('caption', { class: 'sr', text: 'Contratos. Use as setas para cima e para baixo para andar entre as linhas; Enter abre o painel do contrato.' }),
+        // Item 344: Modelo em coluna própria e as três datas numa só ("Último passo"), para caber sem rolar de lado.
+        el('thead', {}, el('tr', {}, [['Caso'], ['Situação'], ['Modelo'], ['Documentos'], ['Último passo', 'ultimo'], ['Ambiente'], ['']].map(([t, col]) => cab(t, col)))),
+        el('tbody', {}, lista.map((c) => { const [, t, est] = situacaoContrato(c); const ct = c.contrato || {}; const up = ultimoPassoContrato(ct);
+          return el('tr', { tabindex: '0', 'data-estado': est === 'urgente' ? 'urgente' : null, 'aria-current': idAberto === c.id ? 'true' : null, on: { click: (e) => { if (!e.target.closest('button, a')) abrir(c); }, keydown: (e) => { if (e.key === 'Enter') abrir(c); } } },
+            el('td', { 'data-rotulo': 'Caso' }, el('strong', {}, ...fict(c.apelido)), el('div', { class: 'peq suave', text: nomeBeneficio(c.beneficio) })),
+            el('td', { 'data-rotulo': 'Situação' }, selo(t, est)),
+            el('td', { 'data-rotulo': 'Modelo', class: 'peq', text: ct.modelo ? nomeModeloContrato(ct.modelo) : '—' }),
+            el('td', { 'data-rotulo': 'Documentos', text: ct.envios ? `${ct.assinados}/${ct.envios} assinados` : ct.documentos ? `${ct.documentos} no pacote` : '—' }),
+            el('td', { 'data-rotulo': 'Último passo' }, up ? [el('span', { text: dataBR(String(up[1]).slice(0, 10)) }), el('div', { class: 'peq suave', text: up[0] })] : el('span', { class: 'suave', text: '—' })),
+            el('td', { 'data-rotulo': 'Ambiente' }, ct.envios ? selo(ct.sandbox ? 'Sandbox' : 'Produção', ct.sandbox ? null : 'assinado') : el('span', { class: 'suave', text: '—' })),
+            el('td', { 'data-abrir': '' }, ct.pdf_assinado && MODO_API ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': `Baixar o PDF assinado de ${semFict(c.apelido)}`, title: 'Baixar o PDF assinado',
+              on: { click: (ev) => { ev.stopPropagation(); baixarPdfAssinado(c, ev.currentTarget); } } }, icone('download'))
+              : ct.pdf_assinado ? el('span', { class: 'linha peq', title: 'O PDF assinado está em documentos/07-contrato-e-procuracao/ do caso' }, icone('circle-check')) : null,
+              el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'p', on: { click: () => abrir(c) } }, 'Abrir')));
+        })))) : vazio(todos.length ? 'Nenhum contrato com esse filtro.' : 'Nenhum contrato ainda.', todos.length ? botao('Limpar os filtros', { on: { click: () => { E.sitContrato = ''; E.modeloContrato = ''; E.periodoContrato = ''; E.ambienteContrato = ''; E.buscaContrato = ''; conteudo(rota()); } } }) : null)];
   }
+

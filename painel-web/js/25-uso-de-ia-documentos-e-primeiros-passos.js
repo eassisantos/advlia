@@ -1,18 +1,44 @@
   // ---------- Uso de IA (item 58, LíderHub: Créditos › Consumo) ----------
+  /** Item 340 (LíderHub: consumo por onde): de onde veio cada execução do executor do painel. */
+  const ORIGEM_USO = [['lia', 'Lia (assistente do painel)', 'sparkles'], ['conversa', 'Conversas com especialistas', 'message-square'], ['pedido', 'Pedidos da equipe', 'clipboard-list'],
+    ['automacao', 'Automações', 'repeat'], ['marketing', 'Equipe de marketing', 'megaphone']];
+  const origemDoUso = (x) => (x.tipo === 'pedido' && x.origem === 'automacao' ? 'automacao' : x.tipo);
+  /**
+   * Gestão › Uso de IA (itens 340 e 341, 0.143.0): período de 7, 30 ou 90 dias na URL (`?periodo=`), chamadas dos agentes
+   * nos casos por modelo e, do executor do painel, por onde (Lia, conversas, pedidos, automações, marketing) com o gasto.
+   */
   function telaUsoIA() {
     const ia = D.producao?.ia;
-    const barra = el('div', { slot: 'toolbar' }, el('h1', { text: 'Uso de IA' }), D.producao ? el('span', { class: 'peq suave', text: `últimos ${D.producao.janela} dias` }) : null);
-    if (!ia) return [barra, vazio(MODO_API ? 'Sem chamadas de IA registradas no período.' : 'A demonstração estática não traz o uso de IA.')];
-    const mods = Object.entries(ia.por_modelo || {}).sort((a, b) => b[1] - a[1]);
+    const p = Number((location.hash.match(/[?&]periodo=(7|30|90)\b/) || [])[1] || 30);
+    const desdeP = somaDias(HOJE, -p);
+    const periodos = el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Período' }, [7, 30, 90].map((n) =>
+      el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(p === n), on: { click: () => { location.hash = `#/escritorio/ia${n === 30 ? '' : `?periodo=${n}`}`; } } }, `${n} dias`)));
+    const barra = el('div', { slot: 'toolbar' }, el('h1', { text: 'Uso de IA' }), el('span', { class: 'espaco' }), periodos);
+    if (MODO_API && E.execTodas === undefined) carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; });
+    const regs = (ia?.registros || []).filter(([em]) => em >= desdeP);
+    const porModelo = ia?.registros ? regs.reduce((o, [, m]) => ({ ...o, [m]: (o[m] || 0) + 1 }), {}) : (ia?.por_modelo || {});
+    const total = ia?.registros ? regs.length : (ia?.total || 0);
+    const pctOpus = total ? Math.round(((porModelo.opus || 0) / total) * 100) : null;
+    const mods = Object.entries(porModelo).sort((a, b) => b[1] - a[1]);
     const max = Math.max(1, ...mods.map(([, n]) => n));
+    const execs = (E.execTodas || []).filter((x) => String(x.criada_em || '').slice(0, 10) >= desdeP);
+    const porOrigem = ORIGEM_USO.map(([k, t, ic]) => { const l = execs.filter((x) => origemDoUso(x) === k); return { k, t, ic, n: l.length, usd: l.reduce((s2, x) => s2 + (Number(x.custo_usd) || 0), 0) }; });
+    const maxO = Math.max(1, ...porOrigem.map((o) => o.n));
+    const gasto = porOrigem.reduce((s2, o) => s2 + o.usd, 0);
+    if (!total && !execs.length && !(MODO_API && E.execTodas === undefined)) return [barra, vazio(MODO_API ? `Sem uso de IA registrado nos últimos ${p} dias.` : 'A demonstração estática não traz o uso de IA.')];
     return [barra, el('div', { slot: 'report-corpo' },
       el('div', { slot: 'report-stat-row' },
-        cartaoNumero({ ic: 'cpu', rotulo: 'Chamadas', valor: ia.total, apoio: 'registradas pela equipe do adv', texto: 'Quantas vezes a equipe do adv chamou um modelo no período (cada agente registra a chamada).' }),
-        cartaoNumero({ ic: 'percent', rotulo: 'No modelo maior', valor: ia.pct_opus == null ? null : `${ia.pct_opus}%`, apoio: 'opus (julgamento jurídico)', semDado: 'nenhuma chamada registrada', estado: ia.pct_opus > 60 ? 'pendente' : null, texto: 'Parcela das chamadas no modelo mais caro. O roteamento manda para o opus só o julgamento jurídico (referencias/roteamento.md).' }),
-        cartaoNumero({ ic: 'list', rotulo: 'Modelos usados', valor: mods.length, apoio: 'no período', texto: 'Quantos modelos diferentes foram chamados.' })),
-      el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo' })),
-        mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado.' })),
-      el('p', { class: 'peq suave', text: 'O ADV não usa créditos: aqui é só o registro das chamadas, para conferir se o roteamento entre modelos está sendo seguido.' }))];
+        cartaoNumero({ ic: 'cpu', rotulo: 'Chamadas nos casos', valor: total, apoio: `últimos ${p} dias`, texto: 'Quantas vezes um agente da equipe do adv foi chamado num caso (cada agente registra a chamada).' }),
+        cartaoNumero({ ic: 'percent', rotulo: 'No modelo maior', valor: pctOpus == null ? null : `${pctOpus}%`, apoio: 'opus (julgamento jurídico)', semDado: 'nenhuma chamada registrada', estado: pctOpus > 60 ? 'pendente' : null, texto: 'Parte das chamadas que usou o modelo maior. O roteamento reserva o opus para o julgamento jurídico.' }),
+        cartaoNumero({ ic: 'play', rotulo: 'Execuções do painel', valor: MODO_API ? execs.length : null, apoio: gasto ? `${usd(gasto)} no período` : 'sem gasto registrado', semDado: 'só no servidor', texto: 'O que o executor do painel rodou (Lia, conversas, pedidos, automações e marketing) e quanto a API cobrou.' })),
+      el('div', { slot: 'report-chart-row' },
+        el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('route')), el('h2', { text: 'Por onde' })),
+          MODO_API ? porOrigem.map((o) => el('div', { slot: 'report-barra', title: o.usd ? `${usd(o.usd)}` : null }, el('span', { class: 'linha', style: 'gap:6px' }, icone(o.ic), o.t), el('i', { style: `width:${(o.n / maxO) * 100}%` }), el('span', { text: o.usd ? `${o.n} · ${usd(o.usd)}` : String(o.n) })))
+            : el('p', { class: 'suave', text: 'No servidor do escritório, mostra o que rodou pela Lia, pelas conversas, pelos pedidos, pelas automações e pelo marketing.' }),
+          el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' })),
+        el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo (nos casos)' })),
+          mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado no período.' }))),
+      el('p', { class: 'peq suave', text: 'As chamadas nos casos contam vezes, não dinheiro; o gasto em dólar é o que a API informou nas execuções do painel. O total da conta fica no console da Anthropic.' }))];
   }
   // ---------- Documentos (decisão do dono, 03/12/2026: seção própria; item 68, LíderHub: Arquivos) ----------
   const docsAOrganizar = () => ativos().reduce((t, c) => t + (c.documento_novo || 0), 0);

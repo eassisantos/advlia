@@ -89,7 +89,7 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
 - `painel-web/` é o painel web próprio (decisão de 01/12/2026), sem dependências: `servidor.mjs` lê só pelo `adv … --json`
   (`painel --web`, `caso status`, `caso exigencias`, `caso arquivos`, `caso ler`, `documentos conferir|listar`, `whatsapp conversa`, `whatsapp proposta-padrao`, `peca modelos --ver`), nunca pelos arquivos, e grava só pela
   lista fechada de `servidor/acoes.mjs` (cada ação é um comando `adv`, menos as pessoas do painel em `servidor/usuarios.mjs`: só a
-  advogada cadastra, a senha provisória nasce no navegador e só vira hash, o primeiro acesso cria a própria senha; `--por` é quem está logado; aprovar só a advogada,
+  advogada cadastra e desativa (`usuario_desativar`, 0.143.0: o cadastro fica, o login e as sessões caem), a senha provisória nasce no navegador e só vira hash, o primeiro acesso cria a própria senha; `--por` é quem está logado; aprovar só a advogada,
   sempre com o hash da tela). Nunca envia mensagem ao cliente.
   Conversa com um especialista (aba Equipe; `--agent adv:<nome>`, `--resume`): mesmo executor e fila, só consulta, sem
   gravar (`ferramentasDaConversa`/`regrasDaConversa`); o que precisar ser feito vira proposta e pedido pela advogada.
@@ -98,6 +98,8 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   e o plugin: um por vez, `dontAsk` com as ferramentas de `ferramentasDoPedido` (grava só na pasta do caso, Bash só o
   `adv`), `--max-budget-usd` e tempo máximo, regras em `REGRAS_DA_EXECUCAO`. Nunca `bypassPermissions`. Andamento em
   `.painel-web/execucoes/`. Mudou as ferramentas ou as regras: atualize `referencias/roteamento.md` e o teste.
+  Parâmetro que a tela lê do endereço (`aba`, `periodo`, `id`, `vista`, `ver`) entra na lista de `gravarNaUrl`
+  (`js/05-filtros-na-url.js`), senão some na regravação.
   O front fica em `publico/` e serve ao servidor e ao protótipo (`prototipo/`; mudou o front, `node painel-web/prototipo/fonte/gerar.mjs`).
   `publico/nomes.json` repete `ETAPAS`/`BENEFICIOS`/`TIPOS_AGENDA`/`FASES`/`MOTIVOS`, os portões e `PRAZOS_COMUNS` (em `PRAZOS`): testes
   `painel-web-prototipo` e `painel-web-servidor`.

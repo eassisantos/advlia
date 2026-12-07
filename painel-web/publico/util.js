@@ -496,6 +496,24 @@
   const CHAVES_WHATSAPP = ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN', 'ANTHROPIC_API_KEY'];
 
   const CHAVES_EVOLUTION = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE', 'ANTHROPIC_API_KEY'];
+  /**
+   * Item 322 (0.143.0; LíderHub: "Chave da API", "Token de acesso", nunca o nome da variável): o nome de cada chave na
+   * tela. O nome técnico fica na dica (title) e no terminal. Chave sem rótulo mostra o próprio nome.
+   */
+  const ROTULO_CHAVE = {
+    ADV_DATAJUD_CHAVE: 'Chave própria do DataJud', ANTHROPIC_API_KEY: 'Chave da API do Claude', FAL_KEY: 'Chave do fal (mídia)',
+    ZAPSIGN_API_TOKEN: 'Token da API do ZapSign', ZAPSIGN_WEBHOOK_SEGREDO: 'Segredo do aviso do ZapSign', ZAPSIGN_AMBIENTE: 'Ambiente do ZapSign',
+    GOOGLE_CLIENT_ID: 'ID do cliente Google', GOOGLE_CLIENT_SECRET: 'Segredo do cliente Google', GOOGLE_REFRESH_TOKEN: 'Token de renovação do Google', GOOGLE_AGENDA_ID: 'Agenda do Google (opcional)',
+    WHATSAPP_TOKEN: 'Token de acesso da Meta', WHATSAPP_APP_SECRET: 'Segredo do app da Meta', WHATSAPP_VERIFY_TOKEN: 'Token de verificação do webhook',
+    WHATSAPP_PHONE_NUMBER_ID: 'ID do número na Meta', WHATSAPP_GRAPH_VERSAO: 'Versão da API da Meta', WHATSAPP_PROVEDOR: 'Provedor do WhatsApp',
+    EVOLUTION_API_URL: 'Endereço da Evolution', EVOLUTION_API_KEY: 'Chave da Evolution', EVOLUTION_INSTANCE: 'Instância da Evolution', EVOLUTION_WEBHOOK_TOKEN: 'Token do aviso da Evolution',
+    WHISPER_MODELO: 'Modelo da transcrição de áudio', ADV_WHISPER_MODELO: 'Modelo da transcrição de áudio',
+    CLICKSIGN_ACCESS_TOKEN: 'Token da Clicksign', ESCAVADOR_API_TOKEN: 'Token do Escavador', JUDIT_API_KEY: 'Chave da Judit', DADOS_GOV_TOKEN: 'Token do dados.gov.br',
+    PORTAL_TRANSPARENCIA_CHAVE: 'Chave do Portal da Transparência', SERPRO_CONSUMER_KEY: 'Chave do Serpro', SERPRO_CONSUMER_SECRET: 'Segredo do Serpro',
+    INLABS_EMAIL: 'E-mail do INLABS', INLABS_SENHA: 'Senha do INLABS', ICD_CLIENT_ID: 'ID do cliente ICD', ICD_CLIENT_SECRET: 'Segredo do cliente ICD',
+    CORREIOS_USUARIO: 'Usuário dos Correios', CORREIOS_CODIGO_ACESSO: 'Código de acesso dos Correios',
+  };
+  const nomeChave = (n) => ROTULO_CHAVE[n] || n;
 
   /**
    * Um cartão por número (Lote 5 do plano dos dois WhatsApps): o papel (atendimento ou anúncios), o provedor, o número e
@@ -838,6 +856,36 @@
   /** Descrição do agente sem os comandos do terminal ("(adv rural)", "; adv bpc)"): a tela é para quem decide, não para quem roda. */
   const semComandos = (t) => String(t || '').replace(/\s*\((?:adv|via adv) [^)]*\)/g, '').replace(/;\s*adv [^)]*\)/g, ')').replace(/\bo adv\b/g, 'o sistema').replace(/\s{2,}/g, ' ');
 
+  /**
+   * Item 351 (0.143.0): o "quando usar" das mensagens sem comando de terminal. O comando conhecido vira o caminho no
+   * painel; outro comando entre crases sai.
+   */
+  const NO_PAINEL_CMD = [[/`adv agenda avisado[^`]*`/g, 'marque "Aviso enviado" no compromisso (Agenda)']];
+  const quandoSemComando = (t) => {
+    let x = String(t || '').replace(/^>\s*/gm, '');
+    for (const [re, por] of NO_PAINEL_CMD) x = x.replace(re, por);
+    return semComandos(x.replace(/`adv [^`]*`/g, '').replace(/`/g, '').replace(/:\s*\./g, '.').replace(/\s{2,}/g, ' ')).trim();
+  };
+  /**
+   * Item 350 (LíderHub: cartão com o texto limpo): a prévia do cartão sem Markdown (sem **, _, crases, # nem >) e com as
+   * variáveis {{…}} como fichas. Devolve partes: { t } texto e { v, nome } variável.
+   */
+  const partesDaPrevia = (texto, max = 160) => {
+    const limpo = String(texto || '').replace(/^\s*(?:#{1,6}|>|[-*]|\d+\.)\s+/gm, '').replace(/\*\*|__|`/g, '').replace(/(^|[\s(])[*_]([^*_\n]+)[*_]/g, '$1$2').replace(/\s+/g, ' ').trim();
+    const partes = [];
+    let n = 0;
+    for (const m of limpo.split(/(\{\{\s*[^}]+?\s*\}\})/)) {
+      if (!m) continue;
+      if (n >= max) break;
+      const v = m.match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+      if (v) { partes.push({ v: v[1], nome: (VARIAVEIS.find(([k]) => k === v[1]) || [])[1] || v[1].replace(/[._]/g, ' ') }); n += 8; continue; }
+      const t = m.slice(0, Math.max(0, max - n));
+      partes.push({ t: t.length < m.length ? `${t.trimEnd()}…` : t });
+      n += t.length;
+    }
+    return partes;
+  };
+
   /** Filtros de Intimações e Aprovações (item 111): o mesmo popover multisseleção do Funil. */
   const CAMPOS_INT = [{ id: 'situacao', nome: 'Situação', icone: 'circle-dashed', opcoes: () => [['sem-caso', 'Intimação sem caso'], ['sem-conferencia', 'Prazo sem conferência'], ['urgente', 'Vence em até 3 dias']] }];
 
@@ -947,5 +995,5 @@
 
   const NOMES_ACAO_LIA = { anotar: 'Anotar no caso', remarcar: 'Remarcar a próxima ação', pedido: 'Pedido à equipe', juntar: 'Juntar ao caso' };
 
-  raiz.AdvUtil = { previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO };
+  raiz.AdvUtil = { previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, ROTULO_CHAVE, nomeChave, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, quandoSemComando, partesDaPrevia, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO };
 })(typeof window !== 'undefined' ? window : globalThis);

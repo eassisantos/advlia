@@ -88,13 +88,13 @@
     try {
       const r = await api(`/api/painel?${[forcar ? 'fresco=1' : '', parametroMascara()].filter(Boolean).join('&')}`);
       // `atualizado_em` muda a cada leitura: fica fora da comparação (senão toda releitura seria "novidade").
-      const assinatura = JSON.stringify([{ ...r.dados, atualizado_em: null }, r.nomes, r.versao, r.executor, r.sessao?.nome, r.sessao?.papel]);
+      const assinatura = JSON.stringify([{ ...r.dados, atualizado_em: null }, r.nomes, r.versao, r.versao_arquivos, r.executor, r.sessao?.nome, r.sessao?.papel]);
       mudou = assinatura !== ASSINATURA;
       SESSAO = r.sessao;
       if (mudou) {
         ASSINATURA = assinatura;
         const anterior = D;
-        D = r.dados; N = r.nomes; HOJE = D.hoje; VERSAO = r.versao || ''; EXECUTOR = r.executor || null;
+        D = r.dados; N = r.nomes; HOJE = D.hoje; VERSAO = r.versao || ''; VERSAO_ARQUIVOS = r.versao_arquivos || VERSAO; EXECUTOR = r.executor || null;
         const rt = rota();
         const casoAberto = rt[0] === 'casos' ? rt[1] : null;
         // A conversa aberta (tela de atendimento ou gaveta) é relida; as outras, só quando forem abertas de novo.

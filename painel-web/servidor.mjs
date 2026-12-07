@@ -29,6 +29,11 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 const PUBLICO = join(AQUI, 'publico');
 /** Versão do plugin, para Ajustes › Sobre (package.json do próprio plugin). */
 const VERSAO = (() => { try { return JSON.parse(readFileSync(join(AQUI, '..', 'package.json'), 'utf8')).version || ''; } catch { return ''; } })();
+/**
+ * Item 312 (0.143.0): a versão dos arquivos agora (a tela é servida do disco a cada pedido). Diferente da VERSAO lida na
+ * partida, o plugin foi atualizado com o servidor ligado: a tela pede para religar.
+ */
+const versaoNoDisco = () => { try { return JSON.parse(readFileSync(join(AQUI, '..', 'package.json'), 'utf8')).version || ''; } catch { return VERSAO; } };
 /** Fichas da Equipe de IA: arquivos do plugin (não do escritório); lidas uma vez por processo. */
 const RAIZ_PLUGIN = join(AQUI, '..');
 let EQUIPE = null;
@@ -248,7 +253,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
       const k = `${sessao.login}|${chave}`;
       if (!feitas.has(k)) {
         // `encerrarOutras`: as ações da própria conta derrubam as outras sessões sem receber o token desta.
-        const quem = { nome: sessao.nome, papel: sessao.papel, login: sessao.login, local: pedidoLocal(req, { https }), encerrarOutras: () => acesso.encerrarDe(sessao.login, sessao.token) };
+        const quem = { nome: sessao.nome, papel: sessao.papel, login: sessao.login, local: pedidoLocal(req, { https }), encerrarOutras: () => acesso.encerrarDe(sessao.login, sessao.token), aparelho: sessao.token.slice(0, 8) };
         const pedido = emFila(() => acoes.executar(corpo.acao, corpo, quem))
           .then((r) => ({ status: 200, corpo: { ok: true, ...r } }))
           .catch((e) => ({ status: e.status || 500, corpo: { code: e.code || 'erro', message: e.status && e.status < 500 ? e.message : 'Não consegui gravar. Nada foi alterado pelo painel; confira no adv.', details: {} } }));
@@ -410,7 +415,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
     const quem = { nome: sessao.nome, papel: sessao.papel, login: sessao.login, local: pedidoLocal(req, { https }) };
     if (caminho === '/api/painel') {
       const d = await leitor.painel({ fresco: url.searchParams.get('fresco') === '1' });
-      return responder(res, 200, { dados: modeloDoPainel(d, { usuario: quem, usuarios: lerUsuarios(escritorio), mascarar: url.searchParams.get('mascara') !== '0' }), nomes: NOMES, sessao: { ...quem, csrf: sessao.csrf }, somente_leitura: false, versao: VERSAO, executor: executor.estado() });
+      return responder(res, 200, { dados: modeloDoPainel(d, { usuario: quem, usuarios: lerUsuarios(escritorio).map((u) => ({ ...u, aparelhos: acesso.sessoesDe(u.login).length })), mascarar: url.searchParams.get('mascara') !== '0' }), nomes: NOMES, sessao: { ...quem, csrf: sessao.csrf }, somente_leitura: false, versao: VERSAO, versao_arquivos: versaoNoDisco(), executor: executor.estado() });
     }
     if (caminho === '/api/equipe') return responder(res, 200, (EQUIPE ||= lerEquipe(RAIZ_PLUGIN, { versao: VERSAO })));
     if (caminho === '/api/equipe/referencia') {

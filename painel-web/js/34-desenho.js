@@ -44,10 +44,13 @@
     if (guarda) {
       const destino = location.hash;
       history.replaceState(null, '', rotaAtual);
-      const d = el('dialog', { slot: 'dialog', role: 'alertdialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+      // Item 306: a pergunta já está aberta (segunda tentativa de sair): não abre outra por cima, só guarda o destino novo.
+      const aberta = document.querySelector('dialog[open][data-guarda-saida]');
+      if (aberta) { aberta.dataset.destino = destino; return; }
+      const d = el('dialog', { slot: 'dialog', role: 'alertdialog', 'data-guarda-saida': '', 'data-destino': destino, 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
         el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Descartar alterações?' }), el('p', { class: 'suave', text: typeof guarda.texto === 'function' ? guarda.texto() : guarda.texto })),
         el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', 'data-variante': 'contorno', type: 'submit', value: 'ficar' }, 'Continuar editando'), el('button', { slot: 'button', 'data-variante': 'perigo', type: 'submit', value: 'descartar' }, 'Descartar'))));
-      d.addEventListener('close', () => { const v = d.returnValue; d.remove(); if (v === 'descartar') { guarda.descartar(); location.hash = destino; } });
+      d.addEventListener('close', () => { const v = d.returnValue; d.remove(); if (v === 'descartar') { guarda.descartar(); location.hash = d.dataset.destino || destino; } });
       document.body.append(d); abrirPergunta(d, 'ficar');
       return;
     }
@@ -81,6 +84,7 @@
       return;
     }
     rotaAtual = location.hash;
+    fecharDialogosAoMudarDeTela();
     lerDaUrl();
     E.confirmando = null; document.querySelector('[data-slot="filter-popover"],[data-slot="menu-popover"]')?.remove(); if (D) desenhar(true);
   });

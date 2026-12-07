@@ -10,7 +10,7 @@
     if (!faltam.length) return null;
     const jaEmIntegracoes = rota()[0] === 'config' && rota()[1] === 'integracoes';
     return el('div', { slot: 'aviso-conectar', role: 'note' }, icone('plug-zap'),
-      el('div', {}, el('strong', { text: `Falta conectar: ${faltam.join(', ')}` }), el('p', { class: 'peq', text: `Dá para salvar os ajustes agora. ${oQue}` })),
+      el('div', {}, el('strong', { title: faltam.join(', '), text: `Falta conectar: ${faltam.map(nomeChave).join(', ')}` }), el('p', { class: 'peq', text: `Dá para salvar os ajustes agora. ${oQue}` })),
       jaEmIntegracoes
         ? el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', on: { click: () => {
             const secao = document.querySelector('[data-chaves-secao]');
@@ -35,10 +35,10 @@
       const r = await postarAcao({ acao: 'integracao_testar', tipo, ...(canal ? { canal } : {}) });
       // Evolution: "ok" é a API respondendo; o número só está no ar com a instância conectada (estado open).
       const parado = tipo === 'evolution' && r.resultado && r.resultado.conectado === false;
-      E.testeIntegracao[k] = { estado: parado ? 'pendente' : 'ok', texto: r.mensagem || 'Conexão OK.', conectado: r.resultado?.conectado };
+      E.testeIntegracao[k] = { estado: parado ? 'pendente' : 'ok', texto: r.mensagem || 'Conexão OK.', conectado: r.resultado?.conectado, em: new Date().toISOString() };
       avisar(r.mensagem || 'Conexão OK.');
     } catch (e) {
-      E.testeIntegracao[k] = { estado: 'erro', texto: e.message };
+      E.testeIntegracao[k] = { estado: 'erro', texto: e.message, em: new Date().toISOString() };
       avisar(e.message, null, null, true);
     }
     conteudo(rota());
@@ -105,13 +105,13 @@
       el('ol', { slot: 'guia-passos' }, g.passos.map((t) => el('li', { text: t }))),
       Object.keys(g.variaveis || {}).length ? [el('h3', { text: 'O que vai em cada chave' }),
         el('dl', { slot: 'guia-chaves' }, Object.entries(g.variaveis).flatMap(([n, t]) => [
-          el('dt', {}, el('code', { text: n }), ' ', selo(estado(n) ? 'preenchida' : 'vazia', estado(n) ? 'assinado' : null)), el('dd', { class: 'peq', text: t })]))] : null,
+          el('dt', { title: n }, el('strong', { text: nomeChave(n) }), ' ', selo(estado(n) ? 'preenchida' : 'vazia', estado(n) ? 'assinado' : null)), el('dd', { class: 'peq', text: t })]))] : null,
       g.avisos?.length ? el('div', { slot: 'aviso-conectar', role: 'note' }, icone('triangle-exclamation-point'), el('div', {}, el('ul', { class: 'peq' }, g.avisos.map((t) => el('li', { text: t }))))) : null,
       g.links?.length ? [el('h3', { text: 'Links oficiais' }), el('ul', { slot: 'guia-links' }, g.links.map(linkOficial))] : null,
       el('p', { class: 'peq suave', text: `Grave cada chave em Chaves das APIs (lápis ao lado do nome), só no computador do escritório. Nunca cole a chave em chat ou e-mail. Links conferidos em ${E.chaves?.links_conferidos_em || '—'}; os sites mudam os menus de vez em quando.` }));
   }
   const apiDoGuia = (re) => (E.chaves?.apis || []).find((a) => re.test(a.api) && a.guia);
-  const btnGuia = (re) => { const a = apiDoGuia(re); return a ? botao('Como configurar', { variante: 'fantasma', icone: 'book-open-text', on: { click: () => abrirGuiaApi(a) } }) : null; };
+  const btnGuia = (re, rotulo = 'Como configurar') => { const a = apiDoGuia(re); return a ? botao(rotulo, { variante: 'fantasma', icone: 'book-open-text', on: { click: () => abrirGuiaApi(a) } }) : null; };
   function abrirCanaisWhatsApp() {
     const c = E.chaves?.canais_whatsapp;
     if (!c) return;
@@ -121,27 +121,64 @@
         el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: '' }), ...c.colunas.map((t) => el('th', { scope: 'col', text: t })))),
         el('tbody', {}, c.linhas.map(([r, ...v]) => el('tr', {}, el('th', { scope: 'row', text: r }), ...v.map((t) => el('td', { text: t }))))))),
       el('div', { slot: 'aviso-conectar', role: 'note' }, icone('lightbulb'), el('div', {}, el('strong', { text: 'Recomendação' }), el('p', { class: 'peq', text: c.recomendacao }))),
-      el('div', { slot: 'integracao-acoes' }, btnGuia(/^WhatsApp Business Cloud API/), btnGuia(/^Evolution API/)));
+      el('div', { slot: 'integracao-acoes' }, btnGuia(/^WhatsApp Business Cloud API/, 'Como configurar a Meta'), btnGuia(/^Evolution API/, 'Como configurar a Evolution')));
   }
+  /** Item 355: o resultado do último teste fica no cartão, com a hora. */
+  function resultadoTeste(k) {
+    const t = E.testeIntegracao?.[k];
+    if (!t) return null;
+    const st = t.estado === 'ok' ? 'assinado' : t.estado === 'erro' ? 'urgente' : 'pendente';
+    const ic = t.estado === 'ok' ? 'circle-check' : t.estado === 'erro' ? 'triangle-exclamation-point' : 'clock';
+    const hora = t.em ? new Date(t.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+    return el('div', { slot: 'integracao-teste', role: 'status' }, selo(t.estado === 'ok' ? 'Online' : t.estado === 'erro' ? 'Falha' : t.estado === 'testando' ? 'Testando…' : 'Atenção', st, ic),
+      el('span', { class: 'peq suave', text: `${t.texto}${hora ? ` · testado às ${hora}` : ''}` }));
+  }
+  /**
+   * Item 321 (LíderHub: [Conectar] abre painel lateral com o passo a passo, os campos e [Testar]): o painel do serviço,
+   * com o que ele faz, os passos do guia, as chaves dele (nome legível e se está preenchida), testar e o guia completo.
+   */
+  function painelServico(sv) {
+    const d = el('dialog', { slot: 'painel-ajuste', 'data-servico': sv.id, 'aria-labelledby': 'servico-t' });
+    const fechar = () => d.close();
+    const apis = sv.re && E.chaves ? (E.chaves.apis || []).filter((a) => sv.re.test(a.api)) : [];
+    const guia = apis.find((a) => a.guia);
+    const pode = MODO_API && SESSAO?.papel === 'advogada' && E.chaves?.local;
+    const corpo = el('div', { slot: 'painel-ajuste-corpo' });
+    const desenhar = () => corpo.replaceChildren(...[
+      el('p', { class: 'suave', text: sv.frase }),
+      el('div', { class: 'linha', style: 'gap:8px' }, selo(sv.estado[0], sv.estado[1])),
+      guia?.guia?.passos?.length ? el('section', { slot: 'servico-bloco' }, el('h3', { text: 'Passo a passo' }), el('ol', { slot: 'guia-passos' }, guia.guia.passos.map((t) => el('li', { text: t })))) : null,
+      apis.some((a) => a.variaveis.length) ? el('section', { slot: 'servico-bloco' }, el('h3', { text: 'Chaves' }),
+        el('ul', { slot: 'servico-chaves' }, apis.flatMap((a) => a.variaveis).map((v) => el('li', { title: v.nome },
+          icone(v.preenchida ? 'circle-check' : 'key-round'), el('span', { text: nomeChave(v.nome) }),
+          selo(v.origem === 'ambiente' ? 'no ambiente' : v.preenchida ? 'preenchida' : 'vazia', v.preenchida ? 'assinado' : null),
+          pode ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-tamanho': 'p', on: { click: () => { fechar(); definirChave(v); } } }, v.preenchida ? 'Trocar' : 'Gravar') : null))),
+        !pode && MODO_API ? el('p', { class: 'peq suave' }, icone('lock'), SESSAO?.papel !== 'advogada' ? ' Só a advogada grava chaves.' : ' Só no próprio computador do escritório (localhost).') : null) : null,
+      sv.testar || sv.chaveTeste ? el('section', { slot: 'servico-bloco' }, el('h3', { text: 'Conexão' }), resultadoTeste(sv.chaveTeste) || el('p', { class: 'peq suave', text: 'Ainda não testada nesta sessão.' })) : null,
+      sv.extra?.length ? el('div', { slot: 'integracao-acoes' }, ...sv.extra) : null,
+      sv.cmd && podeVerComandos() ? el('div', { slot: 'settings-row-comando', 'data-sempre': '', class: 'so-largo' }, el('code', { text: sv.cmd }),
+        el('button', { type: 'button', 'aria-label': `Copiar o comando: ${sv.cmd}`, title: 'Copiar o comando', on: { click: () => copiar(sv.cmd, CMD_COPIADO) } }, icone('copy'))) : null].filter(Boolean));
+    desenhar();
+    d.append(el('div', { slot: 'painel-ajuste-form' },
+      el('header', { slot: 'painel-ajuste-cab' }, el('div', { class: 'linha', style: 'gap:10px' }, el('span', { slot: 'report-stat-icone' }, icone(sv.ic)),
+        el('h2', { id: 'servico-t', text: sv.estado[1] === 'assinado' ? sv.nome : `Conectar ${sv.nome}` })),
+        el('button', { type: 'button', slot: 'lia-icone', 'aria-label': 'Fechar', title: 'Fechar', on: { click: fechar } }, icone('x'))),
+      corpo,
+      el('footer', { slot: 'painel-ajuste-pe' },
+        guia ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', on: { click: () => abrirGuiaApi(guia) } }, icone('book-open-text'), sv.rotuloGuia || 'Como configurar') : null,
+        el('span', { class: 'espaco' }),
+        MODO_API && sv.testar ? botao('Testar conexão', { variante: 'contorno', escrita: true, advogada: true, icone: 'plug-zap', on: { click: async () => { await sv.testar(); desenhar(); } } }) : null,
+        el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', on: { click: fechar } }, 'Fechar'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
+  /**
+   * Integrações (itens 317 a 322 e 355, 0.143.0; LíderHub: Configurações › Integrações): abas Serviços e Chaves, busca,
+   * grade de 2 colunas e cartões curtos (ícone, nome, frase, selo e um botão). O resto mora no painel [Conectar].
+   */
   function telaConfigIntegracoes() {
     const c = D.config || {};
-    const statusTeste = (tipo) => {
-      const t = E.testeIntegracao?.[tipo];
-      if (!t) return null;
-      const st = t.estado === 'ok' ? 'assinado' : t.estado === 'erro' ? 'urgente' : 'pendente';
-      const ic = t.estado === 'ok' ? 'circle-check' : t.estado === 'erro' ? 'triangle-exclamation-point' : 'clock';
-      return el('div', { slot: 'integracao-teste' }, selo(t.estado === 'ok' ? 'Online' : t.estado === 'erro' ? 'Falha' : 'Testando…', st, ic), el('span', { class: 'peq suave', text: t.texto }));
-    };
-    const btnTestar = (tipo) => (MODO_API ? botao('Testar conexão', { variante: 'contorno', escrita: true, advogada: true, icone: 'plug-zap', on: { click: () => testarConexaoPainel(tipo) } }) : null);
-    const card = (ic, nome, frase, estado, cmd, extra = null, tipoTeste = null) => el('div', { slot: 'integracao-cartao' },
-      el('div', { slot: 'integracao-topo' },
-        el('span', { slot: 'report-stat-icone' }, icone(ic)),
-        el('strong', { text: nome }),
-        selo(estado[0], estado[1])),
-      el('p', { slot: 'integracao-desc', class: 'peq suave', text: frase }),
-      cmd ? el('div', { slot: 'settings-row-comando' }, el('code', { text: cmd }), el('button', { type: 'button', 'aria-label': `Copiar o comando: ${cmd}`, title: 'Copiar o comando', on: { click: () => copiar(cmd, CMD_COPIADO) } }, icone('copy'))) : null,
-      (extra || tipoTeste) ? el('div', { slot: 'integracao-acoes' }, extra, tipoTeste ? btnTestar(tipoTeste) : null, tipoTeste ? statusTeste(tipoTeste) : null) : null);
-    // Opcionais não contam como faltando: GOOGLE_AGENDA_ID vazio = agenda principal; webhook e ambiente do ZapSign são opcionais.
+    const aba = /[?&]aba=chaves\b/.test(location.hash) ? 'chaves' : 'servicos';
     const OPCIONAIS_DO_SELO = new Set(['GOOGLE_AGENDA_ID', 'ZAPSIGN_WEBHOOK_SEGREDO', 'ZAPSIGN_AMBIENTE']);
     if (MODO_API && !E.chaves) carregar('chaves', '/api/chaves', (r) => { E.chaves = r; });
     const vars = E.chaves ? E.chaves.apis.flatMap((a) => a.variaveis) : [];
@@ -152,37 +189,49 @@
       if (!E.chaves) return ['Chaves não conferidas', 'pendente'];
       const vs = (E.chaves.apis || []).filter((a) => re.test(a.api)).flatMap((a) => a.variaveis).filter((v) => !OPCIONAIS_DO_SELO.has(v.nome));
       const faltam = vs.filter((v) => !v.preenchida).length;
-      return !vs.length ? ['Fora do painel', null] : faltam ? [`Falta${faltam > 1 ? "m" : ""} ${faltam} chave${faltam > 1 ? "s" : ""}`, 'pendente'] : ['Chaves preenchidas', 'assinado'];
+      return !vs.length ? ['Fora do painel', null] : faltam ? [`Falta${faltam > 1 ? 'm' : ''} ${faltam} chave${faltam > 1 ? 's' : ''}`, 'pendente'] : ['Conectado', 'assinado'];
     };
-    const usaEvo = provedorWhatsApp(temVar) === 'evolution';
-    const metaWaOk = CHAVES_WHATSAPP.every(temVar);
-    const evoWaOk = CHAVES_EVOLUTION.every(temVar);
-    return paginaAjuste('Integrações', 'Conexões do ADV com serviços externos. O painel nunca expõe chaves: mostra o status, permite testar conexões e parear o WhatsApp.',
-      secaoAjuste('Jurídico', null, el('div', { slot: 'integracoes-grade' },
-        card('scale', 'DataJud (CNJ)', 'Capa e movimentos dos processos, só leitura.', c.datajud_chave_propria ? ['Chave própria', 'assinado'] : ['Chave pública do CNJ', 'assinado'], 'adv processo --numero <CNJ>', btnGuia(/^DataJud/), 'datajud'),
-        card('scroll-text', 'DJEN (Diário de Justiça)', 'Intimações lidas pela vigia, sem chave.', D.intimacoes?.ultima_leitura ? ['Lendo', 'assinado'] : ['Sem leitura ainda', 'pendente'], 'adv vigia intimacoes', botaoRodarRotina('intimacoes', false)))),
-      secaoAjuste('Assinaturas e documentos', null, el('div', { slot: 'integracoes-grade' },
-        card('signature', 'ZapSign', 'Assinatura do pacote aprovado; sandbox por padrão.', pelasChaves(/ZapSign/), 'adv assinatura status --caso casos/<id>', btnGuia(/^ZapSign/), 'zapsign')),
-        avisoConectar(/ZapSign/, ['ZAPSIGN_API_TOKEN'], 'O pacote de contratação continua sendo gerado e aprovado; só o envio para assinatura espera a chave.')),
-      secaoAjuste('Agendamento', null, el('div', { slot: 'integracoes-grade' },
-        card('calendar-days', 'Google Agenda', 'Só compromissos do escritório, evento privado, nunca apaga.', pelasChaves(/Google Agenda/), 'adv agenda google testar',
-          [btnGuia(/^Google Agenda/), MODO_API && googleOk ? botao('Prévia e envio…', { variante: 'contorno', icone: 'calendar-days', on: { click: () => { ir('prazos/agenda'); setTimeout(() => previaGoogle(), 80); } } }) : null], 'google')),
-        avisoConectar(/Google Agenda/, ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN'], 'A agenda do painel funciona; só a cópia para o Google Agenda espera a configuração.')),
-      secaoAjuste('IA do painel e Webhooks', 'Executor nativo via API Anthropic (Lia e Especialistas no Docker) e rotas de webhook em HTTPS.', el('div', { slot: 'integracoes-grade' },
-        card('sparkles', 'Anthropic API (Lia e Especialistas)',
-          EXECUTOR?.ligado ? `Executor ativo (${EXECUTOR.modo === 'anthropic-api' ? 'API Messages nativa' : 'Claude CLI'}).` : 'Desligado. No computador do escritório, o /adv liga o painel com o executor (adv config --painel-executor sim); no Docker, ADV_EXECUTOR=1 no .env. HTTPS só é exigido quando o painel abre para a rede.',
-          temVar('ANTHROPIC_API_KEY') ? [EXECUTOR?.ligado ? 'Pronta e ativa' : 'Chave configurada', 'assinado'] : ['Sem chave', 'pendente'],
-          null, btnGuia(/^API do Claude/), 'anthropic'),
-        card('globe', 'Webhooks (WhatsApp e ZapSign)',
-          [temVar('WHATSAPP_APP_SECRET') ? 'Meta HMAC OK' : null, temVar('EVOLUTION_WEBHOOK_TOKEN') ? 'Evolution OK' : null, temVar('ZAPSIGN_WEBHOOK_SEGREDO') ? 'ZapSign Bearer OK' : null].filter(Boolean).join(' · ') || 'Defina os segredos de webhook em Chaves para validar assinaturas em produção.',
-          (temVar('ZAPSIGN_WEBHOOK_SEGREDO') || temVar('WHATSAPP_APP_SECRET') || temVar('EVOLUTION_WEBHOOK_TOKEN')) ? ['Assinatura ativa', 'assinado'] : ['Sem segredo', 'pendente'],
-          '/webhook (Meta) · /webhook/evolution · /zapsign', null, 'lia')),
-        avisoConectar(/Anthropic/, ['ANTHROPIC_API_KEY'], 'Sem a chave da API, o restante do painel funciona; só a Lia e os especialistas ficam desligados.')),
-      secaoAjuste('Comunicação', 'Dois jeitos de ligar o WhatsApp: a API oficial da Meta ou o não oficial por QR Code (Evolution API).', el('div', { slot: 'integracoes-grade' },
-        ...cartoesDosCanais(temVar, card)),
-        E.chaves?.canais_whatsapp ? el('div', { slot: 'integracao-acoes' }, botao('Oficial ou não oficial? Compare', { variante: 'contorno', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } }), btnGuia(/^WhatsApp Business Cloud API/), btnGuia(/^Evolution API/)) : null,
-        !(metaWaOk || evoWaOk) ? avisoConectar(usaEvo ? /Evolution API/ : /WhatsApp Business Cloud API/, usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP, 'O atendimento no painel funciona; só o envio e o recebimento automático no WhatsApp esperam essas chaves.') : null),
-      secaoChaves());
+    const teste = (tipo, canal = '') => ({ chaveTeste: canal ? `${tipo}:${canal}` : tipo, testar: () => testarConexaoPainel(tipo, canal) });
+    const servicos = [
+      { id: 'datajud', grupo: 'Jurídico', ic: 'scale', nome: 'DataJud (CNJ)', frase: 'Capa e movimentos dos processos, só leitura.', estado: c.datajud_chave_propria ? ['Chave própria', 'assinado'] : ['Chave pública do CNJ', 'assinado'], cmd: 'adv processo --numero <CNJ>', re: /^DataJud/, ...teste('datajud') },
+      { id: 'djen', grupo: 'Jurídico', ic: 'scroll-text', nome: 'DJEN (Diário de Justiça)', frase: 'Intimações lidas pela vigia, sem chave.', estado: D.intimacoes?.ultima_leitura ? ['Lendo', 'assinado'] : ['Sem leitura ainda', 'pendente'], cmd: 'adv vigia intimacoes', extra: [botaoRodarRotina('intimacoes', false)] },
+      { id: 'zapsign', grupo: 'Assinaturas e documentos', ic: 'signature', nome: 'ZapSign', frase: 'Assinatura do pacote aprovado; sandbox por padrão.', estado: pelasChaves(/ZapSign/), cmd: 'adv assinatura status --caso casos/<id>', re: /^ZapSign/, ...teste('zapsign') },
+      { id: 'google', grupo: 'Agendamento', ic: 'calendar-days', nome: 'Google Agenda', frase: 'Só compromissos do escritório, evento privado, nunca apaga.', estado: pelasChaves(/Google Agenda/), cmd: 'adv agenda google testar', re: /^Google Agenda/, ...teste('google'),
+        extra: [MODO_API && googleOk ? botao('Prévia e envio…', { variante: 'contorno', icone: 'calendar-days', on: { click: () => { document.querySelector('dialog[data-servico]')?.close(); ir('prazos/agenda'); setTimeout(() => previaGoogle(), 80); } } }) : null].filter(Boolean) },
+      { id: 'anthropic', grupo: 'IA do painel e avisos', ic: 'sparkles', nome: 'Claude (Lia e especialistas)',
+        frase: EXECUTOR?.ligado ? `Executor ativo (${EXECUTOR.modo === 'anthropic-api' ? 'API Messages nativa' : 'Claude CLI'}).` : 'A Lia e os especialistas usam a API do Claude. O executor liga junto com o painel no computador do escritório.',
+        estado: temVar('ANTHROPIC_API_KEY') ? [EXECUTOR?.ligado ? 'Pronta e ativa' : 'Conectado', 'assinado'] : ['Sem chave', 'pendente'], re: /^API do Claude|Anthropic/, ...teste('anthropic') },
+      { id: 'webhooks', grupo: 'IA do painel e avisos', ic: 'globe', nome: 'Avisos recebidos (WhatsApp e ZapSign)',
+        frase: [temVar('WHATSAPP_APP_SECRET') ? 'Meta conferida' : null, temVar('EVOLUTION_WEBHOOK_TOKEN') ? 'Evolution conferida' : null, temVar('ZAPSIGN_WEBHOOK_SEGREDO') ? 'ZapSign conferido' : null].filter(Boolean).join(' · ') || 'Os segredos que conferem que o aviso veio mesmo do WhatsApp ou do ZapSign.',
+        estado: (temVar('ZAPSIGN_WEBHOOK_SEGREDO') || temVar('WHATSAPP_APP_SECRET') || temVar('EVOLUTION_WEBHOOK_TOKEN')) ? ['Assinatura ativa', 'assinado'] : ['Sem segredo', 'pendente'],
+        cmd: '/webhook (Meta) · /webhook/evolution · /zapsign', ...teste('lia') },
+      ...cartoesDosCanais(temVar).map((x) => ({ ...x, grupo: 'Comunicação (WhatsApp)' })),
+    ];
+    const q = (E.buscaIntegracao || '').trim().toLowerCase();
+    const achados = servicos.filter((x) => !q || `${x.nome} ${x.frase} ${x.grupo}`.toLowerCase().includes(q));
+    const cartao = (x) => {
+      const ok = x.estado[1] === 'assinado';
+      return el('div', { slot: 'integracao-cartao', 'data-servico': x.id },
+        el('div', { slot: 'integracao-topo' }, el('span', { slot: 'report-stat-icone' }, icone(x.ic)), el('strong', { text: x.nome }), selo(x.estado[0], x.estado[1])),
+        el('p', { slot: 'integracao-desc', class: 'peq suave', text: x.frase }),
+        resultadoTeste(x.chaveTeste),
+        el('div', { slot: 'integracao-acoes' }, el('button', { type: 'button', slot: 'button', 'data-variante': ok ? 'contorno' : 'primario', 'aria-haspopup': 'dialog', 'aria-label': `${ok ? 'Gerenciar' : 'Conectar'} ${x.nome}`,
+          on: { click: () => painelServico(x) } }, icone(ok ? 'settings' : 'plug-zap'), ok ? 'Gerenciar' : 'Conectar')));
+    };
+    // A mesma conta do selo na coluna de Ajustes (item 354): serviços em uso com chave obrigatória faltando.
+    const faltando = pendenciaAjuste('integracoes').n || 0;
+    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Integrações', style: 'border:0;padding:0;background:none;position:static' },
+      [['servicos', 'Serviços', faltando], ['chaves', 'Chaves', 0]].map(([v, t, n]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(aba === v),
+        on: { click: () => { location.hash = `#/config/integracoes${v === 'servicos' ? '' : '?aba=chaves'}`; } } }, t, n ? [' ', contagem(n)] : null)));
+    const busca = el('label', { slot: 'conversation-busca', style: 'margin:0;flex:1;max-width:320px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar serviço', 'aria-label': 'Buscar serviço', value: E.buscaIntegracao || '',
+      on: { input: (e) => { E.buscaIntegracao = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const n = document.querySelector('[aria-label="Buscar serviço"]'); n?.focus(); n?.setSelectionRange(pos, pos); } } }));
+    const grupos = [...new Set(achados.map((x) => x.grupo))];
+    const conteudoAba = aba === 'chaves' ? [secaoChaves()] : [
+      el('div', { slot: 'settings-filtros' }, busca, E.chaves?.canais_whatsapp ? el('span', { style: 'margin-left:auto' }, botao('WhatsApp: oficial ou não oficial?', { variante: 'fantasma', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } })) : null),
+      ...(grupos.length ? grupos.map((g) => secaoAjuste(g, null, el('div', { slot: 'integracoes-grade' }, ...achados.filter((x) => x.grupo === g).map(cartao))))
+        : [vazio('Nenhum serviço com esse nome.', botao('Limpar a busca', { on: { click: () => { E.buscaIntegracao = ''; conteudo(rota()); } } }))])];
+    return paginaAjuste('Integrações', 'Conexões do ADV com serviços de fora. O painel nunca mostra o valor de uma chave: mostra se está preenchida, testa a conexão e pareia o WhatsApp.',
+      abas, ...conteudoAba);
   }
   /**
    * Provedor do WhatsApp: o servidor diz qual (regra única de lib/atendimento/provedor.mjs, `adv chaves --situacao`).
@@ -192,42 +241,54 @@
     if (E.chaves?.provedor_whatsapp) return E.chaves.provedor_whatsapp;
     return !tem('WHATSAPP_TOKEN') && !tem('WHATSAPP_PHONE_NUMBER_ID') && (tem('EVOLUTION_API_URL') || tem('EVOLUTION_API_KEY') || tem('EVOLUTION_INSTANCE')) ? 'evolution' : 'meta';
   }
-  function cartoesDosCanais(temVar, card) {
+  /** Os números de WhatsApp do escritório como serviços (um cartão por canal; sem canal, o do serviço). */
+  function cartoesDosCanais(temVar) {
     const canais = (E.chaves?.canais_do_escritorio || []).filter((c) => !c.implicito);
-    if (!canais.length) return [cartaoWhatsApp(card)];
+    if (!canais.length) return [cartaoWhatsApp(temVar)];
     return canais.map((c) => {
       const evo = c.provedor === 'evolution';
       const cred = (evo ? ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY'] : ['WHATSAPP_TOKEN', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN']).every(temVar);
-      const t = E.testeIntegracao?.[`${evo ? 'evolution' : 'lia'}:${c.id}`];
+      const tipo = evo ? 'evolution' : 'lia';
+      const t = E.testeIntegracao?.[`${tipo}:${c.id}`];
       const estado = !cred ? ['Faltam chaves', 'pendente']
         : t?.estado === 'erro' ? ['Fora do ar', 'urgente']
           : evo && t ? (t.conectado ? ['Conectado', 'assinado'] : ['QR Code pendente', 'pendente'])
             : t?.estado === 'ok' ? ['No ar', 'assinado'] : ['Não testado', null];
-      const acoes = [
-        MODO_API && cred ? botao('Testar conexão', { variante: 'contorno', escrita: true, advogada: true, icone: 'plug-zap', on: { click: () => testarConexaoPainel(evo ? 'evolution' : 'lia', c.id) } }) : null,
-        MODO_API && evo && cred ? botao('Conectar (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal(c.id) } }) : null,
-        t ? el('span', { class: 'peq suave', text: t.texto }) : null];
-      return card(c.funcao === 'marketing' ? 'megaphone' : 'message-circle', c.nome || `WhatsApp ${c.id}`,
-        `${PAPEL_CANAL[c.funcao] || c.funcao}. ${evo ? 'Não oficial (Evolution, QR Code)' : 'Oficial (API da Meta)'}${c.numero ? ` · ${c.numero}` : ''}.`,
-        estado, `adv whatsapp canais`, acoes.filter(Boolean));
+      return { id: `canal-${c.id}`, ic: c.funcao === 'marketing' ? 'megaphone' : 'message-circle', nome: c.nome || `WhatsApp ${c.id}`,
+        frase: `${PAPEL_CANAL[c.funcao] || c.funcao}. ${evo ? 'Não oficial (Evolution, QR Code)' : 'Oficial (API da Meta)'}${c.numero ? ` · ${c.numero}` : ''}.`,
+        estado, cmd: 'adv whatsapp canais', re: evo ? /^Evolution API/ : /^WhatsApp Business Cloud API/, rotuloGuia: evo ? 'Como configurar a Evolution' : 'Como configurar a Meta',
+        ...(cred ? { chaveTeste: `${tipo}:${c.id}`, testar: () => testarConexaoPainel(tipo, c.id) } : {}),
+        extra: [MODO_API && evo && cred ? botao('Conectar (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal(c.id) } }) : null].filter(Boolean) };
     });
   }
-  function cartaoWhatsApp(card) {
-    const nome = 'WhatsApp (serviço do escritório)';
-    const frase = 'Responde a quem escreveu; a equipe envia pelo painel, em conversa assumida, pelo serviço.';
-    if (!D.atendimento) return card('message-circle', nome, frase, ['Sem configuração', 'pendente'], 'adv whatsapp config');
-    const vars = E.chaves ? E.chaves.apis.flatMap((a) => a.variaveis) : null;
-    if (!vars) return card('message-circle', nome, `${frase} As chaves do serviço são conferidas no servidor.`, ['Chaves não conferidas', 'pendente'], 'adv chaves --situacao');
-    const tem = (n) => Boolean(vars.find((v) => v.nome === n)?.preenchida);
+  function cartaoWhatsApp(tem) {
+    const base = { id: 'whatsapp', ic: 'message-circle', nome: 'WhatsApp (serviço do escritório)', frase: 'Responde a quem escreveu; a equipe envia pelo painel, em conversa assumida, pelo serviço.' };
+    if (!D.atendimento) return { ...base, estado: ['Sem configuração', 'pendente'], cmd: 'adv whatsapp config' };
+    if (!E.chaves) return { ...base, frase: `${base.frase} As chaves do serviço são conferidas no servidor.`, estado: ['Chaves não conferidas', 'pendente'], cmd: 'adv chaves --situacao' };
     const usaEvo = provedorWhatsApp(tem) === 'evolution';
     const evoCred = ['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'EVOLUTION_INSTANCE'].every(tem);
-    const btnQr = MODO_API && usaEvo && evoCred ? botao('Conectar WhatsApp (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal() } }) : null;
     const qual = usaEvo ? 'Evolution API' : 'Meta Cloud API';
-    if ((usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).every(tem)) {
-      return card('message-circle', nome, `${frase} Provedor pronto: ${qual}.`, [`Chaves preenchidas (${qual})`, 'assinado'], 'adv servidor estado', btnQr, evoCred ? 'evolution' : null);
-    }
     const faltam = (usaEvo ? CHAVES_EVOLUTION : CHAVES_WHATSAPP).filter((n) => !tem(n));
-    return card('message-circle', nome, `${frase} Provedor selecionado: ${qual}.`, [`Falta${faltam.length > 1 ? 'm' : ''} ${faltam.length} chave${faltam.length > 1 ? 's' : ''}`, 'pendente'], 'adv chaves --situacao', btnQr, evoCred ? 'evolution' : null);
+    return { ...base, frase: `${base.frase} Provedor: ${qual}.`, re: usaEvo ? /^Evolution API/ : /^WhatsApp Business Cloud API/, rotuloGuia: usaEvo ? 'Como configurar a Evolution' : 'Como configurar a Meta',
+      estado: faltam.length ? [`Falta${faltam.length > 1 ? 'm' : ''} ${faltam.length} chave${faltam.length > 1 ? 's' : ''}`, 'pendente'] : ['Conectado', 'assinado'],
+      cmd: faltam.length ? 'adv chaves --situacao' : 'adv servidor estado',
+      ...(evoCred ? { chaveTeste: 'evolution', testar: () => testarConexaoPainel('evolution') } : {}),
+      extra: [MODO_API && usaEvo && evoCred ? botao('Conectar WhatsApp (QR Code)', { variante: 'primario', escrita: true, advogada: true, icone: 'smartphone', on: { click: () => abrirQrEvolutionModal() } }) : null].filter(Boolean) };
+  }
+  /** Gravar ou trocar uma chave (só a advogada, só no próprio computador do escritório). */
+  function definirChave(v) {
+    const inp = el('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', maxlength: 4096, required: !v.preenchida || null, 'data-rotulo': v.nome, placeholder: v.preenchida ? 'Cole a nova chave (vazio apaga)' : 'Cole a chave', 'aria-label': `Valor de ${nomeChave(v.nome)}` });
+    if (!v.preenchida) inp.addEventListener('input', () => inp.setCustomValidity(inp.value.trim() ? '' : 'Cole o valor da chave'));
+    dialogo({
+      titulo: `${v.preenchida ? 'Trocar' : 'Gravar'}: ${nomeChave(v.nome)}`,
+      descricao: 'Vai direto para o arquivo das chaves (permissão 600), fora do painel e do backup. O painel nunca mostra a chave de volta. O serviço do WhatsApp lê o arquivo ao iniciar: reinicie-o depois no computador do escritório.',
+      campos: [el('p', { class: 'peq suave' }, 'Nome técnico: ', el('code', { text: v.nome })), campo('Chave', inp), el('p', { class: 'peq suave', text: 'Não cole a chave em chat, e-mail ou documento.' })],
+      confirmar: 'Gravar', perigo: false,
+      comando: () => `adv chaves --definir ${v.nome} (valor pela entrada padrão)`,
+      pedido: () => ({ acao: 'chave', nome: v.nome, valor: inp.value }),
+    });
+    setTimeout(() => inp.focus());
+    document.querySelector('dialog[data-slot="dialog"]')?.addEventListener('close', () => { inp.value = ''; E.chaves = null; });
   }
   /**
    * Chaves das APIs (decisão do dono, 02/12/2026): o painel mostra só se cada uma está preenchida. Colar uma chave só
@@ -239,27 +300,13 @@
     const k = E.chaves;
     const pode = SESSAO?.papel === 'advogada' && k.local;
     const motivo = SESSAO?.papel !== 'advogada' ? 'Só a advogada grava chaves.' : !k.local ? 'Só no próprio computador do escritório: abra em http://localhost ou grave pelo terminal (.env).' : '';
-    const definir = (v) => {
-      const inp = el('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', maxlength: 4096, required: !v.preenchida || null, 'data-rotulo': v.nome, placeholder: v.preenchida ? 'Cole a nova chave (vazio apaga)' : 'Cole a chave', 'aria-label': `Valor de ${v.nome}` });
-      if (!v.preenchida) inp.addEventListener('input', () => inp.setCustomValidity(inp.value.trim() ? '' : 'Cole o valor da chave'));
-      dialogo({
-        titulo: `${v.preenchida ? 'Trocar' : 'Gravar'} ${v.nome}`,
-        descricao: 'Vai direto para o arquivo das chaves (permissão 600), fora do painel e do backup. O painel nunca mostra a chave de volta. O serviço do WhatsApp lê o arquivo ao iniciar: reinicie-o depois no computador do escritório.',
-        campos: [campo('Chave', inp), el('p', { class: 'peq suave', text: 'Não cole a chave em chat, e-mail ou documento.' })],
-        confirmar: 'Gravar', perigo: false,
-        comando: () => `adv chaves --definir ${v.nome} (valor pela entrada padrão)`,
-        pedido: () => ({ acao: 'chave', nome: v.nome, valor: inp.value }),
-      });
-      setTimeout(() => inp.focus());
-      document.querySelector('dialog[data-slot="dialog"]')?.addEventListener('close', () => { inp.value = ''; E.chaves = null; });
-    };
     const visivel = (a) => a.situacao !== 'catálogo' || a.variaveis.some((v) => v.preenchida);
     const escondidas = k.apis.filter((a) => !visivel(a));
     const linhaApi = (a) => el('div', { slot: 'settings-row', 'data-chave-linha': true, 'data-api-nome': a.api },
         el('div', { slot: 'settings-row-rotulo' }, icone(a.variaveis.every((v) => v.preenchida) ? 'circle-check' : 'key-round'), a.api),
         el('div', { slot: 'settings-row-valor' }, el('div', { slot: 'chaves-lista' }, a.variaveis.map((v) => el('span', { slot: 'chave-item', 'data-preenchida': v.preenchida || null },
-          el('code', { text: v.nome }), v.origem === 'ambiente' ? el('span', { title: 'Definida no ambiente do computador: vale antes do arquivo das chaves.' }, selo('no ambiente', 'assinado')) : selo(v.preenchida ? 'preenchida' : 'vazia', v.preenchida ? 'assinado' : null),
-          pode ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `${v.preenchida ? 'Trocar' : 'Gravar'} ${v.nome}`, title: v.preenchida ? 'Trocar' : 'Gravar', on: { click: () => definir(v) } }, icone('pencil')) : null)))),
+          el('span', { title: v.nome, text: nomeChave(v.nome) }), v.origem === 'ambiente' ? el('span', { title: 'Definida no ambiente do computador: vale antes do arquivo das chaves.' }, selo('no ambiente', 'assinado')) : selo(v.preenchida ? 'preenchida' : 'vazia', v.preenchida ? 'assinado' : null),
+          pode ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `${v.preenchida ? 'Trocar' : 'Gravar'} ${nomeChave(v.nome)}`, title: v.preenchida ? 'Trocar' : 'Gravar', on: { click: () => definirChave(v) } }, icone('pencil')) : null)))),
         el('div', { slot: 'settings-row-acao' }, a.guia ? el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'aria-label': `Como configurar: ${a.api}`, on: { click: () => abrirGuiaApi(a) } }, icone('book-open-text'), 'Como configurar') : null));
     const sec = secaoAjuste('Chaves das APIs', k.existe ? 'O arquivo das chaves existe. Aqui aparece só se cada chave está preenchida, nunca o valor.' : 'O arquivo das chaves ainda não existe: ao gravar a primeira, o adv cria o modelo (permissão 600).',
       motivo ? el('p', { slot: 'settings-nota' }, icone('lock'), motivo) : null,
@@ -272,7 +319,10 @@
   }
   function telaConfigMcp() {
     const pedido = ([t, p]) => {
-      const copiarBtn = botao(`Copiar o pedido de ${t}`, { variante: 'fantasma', soIcone: true, icone: 'copy', on: { click: () => copiar(p, 'Pedido copiado.') } });
+      // Item 339 (LíderHub: [Copiar] com texto e "Copiado" por 2 s).
+      const copiarBtn = el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'p', 'aria-label': `Copiar o pedido de ${t}`,
+        on: { click: (e) => { const b = e.currentTarget; copiar(p, 'Pedido copiado.'); b.replaceChildren(icone('check'), 'Copiado'); b.dataset.copiado = ''; clearTimeout(b._t);
+          b._t = setTimeout(() => { b.replaceChildren(icone('copy'), 'Copiar pedido'); delete b.dataset.copiado; }, 2000); } } }, icone('copy'), 'Copiar pedido');
       return el('div', { slot: 'settings-row' },
         el('div', { slot: 'settings-row-rotulo' }, icone('message-square-text'), t),
         el('div', { slot: 'settings-row-valor', class: 'peq suave', text: p }),

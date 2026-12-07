@@ -54,6 +54,13 @@
     const naTela = novos.filter(([ev]) => cfg.eventos[ev.id]?.tela !== false);
     if (naTela.length) avisar(`Novo: ${naTela.map(([ev, n]) => `${ev.nome.toLowerCase()}${n > 1 ? ` (${n})` : ''}`).join(', ')}.`);
   }
+  /**
+   * Item 311 (0.143.0; LíderHub: aviso do navegador ao sair com mudança não salva): Alertas, Metas e um painel de ajuste
+   * aberto com mudança avisam ao fechar a aba ou recarregar, como Modelos e Marketing.
+   */
+  const ajusteSujo = () => (rota()[0] === 'config' && ((E.rascunhoAlertas && JSON.stringify(E.rascunhoAlertas) !== JSON.stringify(lerAlertas())) || E.metasMudadas > 0))
+    || [...document.querySelectorAll('dialog[open][data-slot="painel-ajuste"]')].some((d) => dialogoMudou(d));
+  window.addEventListener('beforeunload', (e) => { if (ajusteSujo()) e.preventDefault(); });
   function telaConfigAlertas() {
     const salvo = lerAlertas();
     const rascunho = E.rascunhoAlertas || JSON.parse(JSON.stringify(salvo));

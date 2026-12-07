@@ -96,11 +96,27 @@
       { id: 'config', nome: 'Ajustes', curto: 'Ajustes', /* 04/12/2026: um nome só (era Configurações no submenu) */ icone: 'settings', soLargo: true, grupos: [
         // Item 188 (LíderHub: trilho com rótulos de grupo e o avançado à parte): configurar, acompanhar e, embaixo, o técnico.
         { nome: 'Minha conta', itens: [{ id: 'conta', nome: 'Minha conta', icone: 'user' }, { id: 'alertas', nome: 'Alertas e sons', icone: 'volume-2' }] },
-        { nome: 'Escritório', itens: [{ id: 'escritorio', nome: 'Escritório', icone: 'briefcase' }, { id: 'pessoas', nome: 'Pessoas e papéis', icone: 'users' }, { id: 'metas', nome: 'Metas e limites', icone: 'gauge' }] },
-        { nome: 'Atendimento', itens: [{ id: 'atendimento', nome: 'Atendimento (WhatsApp)', icone: 'message-square-text' }, { id: 'lia', nome: 'Lia do painel', icone: 'sparkles' }] },
-        { nome: 'Técnico', itens: [{ id: 'integracoes', nome: 'Integrações e chaves', icone: 'blocks' }, { id: 'mcp', nome: 'MCP', icone: 'plug' }, { id: 'sobre', nome: 'Sobre o painel', icone: 'info' }] },
+        { nome: 'Escritório', itens: [{ id: 'escritorio', nome: 'Escritório', icone: 'briefcase' }, { id: 'pessoas', nome: 'Pessoas e papéis', icone: 'users', ...pendenciaAjuste('pessoas') }, { id: 'metas', nome: 'Metas e limites', icone: 'gauge' }] },
+        // Item 354 (LíderHub: selo de pendência na navegação das configurações): o que precisa de atenção em cada página.
+        { nome: 'Atendimento', itens: [{ id: 'atendimento', nome: 'Atendimento (WhatsApp)', icone: 'message-square-text', ...pendenciaAjuste('atendimento') }, { id: 'lia', nome: 'Lia do painel', icone: 'sparkles' }] },
+        { nome: 'Técnico', itens: [{ id: 'integracoes', nome: 'Integrações e chaves', icone: 'blocks', ...pendenciaAjuste('integracoes') }, { id: 'mcp', nome: 'MCP', icone: 'plug' }, { id: 'sobre', nome: 'Sobre o painel', icone: 'info' }] },
       ] },
     ];
+  }
+
+  /**
+   * Item 354: selo das páginas de Ajustes com algo a resolver. Integrações: chaves que faltam nos serviços em uso (só
+   * depois de ler /api/chaves). Atendimento: o servidor do escritório fora do ar. Pessoas: primeiro acesso pendente.
+   */
+  function pendenciaAjuste(id) {
+    if (id === 'integracoes' && MODO_API && E.chaves === undefined && !E.chavesPedidas && SESSAO?.papel === 'advogada' && rota()[0] === 'config') { E.chavesPedidas = true; carregar('chaves', '/api/chaves', (r) => { E.chaves = r; }, { tudo: true }); }
+    if (id === 'integracoes' && MODO_API && E.chaves) {
+      const n = (E.chaves.apis || []).filter((a) => a.situacao === 'em uso' && a.variaveis.some((v) => !v.preenchida && !['GOOGLE_AGENDA_ID', 'ZAPSIGN_WEBHOOK_SEGREDO', 'ZAPSIGN_AMBIENTE'].includes(v.nome))).length;
+      return n ? { n, estado: 'pendente' } : {};
+    }
+    if (id === 'atendimento') { const sv = D?.config?.servidor; return sv && sv.ligado_alguma_vez && !sv.no_ar ? { n: 1, estado: 'urgente' } : {}; }
+    if (id === 'pessoas') { const n = (D?.usuarios || []).filter((u) => u.primeiro_acesso && !u.desativada_em).length; return n ? { n, estado: 'pendente' } : {}; }
+    return {};
   }
 
   // ---------- casca ----------

@@ -41,17 +41,23 @@ export async function gravarUsuario(escritorio, { login, nome, papel, senha, tro
   lista.push({ login, nome: String(nome || login).trim().slice(0, 80), papel, sal, hash, criado_em: antes?.criado_em || new Date().toISOString(),
     ...(por || antes?.criado_por ? { criado_por: antes?.criado_por || String(por).slice(0, 80) } : {}), ...(trocar ? { trocar_senha: true } : {}), senha_em: new Date().toISOString(),
     // Trocar a senha não desliga a verificação em duas etapas (senão ela sumiria sem ninguém ver).
-    ...(antes?.duas_etapas ? { duas_etapas: antes.duas_etapas } : {}) });
+    ...(antes?.duas_etapas ? { duas_etapas: antes.duas_etapas } : {}),
+    ...(antes?.desativado_em ? { desativado_em: antes.desativado_em } : {}), ...(antes?.ultimo_acesso ? { ultimo_acesso: antes.ultimo_acesso } : {}) });
   gravarUsuarios(escritorio, lista);
   return { login, papel };
 }
-/** Muda campos que não são a senha (nome, papel). */
-export function alterarUsuario(escritorio, login, { nome, papel } = {}) {
+/**
+ * Muda campos que não são a senha (nome, papel) e a desativação (item 333, 0.143.0: a pessoa desativada não entra,
+ * mas o cadastro e o nome nos registros ficam; reativar devolve o acesso com a mesma senha).
+ */
+export function alterarUsuario(escritorio, login, { nome, papel, desativado } = {}) {
   const lista = lerUsuarios(escritorio);
   const u = lista.find((x) => x.login === login);
   if (!u) throw new Error(`Não há usuário ${login}`);
   if (papel != null) { if (!PAPEIS.includes(papel)) throw new Error(`Papel: ${PAPEIS.join(' ou ')}`); u.papel = papel; }
   if (nome != null) u.nome = String(nome).trim().slice(0, 80) || u.nome;
+  if (desativado === true) u.desativado_em = new Date().toISOString();
+  if (desativado === false) delete u.desativado_em;
   gravarUsuarios(escritorio, lista);
   return u;
 }
@@ -157,6 +163,8 @@ export function criarAcesso(escritorio, { agora = () => Date.now() } = {}) {
     return s;
   };
   const falso = { sal: '00'.repeat(16), hash: '00'.repeat(SCRYPT.keylen) };
+  /** Item 334: guarda quando a pessoa entrou por último (para a coluna "Último acesso" de Pessoas e papéis). */
+  const marcarAcesso = (login) => { try { comUsuario(escritorio, login, (u) => { u.ultimo_acesso = new Date(agora()).toISOString(); }); } catch { /* não impede o login */ } };
 
   function bloqueado(chave) {
     const t = (erros.get(chave) || []).filter((x) => agora() - x < TENTATIVAS.janela_ms);
@@ -173,7 +181,8 @@ export function criarAcesso(escritorio, { agora = () => Date.now() } = {}) {
       const u = lerUsuarios(escritorio).find((x) => x.login === String(login).toLowerCase());
       const alvo = u || falso;
       const k = await derivar(String(senha || ''), alvo.sal);
-      const ok = timingSafeEqual(k, Buffer.from(alvo.hash, 'hex')) && Boolean(u);
+      // Desativada (item 333): a senha nem chega a valer; a resposta é a mesma do erro de senha (não denuncia o cadastro).
+      const ok = timingSafeEqual(k, Buffer.from(alvo.hash, 'hex')) && Boolean(u) && !u.desativado_em;
       if (!ok) { chaves.forEach(errar); return { erro: 'invalido' }; }
       // Duas etapas ligadas: a senha conferiu, mas a sessão só nasce com o código (as tentativas erradas continuam contando).
       if (u.duas_etapas?.ativa) {
@@ -182,6 +191,7 @@ export function criarAcesso(escritorio, { agora = () => Date.now() } = {}) {
         return { pendente };
       }
       chaves.forEach((c) => erros.delete(c));
+      marcarAcesso(u.login);
       return { sessao: novaSessao(u, { ip, ua }) };
     },
     /** Segundo passo do login: o código do aplicativo (ou de recuperação). Erro conta nas mesmas tentativas da senha. */
@@ -195,6 +205,8 @@ export function criarAcesso(escritorio, { agora = () => Date.now() } = {}) {
       pendentes.delete(pendente);
       chaves.forEach((c) => erros.delete(c));
       const u = lerUsuarios(escritorio).find((x) => x.login === p.login);
+      if (!u || u.desativado_em) return { erro: 'invalido' };
+      marcarAcesso(u.login);
       return { sessao: novaSessao(u, { ip: p.ip, ua: p.ua }), recuperacao: r.recuperacao, restantes: r.restantes };
     },
     /** As sessões abertas de uma pessoa, para "Aparelhos conectados" (sem o token; `id` é só um apelido). */
@@ -214,6 +226,8 @@ export function criarAcesso(escritorio, { agora = () => Date.now() } = {}) {
     sair(token) { sessoes.delete(token); },
     /** Derruba as sessões de uma pessoa (removida, senha redefinida ou papel mudado), menos `exceto`. */
     encerrarDe(login, exceto = '') { let n = 0; for (const [t, s] of sessoes) if (s.login === login && t !== exceto) { sessoes.delete(t); n++; } return n; },
+    /** Item 328: derruba uma sessão da própria pessoa pelo apelido (`id` de `sessoesDe`); nunca a de outra pessoa. */
+    encerrarPorId(login, id) { for (const [t, s] of sessoes) if (s.login === login && t.slice(0, 8) === String(id || '')) { sessoes.delete(t); return true; } return false; },
     /** Depois de trocar a senha: a sessão segue, sem a marca de primeiro acesso. */
     liberar(token) { const s = sessoes.get(token); if (s) delete s.trocar; },
     get ativas() { return sessoes.size; },

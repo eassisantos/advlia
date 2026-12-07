@@ -14,7 +14,7 @@ export function criarAcoesDeUsuarios(escritorio, acesso) {
     if (!u) throw recusa(404, 'usuario', 'Pessoa não encontrada.');
     return u;
   };
-  const advogadas = () => lista().filter((u) => u.papel === 'advogada').length;
+  const advogadas = () => lista().filter((u) => u.papel === 'advogada' && !u.desativado_em).length;
   const senhaOk = (senha) => { if (String(senha || '').length < 10 || String(senha).length > 200) throw recusa(400, 'senha', 'A senha provisória precisa de 10 a 200 caracteres.'); return String(senha); };
   const nomeOk = (nome) => { const t = String(nome || '').replace(/\s+/g, ' ').trim(); if (!t || t.length > 80) throw recusa(400, 'nome', 'Nome de 1 a 80 caracteres.'); return t; };
   const papelOk = (papel) => { if (!PAPEIS.includes(papel)) throw recusa(400, 'papel', `Papel: ${PAPEIS.join(' ou ')}.`); return papel; };
@@ -53,6 +53,22 @@ export function criarAcoesDeUsuarios(escritorio, acesso) {
         return { mensagem: `Senha de ${u.nome} redefinida. As sessões abertas dela caíram; no próximo acesso ela cria a própria senha.`, resultado: { login: u.login } };
       },
     },
+    /**
+     * Desativar ou reativar (item 333, 0.143.0; LíderHub: filtro "Ativos" em Membros). Desativada, a pessoa não entra e
+     * as sessões caem na hora; o cadastro e o nome nos registros ficam. Ninguém desativa a si mesma nem a última advogada.
+     */
+    usuario_desativar: {
+      papel: 'advogada',
+      async executar(c, s) {
+        const u = achar(c.login);
+        const desativar = c.desativar !== false;
+        if (u.login === s.login) throw recusa(400, 'proprio', 'Você não desativa a si mesma.');
+        if (desativar && u.papel === 'advogada' && !u.desativado_em && advogadas() <= 1) throw recusa(400, 'ultima', 'O escritório precisa de pelo menos uma advogada ativa.');
+        alterarUsuario(escritorio, u.login, { desativado: desativar });
+        if (desativar) acesso.encerrarDe(u.login);
+        return { mensagem: desativar ? `${u.nome} não entra mais no painel até ser reativada. O cadastro e o que ela fez continuam.` : `${u.nome} pode entrar de novo, com a mesma senha.`, resultado: { login: u.login, desativada: desativar } };
+      },
+    },
     usuario_remover: {
       papel: 'advogada',
       async executar(c, s) {
@@ -87,6 +103,16 @@ export function criarAcoesDeUsuarios(escritorio, acesso) {
       async executar(c, s) {
         try { desligarDuasEtapas(escritorio, s.login, { codigo: String(c.codigo || '') }); } catch (e) { throw recusa(400, e.code || 'codigo', e.message); }
         return { mensagem: 'Verificação em duas etapas desligada. O login volta a pedir só a senha.', resultado: { login: s.login } };
+      },
+    },
+    /** Item 328: desconectar um aparelho (outra sessão da própria pessoa). Esta sessão sai pelo [Sair] do menu da conta. */
+    conta_desconectar: {
+      async executar(c, s) {
+        const id = String(c.id || '');
+        if (!/^[0-9a-f]{8}$/.test(id)) throw recusa(400, 'id', 'Aparelho inválido.');
+        if (s.aparelho === id) throw recusa(400, 'proprio', 'Este aparelho sai pelo menu da conta › Sair.');
+        if (!acesso.encerrarPorId(s.login, id)) throw recusa(404, 'aparelho', 'Esse aparelho já não estava conectado.');
+        return { mensagem: 'Aparelho desconectado.', resultado: { id } };
       },
     },
     /** Sair dos outros aparelhos: encerra as sessões da pessoa, menos esta. */

@@ -220,7 +220,7 @@ test('Ajustes: configuração do escritório e usuários só para ler, sem chave
   assert.ok(Array.isArray(dados.config.oabs) && Array.isArray(dados.config.equipe));
   assert.equal(dados.config.metas.contato, REAL.producao.regras.metas.contato);
   assert.equal(dados.config.limites.revisao, REAL.producao.regras.limites.revisao);
-  assert.ok(dados.usuarios.length >= 1 && dados.usuarios.every((u) => Object.keys(u).sort().join() === 'criado_em,criado_por,duas_etapas,login,nome,papel,primeiro_acesso'));
+  assert.ok(dados.usuarios.length >= 1 && dados.usuarios.every((u) => Object.keys(u).filter((k) => !['desativada_em', 'ultimo_acesso', 'aparelhos'].includes(k)).sort().join() === 'criado_em,criado_por,duas_etapas,login,nome,papel,primeiro_acesso'));
   assert.ok(dados.usuarios.every((u) => typeof u.duas_etapas === 'boolean'), 'das duas etapas, só se está ligada');
   assert.doesNotMatch(corpo, /scrypt|"(hash|sal|senha|segredo|recuperacao|datajudChave|datajud_chave)"/i);
 });
