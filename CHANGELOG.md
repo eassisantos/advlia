@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.140.0 — 07/12/2026
+
+**Lia com as medidas do assistente do LíderHub** (`internos/conhecendomike/referencia-ui/26-lia-x-mike.md`, §9).
+- **Leitura:** resposta com altura de linha 1,625 (21 px em 13 px; antes 18) e saudação de 24 px com altura de linha própria
+  (antes herdava 18 px e encavalava ao quebrar).
+- **"Hoje":** rótulo dos cartões em 10/600 maiúsculas, número de 19/600 (antes 15), raio 14; os cartões menores em 2
+  colunas (o último ocupa a linha), sem "na fila da equipe" quebrando em 3 linhas. As 14 barras de prazo ganham as datas
+  (hoje, +7 dias e o último dia).
+- **Tela inicial na doca** com 32 px de margem lateral; sugestões como cartão de duas linhas (ícone em cima, 52 px).
+- **Tela cheia:** título "Lia" e subtítulo acima da conversa e botão "Nova conversa" no topo da coluna das conversas.
+- **Acabamentos:** seta do "Pensou por" para baixo (gira 180° ao abrir); 20 px entre as mensagens; "Esta conversa"
+  centrado; "Ver todas" sem borda; caixa com a borda do tema, campo de 36 px e pé 6 10 8; busca do histórico com 36 px;
+  "+" em "Nova conversa" no cabeçalho, gap 8 nele e título "Conversas" com o histórico aberto.
+
 ## 0.139.0 — 07/12/2026
 
 **Painel: os três itens do sistema visual que ficaram fora da 0.138.0** (`referencia-ui/25`).

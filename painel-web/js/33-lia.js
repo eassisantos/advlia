@@ -148,7 +148,9 @@
         el('header', { slot: 'lia-cab' }, LIA.titulo,
           el('span', { slot: 'lia-beta', tabindex: '0', title: 'Em fase beta: a Lia ainda está em teste. Pode mudar e ter instabilidades, e a sua opinião (Útil / Não útil) ajuda a melhorar.' }, 'Beta'),
           el('span', { class: 'espaco' }), LIA.botoes),
-        el('div', { slot: 'lia-corpo' }, LIA.lateral, LIA.principal = el('div', { slot: 'lia-principal' }, LIA.fio, LIA.composer))));
+        el('div', { slot: 'lia-corpo' }, LIA.lateral, LIA.principal = el('div', { slot: 'lia-principal' },
+          LIA.pagina = el('div', { slot: 'lia-pagina', hidden: true }, el('p', { slot: 'lia-pagina-titulo', text: 'Lia' }), el('p', { slot: 'lia-pagina-sub', text: 'Pergunte sobre casos, prazos e o atendimento.' })),
+          LIA.fio, LIA.composer))));
     // Esc fecha a Lia (com o menu do "@" aberto, fecha só o menu). Não deixa o Esc fechar o painel do caso por trás.
     LIA.no.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -170,15 +172,17 @@
   function desenharLia() {
     if (!LIA.no) return;
     const c = LIA.conversa;
-    LIA.titulo.textContent = LIA.vista === 'historico' ? 'Histórico' : c?.titulo || 'Nova conversa';
+    LIA.titulo.textContent = LIA.vista === 'historico' ? 'Conversas' : c?.titulo || 'Nova conversa';
     const bt = (rotulo, ic, fn, extra = {}) => el('button', { type: 'button', slot: 'lia-icone', 'aria-label': rotulo, title: rotulo, on: { click: fn }, ...extra }, icone(ic));
     LIA.botoes.replaceChildren(...[
       bt(LIA.cheia ? 'Sair da tela cheia' : 'Abrir em tela cheia', LIA.cheia ? 'minimize-2' : 'maximize-2', telaCheiaLia, { class: 'so-largo' }),
       LIA.cheia ? null : bt('Histórico de conversas', 'rotate-ccw-clock', () => { LIA.vista = LIA.vista === 'historico' ? (LIA.conversa ? 'conversa' : 'inicio') : 'historico'; desenharLia(); if (LIA.vista === 'historico') { if (MODO_API) lerListaLia(); LIA.histBusca.focus(); } }, { 'aria-pressed': String(LIA.vista === 'historico') }),
-      bt('Nova conversa', 'message-square-plus', novaConversaLia),
+      bt('Nova conversa', 'plus', novaConversaLia),
       bt('Fechar', 'x', fecharLia)].filter(Boolean));
     // Tela cheia: o histórico fica na coluna da esquerda; na doca, ocupa o lugar da conversa.
-    LIA.lateral.replaceChildren(...(LIA.cheia ? [el('h3', { slot: 'lia-rotulo', text: 'Conversas' }), LIA.hist] : []));
+    // Tela cheia (referencia-ui/26): "Nova conversa" no topo da coluna e o título da página acima da conversa.
+    LIA.lateral.replaceChildren(...(LIA.cheia ? [el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-largo': '', on: { click: novaConversaLia } }, icone('pencil'), 'Nova conversa'), LIA.hist] : []));
+    LIA.pagina.hidden = !LIA.cheia;
     LIA.composer.hidden = LIA.vista === 'historico';
     LIA.no.toggleAttribute('data-inicio-cheia', Boolean(LIA.cheia && !c && LIA.vista !== 'historico'));
     if (LIA.composer.parentElement !== LIA.principal) LIA.principal.append(LIA.composer);
@@ -234,7 +238,9 @@
       el('section', { slot: 'lia-hoje', 'aria-label': 'Hoje' }, el('h3', { slot: 'lia-rotulo', text: 'Hoje' }),
         widget('#/prazos/urgentes', 'Prazos', el('span', { slot: 'lia-widget-linha', 'data-estado': urgentes ? 'urgente' : null, text: urgentes ? `${plural(urgentes, 'urgente')}` : 'nenhum urgente' }),
           el('strong', { slot: 'lia-widget-numero', text: `${semana} nos próximos 7 dias` }),
-          el('span', { slot: 'lia-barras', 'aria-hidden': 'true' }, carga.map((n) => el('span', { style: `--h:${Math.round((n / maior) * 100)}%`, 'data-zero': n ? null : true })))),
+          el('span', { slot: 'lia-barras', 'aria-hidden': 'true' }, carga.map((n) => el('span', { style: `--h:${Math.round((n / maior) * 100)}%`, 'data-zero': n ? null : true }))),
+          // O período das barras (referencia-ui/26): hoje, daqui a 7 dias e o último dia.
+          el('span', { slot: 'lia-barras-datas', 'aria-hidden': 'true' }, el('span', { text: 'hoje' }), el('span', { text: dataBR(somaDias(HOJE, 7)).slice(0, 5) }), el('span', { text: dataBR(somaDias(HOJE, 13)).slice(0, 5) }))),
         el('div', { slot: 'lia-widgets' },
           widget('#/aprovacoes/pendentes', 'Aprovações', el('strong', { slot: 'lia-widget-numero', text: String(ap) }), el('span', { slot: 'lia-widget-linha', text: ap ? (ehAdvogada() ? 'esperando você' : 'esperando a advogada') : 'nada esperando' })),
           widget('#/atendimento/pessoa', 'WhatsApp', el('strong', { slot: 'lia-widget-numero', text: String(fila) }), el('span', { slot: 'lia-widget-linha' }, fila ? el('span', { slot: 'lia-ponto' }) : null, fila ? 'na fila da equipe' : 'fila vazia')),
@@ -323,7 +329,7 @@
   function raciocinioLia(t) {
     const aberto = LIA.abertos.has(t.execucao);
     const gatilho = el('button', { type: 'button', slot: 'lia-pensou', 'aria-expanded': String(aberto), on: { click: () => { if (aberto) LIA.abertos.delete(t.execucao); else LIA.abertos.add(t.execucao); desenharLia(); } } },
-      avatarLia(18), el('span', { text: `Pensou por ${segLia(t.duracao_ms)} · ${plural(t.consultas || 0, 'consulta')}` }), icone('chevron-right'));
+      avatarLia(18), el('span', { text: `Pensou por ${segLia(t.duracao_ms)} · ${plural(t.consultas || 0, 'consulta')}` }), icone('chevron-down'));
     if (!aberto) return el('div', { slot: 'lia-raciocinio' }, gatilho);
     const passos = [...(t.pensamento || []).map((p) => el('li', { slot: 'lia-passo', 'data-tipo': 'pensamento' }, markdownLia(p))),
       ...(t.passos || []).map((p) => el('li', { slot: 'lia-passo', 'data-tipo': 'ferramenta' }, el('details', {}, el('summary', { text: p.texto }), el('code', { text: p.detalhe || 'Sem parâmetros' }))))];
