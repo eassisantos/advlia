@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.140.1 — 07/12/2026
+
+**Roteiro de teste da Lia ligada, para a conta `claude`** (`docs/teste-lia-conta-claude.md`). Usa o escritório de
+demonstração (`--demo`, porta 8799, `--executor --orcamento 1`) e tem 18 conferências numeradas:
+- perguntas com resposta conhecida (prazos da Damiana, da Terezinha e da Rosa Helena; atrasado do Raimundo);
+- propostas, com a prova de que nada grava antes de [Confirmar];
+- recusas (enviar, aprovar, decidir portão, web);
+- anexo com instrução escondida;
+- ditado, histórico, avaliações e a equipe sem acesso;
+- as medidas da 0.140.0 em 1440 e 390 px.
+
+Falta conferir se Gestão › Uso de IA soma o gasto da Lia.
+
 ## 0.140.0 — 07/12/2026
 
 **Lia com as medidas do assistente do LíderHub** (`internos/conhecendomike/referencia-ui/26-lia-x-mike.md`, §9).

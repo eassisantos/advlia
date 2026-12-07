@@ -4,6 +4,8 @@ Para a conta `claude` executar (a `claude1` não acessa o escritório real nem a
 os números batem com o `adv painel` no escritório de teste, e o dono aprova o uso no computador e no celular.
 Duração: cerca de 30 minutos. **Só o escritório de teste.** O escritório real fica para depois do sinal verde do dono.
 
+A Lia (assistente do painel) tem roteiro próprio: `docs/teste-lia-conta-claude.md`.
+
 ## 1. Preparar
 
 1. Plugin `adv` na versão **0.64.0** ou mais nova: a primeira linha de `node ferramentas/adv.mjs ajuda` mostra a versão
