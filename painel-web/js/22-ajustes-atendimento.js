@@ -149,8 +149,8 @@
     };
     const editarHorario = () => {
       const dias = marcaveis(DIAS_SEMANA, a.horario.dias, { rotulo: 'Dias' });
-      const ini = entrada(a.horario.inicio, { type: 'time', required: true, style: 'max-width:140px' });
-      const fim = entrada(a.horario.fim, { type: 'time', required: true, style: 'max-width:140px' });
+      const ini = entrada(a.horario.inicio, { type: 'time', 'aria-label': 'Começa às', required: true, style: 'max-width:140px' });
+      const fim = entrada(a.horario.fim, { type: 'time', 'aria-label': 'Termina às', required: true, style: 'max-width:140px' });
       const txt = entrada(a.horario.texto, { maxlength: 200, placeholder: 'de segunda a sexta, das 8h às 18h' });
       painelAjuste({ titulo: 'Horário da equipe', descricao: 'Fora dele a assistente diz quando a equipe volta.',
         campos: [campoAj('Dias', dias.no, null, true), el('div', { slot: 'campo-ajuste-linha' }, campoAj('Das', ini, null, true), campoAj('Às', fim, null, true)), campoAj('Como a assistente diz', txt)],

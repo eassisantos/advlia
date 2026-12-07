@@ -13,7 +13,7 @@
   /** Executor da equipe no servidor (claude -p): { ligado, orcamento_usd, tempo_maximo_min, rodando, fila } ou null. */
   let EXECUTOR = null;
   const raiz = document.getElementById('app');
-  const { NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA } = AdvUtil;
+  const { NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO } = AdvUtil;
 
   /** Nó da bolha. Com a máscara ligada o servidor já manda o texto mascarado; se houver marca de máscara, "Mostrar dados"
    *  pede a conversa inteira sem máscara (um clique, só nesta tela; some ao atualizar o painel). */
@@ -196,7 +196,8 @@
     clearTimeout(avisoTimer);
     const t = el('div', { slot: 'toast', role: erro ? 'alert' : 'status', 'data-estado': erro ? 'urgente' : null }, icone(erro ? 'triangle-exclamation-point' : 'info'), el('div', {}, el('div', { text: texto }), comando ? el('div', { class: 'mono peq', style: 'opacity:.8;margin-top:4px;overflow-wrap:anywhere', text: comando }) : null),
       acao ? el('button', { type: 'button', slot: 'toast-acao', on: { click: () => { t.remove(); acao[1](); } } }, acao[0]) : null);
-    (document.querySelector('dialog[data-slot="sheet"][open]') || document.body).append(t);
+    // Item 236: dentro do diálogo aberto mais em cima (folha ou diálogo), o aviso fica visível e acima do rodapé dele.
+    ([...document.querySelectorAll('dialog[open]')].at(-1) || document.body).append(t);
     avisoTimer = setTimeout(() => t.remove(), 6500);
   }
   function chaveNova() {
@@ -322,7 +323,7 @@
   }
   function remarcar(casos) {
     const um = casos.length === 1 ? casos[0] : null;
-    const data = el('input', { type: 'date', required: true, 'data-rotulo': 'A data', value: um?.proxima_acao?.data && um.proxima_acao.data >= HOJE ? um.proxima_acao.data : '', min: HOJE });
+    const data = el('input', { type: 'date', 'aria-label': 'Data da próxima ação', required: true, 'data-rotulo': 'A data', value: um?.proxima_acao?.data && um.proxima_acao.data >= HOJE ? um.proxima_acao.data : '', min: HOJE });
     const desc = um ? el('input', { required: !um.proxima_acao?.descricao, maxlength: 200, value: um.proxima_acao?.descricao || '', placeholder: 'O que precisa ser feito' }) : null;
     const dow = (iso) => (new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7;
     const atalhos = [['Hoje', HOJE], ['Amanhã', somaDias(HOJE, 1)], ['Em 3 dias', somaDias(HOJE, 3)], ['Segunda', somaDias(HOJE, 7 - dow(HOJE))], ['Em 1 semana', somaDias(HOJE, 7)]];
@@ -331,12 +332,15 @@
     for (const [t, d] of atalhos) grupo.append(el('button', { type: 'button', 'data-data': d, 'aria-pressed': 'false', title: dataBR(d), on: { click: () => { data.value = d; marcar(); } } }, t));
     data.addEventListener('input', marcar);
     marcar();
+    // Item 213: tipo da ação (só registro, para o ícone na lista e na agenda; nada liga nem envia).
+    let tipo = um?.proxima_acao?.tipo || '';
+    const tipos = um ? el('div', { slot: 'toggle-group', role: 'radiogroup', 'aria-label': 'Tipo da ação' }, Object.entries(N.TIPOS_ACAO || {}).map(([v, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(tipo === v), on: { click: (e) => { tipo = tipo === v ? '' : v; for (const b of tipos.children) b.setAttribute('aria-checked', String(b.dataset.v === tipo)); } }, 'data-v': v }, icone(ICONE_TIPO_ACAO[v] || 'list-todo'), t))) : null;
     dialogo({
       titulo: um ? 'Remarcar ação' : `Remarcar ação de ${casos.length} casos`,
       descricao: um ? null : 'A descrição de cada caso continua a mesma; muda só a data. Caso sem próxima ação fica de fora.',
-      campos: [fichasDeCasos(casos), desc ? campo('O que fazer', desc) : null, desc ? contadorCurto(desc) : null, el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Quando' }), grupo, data)].filter(Boolean), confirmar: 'Remarcar',
-      comando: () => um ? `adv caso proxima --caso casos/${um.id} --descricao "${desc?.value || um.proxima_acao?.descricao || ''}" --data ${data.value}` : `adv caso proxima … --data ${data.value} (em ${casos.length} casos)`,
-      pedido: () => ({ acao: 'remarcar', casos: casos.map((c) => c.id), data: data.value, ...(desc && desc.value.trim() && desc.value !== um.proxima_acao?.descricao ? { descricao: desc.value.trim() } : !um?.proxima_acao?.descricao && desc ? { descricao: desc.value } : {}) }),
+      campos: [fichasDeCasos(casos), desc ? campo('O que fazer', desc) : null, desc ? contadorCurto(desc) : null, tipos ? el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Tipo (opcional)' }), tipos) : null, el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Quando' }), grupo, data)].filter(Boolean), confirmar: 'Remarcar',
+      comando: () => um ? `adv caso proxima --caso casos/${um.id} --descricao "${desc?.value || um.proxima_acao?.descricao || ''}" --data ${data.value}${tipo ? ` --tipo ${tipo}` : ''}` : `adv caso proxima … --data ${data.value} (em ${casos.length} casos)`,
+      pedido: () => ({ acao: 'remarcar', casos: casos.map((c) => c.id), data: data.value, ...(um && tipo ? { tipo } : {}), ...(desc && desc.value.trim() && desc.value !== um.proxima_acao?.descricao ? { descricao: desc.value.trim() } : !um?.proxima_acao?.descricao && desc ? { descricao: desc.value } : {}) }),
     });
   }
   /**
@@ -377,7 +381,7 @@
   function registrarDesfechoModal(c) {
     const resSel = el('select', { slot: 'select', required: true },
       Object.entries(N.DESFECHOS).map(([k, v]) => el('option', { value: k, text: `${v.nome} (${v.tipo === 'favoravel' ? 'favorável' : v.tipo === 'desfavoravel' ? 'desfavorável' : v.tipo})` })));
-    const emInp = el('input', { type: 'date', value: HOJE });
+    const emInp = el('input', { type: 'date', 'aria-label': 'Data', value: HOJE });
     const valInp = el('input', { type: 'text', inputmode: 'decimal', maxlength: '20', placeholder: 'Opcional (ex.: 45000.00)' });
     const notaInp = el('textarea', { rows: 2, maxlength: '300', placeholder: 'Resumo do resultado, RPV/precatório ou acordo' });
     dialogo({
@@ -690,8 +694,8 @@
   function lancarPrazo(k) {
     const P = N.PRAZOS || {};
     let tipo = Object.keys(P)[0] || 'outro';
-    const intim = el('input', { type: 'date', value: HOJE, max: HOJE });
-    const venc = el('input', { type: 'date', min: HOJE });
+    const intim = el('input', { type: 'date', 'aria-label': 'Data da intimação', value: HOJE, max: HOJE });
+    const venc = el('input', { type: 'date', 'aria-label': 'Vencimento', min: HOJE });
     const dias = el('input', { type: 'number', min: '1', max: '365', value: '15' });
     const contagem = el('select', { slot: 'select' }, [['uteis', 'dias úteis'], ['corridos', 'dias corridos']].map(([v, t]) => el('option', { value: v, text: t })));
     const descOutro = el('input', { maxlength: '120', placeholder: 'Ex.: Manifestação sobre o laudo' });
@@ -722,12 +726,14 @@
     const tipos = el('div', { slot: 'tipo-botoes', role: 'radiogroup', 'aria-label': 'Tipo' }, Object.entries(N.COMPROMISSOS).map(([v, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(v === tipo), on: { click: (e) => { tipo = v; for (const b of tipos.children) b.setAttribute('aria-checked', String(b === e.currentTarget)); } } },
       icone({ atendimento: 'users', retorno: 'rotate-ccw', pericia_medica: 'stamp', avaliacao_social: 'user-check', audiencia: 'gavel', entrevista_rural: 'landmark', outro: 'calendar' }[v] || 'calendar'), t)));
     const casoSel = el('select', { slot: 'select' }, ativos().map((c) => el('option', { value: c.id, text: semFict(c.apelido), selected: k?.id === c.id })));
-    const dia = el('input', { type: 'date', value: data, min: HOJE });
-    const hora = el('input', { type: 'time' });
+    const dia = el('input', { type: 'date', 'aria-label': 'Data do compromisso', value: data, min: HOJE });
+    const hora = el('input', { type: 'time', 'aria-label': 'Hora do compromisso' });
     const local = el('input', { maxlength: '120', placeholder: 'Ex.: Justiça Federal, sala 2' });
+    // Item 230: "Quando" em popover (atalhos, data, hora e dia inteiro) preenche a data e a hora.
+    const quandoBtn = botao('Escolher quando', { variante: 'fantasma', icone: 'calendar', on: { click: (e) => popoverQuando(e.currentTarget, { data: dia.value || HOJE, hora: hora.value }, ({ data: d2, hora: h2 }) => { dia.value = d2; hora.value = h2; }) } });
     dialogoComando({
       titulo: 'Novo compromisso', descricao: 'Perícia, audiência, atendimento… O adv controla os avisos ao cliente (7 e 1 dia antes).',
-      campos: [campo('Caso', casoSel), el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Tipo' }), tipos), el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, campo('Data', dia), campo('Hora', hora)), campo('Local', local)],
+      campos: [campo('Caso', casoSel), el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Tipo' }), tipos), el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, campo('Data', dia), campo('Hora (vazia = dia inteiro)', hora)), quandoBtn, campo('Local', local)],
       montar: () => ['adv agenda add', `--caso casos/${casoSel.value}`, `--tipo ${tipo}`, `--data ${dia.value || '<AAAA-MM-DD>'}`, hora.value ? `--hora ${hora.value}` : '', local.value.trim() ? `--local ${aspas(local.value.trim())}` : ''].filter(Boolean).join(' '),
       aviso: 'O painel não cria compromisso: rode no terminal. Depois, "Atualizar agora" traz para a Agenda.',
       pendencia: () => (!casoSel.value ? 'o caso' : !dia.value ? 'a data' : ''),
@@ -1519,6 +1525,13 @@
     const q = new URLSearchParams(location.hash.slice(i + 1));
     if (['kanban', 'lista', 'relatorio'].includes(q.get('v'))) E.visao = q.get('v');
     for (const [p, ch] of Object.entries(URL_ESTADO)) E[ch] = q.has(p) ? decFiltros(q.get(p)) : {};
+    // Item 232: a Agenda guarda na URL a visão, o período, de quem e o item aberto (voltar e compartilhar o recorte).
+    if (location.hash.startsWith('#/prazos/agenda')) {
+      E.agendaVisao = ['semana', 'mes'].includes(q.get('visao')) ? q.get('visao') : 'lista';
+      E.agendaRef = /^\d{4}-\d{2}-\d{2}$/.test(q.get('de') || '') ? q.get('de') : null;
+      E.pessoaAgenda = q.has('quem') ? (q.get('quem') === 'todos' ? '' : q.get('quem')) : undefined;
+      E.agendaItem = q.get('item') || null;
+    }
   }
   function gravarNaUrl(r) {
     const q = new URLSearchParams();
@@ -1526,6 +1539,12 @@
     if (funil) { if (E.visao !== 'kanban') q.set('v', E.visao); if (codFiltros(E.filtros)) q.set('f', codFiltros(E.filtros)); }
     if (r[0] === 'prazos' && r[1] === 'intimacoes' && codFiltros(E.filtrosInt)) q.set('fi', codFiltros(E.filtrosInt));
     if (r[0] === 'aprovacoes' && codFiltros(E.filtrosAprov)) q.set('fa', codFiltros(E.filtrosAprov));
+    if (r[0] === 'prazos' && r[1] === 'agenda') {
+      if (E.agendaVisao && E.agendaVisao !== 'lista') q.set('visao', E.agendaVisao);
+      if (E.agendaVisao && E.agendaVisao !== 'lista' && E.agendaRef && E.agendaRef !== HOJE) q.set('de', E.agendaRef);
+      if (E.pessoaAgenda !== undefined && E.pessoaAgenda !== pessoaPadraoAgenda()) q.set('quem', E.pessoaAgenda || 'todos');
+      if (E.agendaItem) q.set('item', E.agendaItem);
+    }
     if (r[0] === 'marketing') { const antes = qMkt(); for (const k of ['passo', 'situacao']) if (antes.get(k)) q.set(k, antes.get(k)); }
     const base = location.hash.split('?')[0] || '#/';
     const novo = q.toString() ? `${base}?${q}` : base;
@@ -2023,7 +2042,7 @@
     { id: 'acao', nome: 'Próxima ação', td: (c) => {
       const pa = c.proxima_acao;
       const valor = pa?.descricao
-        ? el('span', { slot: 'acao-celula' }, el('span', { slot: 'acao-data', 'data-estado': acaoVencida(c) ? 'urgente' : null, text: quando(pa.data) }), el('span', { slot: 'acao-texto', text: pa.descricao }))
+        ? el('span', { slot: 'acao-celula' }, el('span', { slot: 'acao-data', 'data-estado': acaoVencida(c) ? 'urgente' : null, text: quando(pa.data) }), pa.tipo ? el('span', { class: 'linha', title: (N.TIPOS_ACAO || {})[pa.tipo] }, icone(ICONE_TIPO_ACAO[pa.tipo] || 'list-todo')) : null, el('span', { slot: 'acao-texto', text: pa.descricao }))
         : el('span', { class: 'suave', text: c.etapa === 'encerrado' ? '—' : 'Definir ação' });
       return el('td', { title: pa?.descricao || null }, c.etapa === 'encerrado' ? valor : celulaEditavel(`Editar a próxima ação de ${semFict(c.apelido)}${pa?.descricao ? `: ${pa.descricao}, ${quando(pa.data)}` : ''}`, valor, (b) => editarAcaoNaCelula(c, b)));
     } },
@@ -2304,8 +2323,8 @@
         } } }, el('span', { slot: 'filter-marca', 'aria-hidden': 'true' }, atual() === v ? icone('check') : null), el('span', { text: t }))));
       const [de, ate] = intervaloDoPeriodo(atual(), E[K.de], E[K.ate]);
       const datas = atual() === 'personalizado' ? el('div', { slot: 'periodo-datas' },
-        el('label', {}, 'De', el('input', { slot: 'input', type: 'date', value: de, max: HOJE, on: { change: (e) => { E[K.de] = e.target.value; conteudo(rota()); } } })),
-        el('label', {}, 'Até', el('input', { slot: 'input', type: 'date', value: ate, max: HOJE, on: { change: (e) => { E[K.ate] = e.target.value; conteudo(rota()); } } })),
+        el('label', {}, 'De', el('input', { slot: 'input', type: 'date', 'aria-label': 'Desde', value: de, max: HOJE, on: { change: (e) => { E[K.de] = e.target.value; conteudo(rota()); } } })),
+        el('label', {}, 'Até', el('input', { slot: 'input', type: 'date', 'aria-label': 'Até', value: ate, max: HOJE, on: { change: (e) => { E[K.ate] = e.target.value; conteudo(rota()); } } })),
         el('button', { type: 'button', slot: 'filter-limpar', on: { click: () => { E[K.p] = K.padrao; E[K.de] = ''; E[K.ate] = ''; conteudo(rota()); pop.hidePopover(); } } }, 'Limpar período')) : null;
       pop.replaceChildren(...[base, atalhos, datas].filter(Boolean));
     };
@@ -2984,7 +3003,11 @@
     // Soneca (item 155): some da lista até a hora ou até a pessoa escrever; o filtro "Em soneca" mostra só elas.
     const verSoneca = Boolean(fWA.lidas?.includes('soneca'));
     const emSoneca = D.contatos.filter(teste).filter((c) => c.soneca).length;
-    const lista = D.contatos.filter(teste).filter(noEscopo).filter((c) => verSoneca || !c.soneca).filter((c) => CAMPOS_WA.every((f) => !fWA[f.id]?.length || fWA[f.id].some((v) => f.casa(c, v)))).filter((c) => !q || `${c.nome} ${c.previa}`.toLowerCase().includes(q))
+    // Item 222 (LíderHub: chips Tags e Interação ao lado da busca): "Sem resposta há 3+ dias" (a pessoa escreveu por último e
+    // ninguém respondeu) e a fase do atendimento. Valem junto com os outros filtros.
+    const semResposta = (c) => c.ultima_entrada && c.ultima_entrada > (c.ultima_saida || '') && Date.now() - Date.parse(c.ultima_entrada) >= 3 * DIA_MS;
+    const chipsWA = E.chipsWA || (E.chipsWA = { semResposta: false, fase: '' });
+    const lista = D.contatos.filter(teste).filter((c) => !chipsWA.semResposta || semResposta(c)).filter((c) => !chipsWA.fase || c.fase === chipsWA.fase).filter(noEscopo).filter((c) => verSoneca || !c.soneca).filter((c) => CAMPOS_WA.every((f) => !fWA[f.id]?.length || fWA[f.id].some((v) => f.casa(c, v)))).filter((c) => !q || `${c.nome} ${c.previa}`.toLowerCase().includes(q))
       .sort((a, b) => (Number(fixada(b)) - Number(fixada(a))) || (ordem === 'antigos' ? (a.ultima_em || '').localeCompare(b.ultima_em || '')
         : ordem === 'espera' ? (Number(b.urgente) - Number(a.urgente)) || (Number(b.estado === 'pessoa') - Number(a.estado === 'pessoa')) || (a.ultima_em || '').localeCompare(b.ultima_em || '')
           : ordem === 'parado' ? (a.ultima_entrada || '9').localeCompare(b.ultima_entrada || '9')
@@ -2998,6 +3021,12 @@
     const busca = el('label', { slot: 'conversation-search-trigger', title: 'Buscar conversas (atalho /)' }, icone('search'),
       el('input', { type: 'search', placeholder: 'Buscar conversas…', 'aria-label': 'Buscar conversas pelo nome ou pela prévia (atalho /)', value: E.buscaWA || '', on: { input: redesenharBusca } }),
       E.buscaWA ? null : el('kbd', { 'aria-hidden': 'true', text: '/' }));
+    const nSemResp = D.contatos.filter(teste).filter(semResposta).length;
+    const chipsBusca = el('div', { slot: 'conversation-chips', role: 'group', 'aria-label': 'Filtros rápidos' },
+      el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(chipsWA.semResposta), title: 'A pessoa escreveu por último e ninguém respondeu há 3 dias ou mais', on: { click: () => { chipsWA.semResposta = !chipsWA.semResposta; conteudo(rota()); } } },
+        icone('clock'), 'Sem resposta há 3+ dias', ' ', contagem(nSemResp, nSemResp ? 'pendente' : null)),
+      el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Fase do atendimento', title: 'Só as conversas nesta fase', on: { change: (e) => { chipsWA.fase = e.target.value; conteudo(rota()); } } },
+        [['', 'Todas as fases'], ...Object.entries(N.FASES_WA || {})].map(([v, t]) => el('option', { value: v, text: t, selected: chipsWA.fase === v }))));
     const topo = el('div', { slot: 'conversation-list-topbar' }, busca,
       el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', 'data-icone': true, 'aria-label': 'Nova conversa de teste com a assistente', title: 'Nova conversa de teste com a assistente', on: { click: testarAssistente } }, icone('plus')));
     const escopoBt = ([v, t, ic, fn]) => { const n = D.contatos.filter(teste).filter(fn).length; return el('button', { type: 'button', slot: 'inbox-scope', 'aria-pressed': String(escopo === v), on: { click: () => { E.escopoWA = v; conteudo(rota()); } } }, icone(ic), el('span', { text: t }), el('span', { slot: 'inbox-scope-n', text: String(n) })); };
@@ -3067,7 +3096,7 @@
             : E.filtroWA === 'encerradas' ? vazio('Nenhuma conversa encerrada nos últimos 30 dias.', botao('Ver todas', { variante: 'contorno', on: { click: limparTudo } }), 'as conversas resolvidas, com o motivo de fechamento.')
               : vazio('Ninguém esperando aqui agora.', botao('Testar a assistente', { variante: 'contorno', icone: 'bot', on: { click: testarAssistente } }), 'a assistente atende quem escreve e passa para uma pessoa quando precisa (prazo correndo, pedido de pessoa, mérito, valores).');
     const rodapeSoneca = emSoneca && !verSoneca ? el('button', { type: 'button', slot: 'link', class: 'peq', style: 'margin:8px 16px', on: { click: () => { E.filtrosWA = { ...fWA, lidas: ['soneca'] }; conteudo(rota()); } } }, icone('alarm-clock'), `${emSoneca} em soneca`) : null;
-    const painelLista = el('section', { slot: 'conversation-list-pane', 'aria-label': 'Conversas' }, abas,
+    const painelLista = el('section', { slot: 'conversation-list-pane', 'aria-label': 'Conversas' }, chipsBusca, abas,
       el('div', { slot: 'conversation-list-controls' }, el('div', { slot: 'conversation-status' }, pills,
         // Auditoria de UX (04/12/2026): o nome de cada pílula à vista, não só na dica.
         el('div', { slot: 'conversation-status-legenda', 'aria-hidden': 'true' }, ['Assistente', 'Equipe', 'Pessoa', 'Encerradas'].map((t) => el('span', { text: t })))), barraDeFiltros(CAMPOS_WA, 'filtrosWA', 'Filtrar conversas', { semBotao: true })),
@@ -3179,7 +3208,7 @@
         } } }, icone('panel-right')));
     if (!c.mensagens) carregar(`conversa:${c.id}`, urlConversa(c.id), (r) => { c.mensagens = r.mensagens; });
     const msgs = el('div', { slot: 'conversation-thread-messages', role: 'log', 'aria-label': 'Mensagens', 'aria-busy': c.mensagens ? null : 'true' },
-      c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map((m) => mensagem(m, c)) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));
+      c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map((m, i, l) => mensagem(m, c, posicaoNoGrupo(l, i))) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));
     const comp = compositor(c);
     // Busca dentro da conversa (item 51): destaca os trechos e vai de um a outro.
     let barraBusca = null;
@@ -3213,8 +3242,29 @@
     }
     const sombra = E.sombraWA ? el('div', { slot: 'aviso-sombra', role: 'status' }, icone('eye-off'), el('span', { text: 'Modo sombra: você está vendo sem marcar como lida.' }),
       el('button', { type: 'button', slot: 'link', on: { click: () => { E.sombraWA = false; marcarLida(c); conteudo(rota()); } } }, 'Desligar e marcar como lida')) : null;
-    const t = el('section', { slot: 'conversation-thread', 'aria-label': `Conversa com ${semFict(c.nome)}` }, cab, sombra, barraBusca, msgs, comp);
-    requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+    // Item 245: a conversa abre na última mensagem; quem rolou para cima continua onde estava quando a tela relê (30 s),
+    // e [Ir para a última] diz quantas chegaram desde então.
+    const total = c.mensagens?.length || 0;
+    const antes = E.rolagemWA?.contato === c.id ? E.rolagemWA : null;
+    const ir = el('button', { type: 'button', slot: 'ir-para-ultima', hidden: true, on: { click: () => { msgs.scrollTo({ top: msgs.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } } },
+      icone('arrow-down'), el('span', { text: 'Ir para a última' }));
+    const atualizarIr = () => {
+      const dist = msgs.scrollHeight - msgs.clientHeight - msgs.scrollTop;
+      const longe = dist > 160;
+      const vistas = longe ? (E.rolagemWA?.contato === c.id ? E.rolagemWA.vistas : total) : total;
+      E.rolagemWA = { contato: c.id, dist: longe ? dist : 0, vistas };
+      const novas = Math.max(0, total - vistas);
+      ir.hidden = !longe;
+      ir.lastChild.textContent = novas ? `${novas} nova${novas > 1 ? 's' : ''}` : 'Ir para a última';
+      ir.setAttribute('aria-label', novas ? `Ir para a última mensagem (${novas} nova${novas > 1 ? 's' : ''})` : 'Ir para a última mensagem');
+    };
+    msgs.addEventListener('scroll', atualizarIr, { passive: true });
+    const corpo = el('div', { slot: 'conversation-thread-corpo' }, msgs, ir);
+    const t = el('section', { slot: 'conversation-thread', 'aria-label': `Conversa com ${semFict(c.nome)}` }, cab, sombra, barraBusca, corpo, comp);
+    requestAnimationFrame(() => {
+      if (antes?.dist && total) { msgs.scrollTop = msgs.scrollHeight - msgs.clientHeight - antes.dist; E.rolagemWA = { ...antes }; } else { msgs.scrollTop = msgs.scrollHeight; E.rolagemWA = { contato: c.id, dist: 0, vistas: total }; }
+      atualizarIr();
+    });
     return t;
   }
   const whats = (c, sub) => () => fazer(`adv whatsapp ${sub} --contato ${c.id} --por "${D.usuario.nome}"`, { acao: 'whatsapp', sub, contato: c.id }).catch(() => {});
@@ -3256,7 +3306,22 @@
       pedido: () => ({ acao: 'whatsapp', sub: 'resolver', contato: c.id, ...(motivo.value ? { motivo: motivo.value } : {}), avaliar: Boolean(marca?.checked) }),
     });
   }
-  function mensagem(m, c) {
+  /** Item 244: dia e hora completos na dica da hora ("seg., 07/12/2026, 14:32"). */
+  const horaCompleta = (m) => (m.em ? new Date(m.em).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+  /** Item 246: [Útil] [Não útil] numa resposta da assistente. Só a equipe vê; a marca serve para rever roteiros e critérios. */
+  function utilidadeDa(m, c) {
+    if (m.tipo !== 'assistente' || m.equipe || !m.id || !c) return null;
+    const atual = (c.utilidade || []).find((u) => u.mensagem === m.id)?.nota || '';
+    const marcar = (nota) => () => {
+      const nova = atual === nota ? '' : nota;
+      fazer(`adv whatsapp utilidade --contato ${c.id} --mensagem ${m.id} --nota "${nova}" --por "${D.usuario?.nome || ''}"`, { acao: 'whatsapp_utilidade', contato: c.id, mensagem: m.id, nota: nova })
+        .then(() => { c.utilidade = [...(c.utilidade || []).filter((u) => u.mensagem !== m.id), ...(nova ? [{ mensagem: m.id, nota: nova, por: D.usuario?.nome || '' }] : [])]; conteudo(rota()); }).catch(() => {});
+    };
+    return el('div', { slot: 'message-utilidade', role: 'group', 'aria-label': 'Esta resposta da assistente ajudou? Só a equipe vê.', 'data-marcada': atual || null },
+      el('button', { type: 'button', 'aria-pressed': String(atual === 'util'), title: 'Útil: a resposta ajudou (só a equipe vê; serve para rever os roteiros)', on: { click: marcar('util') } }, icone('thumbs-up'), el('span', { class: 'sr', text: 'Útil' })),
+      el('button', { type: 'button', 'aria-pressed': String(atual === 'nao_util'), title: 'Não útil: a resposta não ajudou (só a equipe vê; serve para rever os roteiros)', on: { click: marcar('nao_util') } }, icone('thumbs-down'), el('span', { class: 'sr', text: 'Não útil' })));
+  }
+  function mensagem(m, c, pos = 'so') {
     if (m.tipo === 'dia') return el('div', { slot: 'message-day-divider', text: m.texto });
     if (m.tipo === 'sistema') return el('div', { slot: 'message-log' }, icone('info'), el('span', { text: `${m.texto} · ${m.hora}` }));
     const saida = m.tipo !== 'cliente';
@@ -3273,12 +3338,18 @@
       : m.audio ? el('div', { slot: 'message-audio' }, icone('play'), el('i', { 'aria-hidden': 'true' }), el('span', { class: 'peq suave', text: m.audio }), el('span', { class: 'sr', text: 'Áudio sem transcrição' }))
         : textoDaMensagem(m.texto, c?.id);
     const meta = el('div', { slot: 'message-meta' }, el('span', { class: 'sr', text: { cliente: 'Cliente', assistente: 'Assistente', equipe: 'Equipe', nota: 'Nota interna' }[m.tipo] }),
-      el('span', { class: 'linha', title: origemDica }, icone(origem)), m.hora,
+      el('span', { class: 'linha', title: origemDica }, icone(origem)), el('time', { datetime: m.em || null, title: horaCompleta(m) || null, text: m.hora }),
       saida && m.tipo !== 'nota' && 'lida' in m ? el('span', { 'data-lida': m.lida || null, class: 'linha', title: m.lida ? 'Lida no WhatsApp' : 'Entregue ao WhatsApp' }, icone(m.lida ? 'check-check' : 'check'), el('span', { class: 'sr', text: m.lida ? 'lida' : 'entregue' })) : null);
     const autor = m.tipo === 'nota' ? `Nota interna · ${semFict(m.autor)} (só a equipe vê)${m.mencoes?.length ? ` · para ${m.mencoes.map(semFict).join(', ')}` : ''}` : m.tipo === 'equipe' ? semFict(m.autor) : (m.autor || null);
-    return el('div', { slot: 'message-row', 'data-lado': saida ? 'saida' : 'entrada', 'data-nota': m.tipo === 'nota' || null },
-      m.tipo === 'cliente' ? null : avatar(m.tipo === 'assistente' ? 'IA' : m.autor || '', { p: true, ia: m.tipo === 'assistente', titulo: m.tipo === 'assistente' ? 'Assistente (IA)' : semFict(m.autor) }),
-      el('div', { slot: 'message-bubble' }, autor ? el('span', { slot: 'message-autor', text: autor }) : null, conteudoMsg, meta,
+    // Itens 239, 240 e 243: o autor só no primeiro balão do grupo; o avatar só no último (os outros guardam o lugar).
+    const primeiro = pos === 'so' || pos === 'inicio';
+    const ultimo = pos === 'so' || pos === 'fim';
+    const ia = m.tipo === 'assistente' && !m.equipe;
+    const av = avatar(m.tipo === 'cliente' ? c?.nome || '' : ia ? 'IA' : m.autor || '', { p: true, ia, titulo: m.tipo === 'cliente' ? semFict(c?.nome || 'Cliente') : ia ? 'Assistente (IA)' : semFict(m.autor) });
+    if (!ultimo) av.dataset.oculto = '';
+    return el('div', { slot: 'message-row', 'data-lado': saida ? 'saida' : 'entrada', 'data-nota': m.tipo === 'nota' || null, 'data-grupo': pos },
+      av,
+      el('div', { slot: 'message-bubble' }, autor && primeiro ? el('span', { slot: 'message-autor', text: autor }) : null, conteudoMsg, meta, utilidadeDa(m, c),
         m.texto && !m.documento && !m.audio ? el('button', { type: 'button', slot: 'message-menu', 'aria-label': 'Ações da mensagem', title: 'Ações da mensagem', 'aria-haspopup': 'menu', on: { click: (e) => menuMensagem(e.currentTarget, m) } }, icone('ellipsis')) : null));
   }
   /** Menu da mensagem (LíderHub: message-menu): copiar o texto e anotar no caso (ação "anotar", que já existe). */
@@ -3486,6 +3557,8 @@
     d.showModal();
     ok.focus();
   }
+  /** Nome do canal para a tela: o que a advogada deu em Integrações, senão "número <id>"; nunca o telefone. */
+  const nomeDoCanal = (id) => { const k = (E.chaves?.canais_do_escritorio || []).find((x) => x.id === id); return k?.nome ? `número ${k.nome}` : id === 'principal' ? 'número principal' : `número “${id}”`; };
   function compositor(c) {
     const nota = E.abaWA === 'nota';
     // Auditoria de UX (05/12/2026): sem assumir, a resposta não sai. Em vez do compositor desligado (7 controles apagados
@@ -3504,7 +3577,7 @@
           botao('Assumir', { escrita: true, variante: 'primario', icone: 'user-plus', on: { click: assumir(c) } }),
           botao('Escrever nota interna', { variante: 'fantasma', icone: 'sticky-note', on: { click: () => { E.abaWA = 'nota'; conteudo(rota()); } } })));
     }
-    const ta = el('textarea', { slot: 'chat-input-textarea', 'data-nota': nota || null, rows: 2, 'aria-label': nota ? 'Nota interna' : 'Resposta ao cliente',
+    const ta = el('textarea', { slot: 'chat-input-textarea', 'data-nota': nota || null, rows: 1, 'aria-label': nota ? 'Nota interna' : 'Resposta ao cliente',
       placeholder: nota ? 'Só a equipe vê. Ex.: cliente prefere ligação à tarde.' : 'Escreva a resposta. Enviar põe na fila do serviço do WhatsApp (sai em 1 minuto; dá para desfazer). Ou guarde como sugestão.' });
     if (!nota && E.textoDeVolta?.contato === c.id) { ta.value = E.textoDeVolta.texto; E.textoDeVolta = null; } else if (!nota && c.sugestao) ta.value = c.sugestao;
     // Item 114: o que se escreve fica nesta aba (sessionStorage) até gravar ou enviar; a releitura a cada 30 s não apaga.
@@ -3513,15 +3586,30 @@
     if (guardado && guardado !== ta.value) ta.value = guardado;
     const naoSalvo = el('span', { slot: 'nao-salvo', hidden: !guardado, title: 'Fica só nesta aba até você gravar ou enviar; fechar a aba apaga.' }, icone('pencil'), 'Rascunho nesta aba');
     ta.addEventListener('input', () => { if (ta.value.trim() && ta.value !== (nota ? '' : c.sugestao || '')) { gravarRascunho(chaveR, [ta.value]); naoSalvo.hidden = false; } else { apagarRascunho(chaveR); naoSalvo.hidden = true; } });
-    // Itens 48–50 e 47: atalho "/" para mensagem do escritório, variáveis, contador (4.096) e prévia no celular.
-    const LIMITE = 4096;
+    // Itens 48–50 e 47: atalho "/" para mensagem do escritório, variáveis, contador e prévia no celular.
+    // Item 248 (0.141.0): o contador só aparece perto do limite (3.500); acima de 4.096 a resposta sai em 2 mensagens e,
+    // acima de 8.192 (o máximo do envio, envio.mjs), [Enviar…] desliga com o motivo.
+    const L = LIMITES_RESPOSTA;
     const conta = el('span', { class: 'peq suave', 'aria-live': 'polite' });
     const previa = el('div', { slot: 'celular', hidden: true });
+    let botaoEnviar = null;
+    // Item 247: o campo começa com 44 px e cresce até 200 px (onde o navegador não tem field-sizing).
+    const crescer = () => { if (CSS.supports?.('field-sizing', 'content')) return; ta.style.height = 'auto'; ta.style.height = `${Math.min(200, Math.max(44, ta.scrollHeight + 2))}px`; };
     const atualizarCompositor = () => {
       const txt = comAssinaturaWA(resolverVariaveis(ta.value, c));
-      conta.textContent = `${txt.length.toLocaleString('pt-BR')}/${LIMITE.toLocaleString('pt-BR')}`;
-      conta.dataset.estado = txt.length > LIMITE ? 'urgente' : txt.length > LIMITE * 0.9 ? 'pendente' : '';
+      const n = txt.length;
+      conta.hidden = !nota ? n <= L.aviso : n <= 900;
+      const limite = nota ? 1000 : L.mensagem;
+      conta.textContent = !nota && n > L.mensagem ? `${n.toLocaleString('pt-BR')} caracteres: ${n > L.maximo ? `passa do máximo de ${L.maximo.toLocaleString('pt-BR')}` : 'sai em 2 mensagens'}` : `${n.toLocaleString('pt-BR')}/${limite.toLocaleString('pt-BR')}`;
+      conta.dataset.estado = (nota ? n > 1000 : n > L.maximo) ? 'urgente' : n > limite * 0.9 ? 'pendente' : '';
+      if (botaoEnviar) {
+        const passou = n > L.maximo;
+        const motivoBase = MODO_API && c.parou ? 'A pessoa pediu para não receber mais mensagens.' : '';
+        botaoEnviar.disabled = Boolean(motivoBase) || passou || Boolean(E.gravando);
+        botaoEnviar.title = motivoBase || (passou ? `A resposta passa de ${L.maximo.toLocaleString('pt-BR')} caracteres: encurte para enviar.` : '');
+      }
       if (!previa.hidden) previa.replaceChildren(bolhaWhatsApp(txt || '…'));
+      crescer();
     };
     ta.addEventListener('input', () => { atualizarCompositor(); atalhoBarra(ta, c, atualizarCompositor); if (nota) atalhoMencao(ta); else atalhoCampo(ta, atualizarCompositor); });
     ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelector('[data-slot="barra-mensagens"]')?.remove(); });
@@ -3546,9 +3634,12 @@
       ta, ferramentas || (nota ? el('div', { slot: 'chat-input-ferramentas' }, el('span', { class: 'peq suave', text: 'Digite @ para chamar alguém da equipe: a conversa aparece em Menções para essa pessoa.' })) : null), previa,
       nota ? null : filaDeEnvio(c),
       el('div', { slot: 'chat-input-pe' }, nota ? el('span', { class: 'peq suave linha' }, icone('lock'), 'Nota interna: nunca vai ao cliente.') : situacaoJanela(c),
+        // Item 249: só leitura. A resposta sai pelo número em que a pessoa escreveu por último (regra dos canais).
+        nota || !c.canal ? null : el('span', { slot: 'canal-de-saida', title: 'A resposta sai pelo número em que a pessoa escreveu por último. Para mudar, a pessoa escreve no outro número.' },
+          icone('smartphone'), `Sai pelo ${nomeDoCanal(c.canal)}`),
         el('span', { class: 'espaco' }),
         nota ? null : el('span', { slot: 'pendencia', 'aria-live': 'polite', text: c.parou ? 'Cliente pediu para parar.' : c.estado !== 'equipe' ? 'Assuma a conversa para enviar.' : '' }),
-        nota ? null : botao('Enviar…', { escrita: true, variante: 'primario', icone: 'send', motivo: c.parou ? 'A pessoa pediu para não receber mais mensagens.' : c.estado !== 'equipe' ? 'Assuma a conversa para enviar.' : '', on: { click: () => enviarResposta(c, ta) } }),
+        nota ? null : (botaoEnviar = botao('Enviar…', { escrita: true, variante: 'primario', icone: 'send', motivo: c.parou ? 'A pessoa pediu para não receber mais mensagens.' : c.estado !== 'equipe' ? 'Assuma a conversa para enviar.' : '', on: { click: () => { if (comAssinaturaWA(resolverVariaveis(ta.value, c)).length > L.maximo) { avisar(`A resposta passa de ${L.maximo.toLocaleString('pt-BR')} caracteres: encurte para enviar.`); return; } enviarResposta(c, ta); } } })),
         botao(nota ? 'Guardar nota' : 'Guardar sugestão', { escrita: true, variante: nota ? 'primario' : 'contorno', icone: nota ? 'sticky-note' : 'file-pen-line', on: { click: () => {
           if (!ta.value.trim()) { avisar('Escreva o texto primeiro.'); ta.focus(); return; }
           // Item 160: a nota fica na conversa (só a equipe vê); quem foi citado com @ a vê em Menções.
@@ -3609,6 +3700,10 @@
         linha('Origem', 'megaphone', c.origem || 'WhatsApp do escritório'),
         linha('Última', 'clock', c.ultima)),
       reguaAssistente(c), secaoFechamento(c));
+    // Item 221: telefone com copiar, só para quem vê o número inteiro (a advogada); vem da ficha do caso.
+    if (MODO_API && k && !k.detalhe) carregar(`caso:${k.id}`, `/api/caso?id=${encodeURIComponent(k.id)}`, (r) => { k.detalhe = r; });
+    const tel = k?.detalhe?.dados?.cliente?.telefone || '';
+    if (tel) p.querySelector('[data-slot="panel-section"]')?.append(linha('Telefone', 'phone', el('span', { class: 'linha' }, el('span', { text: tel }), telefoneComCopiar(k.detalhe))));
     if (k) {
       p.append(el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Caso' }),
         linha('Benefício', 'briefcase', nomeBeneficio(k.beneficio)),
@@ -3621,6 +3716,12 @@
         el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/casos/${encodeURIComponent(k.id)}`, style: 'justify-self:start' }, icone('folder-open'), 'Abrir caso')),
       el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Resumo' }),
         el('p', { class: 'peq', text: resumo(k) })));
+      // Item 225: a mesma pessoa com mais de um caso (pelo telefone do cadastro): etapa, há quanto tempo parado e abrir.
+      const outros = (c.casos || []).filter((id) => id !== k.id).map(caso).filter(Boolean);
+      if (outros.length) p.append(el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: `Outros casos desta pessoa (${outros.length})` }),
+        el('ul', { slot: 'lista-linhas' }, outros.map((o) => el('li', {}, icone('folder-open'), el('div', { style: 'flex:1;min-width:0' }, el('div', {}, ...fict(o.apelido)),
+          el('div', { class: 'peq suave', text: `${nomeEtapa(o.etapa)} · parado há ${emDias(o.parado_dias || 0)}` })),
+          el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/casos/${encodeURIComponent(o.id)}` }, 'Abrir o caso'))))));
     } else {
       p.append(el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Caso' }),
         el('p', { class: 'peq suave', text: 'Ainda sem caso. Abra quando a consulta confirmar o benefício.' }),
@@ -3891,7 +3992,7 @@
           k.assumido ? comDica(selo(`Com ${semFict(k.assumido.por) || 'a advogada'}`, 'pendente', 'hand'), 'A advogada assumiu esta etapa no portão: a automação não mexe nela até a próxima decisão.') : null,
           k.desfecho ? selo(N.DESFECHOS?.[k.desfecho.resultado]?.nome || k.desfecho.resultado, { favoravel: 'assinado', desfavoravel: 'urgente', parcial: 'novo' }[tipoDesfecho(k)] || null, 'scale') : null),
         titulo,
-        el('div', { class: 'peq suave', text: `${nomeBeneficio(k.beneficio)} · ${k.fase === 'judicial' ? 'judicial' : 'administrativa'} · ${k.id}` })),
+        metaDoCaso(k, ct)),
       navegarNaGaveta(k, aba),
       botaoAmpliar(),
       botao('Fechar', { variante: 'fantasma', soIcone: true, icone: 'x', on: { click: fechar } }));
@@ -3908,7 +4009,14 @@
       contrato: pendentes().some((a) => a.caso === k.id && a.tipo === 'contrato') ? 1 : null,
       linha: x ? (x.historico.length + x.anotacoes.length) || null : null,
     };
-    const abaBotao = ([a, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(a === aba), id: `aba-${a}`, 'aria-controls': 'painel-aba', on: { click: () => ir(`casos/${encodeURIComponent(k.id)}/${a}`) } }, t, n[a] ? el('span', {}, ' ', contagem(n[a], a === 'contrato' ? 'pendente' : null)) : null);
+    // Item 220: cada contagem diz o que conta (a soma das partes, na dica).
+    const dicaN = {
+      documentos: x ? `${x.documentos.faltam.length} faltando + ${x.documentos.a_organizar.length} a organizar` : `${k.documentos_pendentes?.length || 0} faltando + ${k.documento_novo || 0} novo(s)`,
+      prazos: x ? `${x.prazos.filter((p) => !p.cumprido).length} prazo(s) aberto(s) + ${x.agenda.filter((e) => !e.realizado).length} compromisso(s) por vir` : 'prazo e compromisso abertos',
+      contrato: 'pacote do contrato esperando a aprovação da advogada',
+      linha: x ? `${x.historico.length} mudança(s) de etapa + ${x.anotacoes.length} anotação(ões)` : '',
+    };
+    const abaBotao = ([a, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(a === aba), id: `aba-${a}`, 'aria-controls': 'painel-aba', title: n[a] ? `${t}: ${dicaN[a]}` : null, on: { click: () => ir(`casos/${encodeURIComponent(k.id)}/${a}`) } }, t, n[a] ? el('span', {}, ' ', contagem(n[a], a === 'contrato' ? 'pendente' : null), el('span', { class: 'sr', text: ` (${dicaN[a]})` })) : null);
     // 05/12/2026 (pedido do dono): todas as abas numa faixa só, com rolagem horizontal, no lugar do menu "Mais".
     // A aba aberta é centralizada; a sombra de cada lado aparece só quando há aba escondida daquele lado; a roda do
     // mouse rola a faixa para o lado; as setas do teclado andam entre as abas.
@@ -3932,7 +4040,9 @@
       el('div', { slot: 'sheet-corpo' },
         el('div', { slot: 'sheet-principal' }, abas, el('div', { role: 'tabpanel', id: 'painel-aba', 'aria-labelledby': `aba-${aba}` }, corpo)),
         aba === 'contrato' ? camposDoContrato(k) : camposDoCaso(k, ct, aba)));
-    d.addEventListener('cancel', (e) => { e.preventDefault(); fechar(); });
+    // Item 211: Esc num campo, na nota ou num seletor aberto fecha só aquilo (o editor marca o evento); o segundo Esc fecha a ficha.
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (e.defaultPrevented || e.target.closest?.('[data-edicao-na-linha], [data-slot="menu-popover"]'))) { e.preventDefault(); d._escInterno = true; } }, true);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); if (d._escInterno) { d._escInterno = false; return; } fechar(); });
     d._foco = titulo;
     return d;
   }
@@ -4236,10 +4346,123 @@
   }
   /** Coluna de campos do caso aberto (296 px): ações no topo e uma linha por campo, rótulo com ícone à esquerda. */
   /** Na gaveta, o valor vira o mesmo botão da célula da Lista (caso encerrado não muda). */
+  /**
+   * Item 205 (LíderHub: linha de meta do contato): abaixo do nome, há quanto tempo o caso existe, a última movimentação e
+   * de onde veio. O id continua em Detalhes.
+   */
+  function metaDoCaso(k, ct) {
+    const x = k.detalhe;
+    const datas = [x?.anotacoes?.[0]?.data, ...(x?.historico || []).map((h) => h.data), ...(x?.edicoes || []).map((h) => String(h.em || '').slice(0, 10)), k.parado_dias != null ? somaDias(HOJE, -(k.parado_dias || 0)) : ''].filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d || '')).map((d) => d.slice(0, 10)).sort();
+    const ultima = datas.at(-1);
+    const origem = ct ? 'veio pelo WhatsApp' : x?.dados?.cliente?.origem && !/^preenchido$|^•/.test(x.dados.cliente.origem) ? `veio de ${x.dados.cliente.origem}` : '';
+    const partes = [nomeBeneficio(k.beneficio), k.criado_em ? `aberto há ${emDias(Math.max(0, -diasAte(k.criado_em.slice(0, 10))))}` : '',
+      ultima ? (ultima === HOJE ? 'movimentado hoje' : `última movimentação há ${emDias(-diasAte(ultima))}`) : '', origem].filter(Boolean);
+    return el('div', { slot: 'sheet-meta', class: 'peq suave', title: [k.criado_em ? `Aberto em ${dataBR(k.criado_em)}` : '', ultima ? `Última movimentação em ${dataBR(ultima)} (anotação, etapa ou edição)` : '', `Fase ${k.fase === 'judicial' ? 'judicial' : 'administrativa'}`].filter(Boolean).join(' · '), text: partes.join(' · ') });
+  }
+  /** Item 206 (LíderHub: Destaques 2×2): quatro cartões, cada um leva à aba dele. */
+  function destaquesDoCaso(k) {
+    const ct = D.contatos.find((c) => c.caso === k.id);
+    const pa = k.proxima_acao || {};
+    const x = k.detalhe;
+    const faltam = x ? x.documentos.faltam.length : k.documentos_pendentes?.length || 0;
+    const novos = x ? x.documentos.a_organizar.length : k.documento_novo || 0;
+    const ap = pendentes().find((a) => a.caso === k.id && a.tipo === 'contrato');
+    const cartao = (href, ic, titulo, valor, sub, estado) => el('a', { slot: 'caso-destaque', href, 'data-estado': estado || null }, el('span', { slot: 'caso-destaque-titulo' }, icone(ic), titulo), el('strong', { text: valor }), el('span', { class: 'peq suave', text: sub }));
+    const base = `#/casos/${encodeURIComponent(k.id)}`;
+    return el('div', { slot: 'caso-destaques', role: 'list', 'aria-label': 'Destaques do caso' },
+      cartao(`${base}/prazos`, ICONE_TIPO_ACAO[pa.tipo] || 'clock', 'Próxima ação e prazo', pa.descricao ? `${pa.descricao}` : 'Sem próxima ação',
+        [pa.data ? quando(pa.data) : '', k.prazo ? `prazo ${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` : ''].filter(Boolean).join(' · ') || 'Defina o próximo passo', acaoVencida(k) || k.prazo?.nivel === 'urgente' ? 'urgente' : !pa.descricao ? 'pendente' : null),
+      cartao(ct ? `#/atendimento/todas/${encodeURIComponent(ct.id)}` : `${base}/linha`, 'message-circle', 'Última conversa do WhatsApp', ct ? ct.ultima || '—' : 'Sem conversa',
+        ct ? (ct.ultima_entrada && ct.ultima_entrada > (ct.ultima_saida || '') ? 'a pessoa escreveu por último' : 'o escritório respondeu por último') : 'Nenhum contato ligado ao caso', ct && ct.ultima_entrada > (ct.ultima_saida || '') ? 'pendente' : null),
+      cartao(`${base}/documentos`, 'files', 'Documentos que faltam', faltam ? `${faltam} faltando` : 'Nada faltando', novos ? `${novos} novo${novos > 1 ? 's' : ''} para organizar` : 'pela lista do benefício', faltam ? 'pendente' : novos ? 'novo' : null),
+      cartao(`${base}/contrato`, 'signature', 'Contrato e assinatura', k.assinatura === 'assinado' ? 'Assinado' : ap ? 'Esperando aprovação' : k.contrato?.pacote_aprovado_em ? 'Pacote aprovado' : 'Sem contrato',
+        k.contrato?.assinado_em ? `em ${dataBR(k.contrato.assinado_em)}` : ap ? 'a advogada aprova o pacote' : 'gerado na etapa de contratação', ap ? 'pendente' : k.assinatura === 'assinado' ? 'assinado' : null));
+  }
+  /**
+   * Item 210: Nota do caso, fixa na coluna (LíderHub: a nota amarela da ficha do contato). Clique para escrever; Enter
+   * grava, Shift+Enter quebra a linha, Esc desiste (só a nota; a ficha continua aberta, item 211).
+   */
+  function notaDoCaso(k) {
+    const x = k.detalhe;
+    const atual = x?.nota?.texto || '';
+    if (MODO_API && !x) return null;
+    const editando = E.notaCasoEditando === k.id;
+    if (!editando) {
+      return el('button', { type: 'button', slot: 'nota-do-caso', 'data-vazia': !atual || null, title: 'Nota fixa do caso: fica à vista aqui e qualquer pessoa reescreve. As anotações datadas vão para a linha do tempo.', on: { click: () => { E.notaCasoEditando = k.id; conteudo(rota()); } } },
+        el('span', { slot: 'nota-do-caso-titulo' }, icone('sticky-note'), 'Nota do caso'),
+        el('span', { slot: 'nota-do-caso-texto', text: atual || 'Escreva o que todos precisam saber deste caso (fica fixo aqui).' }),
+        x?.nota?.por ? el('span', { class: 'peq suave', text: `${semFict(x.nota.por)}${x.nota.em ? ` · ${dataBR(x.nota.em.slice(0, 10))}` : ''}` }) : null);
+    }
+    const ta = el('textarea', { slot: 'nota-do-caso-campo', maxlength: 1000, rows: 4, 'aria-label': 'Nota do caso', 'data-edicao-na-linha': '' }, atual);
+    const sair = () => { E.notaCasoEditando = null; conteudo(rota()); };
+    const gravarNota = () => {
+      if (ta.value.trim() === atual.trim()) { sair(); return; }
+      E.notaCasoEditando = null;
+      fazer(`adv caso nota --caso casos/${k.id} --texto "…" --por "${D.usuario?.nome || ''}"`, { acao: 'caso_nota', caso: k.id, texto: ta.value.trim() }).then(() => { if (k.detalhe) k.detalhe.nota = ta.value.trim() ? { texto: ta.value.trim(), por: D.usuario?.nome || '', em: new Date().toISOString() } : null; }).catch(() => {});
+    };
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); sair(); }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); gravarNota(); }
+    });
+    requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
+    return el('div', { slot: 'nota-do-caso', 'data-editando': '' }, el('span', { slot: 'nota-do-caso-titulo' }, icone('sticky-note'), 'Nota do caso'), ta,
+      el('div', { class: 'linha peq suave', style: 'justify-content:space-between' }, el('span', { text: 'Enter grava · Shift+Enter quebra a linha · Esc desiste' }),
+        el('span', { class: 'linha', style: 'gap:4px' }, botao('Cancelar', { variante: 'fantasma', on: { click: sair } }), botao('Gravar', { variante: 'primario', escrita: true, on: { click: gravarNota } }))));
+  }
+  /**
+   * Item 209: campo vazio da lista fechada mostra "Adicionar …" e edita na linha (caso_campos, pelo papel: contrato só a
+   * advogada). Enter grava, Esc desiste (item 211).
+   */
+  function valorNaLinha(k, grupo, campo, valor) {
+    const rot = NOMES_CAMPOS[grupo]?.[campo] || campo;
+    const pode = grupo !== 'contrato' || SESSAO?.papel === 'advogada' || !MODO_API;
+    const chave = `${k.id}:${grupo}.${campo}`;
+    if (E.campoNaLinha === chave) {
+      const inp = el('input', { 'data-edicao-na-linha': '', 'aria-label': rot, maxlength: 300, value: '', type: CAMPOS_DATA_TELA.includes(campo) ? 'date' : campo === 'email' ? 'email' : campo === 'telefone' ? 'tel' : 'text' });
+      const sair = () => { E.campoNaLinha = null; conteudo(rota()); };
+      const gravarCampo = () => {
+        const v = inp.value.trim();
+        if (!v) { sair(); return; }
+        E.campoNaLinha = null;
+        fazer(`adv caso ${grupo} --caso casos/${k.id} --${campo} "…" --por "${D.usuario?.nome || ''}"`, { acao: 'caso_campos', caso: k.id, grupo, valores: { [campo]: v } }).then(() => { k.detalhe = null; }).catch(() => {});
+      };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); sair(); } if (e.key === 'Enter') { e.preventDefault(); gravarCampo(); } });
+      inp.addEventListener('blur', () => setTimeout(() => { if (E.campoNaLinha === chave && !inp.value.trim()) sair(); }, 120));
+      requestAnimationFrame(() => inp.focus());
+      return el('span', { slot: 'campo-na-linha' }, inp, botao('Gravar', { variante: 'primario', soIcone: true, icone: 'check', escrita: true, on: { mousedown: (e) => e.preventDefault(), click: gravarCampo } }));
+    }
+    const vazio = valor == null || valor === '';
+    if (!vazio) return String(valor);
+    return pode && k.etapa !== 'encerrado'
+      ? el('button', { type: 'button', slot: 'adicionar-na-linha', on: { click: () => { E.campoNaLinha = chave; conteudo(rota()); } } }, icone('plus'), `Adicionar ${minuscula(rot)}`)
+      : el('span', { class: 'suave', text: '—' });
+  }
+  /** Item 221: telefone com copiar; só quem vê o número inteiro (a advogada). A equipe vê os 2 últimos dígitos, sem copiar. */
+  function telefoneComCopiar(x) {
+    const t = x?.dados?.cliente?.telefone || '';
+    if (!t || !x.dados_completos || /^•|^preenchido$/.test(t)) return null;
+    return el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': 'Copiar o telefone', title: 'Copiar o telefone', on: { click: () => copiar(t, 'Telefone copiado.') } }, icone('copy'));
+  }
   const editavelNaFolha = (k, rotulo, valor, abrir) => (k.etapa === 'encerrado' ? valor : celulaEditavel(rotulo, valor, abrir));
   function camposDoCaso(k, ct, aba) {
     const pa = k.proxima_acao || {};
-    const linha = (ic, rotulo, ...valor) => el('div', { slot: 'panel-row', 'data-campo-caso': rotulo }, el('dt', {}, icone(ic), rotulo), el('dd', {}, ...valor));
+    // Item 208: "Esconder vazios" guardado no navegador; a linha sem valor some (a dica diz isso).
+    const esconder = E.esconderVazios ??= (() => { try { return localStorage.getItem('adv-caso-esconder-vazios') === '1'; } catch { return false; } })();
+    const vazioNo = (v) => v == null || v === '' || (v instanceof Node && (v.dataset?.vazio != null || v.matches?.('[slot="adicionar-na-linha"], [data-slot="adicionar-na-linha"]')));
+    const linha = (ic, rotulo, ...valor) => (esconder && valor.every(vazioNo) ? null : el('div', { slot: 'panel-row', 'data-campo-caso': rotulo }, el('dt', {}, icone(ic), rotulo), el('dd', {}, ...valor)));
+    const nada = () => el('span', { class: 'suave', 'data-vazio': '', text: '—' });
+    // Item 207: grupos recolhíveis (Caso, Datas, Pessoa, Detalhes); a escolha vale enquanto a página estiver aberta.
+    E.gruposCasoFechados ??= new Set();
+    const grupoCampos = (id, titulo, ...linhas) => {
+      const itens = linhas.flat().filter(Boolean);
+      if (!itens.length) return null;
+      const g = el('details', { slot: 'sheet-grupo', open: !E.gruposCasoFechados.has(id) }, el('summary', { slot: 'sheet-secao-titulo' }, titulo, icone('chevron-down')), el('dl', {}, itens));
+      g.addEventListener('toggle', () => { if (g.open) E.gruposCasoFechados.delete(id); else E.gruposCasoFechados.add(id); });
+      return g;
+    };
+    const x = k.detalhe;
+    const cli = x?.dados?.cliente || {};
+    const PESSOA = [['telefone', 'phone'], ['email', 'mail'], ['cidade_uf', 'map-pin'], ['canal_preferido', 'message-circle'], ['origem', 'megaphone'], ['contato_confianca', 'users'], ['profissao', 'briefcase']];
     return el('aside', { slot: 'sheet-campos', 'aria-label': 'Dados do caso', 'data-aba': aba },
       el('div', { slot: 'sheet-campos-acoes' },
         ct ? el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/atendimento/todas/${ct.id}` }, icone('message-circle'), 'Abrir conversa') : null,
@@ -4257,27 +4480,32 @@
           itemMenu('copy', 'Copiar resumo', 'Texto curto do caso', () => copiar(`${semFict(k.apelido)} (${k.id})\n${resumo(k)}`, 'Resumo copiado.'), fechar),
           itemMenu('printer', 'Imprimir', 'A folha do caso', () => { document.body.dataset.imprimindo = 'caso'; window.print(); setTimeout(() => delete document.body.dataset.imprimindo, 500); }, fechar),
         ], 260) } })),
-      el('dl', {},
+      notaDoCaso(k),
+      el('label', { slot: 'esconder-vazios', title: 'Esconde as linhas sem valor nesta coluna. Fica guardado neste navegador; desligue para ver e preencher os campos vazios.' },
+        el('input', { type: 'checkbox', role: 'switch', checked: esconder, on: { change: (e) => { E.esconderVazios = e.target.checked; try { e.target.checked ? localStorage.setItem('adv-caso-esconder-vazios', '1') : localStorage.removeItem('adv-caso-esconder-vazios'); } catch {} conteudo(rota()); } } }),
+        'Esconder vazios'),
+      grupoCampos('caso', 'Caso',
         linha('briefcase', 'Benefício', nomeBeneficio(k.beneficio)),
         linha(k.fase === 'judicial' ? 'gavel' : 'landmark', 'Fase', k.fase === 'judicial' ? 'Judicial' : 'Administrativa'),
         linha('kanban', 'Etapa', editavelNaFolha(k, `Mudar a etapa (hoje: ${nomeEtapa(k.etapa)})`, el('span', {}, nomeEtapa(k.etapa), N.PORTOES[k.etapa] ? el('span', { class: 'peq suave', text: `\u00a0· ${N.PORTOES[k.etapa].nome}` }) : null), (b) => editarEtapaNaCelula(k, b))),
         linha('user', 'Responsável', editavelNaFolha(k, `Mudar o responsável (hoje: ${semFict(k.responsavel) || 'ninguém'})`, k.responsavel ? el('span', { class: 'linha' }, avatar(k.responsavel, { p: true }), semFict(k.responsavel)) : el('span', { class: 'suave', text: 'Sem responsável' }), (b) => editarResponsavelNaCelula(k, b))),
         k.etapa === 'encerrado' ? null : linha('clock', 'Próxima ação', editavelNaFolha(k, 'Editar a próxima ação', pa.descricao ? el('span', { 'data-estado': acaoVencida(k) ? 'urgente' : null, text: `${pa.descricao} · ${quando(pa.data)}` }) : el('span', { 'data-estado': 'pendente', text: 'Sem próxima ação' }), (b) => editarAcaoNaCelula(k, b))),
-        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : el('span', { class: 'suave', text: '—' })),
+        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : nada()),
         k.etapa === 'encerrado' ? null : linha('calendar-clock', 'Na etapa', el('span', { 'data-estado': acimaDaMeta(k) ? 'pendente' : null, text: `${emDias(k.parado_dias || 0)}${k.meta != null ? ` · meta ${emDias(k.meta)}` : ''}` })),
         k.agenda ? linha('calendar', 'Compromisso', `${k.agenda.tipo} ${quando(k.agenda.data)}`) : null,
-        linha('signature', 'Contrato', k.assinatura === 'assinado' ? 'Assinado' : k.assinatura ? String(k.assinatura) : el('span', { class: 'suave', text: '—' })),
+        linha('signature', 'Contrato', k.assinatura === 'assinado' ? 'Assinado' : k.assinatura ? String(k.assinatura) : nada()),
         // Honorários estimados (item 44): do cálculo de atrasados gravado no caso; sem cálculo, diz como fazer.
         linha('scale', 'Honorários', k.honorarios ? el('span', { title: `Atrasados corrigidos: ${reais(k.honorarios.corrigido || 0)} · ${k.honorarios.requisicao}`, text: `${reais(k.honorarios.valor)} (${k.honorarios.percentual ?? '?'}%)` }) : el('span', { class: 'suave', title: 'adv atrasados --caso … --gravar', text: 'sem estimativa' })),
         k.documento_novo ? linha('file-plus', 'Documentos', el('span', { 'data-estado': 'novo', text: `${k.documento_novo} novo${k.documento_novo > 1 ? 's' : ''}` })) : null,
       ),
       // Item 193 (LíderHub: seções FUNIL · DATAS · MOTIVO DA PERDA com título em caixa alta; rodapé com o estado).
-      el('h3', { slot: 'sheet-secao-titulo', text: 'Datas' }),
-      el('dl', {},
-        linha('calendar-days', 'Criado', k.criado_em ? dataBR(k.criado_em) : el('span', { class: 'suave', text: '—' })),
+      grupoCampos('datas', 'Datas',
+        linha('calendar-days', 'Criado', k.criado_em ? dataBR(k.criado_em) : nada()),
         k.etapa !== 'encerrado' ? linha('calendar-clock', 'Na etapa desde', k.parado_dias != null ? dataBR(somaDias(HOJE, -(k.parado_dias || 0))) : '—') : null,
         k.contrato?.assinado_em ? linha('signature', 'Assinado', dataBR(k.contrato.assinado_em)) : null,
         k.encerrado_em ? linha('circle-check', 'Encerrado', dataBR(k.encerrado_em)) : null),
+      // Pessoa: os campos de contato do cadastro (lista fechada); a equipe vê "preenchido" ou os 2 últimos dígitos.
+      x?.dados ? grupoCampos('pessoa', 'Pessoa', PESSOA.map(([c, ic]) => linha(ic, NOMES_CAMPOS.cliente[c], valorNaLinha(k, 'cliente', c, cli[c]), c === 'telefone' ? telefoneComCopiar(x) : null))) : null,
       k.desfecho ? [el('h3', { slot: 'sheet-secao-titulo', text: 'Desfecho' }),
         el('div', { slot: 'sheet-desfecho' },
           selo(N.DESFECHOS?.[k.desfecho.resultado]?.nome || k.desfecho.resultado, { favoravel: 'assinado', desfavoravel: 'urgente', parcial: 'novo' }[tipoDesfecho(k)] || null, 'scale'),
@@ -4287,7 +4515,7 @@
         el('span', { class: 'peq suave', text: k.etapa === 'encerrado' ? `Caso encerrado${k.encerrado_em ? ` em ${dataBR(k.encerrado_em)}` : ''}.` : `Em andamento: ${nomeEtapa(k.etapa)}${acimaDaMeta(k) ? ', acima da meta da etapa' : ''}.` }),
         k.etapa === 'encerrado' ? botao('Reabrir caso', { escrita: true, icone: 'rotate-ccw', on: { click: () => moverCaso(k) } }) : botao('Registrar desfecho e encerrar…', { escrita: true, icone: 'scale', on: { click: () => registrarDesfechoModal(k) } })),
       // Detalhes (LíderHub: ID com copiar e criada em, no pé dos painéis laterais).
-      el('section', { slot: 'sheet-detalhes', 'aria-label': 'Detalhes' }, el('h3', { class: 'peq suave', text: 'Detalhes' }),
+      el('details', { slot: 'sheet-detalhes', 'aria-label': 'Detalhes', open: !E.gruposCasoFechados.has('detalhes'), on: { toggle: (e) => { if (e.currentTarget.open) E.gruposCasoFechados.delete('detalhes'); else E.gruposCasoFechados.add('detalhes'); } } }, el('summary', { slot: 'sheet-secao-titulo' }, 'Detalhes', icone('chevron-down')),
         el('div', { class: 'peq linha' }, el('span', { class: 'suave', text: 'ID' }), el('code', { text: k.id }), el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': `Copiar o ID ${k.id}`, title: 'Copiar o ID', on: { click: () => copiar(k.id) } }, icone('copy'))),
         el('div', { class: 'peq linha' }, el('span', { class: 'suave', text: 'Pasta' }), el('code', { text: `casos/${k.id}` }), el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': 'Copiar a pasta', title: 'Copiar a pasta', on: { click: () => copiar(`casos/${k.id}`) } }, icone('copy')))));
   }
@@ -4307,10 +4535,6 @@
       el('p', {}, el('strong', { text: `${quando(k.prazo.data)} (${curta(k.prazo.data)})` }), ` · ${k.prazo.descricao}`),
       el('p', { class: 'peq suave', text: k.prazo.conferido ? 'Conferido por uma pessoa.' : 'Estimativa: confira feriado local e portaria de suspensão antes de contar com esta data.' })] : [];
     const prazoCard = k.prazo ? cartaoCaso('Prazo', 'hourglass', k.prazo.nivel === 'urgente' ? 'urgente' : null, ...prazoBloco) : null;
-    const documentosCard = k.documentos_pendentes?.length || k.documento_novo ? cartaoCaso('Documentos', 'files', k.documento_novo ? 'novo' : null,
-      k.documento_novo ? el('p', { style: 'color:var(--novo-ink);font-weight:500', text: `${k.documento_novo} documento${k.documento_novo > 1 ? 's' : ''} novo${k.documento_novo > 1 ? 's' : ''} para organizar.` }) : null,
-      k.documentos_pendentes?.length ? el('ul', { slot: 'lista-linhas' }, k.documentos_pendentes.map((d) => el('li', {}, icone('circle-dashed'), el('div', { text: `Falta: ${d}` })))) : null,
-      el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/casos/${encodeURIComponent(k.id)}/documentos`, style: 'justify-self:start' }, 'Ver documentos')) : null;
     let principal;
     if (encerrado) principal = cartaoCaso('Caso encerrado', 'circle-check', null, el('p', { class: 'suave', text: 'Sem ações pendentes.' }));
     else if (ap) principal = cartaoCaso(`${aguardaQuem()}: ${ap.titulo}`, 'stamp', acaoVencida(k) ? 'urgente' : 'pendente',
@@ -4330,9 +4554,37 @@
     }
     // Com decisão pendente ou caso encerrado, o prazo segue num card próprio; sem isso ele já está dentro de "Próxima ação e prazo".
     const prazoSeparado = (ap || encerrado) ? prazoCard : null;
-    return el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, documentosCard, ...conferenciaAviso, resumoRecolhivel(k));
+    return [destaquesDoCaso(k), conversasDoCaso(k), el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, ...conferenciaAviso, resumoRecolhivel(k))];
   }
 
+  /**
+   * Itens 214 e 215 (LíderHub: aba Atendimentos do contato, faixa de números e filtros): as conversas do WhatsApp deste
+   * caso (o contato ligado e os do mesmo telefone). Com mais de uma, filtros por fase e período.
+   */
+  function conversasDoCaso(k) {
+    const todas = D.contatos.filter((c) => c.caso === k.id || c.casos?.includes(k.id));
+    if (!todas.length) return null;
+    const f = E.convCaso?.caso === k.id ? E.convCaso : { caso: k.id, fase: '', dias: 0 };
+    const lista = todas.filter((c) => (!f.fase || c.fase === f.fase) && (!f.dias || (c.ultima_em && Date.parse(c.ultima_em) >= Date.now() - f.dias * DIA_MS)));
+    const notas = lista.flatMap((c) => (c.avaliacoes || []).map((a) => a.nota)).filter(Number.isFinite);
+    const ultResp = lista.map((c) => c.ultima_saida).filter(Boolean).sort().at(-1);
+    const resolvidas = lista.reduce((n, c) => n + (c.resolucoes?.length || 0), 0);
+    const numero = (v, t, dicaTxt) => el('div', { slot: 'faixa-numero', title: dicaTxt }, el('strong', { text: v }), el('span', { class: 'peq suave', text: t }));
+    const mudar = (campo, v) => { E.convCaso = { ...f, [campo]: v }; conteudo(rota()); };
+    const fases = [...new Set(todas.map((c) => c.fase).filter(Boolean))];
+    return el('section', { slot: 'conversas-do-caso', 'aria-label': 'Conversas deste caso' },
+      el('div', { slot: 'card-titulo' }, icone('message-circle'), el('h2', { text: 'Conversas deste caso' })),
+      todas.length > 1 ? el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Filtrar as conversas' },
+        el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Fase do atendimento', on: { change: (e) => mudar('fase', e.target.value) } }, [['', 'Todas as fases'], ...fases.map((x) => [x, N.FASES_WA?.[x]?.nome || N.FASES_WA?.[x] || x])].map(([v, t]) => el('option', { value: v, text: t, selected: f.fase === v }))),
+        el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Período', on: { change: (e) => mudar('dias', Number(e.target.value)) } }, [[0, 'Qualquer data'], [7, 'Últimos 7 dias'], [30, 'Últimos 30 dias'], [90, 'Últimos 90 dias']].map(([v, t]) => el('option', { value: String(v), text: t, selected: f.dias === v })))) : null,
+      el('div', { slot: 'faixa-numeros' },
+        numero(String(lista.length), lista.length === 1 ? 'conversa' : 'conversas', 'Contatos do WhatsApp ligados a este caso (o do caso e os do mesmo telefone), dentro do filtro'),
+        numero(ultResp ? quandoFoi(ultResp) : '—', 'última resposta da equipe', 'Quando o escritório respondeu por último (equipe ou assistente)'),
+        numero(notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—', notas.length ? `avaliação média (${notas.length} nota${notas.length > 1 ? 's' : ''})` : 'sem avaliação', 'Média das notas de 1 a 5 que a pessoa deu ao encerrar'),
+        numero(String(resolvidas), resolvidas === 1 ? 'atendimento resolvido' : 'atendimentos resolvidos', 'Quantas vezes a conversa foi resolvida (cada resolução conta uma)')),
+      el('ul', { slot: 'lista-linhas' }, lista.map((c) => el('li', {}, icone('message-circle'), el('div', { style: 'flex:1;min-width:0' }, el('div', { text: semFict(c.nome) }), el('div', { class: 'peq suave', text: [N.FASES_WA?.[c.fase]?.nome || N.FASES_WA?.[c.fase] || c.fase, c.ultima].filter(Boolean).join(' · ') })),
+        el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/atendimento/todas/${encodeURIComponent(c.id)}` }, 'Abrir a conversa')))));
+  }
   /** Card do Resumo recolhível (nativo, com teclado). Fica aberto por padrão; a escolha da pessoa vale até trocar de caso. */
   function resumoRecolhivel(k) {
     E.resumoFechado ??= new Set();
@@ -4343,14 +4595,63 @@
     return d;
   }
 
+  /** URL do documento no servidor (nunca o caminho do disco): o servidor confere que o arquivo é da pasta do caso. */
+  const urlDocumento = (k, arquivo, baixar = false) => `/api/caso/documento?caso=${encodeURIComponent(k.id)}&arquivo=${encodeURIComponent(String(arquivo).startsWith('documentos/') ? arquivo : `documentos/${arquivo}`)}${baixar ? '&baixar=1' : ''}`;
+  /**
+   * Item 219 (LíderHub abria a URL crua do armazenamento): o documento abre num visor dentro do painel (imagem e PDF),
+   * com [Baixar] e [Voltar]. Outro tipo: só baixar. Com a privacidade ligada, a imagem vem borrada até revelar.
+   */
+  function abrirVisor(k, doc) {
+    const nome = String(doc.titulo || doc.arquivo).split('/').pop();
+    const url = urlDocumento(k, doc.arquivo);
+    const img = /\.(png|jpe?g|webp|gif)$/i.test(doc.arquivo || '');
+    const pdf = /\.pdf$/i.test(doc.arquivo || '');
+    const chave = `${k.id}:${doc.arquivo}`;
+    const corpo = !MODO_API ? el('p', { class: 'suave', text: 'Protótipo: no servidor, o documento abre aqui.' })
+      : img ? el('img', { slot: 'visor-img', src: url, alt: nome, 'data-borrado': (E.lgpdBorrar && !E.reveladosDoc.has(chave)) || null })
+        : pdf ? el('iframe', { slot: 'visor-pdf', src: url, title: nome })
+          : el('p', { class: 'suave', text: 'Sem prévia para este tipo de arquivo: baixe para abrir.' });
+    const d = el('dialog', { slot: 'visor', 'aria-label': `Documento: ${nome}` },
+      el('header', { slot: 'visor-topo' }, botao('Voltar', { variante: 'fantasma', icone: 'arrow-left', on: { click: () => d.close() } }), el('strong', { text: nome }), el('span', { class: 'espaco' }),
+        img && E.lgpdBorrar ? botao('Revelar', { variante: 'contorno', icone: 'eye', on: { click: (e) => { E.reveladosDoc.add(chave); corpo.removeAttribute('data-borrado'); e.currentTarget.remove(); } } }) : null,
+        MODO_API ? el('a', { slot: 'button', 'data-variante': 'contorno', href: urlDocumento(k, doc.arquivo, true), download: nome }, icone('download'), 'Baixar') : null),
+      el('div', { slot: 'visor-corpo' }, corpo));
+    d.addEventListener('close', () => d.remove());
+    (document.querySelector('dialog[data-slot="sheet"][open]') || document.body).append(d);
+    d.showModal();
+  }
+  /** Item 216: tipo do documento previdenciário, pelo nome que o organizador deu (ou o do arquivo). */
+  const TIPOS_DOC = [['identidade', 'Identidade', /\b(rg|cpf|cnh|identidade|certid[aã]o|nascimento|casamento)\b/i], ['cnis', 'CNIS', /\bcnis\b/i], ['ctps', 'CTPS', /\b(ctps|carteira de trabalho)\b/i], ['ppp', 'PPP', /\b(ppp|ltcat|perfil profissiogr)/i],
+    ['laudos', 'Laudos', /\b(laudo|atestado|exame|receita|relat[oó]rio m[eé]dico|prontu[aá]rio|cid)\b/i], ['comprovantes', 'Comprovantes', /\b(comprovante|resid[eê]ncia|renda|extrato|conta de|holerite|contracheque)\b/i]];
+  const tipoDoc = (t) => TIPOS_DOC.find(([, , re]) => re.test(`${t.titulo || ''} ${t.nome || ''} ${String(t.arquivo || '').replace(/[_-]/g, ' ')}`))?.[0] || 'outros';
   function documentosReais(k, x) {
     const d = x.documentos;
-    const todos = [...d.a_organizar.map((a) => ({ ...a, novo: true, titulo: a.arquivo.split('/').pop() })), ...d.organizados.map((o) => ({ ...o, titulo: o.nome }))];
+    const todosSemFiltro = [...d.a_organizar.map((a) => ({ ...a, novo: true, titulo: a.arquivo.split('/').pop() })), ...d.organizados.map((o) => ({ ...o, titulo: o.nome }))];
+    // Item 216: chips pelo tipo, com contagem, e "Falta organizar"; o total é a soma das partes (item 220).
+    const filtroDoc = E.docTipo?.caso === k.id ? E.docTipo.tipo : '';
+    const conta = (tp) => todosSemFiltro.filter((t) => (tp === 'novos' ? t.novo : !t.novo && tipoDoc(t) === tp)).length;
+    const todos = filtroDoc ? todosSemFiltro.filter((t) => (filtroDoc === 'novos' ? t.novo : !t.novo && tipoDoc(t) === filtroDoc)) : todosSemFiltro;
+    const chipDoc = (v, t, n, dicaTxt) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(filtroDoc === v), title: dicaTxt, on: { click: () => { E.docTipo = { caso: k.id, tipo: v }; conteudo(rota()); } } }, t, ' ', contagem(n, v === 'novos' && n ? 'novo' : null));
+    const chips = todosSemFiltro.length ? el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Tipo de documento' },
+      chipDoc('', 'Todos', todosSemFiltro.length, `Todos os ${todosSemFiltro.length} arquivos da pasta: ${d.organizados.length} organizado${d.organizados.length === 1 ? '' : 's'} + ${d.a_organizar.length} a organizar`),
+      [...TIPOS_DOC.map(([v, t]) => [v, t]), ['outros', 'Outros']].map(([v, t]) => [v, t, conta(v)]).filter(([, , n]) => n).map(([v, t, n]) => chipDoc(v, t, n, `Documentos organizados que parecem ${t.toLowerCase()} (pelo nome)`)),
+      conta('novos') ? chipDoc('novos', 'Falta organizar', conta('novos'), 'Chegaram e ainda não foram classificados pelo organizador') : null,
+      el('span', { class: 'espaco' }),
+      el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Ver como' }, [['lista', 'Lista', 'list'], ['grade', 'Grade', 'layout-grid']].map(([v, t, ic]) =>
+        el('button', { type: 'button', 'aria-pressed': String((E.docVisao || 'lista') === v), 'aria-label': t, title: t, on: { click: () => { E.docVisao = v; conteudo(rota()); } } }, icone(ic))))) : null;
     const sel = todos.find((t) => t.arquivo === E.docSel) || null;
     const escolher = (t) => { E.docSel = t.arquivo === E.docSel ? null : t.arquivo; conteudo(rota()); };
     const item = (t, ic, sub, seloFim) => el('li', { 'data-selecionado': sel?.arquivo === t.arquivo || null },
       el('button', { type: 'button', 'aria-pressed': String(sel?.arquivo === t.arquivo), style: 'display:flex;align-items:center;gap:10px;width:100%;text-align:left',
         on: { click: () => escolher(t) } }, icone(ic), el('div', { style: 'flex:1;min-width:0' }, el('div', { text: t.titulo }), el('div', { class: 'peq suave', text: sub })), seloFim));
+    // Item 217: grade de miniaturas (a imagem; PDF e outros com o ícone, sem ler o conteúdo).
+    const ladrilho = (t) => {
+      const ehImgT = /\.(png|jpe?g|webp|gif)$/i.test(t.arquivo || '');
+      const chaveT = `${k.id}:${t.arquivo}`;
+      return el('li', {}, el('button', { type: 'button', slot: 'doc-ladrilho', 'aria-pressed': String(sel?.arquivo === t.arquivo), title: t.titulo, on: { click: () => escolher(t), dblclick: () => abrirVisor(k, t) } },
+        el('span', { slot: 'doc-ladrilho-previa' }, ehImgT && MODO_API ? el('img', { src: urlDocumento(k, t.arquivo), alt: '', loading: 'lazy', 'data-borrado': (E.lgpdBorrar && !E.reveladosDoc.has(chaveT)) || null }) : icone(/\.pdf$/i.test(t.arquivo || '') ? 'file-text' : 'file')),
+        el('span', { slot: 'doc-ladrilho-nome', text: t.titulo }), t.novo ? selo('Novo', 'novo') : !t.legivel && t.legivel !== undefined ? selo('Ilegível', 'urgente') : null));
+    };
     const linhas = [
       ...todos.filter((t) => t.novo).map((a) => item(a, 'file-plus', a.duplicado ? 'parece duplicado' : `${(ORIGEM_DOC[a.origem] || ['', 'chegou'])[1].toLowerCase()}${a.chegou_em ? ` · ${dataBR(a.chegou_em)}` : ''} · falta organizar`, selo('Novo', 'novo', 'file-plus'))),
       ...todos.filter((t) => !t.novo).map((o) => item(o, 'file-text', [o.data ? dataBR(o.data) : '', o.titular].filter(Boolean).join(' · '), !o.legivel ? selo('Ilegível', 'urgente') : o.duplicado ? selo('Duplicado') : null)),
@@ -4395,9 +4696,14 @@
         avisar(err.message, null, null, true);
       }
     } } }) : null;
+    // Item 218: o vazio diz de onde os documentos chegam e como pedir o que falta.
+    const vazioDocs = el('div', { slot: 'doc-vazio' }, el('p', { text: 'Nenhum documento ainda.' }),
+      el('p', { class: 'peq suave', text: 'O que o cliente manda pelo WhatsApp cai em “A organizar” (Documentos › A organizar) e, organizado, aparece aqui. Para pedir o que falta, veja a lista “Faltam” ao lado: o pedido sai pela conversa do cliente.' }),
+      D.contatos.find((c) => c.caso === k.id) ? el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/atendimento/todas/${encodeURIComponent(D.contatos.find((c) => c.caso === k.id).id)}` }, icone('message-circle'), 'Abrir a conversa') : null);
     return el('div', { slot: 'case-grid' },
-      cartaoCaso('Na pasta do caso', 'folder-open', d.a_organizar.length ? 'novo' : null,
-        linhas.length ? el('ul', { slot: 'lista-linhas' }, linhas) : el('p', { class: 'suave', text: 'Nenhum documento ainda.' }),
+      cartaoCaso('Na pasta do caso', 'folder-open', d.a_organizar.length ? 'novo' : null, chips,
+        !todosSemFiltro.length ? vazioDocs : !todos.length ? el('p', { class: 'suave', text: 'Nenhum documento deste tipo.' })
+          : (E.docVisao || 'lista') === 'grade' ? el('ul', { slot: 'doc-grade' }, todos.map(ladrilho)) : el('ul', { slot: 'lista-linhas' }, linhas),
         MODO_API ? el('div', { class: 'linha', style: 'margin-top:8px' }, inputDoc, botao('Enviar documento…', { variante: 'contorno', escrita: true, icone: 'upload', on: { click: () => inputDoc.click() } })) : null),
       linhas.length ? detalhe : null,
       cartaoCaso('Faltam', 'files', null, faltas.length ? el('ul', { slot: 'lista-linhas' }, faltas.map(([t, rot]) => el('li', {}, icone('circle-dashed'), el('div', { text: t }), selo(rot)))) : el('p', { class: 'suave', text: 'Nada pendente pela lista do benefício.' }),
@@ -4468,7 +4774,7 @@
     const nomeAtual = arqRel.split('/').pop();
     const urlDoc = `/api/caso/documento?caso=${encodeURIComponent(k.id)}&arquivo=${encodeURIComponent(arqRel)}`;
     return el('div', { class: 'linha', style: 'gap:6px;flex-wrap:wrap;margin-top:8px' },
-      el('a', { slot: 'button', 'data-variante': 'contorno', href: urlDoc, target: '_blank', rel: 'noopener' }, icone('eye'), 'Abrir'),
+      botao('Abrir', { variante: 'contorno', icone: 'eye', on: { click: () => abrirVisor(k, doc) } }),
       el('a', { slot: 'button', 'data-variante': 'contorno', href: `${urlDoc}&baixar=1`, download: nomeAtual }, icone('download'), 'Baixar'),
       botao('Renomear', { icone: 'pencil', escrita: true, on: { click: () => {
         const nome = el('input', { required: true, maxlength: '120', value: nomeAtual.replace(/\.[^.]+$/, '') });
@@ -4489,6 +4795,43 @@
           pedido: () => ({ acao: 'documento', op: 'excluir', caso: k.id, arquivo: arqRel, ...(motivo.value.trim() ? { motivo: motivo.value.trim() } : {}) }) });
       } } }));
   }
+  /**
+   * Item 212 (LíderHub: compositor da aba Atividades): no topo de Prazos e agenda, escrever e escolher o que é — anotação,
+   * próxima ação (com tipo e data) ou compromisso (tipo, data e hora). Prazo processual continua pelo diálogo, com a
+   * conferência. Esc limpa só o compositor (item 211).
+   */
+  function compositorDoCaso(k) {
+    if (k.etapa === 'encerrado') return null;
+    const st = E.compCaso?.caso === k.id ? E.compCaso : (E.compCaso = { caso: k.id, tipo: 'anotacao', tipoAcao: '', tipoAg: 'atendimento', data: somaDias(HOJE, 1), hora: '' });
+    const texto = el('textarea', { slot: 'compositor-caso-texto', rows: 2, maxlength: 500, 'data-edicao-na-linha': '', 'aria-label': 'O que registrar no caso',
+      placeholder: st.tipo === 'anotacao' ? 'Anote o que aconteceu (vai para a linha do tempo)' : st.tipo === 'acao' ? 'Próxima ação: verbo e objeto, ex.: Ligar para a cliente' : 'Detalhe do compromisso (opcional), ex.: levar laudos' });
+    texto.value = st.texto || '';
+    texto.addEventListener('input', () => { st.texto = texto.value; atualizarPe(); });
+    const dia = el('input', { type: 'date', 'aria-label': 'Data', value: st.data, min: HOJE, on: { change: (e) => { st.data = e.target.value; atualizarPe(); } } });
+    const hora = el('input', { type: 'time', 'aria-label': 'Hora (vazia = dia inteiro)', value: st.hora, on: { change: (e) => { st.hora = e.target.value; } } });
+    const tipos = el('div', { slot: 'toggle-group', role: 'radiogroup', 'aria-label': 'O que é' }, [['anotacao', 'Anotação', 'sticky-note'], ['acao', 'Próxima ação', 'clock'], ['compromisso', 'Compromisso', 'calendar']].map(([v, t, ic]) =>
+      el('button', { type: 'button', role: 'radio', 'aria-checked': String(st.tipo === v), on: { click: () => { st.tipo = v; conteudo(rota()); } } }, icone(ic), t)));
+    const extra = st.tipo === 'acao'
+      ? [el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Tipo da ação', on: { change: (e) => { st.tipoAcao = e.target.value; } } }, [['', 'Tipo (opcional)'], ...Object.entries(N.TIPOS_ACAO || {})].map(([v, t]) => el('option', { value: v, text: t, selected: st.tipoAcao === v }))), dia]
+      : st.tipo === 'compromisso'
+        ? [el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Tipo de compromisso', on: { change: (e) => { st.tipoAg = e.target.value; } } }, Object.entries(N.COMPROMISSOS || {}).map(([v, t]) => el('option', { value: v, text: t, selected: st.tipoAg === v }))), dia, hora]
+        : [];
+    const enviar = botao(st.tipo === 'anotacao' ? 'Anotar' : st.tipo === 'acao' ? 'Marcar a ação' : 'Agendar', { variante: 'primario', escrita: true, icone: 'check', on: { click: () => {
+      const t = texto.value.trim();
+      const limpar = () => { E.compCaso = null; k.detalhe = null; };
+      if (st.tipo === 'anotacao') { if (!t) { texto.focus(); return; } fazer(`adv caso anotar --caso casos/${k.id} --texto "…"`, { acao: 'anotar', casos: [k.id], texto: t }).then(limpar).catch(() => {}); return; }
+      if (!st.data) { dia.focus(); return; }
+      if (st.tipo === 'acao') { if (!t) { texto.focus(); return; } fazer(`adv caso proxima --caso casos/${k.id} --descricao "${t}" --data ${st.data}${st.tipoAcao ? ` --tipo ${st.tipoAcao}` : ''}`, { acao: 'remarcar', casos: [k.id], data: st.data, descricao: t, ...(st.tipoAcao ? { tipo: st.tipoAcao } : {}) }).then(limpar).catch(() => {}); return; }
+      fazer(`adv agenda add --caso casos/${k.id} --tipo ${st.tipoAg} --data ${st.data}${st.hora ? ` --hora ${st.hora}` : ''}`, { acao: 'agenda_novo', caso: k.id, tipo: st.tipoAg, data: st.data, ...(st.hora ? { hora: st.hora } : {}), ...(t ? { descricao: t } : {}) }).then(limpar).catch(() => {});
+    } } });
+    const pe = el('span', { class: 'peq suave' });
+    function atualizarPe() { pe.textContent = st.tipo === 'anotacao' ? `${texto.value.length}/500 · fica na linha do tempo com o seu nome` : st.data ? `para ${dataRelativa(st.data)} (${dataBR(st.data)})` : 'escolha a data'; }
+    atualizarPe();
+    texto.addEventListener('keydown', (e) => { if (e.key === 'Escape' && texto.value) { e.preventDefault(); texto.value = ''; st.texto = ''; atualizarPe(); } if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enviar.click(); } });
+    return el('section', { slot: 'compositor-caso', 'aria-label': 'Registrar no caso' }, tipos, texto,
+      el('div', { slot: 'compositor-caso-pe' }, ...extra, pe, el('span', { class: 'espaco' }),
+        botao('Lançar prazo…', { variante: 'fantasma', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), enviar));
+  }
   function prazosReais(k, x) {
     const prazos = x.prazos.filter((p) => !p.cumprido).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
     const agenda = x.agenda.filter((e) => !e.realizado).sort((a, b) => `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`));
@@ -4497,12 +4840,11 @@
         selo(quando(p.vencimento), diasAte(p.vencimento) <= 3 ? 'urgente' : null), acoesDoItem(k, p.item, () => editarPrazo(k, p)))),
       ...agenda.map((e) => el('li', {}, icone('calendar'), el('div', {}, el('div', { text: e.tipo + (e.a_confirmar ? ' (a confirmar)' : '') }), el('div', { class: 'peq suave', text: [dataBR(e.data), e.hora, e.local].filter(Boolean).join(' · ') })), selo(quando(e.data)), acoesDoItem(k, e.item, () => editarCompromisso(k, e)))),
     ];
-    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone('clock'), el('div', {}, el('div', { text: `Próxima ação: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
+    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone(ICONE_TIPO_ACAO[k.proxima_acao.tipo] || 'clock'), el('div', {}, el('div', { text: `Próxima ação${k.proxima_acao.tipo ? ` (${(N.TIPOS_ACAO || {})[k.proxima_acao.tipo]})` : ''}: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
     const cumpridos = x.prazos.filter((p) => p.cumprido).length;
-    if (!itens.length) return vazio(cumpridos ? `Nenhum prazo aberto (${cumpridos} cumprido${cumpridos > 1 ? 's' : ''}).` : 'Nenhum prazo nem compromisso neste caso.', botao('Lançar prazo', { variante: 'primario', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.');
-    return el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
-      el('p', { class: 'peq suave', text: `Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.${cumpridos ? ` ${cumpridos} prazo${cumpridos > 1 ? 's' : ''} já cumprido${cumpridos > 1 ? 's' : ''}.` : ''}` }),
-      el('div', {}, botao('Lançar prazo', { icone: 'hourglass', on: { click: () => lancarPrazo(k) } }))));
+    if (!itens.length) return [compositorDoCaso(k), vazio(cumpridos ? `Nenhum prazo aberto (${cumpridos} cumprido${cumpridos > 1 ? 's' : ''}).` : 'Nenhum prazo nem compromisso neste caso.', botao('Lançar prazo', { variante: 'primario', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.')];
+    return [compositorDoCaso(k), el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
+      el('p', { class: 'peq suave', text: `Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.${cumpridos ? ` ${cumpridos} prazo${cumpridos > 1 ? 's' : ''} já cumprido${cumpridos > 1 ? 's' : ''}.` : ''}` })))];
   }
   function decisoesReais(k, x) {
     const etapas = Object.keys(N.ETAPAS);
@@ -4606,7 +4948,7 @@
   /** "Gerar o pacote de contratação" (item 65): no servidor gera pela ação contratacao_gerar; no protótipo, o comando. */
   function gerarPacote(k) {
     const jud = el('input', { type: 'checkbox', checked: k.fase === 'judicial' });
-    const data = el('input', { type: 'date', value: HOJE });
+    const data = el('input', { type: 'date', 'aria-label': 'Data', value: HOJE });
     dialogoComando({ titulo: 'Gerar o pacote de contratação', descricao: `${semFict(k.apelido)}: contrato, procuração do INSS, hipossuficiência e termo LGPD${k.fase === 'judicial' ? ', e a procuração judicial' : ''}.`,
       campos: [el('label', { slot: 'checkbox-rotulo' }, jud, 'Incluir a procuração judicial'), campo('Data do pacote', data)],
       montar: () => ['adv peca contratacao', `--caso casos/${k.id}`, jud.checked ? '--judicial' : '', data.value && data.value !== HOJE ? `--data ${data.value}` : ''].filter(Boolean).join(' '),
@@ -4648,11 +4990,10 @@
     const itens = [];
     if (k.prazo) itens.push(el('li', {}, icone('hourglass'), el('div', {}, el('div', { text: k.prazo.descricao }), el('div', { class: 'peq suave', text: `${curta(k.prazo.data)} · ${k.prazo.conferido ? 'conferido' : 'estimado, sem conferência'}` })), selo(quando(k.prazo.data), k.prazo.nivel === 'urgente' ? 'urgente' : null)));
     if (k.agenda) itens.push(el('li', {}, icone('calendar'), el('div', {}, el('div', { text: k.agenda.tipo }), el('div', { class: 'peq suave', text: curta(k.agenda.data) })), selo(quando(k.agenda.data))));
-    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone('clock'), el('div', {}, el('div', { text: `Próxima ação: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
-    if (!itens.length) return vazio('Nenhum prazo nem compromisso neste caso.', pedirALia(`Quais prazos, compromissos e próxima ação o caso @${semFict(k.apelido).replace(/\s+/g, '-')} deveria ter agora?`, el('div', { class: 'linha' }, botao('Lançar prazo', { variante: 'contorno', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), botao('Remarcar ação', { escrita: true, icone: 'calendar', on: { click: () => remarcar([k]) } }))), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.');
-    return el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
-      el('p', { class: 'peq suave', text: 'Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.' }),
-      el('div', {}, botao('Lançar prazo', { icone: 'hourglass', on: { click: () => lancarPrazo(k) } }))));
+    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone(ICONE_TIPO_ACAO[k.proxima_acao.tipo] || 'clock'), el('div', {}, el('div', { text: `Próxima ação${k.proxima_acao.tipo ? ` (${(N.TIPOS_ACAO || {})[k.proxima_acao.tipo]})` : ''}: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
+    if (!itens.length) return [compositorDoCaso(k), vazio('Nenhum prazo nem compromisso neste caso.', pedirALia(`Quais prazos, compromissos e próxima ação o caso @${semFict(k.apelido).replace(/\s+/g, '-')} deveria ter agora?`, el('div', { class: 'linha' }, botao('Lançar prazo', { variante: 'contorno', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), botao('Remarcar ação', { escrita: true, icone: 'calendar', on: { click: () => remarcar([k]) } }))), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.')];
+    return [compositorDoCaso(k), el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
+      el('p', { class: 'peq suave', text: 'Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.' })))];
   }
   function casoDecisoes(k) {
     const etapas = Object.keys(N.ETAPAS);
@@ -4809,7 +5150,9 @@
     ].filter(f.fn);
     // Um filtro só (redesenho de 03/12/2026): chips de tipo com contagem e a pessoa. O tipo de compromisso só aparece
     // com "Compromissos" escolhido.
-    const pessoa = filtro === 'agenda' ? (E.pessoaAgenda || '') : '';
+    // Item 231: a equipe abre em "Meus" (o que é dela), a advogada em "Todos". A escolha fica na URL (item 232).
+    const pessoa = filtro === 'agenda' ? (E.pessoaAgenda ?? pessoaPadraoAgenda()) : '';
+    const todosItens = itens;
     if (pessoa) itens = itens.filter((i) => respDoItem(i) === pessoa);
     const contaTipo = (t) => itens.filter((i) => t === 'tudo' || i.tipo === t).length;
     const so = filtro === 'agenda' ? (E.filtroAgenda || 'tudo') : 'tudo';
@@ -4825,14 +5168,17 @@
     const ORDEM_GRUPOS = ['vencidos', 'hoje', 'amanha', 'semana', 'depois', 'acoes'];
     const grupos = ORDEM_GRUPOS.map((chave) => ({ chave, itens: itens.filter((i) => grupoDe(i) === chave) })).filter((g) => g.itens.length);
     const tituloGrupo = (k) => ({ vencidos: 'Vencidos', hoje: 'Hoje', amanha: 'Amanhã', semana: 'Esta semana', depois: 'Depois', acoes: 'Ações da equipe' })[k];
-    const chip = (v, t) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(so === v), on: { click: () => { E.filtroAgenda = v; conteudo(rota()); } } }, t, ' ', contagem(contaTipo(v)));
+    const chip = (v, t) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(so === v), title: v === 'tudo' ? 'Prazos, compromissos e próximas ações dos próximos 14 dias' : `Só ${t.toLowerCase()} dos próximos 14 dias`, on: { click: () => { E.filtroAgenda = v; conteudo(rota()); } } }, t, ' ', contagem(contaTipo(v)));
+    const ligados = (so !== 'tudo' ? 1 : 0) + (tipoAg ? 1 : 0) + (pessoa ? 1 : 0);
     const barra = el('div', { slot: 'toolbar' }, el('h1', { text: filtro === 'agenda' ? 'Agenda' : f.titulo }),
       filtro !== 'agenda' ? el('div', { slot: 'filter-pills' }, el('a', { slot: 'filter-pill', href: '#/prazos/agenda', title: 'Limpar filtro e ver toda a agenda (14 dias)' }, icone('arrow-left'), 'Toda a agenda')) : null,
       filtro === 'agenda' ? el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Mostrar' }, chip('tudo', 'Tudo'), chip('prazo', 'Prazos'), chip('compromisso', 'Compromissos'), chip('acao', 'Ações')) : null,
       so === 'compromisso' ? el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Tipo de compromisso', on: { change: (e) => { E.tipoAgenda = e.target.value; conteudo(rota()); } } },
         [['', 'Todos os tipos'], ...Object.entries(N.COMPROMISSOS)].map(([v, t]) => el('option', { value: v, text: t, selected: (E.tipoAgenda || '') === v }))) : null,
-      filtro === 'agenda' ? el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Pessoa', on: { change: (e) => { E.pessoaAgenda = e.target.value; conteudo(rota()); } } },
-        [['', 'Toda a equipe'], ...D.equipe.map((p) => [p, semFict(p)])].map(([v, t]) => el('option', { value: v, text: t, selected: pessoa === v }))) : null,
+      filtro === 'agenda' ? el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'De quem', title: 'De quem é o item: o responsável do caso (na próxima ação, quem tem a ação)', on: { change: (e) => { E.pessoaAgenda = e.target.value; conteudo(rota()); } } },
+        [['', 'Todos'], ...D.equipe.map((p) => [p, semFict(p) === semFict(D.usuario?.nome || '') ? `Meus (${semFict(p)})` : semFict(p)])].map(([v, t]) => el('option', { value: v, text: t, selected: pessoa === v }))) : null,
+      filtro === 'agenda' && ligados ? el('button', { type: 'button', slot: 'filtros-ligados', title: 'Volta a mostrar tudo de todos', on: { click: () => { E.filtroAgenda = 'tudo'; E.tipoAgenda = ''; E.pessoaAgenda = ''; conteudo(rota()); } } },
+        icone('x'), `${ligados} filtro${ligados > 1 ? 's' : ''} ligado${ligados > 1 ? 's' : ''}`) : null,
       el('span', { class: 'espaco' }),
       filtro === 'agenda' ? el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Visão da agenda' },
         [['lista', 'Lista', 'list'], ['semana', 'Semana', 'calendar-days'], ['mes', 'Mês', 'calendar']].map(([v, t, ic]) => el('button', { type: 'button', 'aria-pressed': String(visao === v), 'aria-label': t, title: t, on: { click: () => { E.agendaVisao = v; conteudo(rota()); } } }, icone(ic), el('span', { class: 'rotulo-largo' }, t)))) : null,
@@ -4845,9 +5191,121 @@
         el('h2', { slot: 'agenda-dia-titulo', 'data-estado': g.chave === 'vencidos' ? 'urgente' : null }, el('button', { type: 'button', 'aria-expanded': String(!fechado), on: { click: () => { fechado ? E.agendaRecolhidos.delete(g.chave) : E.agendaRecolhidos.add(g.chave); conteudo(rota()); } } }, icone(fechado ? 'chevron-right' : 'chevron-down'), tituloGrupo(g.chave)), contagem(g.itens.length, g.chave === 'vencidos' ? 'urgente' : null)),
         fechado ? null : el('ul', { slot: 'agenda-linhas' }, g.itens.map((i) => itemAgenda(i, g.chave)))); }))
       : vazio(filtro === 'agenda' ? 'Nada marcado para os próximos 14 dias.' : 'Nenhum prazo nesta lista.');
-    if (visao !== 'lista') return [barra, E.googlePlano ? cartaoGoogle() : null, gradeAgenda(itens, visao)];
-    return [barra, E.googlePlano && filtro === 'agenda' ? cartaoGoogle() : null, el('div', { slot: 'agenda-frame' }, lista,
+    // Item 238: o subtítulo diz o que a visão mostra.
+    const subtitulo = filtro === 'agenda' ? el('p', { slot: 'agenda-subtitulo', class: 'peq suave', text: visao === 'lista'
+      ? `O que vence nos próximos 14 dias, do mais urgente ao mais distante${pessoa ? `, de ${semFict(pessoa)}` : ''}. Clique numa linha para ver e mudar o item.`
+      : `Calendário ${visao === 'semana' ? 'da semana' : 'do mês'}: compromissos na hora marcada${visao === 'semana' ? '; prazos, ações e o que não tem hora na faixa “dia inteiro”' : ''}${pessoa ? `, de ${semFict(pessoa)}` : ''}.` }) : null;
+    // Item 226: o item abre num painel ao lado, com endereço próprio (?item=), sem tirar a lista da tela.
+    const aberto = filtro === 'agenda' && E.agendaItem ? [...todosItens, ...itensDaAgendaSemFiltro()].find((i) => idItemAgenda(i) === E.agendaItem) : null;
+    if (E.agendaItem && !aberto) E.agendaItem = null;
+    const painel = aberto ? painelItemAgenda(aberto) : null;
+    if (visao !== 'lista') return [barra, subtitulo, E.googlePlano ? cartaoGoogle() : null, gradeAgenda(itens, visao), painel];
+    return [barra, subtitulo, E.googlePlano && filtro === 'agenda' ? cartaoGoogle() : null, painel, el('div', { slot: 'agenda-frame' }, lista,
       el('p', { class: 'peq suave', style: 'padding:0 16px 24px', text: 'Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta. Intimações novas entram pela rotina de intimações (Gestão › Rotinas).' }))];
+  }
+  /** Item 231: a equipe abre a Agenda nos itens dela; a advogada (e o protótipo) em todos. */
+  const pessoaPadraoAgenda = () => ((SESSAO?.papel || 'advogada') === 'advogada' || !D.equipe.includes(D.usuario?.nome) ? '' : D.usuario.nome);
+  /** Endereço do item na Agenda (item 226): tipo, caso, data e o que o distingue no dia. */
+  const idItemAgenda = (i) => [i.tipo, i.tipo === 'acao' ? i.c.id : (i.p || i.e).caso, i.data, i.tipo === 'prazo' ? i.p.descricao : i.tipo === 'compromisso' ? `${i.e.tipo_id}${i.e.hora || ''}` : ''].join('~');
+  function itensDaAgendaSemFiltro() {
+    const ag = dadosAgenda();
+    return [...ag.agenda.map((e) => ({ tipo: 'compromisso', data: e.data, ordem: e.hora || '99', e })), ...ag.prazos.map((p) => ({ tipo: 'prazo', data: p.vencimento, ordem: '00', p })),
+      ...D.casos.filter((c) => c.etapa !== 'encerrado' && c.proxima_acao?.descricao && c.proxima_acao.data).map((c) => ({ tipo: 'acao', data: c.proxima_acao.data, ordem: '50', c }))];
+  }
+  const abrirItemAgenda = (i) => { E.agendaItem = idItemAgenda(i); conteudo(rota()); };
+  const fecharItemAgenda = () => { E.agendaItem = null; conteudo(rota()); };
+  /** Item 233: data relativa ("amanhã", "em 3 dias", "venceu ontem"); a data inteira vai na dica. */
+  function dataRelativa(iso, { vence = false } = {}) {
+    const d = diasAte(iso);
+    if (d === 0) return 'hoje';
+    if (d === 1) return 'amanhã';
+    if (d === -1) return vence ? 'venceu ontem' : 'ontem';
+    if (d < 0) return vence ? `venceu há ${emDias(-d)}` : `há ${emDias(-d)}`;
+    if (d <= 13) return `em ${emDias(d)}`;
+    return `${SEMANA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${curta(iso)}`;
+  }
+  const dataInteira = (iso, hora = '') => `${new Date(`${iso}T12:00:00Z`).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })}${hora ? `, ${hora}` : ''}`;
+  /** Atalhos de remarcar (item 229), com a data ao lado; o calendário vem depois. */
+  const atalhosDeData = () => { const dow = (iso) => (new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7; return [['Hoje', HOJE], ['Amanhã', somaDias(HOJE, 1)], ['Próxima segunda', somaDias(HOJE, 7 - dow(HOJE))], ['Em uma semana', somaDias(HOJE, 7)]]; };
+  /** Lê a ficha do caso (com a referência de cada item) e roda `fn(k, item)`; no protótipo, só diz o que rodaria. */
+  function comItemDoCaso(i, fn) {
+    const id = (i.p || i.e).caso;
+    const k = caso(id);
+    if (!MODO_API || !k) { avisar('Protótipo: nada foi gravado. No servidor, isto edita o item do caso pela lista fechada (adv caso editar).'); return; }
+    const achar = (det) => (i.tipo === 'prazo' ? (det.prazos || []).find((p) => p.descricao === i.p.descricao && p.vencimento === i.p.vencimento && !p.cumprido)
+      : (det.agenda || []).find((e) => e.data === i.e.data && e.tipo_id === i.e.tipo_id && (e.hora || '') === (i.e.hora || '') && !e.realizado));
+    const seguir = (det) => { const it = achar(det); if (!it?.item) { avisar('Não achei o item no caso: atualize a tela e tente de novo.', null, null, true); return; } fn(k, it); };
+    if (k.detalhe) seguir(k.detalhe); else api(`/api/caso?id=${encodeURIComponent(id)}`).then((r) => { k.detalhe = r; seguir(r); }).catch((e) => avisar(`Não consegui ler o caso: ${e.message}`, null, null, true));
+  }
+  /**
+   * Item 230: "Quando" num popover (data, hora e dia inteiro) com Cancelar e Aplicar. `aplicar({ data, hora })`; hora
+   * vazia = dia inteiro. Os rótulos são em português (item 237).
+   */
+  function popoverQuando(ancora, { data = HOJE, hora = '' } = {}, aplicar, { min = HOJE } = {}) {
+    popoverEm(ancora, 'quando', 'Quando', (r, fechar) => {
+      const dia = el('input', { type: 'date', value: data, min, 'aria-label': 'Data', required: true });
+      const hr = el('input', { type: 'time', value: hora, 'aria-label': 'Hora', disabled: !hora && data !== '' && ancora.dataset.diaInteiro === '1' });
+      const inteiro = el('input', { type: 'checkbox', checked: !hora, 'aria-label': 'Dia inteiro (sem hora)' });
+      hr.disabled = inteiro.checked;
+      inteiro.addEventListener('change', () => { hr.disabled = inteiro.checked; if (!inteiro.checked) hr.focus(); });
+      const atalhos = el('div', { slot: 'quando-atalhos', role: 'group', 'aria-label': 'Atalhos de data' }, atalhosDeData().map(([t, d]) => el('button', { type: 'button', 'aria-pressed': String(dia.value === d), title: dataInteira(d), on: { click: (e) => { dia.value = d; for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } } }, el('span', { text: t }), el('span', { class: 'suave', text: curta(d) }))));
+      return [el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Quando' })),
+        el('div', { slot: 'quando-corpo' }, atalhos, el('label', { slot: 'campo' }, el('span', { text: 'Data' }), dia),
+          el('label', { slot: 'checkbox-rotulo' }, inteiro, 'Dia inteiro (sem hora)'), el('label', { slot: 'campo' }, el('span', { text: 'Hora' }), hr)),
+        el('div', { slot: 'quando-pe' }, botao('Cancelar', { variante: 'fantasma', on: { click: fechar } }),
+          botao('Aplicar', { variante: 'primario', on: { click: () => { if (!dia.value) { dia.focus(); return; } if (!inteiro.checked && !hr.value) { hr.focus(); return; } fechar(); aplicar({ data: dia.value, hora: inteiro.checked ? '' : hr.value }); } } }))];
+    }, 300);
+  }
+  /** Remarcar ▾ (item 229): atalhos com a data ao lado e o calendário. Prazo processual só pela edição, com nova conferência. */
+  function menuRemarcar(ancora, i) {
+    if (i.tipo === 'prazo') { comItemDoCaso(i, (k, p) => editarPrazo(k, p)); return; }
+    const remarcarPara = (data) => {
+      if (i.tipo === 'acao') return fazer(`adv caso proxima --caso casos/${i.c.id} --descricao "${i.c.proxima_acao.descricao}" --data ${data}`, { acao: 'remarcar', casos: [i.c.id], data }).then(() => { E.agendaItem = null; }).catch(() => {});
+      comItemDoCaso(i, (k, e) => gravar({ acao: 'item_editar', caso: k.id, ...e.item, campos: { data } }).then(() => { E.agendaItem = null; k.detalhe = null; }).catch(() => {}));
+    };
+    popoverEm(ancora, 'remarcar', 'Remarcar', (r, fechar) => [
+      el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Remarcar para' })),
+      atalhosDeData().filter(([, d]) => d !== i.data).map(([t, d]) => el('button', { type: 'button', slot: 'menu-item', title: dataInteira(d), on: { click: () => { fechar(); remarcarPara(d); } } }, el('span', { text: t }), el('span', { class: 'suave', style: 'margin-left:auto', text: `${SEMANA[new Date(`${d}T12:00:00Z`).getUTCDay()]} ${curta(d)}` }))),
+      el('hr'),
+      el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); if (i.tipo === 'acao') remarcar([i.c]); else popoverQuando(ancora, { data: i.e.data >= HOJE ? i.e.data : HOJE, hora: i.e.hora || '' }, ({ data, hora }) => comItemDoCaso(i, (k, e) => gravar({ acao: 'item_editar', caso: k.id, ...e.item, campos: { data, hora } }).then(() => { k.detalhe = null; }).catch(() => {}))); } } }, icone('calendar'), 'Escolher no calendário…'),
+    ], 280);
+  }
+  /**
+   * Painel do item da Agenda (itens 226 a 230; LíderHub: painel da atividade, ref 28). Não modal: a lista continua na tela.
+   * Quando, De quem, Tipo, Caso e Observação; rodapé com Excluir, Remarcar ▾ e Cumprido. Esc fecha.
+   */
+  function painelItemAgenda(i) {
+    const k = caso(i.tipo === 'acao' ? i.c.id : (i.p || i.e).caso);
+    const resp = respDoItem(i);
+    const [ic, tipoTxt, titulo] = i.tipo === 'prazo' ? ['hourglass', 'Prazo processual', i.p.descricao] : i.tipo === 'compromisso' ? ['calendar', `Compromisso: ${i.e.tipo}`, i.e.tipo] : [ICONE_TIPO_ACAO[i.c.proxima_acao?.tipo] || 'clock', `Próxima ação${i.c.proxima_acao?.tipo ? `: ${(N.TIPOS_ACAO || {})[i.c.proxima_acao.tipo]}` : ''}`, i.c.proxima_acao.descricao];
+    const hora = i.tipo === 'compromisso' ? i.e.hora : '';
+    const vence = i.tipo !== 'compromisso';
+    const linha = (rot, ...v) => el('div', { slot: 'panel-row', role: 'listitem' }, el('span', { text: rot }), el('span', {}, ...v));
+    const obs = i.tipo === 'prazo' ? [i.p.interno ? `Prazo interno ${dataBR(i.p.interno)}` : '', i.p.origem ? `Origem: ${i.p.origem}` : ''] : i.tipo === 'compromisso' ? [i.e.local, i.e.descricao] : [];
+    const quandoBtn = i.tipo === 'compromisso' ? el('button', { type: 'button', slot: 'link', title: 'Mudar data e hora', on: { click: (ev) => popoverQuando(ev.currentTarget, { data: i.e.data >= HOJE ? i.e.data : HOJE, hora: i.e.hora || '' }, ({ data, hora: h }) => comItemDoCaso(i, (kk, e) => gravar({ acao: 'item_editar', caso: kk.id, ...e.item, campos: { data, hora: h } }).then(() => { kk.detalhe = null; }).catch(() => {}))) } }, 'Mudar') : null;
+    const editar = i.tipo === 'acao' ? () => remarcar([i.c]) : () => comItemDoCaso(i, (kk, it) => (i.tipo === 'prazo' ? editarPrazo(kk, it) : editarCompromisso(kk, it)));
+    const excluir = i.tipo === 'acao' ? null : () => comItemDoCaso(i, (kk, it) => excluirItemTela(kk, it.item));
+    const cumprido = i.tipo === 'prazo' ? () => prazoCumprido(i.p) : i.tipo === 'compromisso' ? () => agendaFazer(i.e, 'feito') : null;
+    const aside = el('aside', { slot: 'agenda-painel', role: 'complementary', 'aria-label': `${tipoTxt}: ${titulo}`, tabindex: '-1',
+      on: { keydown: (ev) => { if (ev.key === 'Escape' && !ev.defaultPrevented && !document.querySelector('[data-slot="menu-popover"]:popover-open')) { ev.preventDefault(); fecharItemAgenda(); } } } },
+      el('div', { slot: 'agenda-painel-topo' }, icone(ic), el('div', { style: 'min-width:0' }, el('span', { class: 'peq suave', text: tipoTxt }), el('h2', { text: titulo })),
+        botao('Fechar', { variante: 'fantasma', soIcone: true, icone: 'x', on: { click: fecharItemAgenda } })),
+      el('div', { slot: 'agenda-painel-corpo', role: 'list' },
+        linha('Quando', el('span', { title: dataInteira(i.data, hora), text: `${dataRelativa(i.data, { vence })} · ${dataInteira(i.data, hora)}` }), quandoBtn),
+        linha('De quem', resp ? el('span', { class: 'linha' }, avatar(resp, { p: true }), semFict(resp)) : el('span', { class: 'suave', text: 'Ninguém no caso' })),
+        linha('Tipo', tipoTxt),
+        linha('Caso', k ? el('a', { href: `#/casos/${encodeURIComponent(k.id)}${i.tipo === 'prazo' || i.tipo === 'compromisso' ? '/prazos' : ''}`, class: 'link-caso' }, ...fict(k.apelido), ' ', icone('arrow-right')) : el('span', { class: 'suave', text: (i.p || i.e)?.apelido || '—' })),
+        i.tipo === 'prazo' ? linha('Conferência', i.p.conferido ? selo('Conferido', 'assinado', 'shield-check') : selo('Estimado: conferir', 'pendente', 'shield')) : null,
+        linha('Observação', obs.filter(Boolean).length ? obs.filter(Boolean).join(' · ') : el('span', { class: 'suave', text: 'Nada anotado' })),
+        el('div', { style: 'padding-top:4px' }, botao(i.tipo === 'acao' ? 'Mudar a ação' : 'Editar', { variante: 'contorno', icone: 'pencil', escrita: true, on: { click: editar } })),
+        i.tipo === 'prazo' ? el('p', { class: 'peq suave', text: 'Prazo processual não tem atalho de remarcar: mudar a data recalcula o prazo interno e a conferência cai (alguém confere de novo).' }) : null),
+      el('div', { slot: 'agenda-painel-pe' },
+        excluir ? botao('Excluir', { variante: 'fantasma', icone: 'trash', escrita: true, on: { click: excluir } }) : null,
+        el('span', { class: 'espaco' }),
+        botao(i.tipo === 'prazo' ? 'Remarcar…' : 'Remarcar', { variante: 'contorno', icone: 'calendar', escrita: true, on: { click: (ev) => menuRemarcar(ev.currentTarget, i) } }),
+        cumprido ? botao(i.tipo === 'prazo' ? 'Cumprido' : 'Realizado', { variante: 'primario', icone: 'circle-check', escrita: true, on: { click: cumprido } }) : null));
+    requestAnimationFrame(() => { if (!aside.contains(document.activeElement)) aside.focus({ preventScroll: true }); });
+    return aside;
   }
   /** Quem responde pelo item: o responsável do caso (ação: quem tem a próxima ação). */
   const respDoItem = (i) => (i.tipo === 'acao' ? i.c.proxima_acao?.responsavel || i.c.responsavel : caso(i.tipo === 'prazo' ? i.p.caso : i.e.caso)?.responsavel) || '';
@@ -4869,9 +5327,10 @@
         : i.tipo === 'compromisso' ? ['calendar', i.e.a_confirmar || avisoDevido(i.e) ? 'pendente' : null, `${i.e.hora ? `${i.e.hora} ` : ''}${i.e.tipo}`, i.e.caso]
           : ['clock', acaoVencida(i.c) ? 'urgente' : null, i.c.proxima_acao.descricao, i.c.id];
       const ap = i.tipo === 'acao' ? i.c.apelido : caso(href)?.apelido || (i.p || i.e).apelido;
-      return el('a', { slot: 'agenda-chip', 'data-estado': est, href: `#/casos/${encodeURIComponent(href)}${i.tipo === 'prazo' ? '/prazos' : ''}`, title: `${txt} · ${semFict(ap)}` }, icone(ic), el('span', { text: `${txt} · ${semFict(ap)}` }));
+      return el('button', { type: 'button', slot: 'agenda-chip', 'data-estado': est, title: `${txt} · ${semFict(ap)}`, on: { click: () => abrirItemAgenda(i) } }, icone(ic), el('span', { text: `${txt} · ${semFict(ap)}` }));
     };
     const max = visao === 'mes' ? 3 : 99;
+    if (visao === 'semana') return semanaComHoras(itens, inicio, titulo, mover, limiteDados, porDia);
     const cabecalho = el('div', { slot: 'agenda-grade-cabecalho' },
       el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Navegar' },
         el('button', { type: 'button', 'aria-label': visao === 'semana' ? 'Semana anterior' : 'Mês anterior', on: { click: mover(-1) } }, icone('chevron-left')),
@@ -4894,6 +5353,57 @@
       }))));
     return el('div', { slot: 'agenda-frame' }, cabecalho, grade);
   }
+  /**
+   * Semana com horas (itens 234 e 235; LíderHub: grade da semana, ref 28): compromisso com hora no horário dele, das 7h
+   * às 20h (fora disso, na borda); prazo, próxima ação e compromisso sem hora na faixa "dia inteiro" do topo. Hoje
+   * destacado e a linha do agora. Clicar abre o painel do item.
+   */
+  function semanaComHoras(itens, inicio, titulo, mover, limiteDados, porDia) {
+    const H0 = 7, H1 = 21, ALT = 44; // horas visíveis e altura de uma hora (px)
+    const dias = Array.from({ length: 7 }, (_, k) => somaDias(inicio, k));
+    const NOMES_DIA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+    const agora = new Date();
+    const minAgora = agora.getHours() * 60 + agora.getMinutes();
+    const estadoDe = (i) => (i.tipo === 'prazo' ? (i.p.nivel === 'urgente' ? 'urgente' : !i.p.conferido ? 'pendente' : null) : i.tipo === 'compromisso' ? (i.e.a_confirmar || avisoDevido(i.e) ? 'pendente' : null) : acaoVencida(i.c) ? 'urgente' : null);
+    const textoDe = (i) => (i.tipo === 'prazo' ? `Prazo: ${i.p.descricao}` : i.tipo === 'compromisso' ? i.e.tipo : i.c.proxima_acao.descricao);
+    const apDe = (i) => semFict(i.tipo === 'acao' ? i.c.apelido : caso((i.p || i.e).caso)?.apelido || (i.p || i.e).apelido);
+    const icDe = (i) => (i.tipo === 'prazo' ? 'hourglass' : i.tipo === 'compromisso' ? 'calendar' : ICONE_TIPO_ACAO[i.c.proxima_acao?.tipo] || 'clock');
+    const bloco = (i, extra = {}) => el('button', { type: 'button', slot: 'agenda-evento', 'data-estado': estadoDe(i), 'data-tipo': i.tipo, 'aria-current': E.agendaItem === idItemAgenda(i) ? 'true' : null,
+      title: `${i.tipo === 'compromisso' && i.e.hora ? `${i.e.hora} · ` : ''}${textoDe(i)} · ${apDe(i)}`, on: { click: () => abrirItemAgenda(i) }, ...extra },
+      icone(icDe(i)), el('span', { slot: 'agenda-evento-texto' }, i.tipo === 'compromisso' && i.e.hora ? el('strong', { text: `${i.e.hora} ` }) : null, `${textoDe(i)} · ${apDe(i)}`));
+    const comHora = (i) => i.tipo === 'compromisso' && /^\d{2}:\d{2}$/.test(i.e.hora || '');
+    const cabecalho = el('div', { slot: 'agenda-grade-cabecalho' },
+      el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Navegar' },
+        el('button', { type: 'button', 'aria-label': 'Semana anterior', title: 'Semana anterior', on: { click: mover(-1) } }, icone('chevron-left')),
+        el('button', { type: 'button', title: 'Voltar para a semana de hoje', on: { click: () => { E.agendaRef = HOJE; conteudo(rota()); } } }, 'Hoje'),
+        el('button', { type: 'button', 'aria-label': 'Próxima semana', title: 'Próxima semana', on: { click: mover(1) } }, icone('chevron-right'))),
+      el('h2', { text: titulo }),
+      el('span', { class: 'peq suave', text: `O painel lê ${curta(HOJE)} a ${curta(limiteDados)} (janela do adv painel); dias fora dela ficam esmaecidos.` }));
+    const colunaCab = dias.map((d, k) => el('div', { slot: 'semana-dia', role: 'columnheader', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'aria-label': dataInteira(d) },
+      el('span', { text: NOMES_DIA[k] }), el('strong', { text: String(Number(d.slice(8, 10))) }),
+      d >= HOJE ? el('button', { type: 'button', slot: 'agenda-mais-dia', 'aria-label': `Novo compromisso em ${dataInteira(d)}`, title: 'Novo compromisso neste dia', on: { click: () => novoCompromisso(d) } }, icone('plus')) : null));
+    const faixa = dias.map((d) => el('div', { slot: 'semana-inteiro', role: 'gridcell', 'data-hoje': d === HOJE || null, 'aria-label': `${dataInteira(d)}, dia inteiro` }, (porDia.get(d) || []).filter((i) => !comHora(i)).map((i) => bloco(i))));
+    const horas = Array.from({ length: H1 - H0 }, (_, h) => el('div', { slot: 'semana-hora', text: `${String(H0 + h).padStart(2, '0')}:00` }));
+    const colunas = dias.map((d) => {
+      const doDia = (porDia.get(d) || []).filter(comHora).sort((a, b) => a.e.hora.localeCompare(b.e.hora));
+      const col = el('div', { slot: 'semana-coluna', role: 'gridcell', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'aria-label': `${dataInteira(d)}: ${doDia.length} com hora` });
+      for (const [n, i] of doDia.entries()) {
+        const [hh, mm] = i.e.hora.split(':').map(Number);
+        const min = Math.min(Math.max(hh * 60 + mm, H0 * 60), (H1 * 60) - 30);
+        const mesmo = doDia.filter((x) => x.e.hora === i.e.hora);
+        const pos = mesmo.indexOf(i);
+        col.append(bloco(i, { style: `top:${((min - H0 * 60) / 60) * ALT}px;height:${ALT - 4}px;left:${(pos / mesmo.length) * 100}%;width:calc(${100 / mesmo.length}% - 4px)`, 'data-n': n }));
+      }
+      if (d === HOJE && minAgora >= H0 * 60 && minAgora <= H1 * 60) col.append(el('div', { slot: 'semana-agora', style: `top:${((minAgora - H0 * 60) / 60) * ALT}px`, 'aria-hidden': 'true' }, el('span', { text: `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}` })));
+      return col;
+    });
+    const grade = el('div', { slot: 'semana-grade', role: 'grid', 'aria-label': `Semana ${titulo}`, style: `--hora:${ALT}px;--horas:${H1 - H0}` },
+      el('div', { slot: 'semana-canto' }), ...colunaCab,
+      el('div', { slot: 'semana-canto', class: 'peq suave', text: 'dia inteiro' }), ...faixa,
+      el('div', { slot: 'semana-horas' }, horas), ...colunas);
+    requestAnimationFrame(() => { const alvo = grade.closest('[data-slot="agenda-frame"]'); const h = Math.max(H0, Math.min(agora.getHours() - 1, H1 - 6)); if (alvo && dias.includes(HOJE)) alvo.scrollTop = (h - H0) * ALT; });
+    return el('div', { slot: 'agenda-frame', 'data-visao': 'semana' }, cabecalho, grade);
+  }
   const linkCaso = (id, apelido) => el('a', { href: `#/casos/${encodeURIComponent(id)}`, class: 'link-caso' }, ...fict(apelido));
   /**
    * Linha da agenda (redesenho de 03/12/2026): ícone do tipo · quando (só onde informa: hora hoje e amanhã, data nos
@@ -4901,11 +5411,14 @@
    * O prazo processual vem em negrito com "Prazo"; a próxima ação interna, em texto normal.
    */
   function itemAgenda(i, grupo = '') {
-    const diaCurto = (d) => (grupo === 'vencidos' ? (diasAte(d) === -1 ? 'ontem' : `há ${emDias(-diasAte(d))}`) : ['hoje', 'amanha'].includes(grupo) ? '' : `${SEMANA[new Date(`${d}T12:00:00Z`).getUTCDay()].slice(0, 3)} ${curta(d)}`);
+    // Item 233: data relativa na linha, a data inteira na dica; nos grupos Hoje e Amanhã, só a hora.
+    const diaCurto = (d) => (['hoje', 'amanha'].includes(grupo) ? '' : dataRelativa(d, { vence: i.tipo !== 'compromisso' }));
     const acao = (ic, t, fn, ad) => botao(t, { escrita: true, variante: 'fantasma', soIcone: true, icone: ic, advogada: ad, on: { click: (ev) => { ev.stopPropagation(); fn(); } } });
     const resp = respDoItem(i);
-    const linha = (estado, ic, quandoTxt, titulo, sub, pend, acoes) => el('li', { slot: 'agenda-linha', 'data-estado': estado || null, 'data-tipo': i.tipo },
-      icone(ic), el('span', { slot: 'agenda-quando', text: quandoTxt }),
+    // Item 233: a linha inteira abre o painel do item (226); links e botões dentro dela fazem o que dizem.
+    const abrir = (ev) => { if (ev.target.closest('a,button')) return; if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); abrirItemAgenda(i); };
+    const linha = (estado, ic, quandoTxt, titulo, sub, pend, acoes) => el('li', { slot: 'agenda-linha', 'data-estado': estado || null, 'data-tipo': i.tipo, tabindex: '0', 'aria-current': E.agendaItem === idItemAgenda(i) ? 'true' : null, title: 'Abrir o item', on: { click: abrir, keydown: abrir } },
+      icone(ic), el('span', { slot: 'agenda-quando', title: dataInteira(i.data, i.tipo === 'compromisso' ? i.e.hora : ''), text: quandoTxt }),
       el('div', { slot: 'agenda-texto', title: [titulo.textContent || '', sub].filter(Boolean).join(' · ') }, titulo, sub ? el('span', { class: 'suave', text: ` · ${sub}` }) : null),
       el('span', { slot: 'agenda-pend' }, pend),
       resp ? el('span', { title: semFict(resp) }, avatar(resp, { p: true })) : el('span'),
@@ -4929,7 +5442,7 @@
           acao('circle-check', 'Cumprido', () => prazoCumprido(p))]);
     }
     const c = i.c;
-    return linha(acaoVencida(c) ? 'urgente' : null, 'clock', diaCurto(c.proxima_acao.data),
+    return linha(acaoVencida(c) ? 'urgente' : null, ICONE_TIPO_ACAO[c.proxima_acao?.tipo] || 'clock', diaCurto(c.proxima_acao.data),
       el('span', {}, c.proxima_acao.descricao, ' · ', linkCaso(c.id, c.apelido)), '', null,
       [acao('calendar', 'Remarcar ação', () => remarcar([c]))]);
   }
@@ -5828,8 +6341,8 @@
     };
     const editarHorario = () => {
       const dias = marcaveis(DIAS_SEMANA, a.horario.dias, { rotulo: 'Dias' });
-      const ini = entrada(a.horario.inicio, { type: 'time', required: true, style: 'max-width:140px' });
-      const fim = entrada(a.horario.fim, { type: 'time', required: true, style: 'max-width:140px' });
+      const ini = entrada(a.horario.inicio, { type: 'time', 'aria-label': 'Começa às', required: true, style: 'max-width:140px' });
+      const fim = entrada(a.horario.fim, { type: 'time', 'aria-label': 'Termina às', required: true, style: 'max-width:140px' });
       const txt = entrada(a.horario.texto, { maxlength: 200, placeholder: 'de segunda a sexta, das 8h às 18h' });
       painelAjuste({ titulo: 'Horário da equipe', descricao: 'Fora dele a assistente diz quando a equipe volta.',
         campos: [campoAj('Dias', dias.no, null, true), el('div', { slot: 'campo-ajuste-linha' }, campoAj('Das', ini, null, true), campoAj('Às', fim, null, true)), campoAj('Como a assistente diz', txt)],
@@ -7698,7 +8211,7 @@
       el('p', { class: 'peq suave', text: 'Aparecem os casos ativos ainda sem pacote. Os dados do cliente vêm do cadastro do caso; o que faltar vira [lacuna] para a advogada completar.' })];
     } else {
       titulo = 'Revisar e gerar'; sub = 'Gerar não envia nada: o pacote vai para Aprovações, a advogada lê e aprova e só então sai o link para o cliente.';
-      const data = el('input', { type: 'date', value: n.data, on: { change: (e) => { n.data = e.target.value || HOJE; } } });
+      const data = el('input', { type: 'date', 'aria-label': 'Data', value: n.data, on: { change: (e) => { n.data = e.target.value || HOJE; } } });
       corpo = [el('dl', { slot: 'foco-resumo' },
         el('dt', { text: 'Caso' }), el('dd', {}, k ? el('strong', {}, ...fict(k.apelido)) : '—', k ? el('span', { class: 'peq suave', text: ` · ${nomeBeneficio(k.beneficio)} · ${nomeEtapa(k.etapa)}` }) : null),
         el('dt', { text: 'Documentos' }), el('dd', { text: [...DOCS_PACOTE.map(([, t]) => t), ...(n.judicial ? ['Procuração judicial'] : [])].join(' · ') }),

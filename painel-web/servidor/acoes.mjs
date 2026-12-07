@@ -2,7 +2,7 @@
 // é sempre a pessoa logada, nunca um campo do navegador. Aprovar e decidir só a advogada; o hash é o que a tela mostrou
 // e o adv recusa se o arquivo mudou. O painel não envia mensagem ao cliente.
 import { createHash } from 'node:crypto';
-import { DECISOES_VIABILIDADE, DECISOES_PORTAO, DESTINOS_DEVOLUCAO, TIPOS_AGENDA, ETAPAS, BENEFICIOS, PORTOES, CAMPOS_CLIENTE, CAMPOS_CONTRATO, CAMPOS_BENEFICIO, DESFECHOS } from '../../ferramentas/lib/escritorio/caso.mjs';
+import { DECISOES_VIABILIDADE, DECISOES_PORTAO, DESTINOS_DEVOLUCAO, TIPOS_AGENDA, ETAPAS, BENEFICIOS, PORTOES, CAMPOS_CLIENTE, CAMPOS_CONTRATO, CAMPOS_BENEFICIO, DESFECHOS, TIPOS_ACAO } from '../../ferramentas/lib/escritorio/caso.mjs';
 import { HASH } from '../../ferramentas/lib/nucleo/hash.mjs';
 import { lerNumeroCnj } from '../../ferramentas/lib/nucleo/cnj.mjs';
 import { TIPOS_INTEGRACAO, testarIntegracao, evolutionConectar } from './integracoes.mjs';
@@ -172,6 +172,18 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
         const mencoes = (Array.isArray(c.mencoes) ? c.mencoes : []).map((m) => String(m).trim().slice(0, 80)).filter(Boolean).slice(0, 10);
         const r = await leitor.escrever(['whatsapp', 'nota', '--contato', id, '--texto', texto, '--por', s.nome, ...(mencoes.length ? ['--mencoes', mencoes.join(',')] : []), '--escritorio', esc]);
         return { mensagem: mencoes.length ? `Nota gravada; ${mencoes.join(', ')} ve${mencoes.length > 1 ? 'em' : 'ê'} em Menções.` : 'Nota interna gravada. Não vai ao cliente.', resultado: { contato: id, nota: r?.id || null } };
+      },
+    },
+    /** Útil / não útil numa resposta da assistente (item 246): só a equipe vê; serve para rever roteiros e critérios. */
+    whatsapp_utilidade: {
+      async executar(c, s) {
+        const id = await leitor.contato(c.contato);
+        const mensagem = String(c.mensagem || '');
+        if (!mensagem || mensagem.length > 120) throw recusa(400, 'mensagem', 'Mensagem inválida.');
+        const nota = c.nota == null ? '' : String(c.nota);
+        if (nota && !['util', 'nao_util'].includes(nota)) throw recusa(400, 'nota', 'A marca é útil ou não útil.');
+        await leitor.escrever(['whatsapp', 'utilidade', '--contato', id, '--mensagem', mensagem, '--nota', nota, '--por', s.nome, '--escritorio', esc]);
+        return { mensagem: nota ? `Marcada como ${nota === 'util' ? 'útil' : 'não útil'}. Só a equipe vê.` : 'Marca tirada.', resultado: { contato: id, mensagem, nota } };
       },
     },
     /** Soneca (item 155): some da lista até a data (1 hora a 30 dias) ou até a pessoa escrever; `ate` vazio tira. */
@@ -346,6 +358,17 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
         return { mensagem: `${{ cliente: 'Dados do cliente', beneficio: 'Dados do benefício', contrato: 'Dados do contrato' }[grupo]} gravados.`, resultado: { caso: id, grupo, campos: valores.map(([k]) => k) } };
       },
     },
+    /** Nota do caso (item 210): texto fixo da ficha, equipe e advogada; reescreve, com de/para no histórico. Texto pela entrada padrão. */
+    caso_nota: {
+      async executar(c, s) {
+        const [id] = idsDeCasos(c.caso);
+        const t = String(c.texto ?? '');
+        if (t.length > 1000) throw recusa(400, 'texto', 'A nota do caso vai até 1.000 caracteres.');
+        const pasta = await leitor.pastaDoCaso(id);
+        await leitor.escrever(['caso', 'nota', '--caso', pasta, ...(t.trim() ? ['--texto', '-'] : ['--limpar']), '--por', s.nome], t.trim() ? { entrada: t } : undefined);
+        return { mensagem: t.trim() ? 'Nota do caso gravada.' : 'Nota do caso apagada.', resultado: { caso: id } };
+      },
+    },
     /** Arquivar e desarquivar (reversível; só a advogada). O adv recusa com prazo aberto ou compromisso por vir. */
     caso_arquivar: {
       papel: 'advogada',
@@ -474,12 +497,15 @@ export function criarAcoes(leitor, extras = {}, { anexoDaLia = null, fetchFn = f
         const ids = idsDeCasos(c.casos);
         const d = await leitor.painel();
         const nova = texto(c.descricao, 'a descrição', { max: 200, obrigatorio: false });
+        // Tipo da próxima ação (TIPOS_ACAO, lista fechada): só registro, para o ícone.
+        const tipo = c.tipo == null || c.tipo === '' ? '' : String(c.tipo);
+        if (tipo && !TIPOS_ACAO.includes(tipo)) throw recusa(400, 'tipo', 'Tipo de ação inválido.');
         const falta = [];
         for (const id of ids) {
           const atual = (d.painel?.casos || []).find((x) => x.id === id)?.proxima_acao || {};
           const descricao = nova || atual.descricao;
           if (!descricao) { falta.push(id); continue; }
-          await leitor.escrever(['caso', 'proxima', '--caso', await leitor.pastaDoCaso(id), '--descricao', descricao, '--data', data, ...(atual.responsavel ? ['--responsavel', atual.responsavel] : [])]);
+          await leitor.escrever(['caso', 'proxima', '--caso', await leitor.pastaDoCaso(id), '--descricao', descricao, '--data', data, ...(atual.responsavel ? ['--responsavel', atual.responsavel] : []), ...(tipo ? ['--tipo', tipo] : [])]);
         }
         if (falta.length === ids.length) throw recusa(400, 'descricao', 'Sem próxima ação para remarcar: escreva a descrição.');
         return { mensagem: `Remarcado para ${data.split('-').reverse().join('/')}${falta.length ? ` (${falta.length} sem próxima ação ficaram de fora)` : ''}.`, resultado: { casos: ids.filter((x) => !falta.includes(x)), data, sem_acao: falta } };

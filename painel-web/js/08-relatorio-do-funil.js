@@ -98,8 +98,8 @@
         } } }, el('span', { slot: 'filter-marca', 'aria-hidden': 'true' }, atual() === v ? icone('check') : null), el('span', { text: t }))));
       const [de, ate] = intervaloDoPeriodo(atual(), E[K.de], E[K.ate]);
       const datas = atual() === 'personalizado' ? el('div', { slot: 'periodo-datas' },
-        el('label', {}, 'De', el('input', { slot: 'input', type: 'date', value: de, max: HOJE, on: { change: (e) => { E[K.de] = e.target.value; conteudo(rota()); } } })),
-        el('label', {}, 'Até', el('input', { slot: 'input', type: 'date', value: ate, max: HOJE, on: { change: (e) => { E[K.ate] = e.target.value; conteudo(rota()); } } })),
+        el('label', {}, 'De', el('input', { slot: 'input', type: 'date', 'aria-label': 'Desde', value: de, max: HOJE, on: { change: (e) => { E[K.de] = e.target.value; conteudo(rota()); } } })),
+        el('label', {}, 'Até', el('input', { slot: 'input', type: 'date', 'aria-label': 'Até', value: ate, max: HOJE, on: { change: (e) => { E[K.ate] = e.target.value; conteudo(rota()); } } })),
         el('button', { type: 'button', slot: 'filter-limpar', on: { click: () => { E[K.p] = K.padrao; E[K.de] = ''; E[K.ate] = ''; conteudo(rota()); pop.hidePopover(); } } }, 'Limpar período')) : null;
       pop.replaceChildren(...[base, atalhos, datas].filter(Boolean));
     };

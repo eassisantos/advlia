@@ -307,7 +307,7 @@ tr:hover [data-slot="acoes-linha"] > *, tr:focus-within [data-slot="acoes-linha"
 [data-slot="agenda-dia"] { padding: 6px 4px 4px; }
 [data-slot="agenda-dia-titulo"] { margin: 2px 12px 4px; font-size: 13px; font-weight: 600; }
 [data-slot="agenda-linhas"] { list-style: none; margin: 0; padding: 0; }
-[data-slot="agenda-linha"] { display: grid; grid-template-columns: 16px 64px minmax(0, 1fr) auto 24px auto; gap: 10px; align-items: center; min-height: 40px; padding: 0 12px; border-top: 1px solid var(--borda); border-radius: 6px; }
+[data-slot="agenda-linha"] { display: grid; grid-template-columns: 16px 96px minmax(0, 1fr) auto 24px auto; gap: 10px; align-items: center; min-height: 40px; padding: 0 12px; border-top: 1px solid var(--borda); border-radius: 6px; }
 [data-slot="agenda-linha"]:first-child { border-top: 0; }
 [data-slot="agenda-linha"]:hover, [data-slot="agenda-linha"]:focus-within { background: var(--elevado); }
 [data-slot="agenda-linha"] > .ic { width: 15px; height: 15px; color: var(--texto-suave); }

@@ -41,7 +41,7 @@
         } } }, icone('panel-right')));
     if (!c.mensagens) carregar(`conversa:${c.id}`, urlConversa(c.id), (r) => { c.mensagens = r.mensagens; });
     const msgs = el('div', { slot: 'conversation-thread-messages', role: 'log', 'aria-label': 'Mensagens', 'aria-busy': c.mensagens ? null : 'true' },
-      c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map((m) => mensagem(m, c)) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));
+      c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map((m, i, l) => mensagem(m, c, posicaoNoGrupo(l, i))) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));
     const comp = compositor(c);
     // Busca dentro da conversa (item 51): destaca os trechos e vai de um a outro.
     let barraBusca = null;
@@ -75,8 +75,29 @@
     }
     const sombra = E.sombraWA ? el('div', { slot: 'aviso-sombra', role: 'status' }, icone('eye-off'), el('span', { text: 'Modo sombra: você está vendo sem marcar como lida.' }),
       el('button', { type: 'button', slot: 'link', on: { click: () => { E.sombraWA = false; marcarLida(c); conteudo(rota()); } } }, 'Desligar e marcar como lida')) : null;
-    const t = el('section', { slot: 'conversation-thread', 'aria-label': `Conversa com ${semFict(c.nome)}` }, cab, sombra, barraBusca, msgs, comp);
-    requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+    // Item 245: a conversa abre na última mensagem; quem rolou para cima continua onde estava quando a tela relê (30 s),
+    // e [Ir para a última] diz quantas chegaram desde então.
+    const total = c.mensagens?.length || 0;
+    const antes = E.rolagemWA?.contato === c.id ? E.rolagemWA : null;
+    const ir = el('button', { type: 'button', slot: 'ir-para-ultima', hidden: true, on: { click: () => { msgs.scrollTo({ top: msgs.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } } },
+      icone('arrow-down'), el('span', { text: 'Ir para a última' }));
+    const atualizarIr = () => {
+      const dist = msgs.scrollHeight - msgs.clientHeight - msgs.scrollTop;
+      const longe = dist > 160;
+      const vistas = longe ? (E.rolagemWA?.contato === c.id ? E.rolagemWA.vistas : total) : total;
+      E.rolagemWA = { contato: c.id, dist: longe ? dist : 0, vistas };
+      const novas = Math.max(0, total - vistas);
+      ir.hidden = !longe;
+      ir.lastChild.textContent = novas ? `${novas} nova${novas > 1 ? 's' : ''}` : 'Ir para a última';
+      ir.setAttribute('aria-label', novas ? `Ir para a última mensagem (${novas} nova${novas > 1 ? 's' : ''})` : 'Ir para a última mensagem');
+    };
+    msgs.addEventListener('scroll', atualizarIr, { passive: true });
+    const corpo = el('div', { slot: 'conversation-thread-corpo' }, msgs, ir);
+    const t = el('section', { slot: 'conversation-thread', 'aria-label': `Conversa com ${semFict(c.nome)}` }, cab, sombra, barraBusca, corpo, comp);
+    requestAnimationFrame(() => {
+      if (antes?.dist && total) { msgs.scrollTop = msgs.scrollHeight - msgs.clientHeight - antes.dist; E.rolagemWA = { ...antes }; } else { msgs.scrollTop = msgs.scrollHeight; E.rolagemWA = { contato: c.id, dist: 0, vistas: total }; }
+      atualizarIr();
+    });
     return t;
   }
   const whats = (c, sub) => () => fazer(`adv whatsapp ${sub} --contato ${c.id} --por "${D.usuario.nome}"`, { acao: 'whatsapp', sub, contato: c.id }).catch(() => {});
@@ -118,7 +139,22 @@
       pedido: () => ({ acao: 'whatsapp', sub: 'resolver', contato: c.id, ...(motivo.value ? { motivo: motivo.value } : {}), avaliar: Boolean(marca?.checked) }),
     });
   }
-  function mensagem(m, c) {
+  /** Item 244: dia e hora completos na dica da hora ("seg., 07/12/2026, 14:32"). */
+  const horaCompleta = (m) => (m.em ? new Date(m.em).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+  /** Item 246: [Útil] [Não útil] numa resposta da assistente. Só a equipe vê; a marca serve para rever roteiros e critérios. */
+  function utilidadeDa(m, c) {
+    if (m.tipo !== 'assistente' || m.equipe || !m.id || !c) return null;
+    const atual = (c.utilidade || []).find((u) => u.mensagem === m.id)?.nota || '';
+    const marcar = (nota) => () => {
+      const nova = atual === nota ? '' : nota;
+      fazer(`adv whatsapp utilidade --contato ${c.id} --mensagem ${m.id} --nota "${nova}" --por "${D.usuario?.nome || ''}"`, { acao: 'whatsapp_utilidade', contato: c.id, mensagem: m.id, nota: nova })
+        .then(() => { c.utilidade = [...(c.utilidade || []).filter((u) => u.mensagem !== m.id), ...(nova ? [{ mensagem: m.id, nota: nova, por: D.usuario?.nome || '' }] : [])]; conteudo(rota()); }).catch(() => {});
+    };
+    return el('div', { slot: 'message-utilidade', role: 'group', 'aria-label': 'Esta resposta da assistente ajudou? Só a equipe vê.', 'data-marcada': atual || null },
+      el('button', { type: 'button', 'aria-pressed': String(atual === 'util'), title: 'Útil: a resposta ajudou (só a equipe vê; serve para rever os roteiros)', on: { click: marcar('util') } }, icone('thumbs-up'), el('span', { class: 'sr', text: 'Útil' })),
+      el('button', { type: 'button', 'aria-pressed': String(atual === 'nao_util'), title: 'Não útil: a resposta não ajudou (só a equipe vê; serve para rever os roteiros)', on: { click: marcar('nao_util') } }, icone('thumbs-down'), el('span', { class: 'sr', text: 'Não útil' })));
+  }
+  function mensagem(m, c, pos = 'so') {
     if (m.tipo === 'dia') return el('div', { slot: 'message-day-divider', text: m.texto });
     if (m.tipo === 'sistema') return el('div', { slot: 'message-log' }, icone('info'), el('span', { text: `${m.texto} · ${m.hora}` }));
     const saida = m.tipo !== 'cliente';
@@ -135,12 +171,18 @@
       : m.audio ? el('div', { slot: 'message-audio' }, icone('play'), el('i', { 'aria-hidden': 'true' }), el('span', { class: 'peq suave', text: m.audio }), el('span', { class: 'sr', text: 'Áudio sem transcrição' }))
         : textoDaMensagem(m.texto, c?.id);
     const meta = el('div', { slot: 'message-meta' }, el('span', { class: 'sr', text: { cliente: 'Cliente', assistente: 'Assistente', equipe: 'Equipe', nota: 'Nota interna' }[m.tipo] }),
-      el('span', { class: 'linha', title: origemDica }, icone(origem)), m.hora,
+      el('span', { class: 'linha', title: origemDica }, icone(origem)), el('time', { datetime: m.em || null, title: horaCompleta(m) || null, text: m.hora }),
       saida && m.tipo !== 'nota' && 'lida' in m ? el('span', { 'data-lida': m.lida || null, class: 'linha', title: m.lida ? 'Lida no WhatsApp' : 'Entregue ao WhatsApp' }, icone(m.lida ? 'check-check' : 'check'), el('span', { class: 'sr', text: m.lida ? 'lida' : 'entregue' })) : null);
     const autor = m.tipo === 'nota' ? `Nota interna · ${semFict(m.autor)} (só a equipe vê)${m.mencoes?.length ? ` · para ${m.mencoes.map(semFict).join(', ')}` : ''}` : m.tipo === 'equipe' ? semFict(m.autor) : (m.autor || null);
-    return el('div', { slot: 'message-row', 'data-lado': saida ? 'saida' : 'entrada', 'data-nota': m.tipo === 'nota' || null },
-      m.tipo === 'cliente' ? null : avatar(m.tipo === 'assistente' ? 'IA' : m.autor || '', { p: true, ia: m.tipo === 'assistente', titulo: m.tipo === 'assistente' ? 'Assistente (IA)' : semFict(m.autor) }),
-      el('div', { slot: 'message-bubble' }, autor ? el('span', { slot: 'message-autor', text: autor }) : null, conteudoMsg, meta,
+    // Itens 239, 240 e 243: o autor só no primeiro balão do grupo; o avatar só no último (os outros guardam o lugar).
+    const primeiro = pos === 'so' || pos === 'inicio';
+    const ultimo = pos === 'so' || pos === 'fim';
+    const ia = m.tipo === 'assistente' && !m.equipe;
+    const av = avatar(m.tipo === 'cliente' ? c?.nome || '' : ia ? 'IA' : m.autor || '', { p: true, ia, titulo: m.tipo === 'cliente' ? semFict(c?.nome || 'Cliente') : ia ? 'Assistente (IA)' : semFict(m.autor) });
+    if (!ultimo) av.dataset.oculto = '';
+    return el('div', { slot: 'message-row', 'data-lado': saida ? 'saida' : 'entrada', 'data-nota': m.tipo === 'nota' || null, 'data-grupo': pos },
+      av,
+      el('div', { slot: 'message-bubble' }, autor && primeiro ? el('span', { slot: 'message-autor', text: autor }) : null, conteudoMsg, meta, utilidadeDa(m, c),
         m.texto && !m.documento && !m.audio ? el('button', { type: 'button', slot: 'message-menu', 'aria-label': 'Ações da mensagem', title: 'Ações da mensagem', 'aria-haspopup': 'menu', on: { click: (e) => menuMensagem(e.currentTarget, m) } }, icone('ellipsis')) : null));
   }
   /** Menu da mensagem (LíderHub: message-menu): copiar o texto e anotar no caso (ação "anotar", que já existe). */

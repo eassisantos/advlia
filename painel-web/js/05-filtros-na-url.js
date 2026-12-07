@@ -5,6 +5,13 @@
     const q = new URLSearchParams(location.hash.slice(i + 1));
     if (['kanban', 'lista', 'relatorio'].includes(q.get('v'))) E.visao = q.get('v');
     for (const [p, ch] of Object.entries(URL_ESTADO)) E[ch] = q.has(p) ? decFiltros(q.get(p)) : {};
+    // Item 232: a Agenda guarda na URL a visão, o período, de quem e o item aberto (voltar e compartilhar o recorte).
+    if (location.hash.startsWith('#/prazos/agenda')) {
+      E.agendaVisao = ['semana', 'mes'].includes(q.get('visao')) ? q.get('visao') : 'lista';
+      E.agendaRef = /^\d{4}-\d{2}-\d{2}$/.test(q.get('de') || '') ? q.get('de') : null;
+      E.pessoaAgenda = q.has('quem') ? (q.get('quem') === 'todos' ? '' : q.get('quem')) : undefined;
+      E.agendaItem = q.get('item') || null;
+    }
   }
   function gravarNaUrl(r) {
     const q = new URLSearchParams();
@@ -12,6 +19,12 @@
     if (funil) { if (E.visao !== 'kanban') q.set('v', E.visao); if (codFiltros(E.filtros)) q.set('f', codFiltros(E.filtros)); }
     if (r[0] === 'prazos' && r[1] === 'intimacoes' && codFiltros(E.filtrosInt)) q.set('fi', codFiltros(E.filtrosInt));
     if (r[0] === 'aprovacoes' && codFiltros(E.filtrosAprov)) q.set('fa', codFiltros(E.filtrosAprov));
+    if (r[0] === 'prazos' && r[1] === 'agenda') {
+      if (E.agendaVisao && E.agendaVisao !== 'lista') q.set('visao', E.agendaVisao);
+      if (E.agendaVisao && E.agendaVisao !== 'lista' && E.agendaRef && E.agendaRef !== HOJE) q.set('de', E.agendaRef);
+      if (E.pessoaAgenda !== undefined && E.pessoaAgenda !== pessoaPadraoAgenda()) q.set('quem', E.pessoaAgenda || 'todos');
+      if (E.agendaItem) q.set('item', E.agendaItem);
+    }
     if (r[0] === 'marketing') { const antes = qMkt(); for (const k of ['passo', 'situacao']) if (antes.get(k)) q.set(k, antes.get(k)); }
     const base = location.hash.split('?')[0] || '#/';
     const novo = q.toString() ? `${base}?${q}` : base;

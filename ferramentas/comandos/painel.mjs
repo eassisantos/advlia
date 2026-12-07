@@ -5,6 +5,7 @@ import { montarPainel } from '../lib/escritorio/caso.mjs';
 import { ErroAdv } from '../lib/nucleo/erro.mjs';
 import { carregarConfig } from '../lib/fontes/apis.mjs';
 import { filaComNomes, listarContatos } from '../lib/atendimento/estado.mjs';
+import { casosPorTelefone } from '../lib/atendimento/cliente.mjs';
 import { relatorioDoAtendimento } from '../lib/atendimento/relatorio.mjs';
 import { gerarRelatorio } from './dia.mjs';
 import { medirProducao } from '../lib/escritorio/producao.mjs';
@@ -24,7 +25,9 @@ export async function dadosDoPainel({ config = carregarConfig(), janela = 14 } =
   const escritorio = resolve(config.escritorio);
   const painel = montarPainel(escritorio, { janelaDias: janela });
   const opcional = (f) => { try { return f(); } catch { return []; } };
-  const contatos = opcional(() => listarContatos(escritorio).map(({ numero, ...c }) => c));
+  // Item 225: os casos do mesmo telefone (só os ids; o número fica de fora).
+  const casosDe = (() => { try { return casosPorTelefone(escritorio); } catch { return () => []; } })();
+  const contatos = opcional(() => listarContatos(escritorio).map(({ numero, ...c }) => ({ ...c, casos_do_telefone: casosDe(numero) })));
   const fila = opcional(() => filaComNomes(escritorio).filter((x) => !x.resolvido)
     .sort((a, b) => Number(b.urgente) - Number(a.urgente) || a.em.localeCompare(b.em)));
   const producao = (() => { try { return medirProducao(escritorio, { data: dia.data, janela: 90, config }); } catch { return null; } })();

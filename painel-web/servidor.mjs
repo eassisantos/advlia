@@ -59,7 +59,9 @@ const LIMITE_DITADO = 4 * 1024 * 1024;
 const CHAVE_IDEMPOTENCIA = /^[A-Za-z0-9_-]{8,80}$/;
 const VALIDADE_IDEMPOTENCIA_MS = 10 * 60 * 1000;
 
-export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+/** Item 219: o PDF do caso abre no visor do painel (moldura da mesma origem); nenhuma outra página pode emoldurá-lo. */
+const CSP_PDF_NO_VISOR = "default-src 'none'; frame-ancestors 'self'";
 const CABECALHOS = {
   'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin',
   'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=()',
@@ -549,8 +551,10 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
       const anexo = baixar || !mimeSeguro;
       const nomeHeader = basename(alvoReal).replace(/["\r\n]/g, '_');
       const st = statSync(alvoReal);
+      const pdfNoVisor = !anexo && mimeSeguro === 'application/pdf';
       res.writeHead(200, {
         ...CABECALHOS,
+        ...(pdfNoVisor ? { 'Content-Security-Policy': CSP_PDF_NO_VISOR, 'X-Frame-Options': 'SAMEORIGIN' } : {}),
         'Content-Type': mimeSeguro || 'application/octet-stream',
         'Content-Length': st.size,
         'Cache-Control': 'private, no-store',

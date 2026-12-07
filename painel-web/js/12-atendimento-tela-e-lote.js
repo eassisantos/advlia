@@ -19,7 +19,11 @@
     // Soneca (item 155): some da lista até a hora ou até a pessoa escrever; o filtro "Em soneca" mostra só elas.
     const verSoneca = Boolean(fWA.lidas?.includes('soneca'));
     const emSoneca = D.contatos.filter(teste).filter((c) => c.soneca).length;
-    const lista = D.contatos.filter(teste).filter(noEscopo).filter((c) => verSoneca || !c.soneca).filter((c) => CAMPOS_WA.every((f) => !fWA[f.id]?.length || fWA[f.id].some((v) => f.casa(c, v)))).filter((c) => !q || `${c.nome} ${c.previa}`.toLowerCase().includes(q))
+    // Item 222 (LíderHub: chips Tags e Interação ao lado da busca): "Sem resposta há 3+ dias" (a pessoa escreveu por último e
+    // ninguém respondeu) e a fase do atendimento. Valem junto com os outros filtros.
+    const semResposta = (c) => c.ultima_entrada && c.ultima_entrada > (c.ultima_saida || '') && Date.now() - Date.parse(c.ultima_entrada) >= 3 * DIA_MS;
+    const chipsWA = E.chipsWA || (E.chipsWA = { semResposta: false, fase: '' });
+    const lista = D.contatos.filter(teste).filter((c) => !chipsWA.semResposta || semResposta(c)).filter((c) => !chipsWA.fase || c.fase === chipsWA.fase).filter(noEscopo).filter((c) => verSoneca || !c.soneca).filter((c) => CAMPOS_WA.every((f) => !fWA[f.id]?.length || fWA[f.id].some((v) => f.casa(c, v)))).filter((c) => !q || `${c.nome} ${c.previa}`.toLowerCase().includes(q))
       .sort((a, b) => (Number(fixada(b)) - Number(fixada(a))) || (ordem === 'antigos' ? (a.ultima_em || '').localeCompare(b.ultima_em || '')
         : ordem === 'espera' ? (Number(b.urgente) - Number(a.urgente)) || (Number(b.estado === 'pessoa') - Number(a.estado === 'pessoa')) || (a.ultima_em || '').localeCompare(b.ultima_em || '')
           : ordem === 'parado' ? (a.ultima_entrada || '9').localeCompare(b.ultima_entrada || '9')
@@ -33,6 +37,12 @@
     const busca = el('label', { slot: 'conversation-search-trigger', title: 'Buscar conversas (atalho /)' }, icone('search'),
       el('input', { type: 'search', placeholder: 'Buscar conversas…', 'aria-label': 'Buscar conversas pelo nome ou pela prévia (atalho /)', value: E.buscaWA || '', on: { input: redesenharBusca } }),
       E.buscaWA ? null : el('kbd', { 'aria-hidden': 'true', text: '/' }));
+    const nSemResp = D.contatos.filter(teste).filter(semResposta).length;
+    const chipsBusca = el('div', { slot: 'conversation-chips', role: 'group', 'aria-label': 'Filtros rápidos' },
+      el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(chipsWA.semResposta), title: 'A pessoa escreveu por último e ninguém respondeu há 3 dias ou mais', on: { click: () => { chipsWA.semResposta = !chipsWA.semResposta; conteudo(rota()); } } },
+        icone('clock'), 'Sem resposta há 3+ dias', ' ', contagem(nSemResp, nSemResp ? 'pendente' : null)),
+      el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Fase do atendimento', title: 'Só as conversas nesta fase', on: { change: (e) => { chipsWA.fase = e.target.value; conteudo(rota()); } } },
+        [['', 'Todas as fases'], ...Object.entries(N.FASES_WA || {})].map(([v, t]) => el('option', { value: v, text: t, selected: chipsWA.fase === v }))));
     const topo = el('div', { slot: 'conversation-list-topbar' }, busca,
       el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', 'data-icone': true, 'aria-label': 'Nova conversa de teste com a assistente', title: 'Nova conversa de teste com a assistente', on: { click: testarAssistente } }, icone('plus')));
     const escopoBt = ([v, t, ic, fn]) => { const n = D.contatos.filter(teste).filter(fn).length; return el('button', { type: 'button', slot: 'inbox-scope', 'aria-pressed': String(escopo === v), on: { click: () => { E.escopoWA = v; conteudo(rota()); } } }, icone(ic), el('span', { text: t }), el('span', { slot: 'inbox-scope-n', text: String(n) })); };
@@ -102,7 +112,7 @@
             : E.filtroWA === 'encerradas' ? vazio('Nenhuma conversa encerrada nos últimos 30 dias.', botao('Ver todas', { variante: 'contorno', on: { click: limparTudo } }), 'as conversas resolvidas, com o motivo de fechamento.')
               : vazio('Ninguém esperando aqui agora.', botao('Testar a assistente', { variante: 'contorno', icone: 'bot', on: { click: testarAssistente } }), 'a assistente atende quem escreve e passa para uma pessoa quando precisa (prazo correndo, pedido de pessoa, mérito, valores).');
     const rodapeSoneca = emSoneca && !verSoneca ? el('button', { type: 'button', slot: 'link', class: 'peq', style: 'margin:8px 16px', on: { click: () => { E.filtrosWA = { ...fWA, lidas: ['soneca'] }; conteudo(rota()); } } }, icone('alarm-clock'), `${emSoneca} em soneca`) : null;
-    const painelLista = el('section', { slot: 'conversation-list-pane', 'aria-label': 'Conversas' }, abas,
+    const painelLista = el('section', { slot: 'conversation-list-pane', 'aria-label': 'Conversas' }, chipsBusca, abas,
       el('div', { slot: 'conversation-list-controls' }, el('div', { slot: 'conversation-status' }, pills,
         // Auditoria de UX (04/12/2026): o nome de cada pílula à vista, não só na dica.
         el('div', { slot: 'conversation-status-legenda', 'aria-hidden': 'true' }, ['Assistente', 'Equipe', 'Pessoa', 'Encerradas'].map((t) => el('span', { text: t })))), barraDeFiltros(CAMPOS_WA, 'filtrosWA', 'Filtrar conversas', { semBotao: true })),

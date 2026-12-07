@@ -10,7 +10,7 @@ import { carregarConfig } from '../lib/fontes/apis.mjs';
 import { lerConfigAtendimento, alterarConfigAtendimento, alterarCamposAtendimento, arquivoConfig, camposConfig, diasEmTexto } from '../lib/atendimento/config.mjs';
 import { gravarMeta } from '../lib/atendimento/meta.mjs';
 import { FASES, MOTIVOS_FECHAMENTO } from '../lib/atendimento/regras.mjs';
-import { filaComNomes, resolverFila, listarContatos, lerEstado, gravarEstado, lerConversa, entrarNaFila, registrarResolucao, apagarContato, anotarConversa, sonecaConversa, registrarRevelacao } from '../lib/atendimento/estado.mjs';
+import { filaComNomes, resolverFila, listarContatos, lerEstado, gravarEstado, lerConversa, entrarNaFila, registrarResolucao, apagarContato, anotarConversa, sonecaConversa, registrarRevelacao, marcarUtilidade } from '../lib/atendimento/estado.mjs';
 import { atender } from '../lib/atendimento/atendente.mjs';
 import { garantirCaso, listarMensagens } from '../lib/atendimento/ferramentas.mjs';
 import { criarModeloFalso } from '../lib/atendimento/modelo-falso.mjs';
@@ -77,6 +77,7 @@ export default {
     'adv whatsapp proposta-padrao --roteiro <id> (--texto - | --modelo) --por <nome>   (grava o texto; --texto - lê da entrada padrão; mudou, a aprovação cai)',
     'adv whatsapp proposta-padrao --roteiro <id> --aprovar --por <nome> [--hash <sha256 do texto>] | --retirar --por <nome>',
     'adv whatsapp nota --contato <id> --texto "<nota>" --por <nome> [--mencoes "Ana,Bia"]   (nota interna: nunca vai ao cliente)',
+    'adv whatsapp utilidade --contato <id> --mensagem <id> --nota util|nao_util --por <nome> | --nota ""   (marca uma resposta da assistente; só a equipe vê)',
     'adv whatsapp soneca --contato <id> --ate <AAAA-MM-DDTHH:MM> --por <nome> | --limpar   (some da lista até a data ou até a pessoa escrever)',
     'adv whatsapp apagar --contato <id> [--confirmar --por <nome>]   (a pedido da pessoa, LGPD: apaga conversa, ficha e documentos; o caso fica)',
     'adv whatsapp simular "<mensagem>" [--numero 5582...] [--sem-gravar]   (modelo falso, sem rede; --sem-gravar não deixa o contato "Simulação" no escritório)',
@@ -296,6 +297,12 @@ export default {
       const n = anotarConversa(e, { texto: op.texto, por: op.por, mencoes: op.mencoes || [] });
       gravarEstado(esc, e);
       return json(op, n, () => `Nota interna gravada na conversa ${e.id}${n.mencoes.length ? ` (menciona ${n.mencoes.join(', ')})` : ''}. Não vai ao cliente.`);
+    }
+    if (sub === 'utilidade') {
+      const e = contato(esc, op);
+      const m = marcarUtilidade(e, { mensagem: op.mensagem, nota: op.nota === true ? '' : op.nota, por: op.por });
+      gravarEstado(esc, e);
+      return json(op, { contato: e.id, mensagem: String(op.mensagem), marca: m }, () => (m ? `Resposta marcada como ${m.nota === 'util' ? 'útil' : 'não útil'} na conversa ${e.id}.` : `Marca tirada na conversa ${e.id}.`));
     }
     if (sub === 'soneca') {
       const e = contato(esc, op);

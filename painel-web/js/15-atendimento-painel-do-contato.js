@@ -36,6 +36,10 @@
         linha('Origem', 'megaphone', c.origem || 'WhatsApp do escritório'),
         linha('Última', 'clock', c.ultima)),
       reguaAssistente(c), secaoFechamento(c));
+    // Item 221: telefone com copiar, só para quem vê o número inteiro (a advogada); vem da ficha do caso.
+    if (MODO_API && k && !k.detalhe) carregar(`caso:${k.id}`, `/api/caso?id=${encodeURIComponent(k.id)}`, (r) => { k.detalhe = r; });
+    const tel = k?.detalhe?.dados?.cliente?.telefone || '';
+    if (tel) p.querySelector('[data-slot="panel-section"]')?.append(linha('Telefone', 'phone', el('span', { class: 'linha' }, el('span', { text: tel }), telefoneComCopiar(k.detalhe))));
     if (k) {
       p.append(el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Caso' }),
         linha('Benefício', 'briefcase', nomeBeneficio(k.beneficio)),
@@ -48,6 +52,12 @@
         el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/casos/${encodeURIComponent(k.id)}`, style: 'justify-self:start' }, icone('folder-open'), 'Abrir caso')),
       el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Resumo' }),
         el('p', { class: 'peq', text: resumo(k) })));
+      // Item 225: a mesma pessoa com mais de um caso (pelo telefone do cadastro): etapa, há quanto tempo parado e abrir.
+      const outros = (c.casos || []).filter((id) => id !== k.id).map(caso).filter(Boolean);
+      if (outros.length) p.append(el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: `Outros casos desta pessoa (${outros.length})` }),
+        el('ul', { slot: 'lista-linhas' }, outros.map((o) => el('li', {}, icone('folder-open'), el('div', { style: 'flex:1;min-width:0' }, el('div', {}, ...fict(o.apelido)),
+          el('div', { class: 'peq suave', text: `${nomeEtapa(o.etapa)} · parado há ${emDias(o.parado_dias || 0)}` })),
+          el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/casos/${encodeURIComponent(o.id)}` }, 'Abrir o caso'))))));
     } else {
       p.append(el('section', { slot: 'panel-section' }, el('h3', { slot: 'panel-section-titulo', text: 'Caso' }),
         el('p', { class: 'peq suave', text: 'Ainda sem caso. Abra quando a consulta confirmar o benefício.' }),

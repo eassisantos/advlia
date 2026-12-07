@@ -6,10 +6,10 @@ import { lerNumeroCnj } from '../lib/nucleo/cnj.mjs';
 import { decidirPortao } from '../lib/escritorio/portoes.mjs';
 import { editarItem, excluirItem, NOMES_LISTA } from '../lib/escritorio/edicao.mjs';
 import { lerHistorico } from '../lib/escritorio/historico.mjs';
-import { criarCaso, lerCaso, mudarEtapa, registrarPrazo, verificarCaso, gravarJson, ETAPAS, BENEFICIOS, atualizarCampos, definirResponsavel, alterarCaso, anotar, decidirViabilidade, aprovarPortao, DECISOES_PORTAO, registrarDesfecho, exigenciasParaEtapa, DESFECHOS, registrarChamadaIa, MODELOS_IA, CAMPOS_CLIENTE, CAMPOS_CONTRATO, CAMPOS_BENEFICIO, pastaPadrao } from '../lib/escritorio/caso.mjs';
+import { criarCaso, lerCaso, mudarEtapa, registrarPrazo, verificarCaso, gravarJson, ETAPAS, BENEFICIOS, atualizarCampos, definirResponsavel, alterarCaso, anotar, decidirViabilidade, aprovarPortao, DECISOES_PORTAO, registrarDesfecho, exigenciasParaEtapa, DESFECHOS, registrarChamadaIa, MODELOS_IA, CAMPOS_CLIENTE, CAMPOS_CONTRATO, CAMPOS_BENEFICIO, pastaPadrao, proximaAcao, TIPOS_ACAO, definirNotaDoCaso } from '../lib/escritorio/caso.mjs';
 import { carregarConfig } from '../lib/fontes/apis.mjs';
 import { resumoDoCaso, resumoEmMarkdown } from '../lib/escritorio/resumo.mjs';
-import { writeFileSync, existsSync } from 'node:fs';
+import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { pastaCaso, json } from './_comum.mjs';
 import { casosParecidos, arquivarCaso, excluirCaso } from '../lib/escritorio/caso.mjs';
@@ -46,7 +46,8 @@ export default {
     'adv caso decidir --caso <pasta> --decisao aceitar|recusar|planejar|devolver|assumir --por "<nome>" [--motivo "..."] [--para ia|pessoa --pessoa "<nome>"] [--hash <sha256>]   (portão 1)\n' +
     'adv caso aprovar --caso <pasta> --portao 2|3 --por "<nome>" [--decisao aprovar|assinar|devolver|assumir] [--motivo "..."] [--para ia|pessoa --pessoa "<nome>"] [--hash <sha256>]   (portões 2 e 3; grava o SHA-256 do que foi lido)\n' +
     'adv caso responsavel --caso <pasta> --nome "<pessoa ou vazio>" [--por "<nome>"]\n' +
-    'adv caso proxima --caso <pasta> --descricao "..." --data AAAA-MM-DD [--responsavel "..."]\n' +
+    'adv caso nota --caso <pasta> --texto "<nota fixa do caso>" | - | --limpar --por <nome>   (reescreve; de/para no histórico)\n' +
+    'adv caso proxima --caso <pasta> --descricao "..." --data AAAA-MM-DD [--responsavel "..."] [--tipo tarefa|ligar|reuniao|email]\n' +
     'adv caso conferir --caso <pasta> --descricao "<prazo>" --por "<nome>"\n' +
     'adv caso cumprir --caso <pasta> --descricao "<prazo>" [--protocolo "<nº>"] [--por "<nome>"]\n' +
     'adv caso prazo --caso <pasta> --descricao "..." --vencimento AAAA-MM-DD [--origem "..."] [--justica federal|estadual|administrativo] [--por "<nome>"]\n' +
@@ -190,10 +191,18 @@ export default {
       const r = definirResponsavel(pasta, op.nome === true ? '' : op.nome, { por: op.por || '' });
       return json(op, r, () => (r.mudou ? `Responsável: ${r.de || 'ninguém'} → ${r.para || 'ninguém'}.` : 'O responsável já era esse.'));
     }
+    if (sub === 'nota') {
+      // Nota do caso: texto fixo da ficha (reescreve); --texto - lê da entrada padrão; --limpar apaga.
+      const t = op.limpar ? '' : op.texto === '-' ? readFileSync(0, 'utf8') : op.texto;
+      if (t === undefined || t === true) throw new ErroAdv('Informe --texto "<nota>" (ou - para ler da entrada padrão) ou --limpar');
+      const r = definirNotaDoCaso(pasta, t, { por: op.por });
+      return json(op, r, () => (r.mudou ? (r.para ? 'Nota do caso gravada.' : 'Nota do caso apagada.') : 'A nota já era essa.'));
+    }
     if (sub === 'proxima') {
       if (!op.descricao || !op.data) throw new ErroAdv('Informe --descricao e --data');
-      const r = alterarCaso(pasta, (c) => { c.proxima_acao = { descricao: op.descricao, data: iso(op.data), responsavel: op.responsavel || c.responsavel || '' }; return c.proxima_acao; });
-      return json(op, r, () => `Próxima ação: ${r.data} — ${r.descricao}${r.responsavel ? ` (${r.responsavel})` : ''}`);
+      if (op.tipo === true || (op.tipo && !TIPOS_ACAO.includes(String(op.tipo)))) throw new ErroAdv(`--tipo é ${TIPOS_ACAO.join(', ')}`);
+      const r = alterarCaso(pasta, (c) => { c.proxima_acao = proximaAcao(c.proxima_acao, { descricao: op.descricao, data: iso(op.data), responsavel: op.responsavel, tipo: op.tipo }, c.responsavel); return c.proxima_acao; });
+      return json(op, r, () => `Próxima ação: ${r.data} — ${r.descricao}${r.tipo ? ` [${r.tipo}]` : ''}${r.responsavel ? ` (${r.responsavel})` : ''}`);
     }
     if (sub === 'conferir') {
       if (!op.descricao || !op.por) throw new ErroAdv('Informe --descricao do prazo e --por (quem conferiu)');
@@ -235,6 +244,6 @@ export default {
       gravarJson(join(pasta, 'caso.json'), c);
       return json(op, c.processos, () => `Processo ${numero} vinculado ao caso.`);
     }
-    throw new ErroAdv('Use: adv caso novo|status|etapa|pedir|pedido|cliente|contrato|beneficio|arquivar|excluir|editar|excluir-item|historico|pendente|proxima|decidir|aprovar|prazo|conferir|cumprir|desfecho|agente|processo');
+    throw new ErroAdv('Use: adv caso novo|status|etapa|pedir|pedido|cliente|contrato|beneficio|arquivar|excluir|editar|excluir-item|historico|pendente|nota|proxima|decidir|aprovar|prazo|conferir|cumprir|desfecho|agente|processo');
   },
 };

@@ -50,6 +50,22 @@ export function casosDoTelefone(escritorio, numero) {
 }
 
 /**
+ * Casos por telefone de uma vez (item 225 do LíderHub, 0.141.0): número do WhatsApp → ids dos casos com esse telefone no
+ * cadastro. Lê cada caso uma vez só (o painel chama para todos os contatos). O número não sai daqui.
+ */
+export function casosPorTelefone(escritorio) {
+  const mapa = new Map();
+  for (const pasta of listarCasos(escritorio)) {
+    let c;
+    try { c = lerCaso(pasta); } catch { continue; }
+    const n = numeroWhatsapp(c.cliente?.telefone);
+    if (!n || c.arquivado) continue;
+    mapa.set(n, [...(mapa.get(n) || []), c.id || pasta.split(/[\\/]/).pop()]);
+  }
+  return (numero) => (/@lid$/.test(String(numero)) ? [] : mapa.get(String(numero || '').replace(/\D/g, '')) || []);
+}
+
+/**
  * Liga o contato a um caso: o caso passa a ser o dele (o atendimento não abre outro), o nome do cadastro vai à ficha (a
  * guarda do titular vale a partir dele), a autorização LGPD do cadastro vale na conversa e, se o caso já está da
  * contratação em diante, a fase vira `cliente`. Anota no caso.

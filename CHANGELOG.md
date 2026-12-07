@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.141.0 — 07/12/2026
+
+**Lote 0.141.0 do LíderHub: ficha do caso, Agenda e Conversas** (itens 205 a 250 de
+`docs/painel-web-backlog-liderhub.md`, refs 27, 28 e 29; 43 feitos, 2 em parte).
+- **Ficha do caso:** linha de meta (benefício, há quanto tempo, último movimento, origem); 4 destaques em 2 × 2 (próxima
+  ação e prazo, última conversa, documentos que faltam, contrato); **nota do caso** fixa na coluna (`adv caso nota`, ação
+  `caso_nota`, até 1000 caracteres, com de/para no histórico; só no `/api/caso`); campos em grupos recolhíveis, "Esconder
+  vazios" e campo vazio que diz a ação e edita no lugar; Esc num campo cancela só a edição; copiar telefone (só quem vê o
+  dado); "Conversas deste caso" com números e filtros; compositor na aba Prazos e agenda; documentos com chips por tipo,
+  lista ou grade e **visor** dentro do painel (imagem e PDF; o PDF aberto no visor aceita moldura só da mesma origem).
+- **Tipo da próxima ação** (`TIPOS_ACAO` = tarefa, ligar, reunião, e-mail; `adv caso proxima --tipo`, `referencias/caso.md`,
+  `nomes.json`), com ícone na lista de casos e na ficha.
+- **Agenda:** item abre num painel lateral sem véu (id na URL), com Excluir, Remarcar (atalhos Hoje, Amanhã, Próxima
+  segunda, Em uma semana) e Cumprido; "Quando" em popover com Aplicar; abre em "Meus" para a equipe; visão, período,
+  pessoa e item na URL; data relativa nas linhas; Semana com horas (7h–21h), faixa "dia inteiro" e linha do agora;
+  subtítulo por visão. Aviso flutuante dentro do diálogo aberto; rótulos em português em todo campo de data e hora.
+- **Conversas:** mensagens em grupo (cantos, espaço e avatar no último), largura de leitura 480, texto 13,5/1,6, hora
+  completa na dica, [Ir para a última] com contagem, **Útil / Não útil** nas respostas da assistente (`adv whatsapp
+  utilidade`, ação `whatsapp_utilidade`; nunca vai ao cliente), compositor que cresce sem alça, contador a partir de
+  3.500 e trava no máximo do envio, "Sai pelo <canal>" só leitura; chips "Sem resposta há 3+ dias" e fase ao lado da
+  busca; contato com mais de um caso mostra os outros (`casosPorTelefone`, sem expor o número).
+- Teste `liderhub-lote-0141`.
+
 ## 0.140.1 — 07/12/2026
 
 **Roteiro de teste da Lia ligada, para a conta `claude`** (`docs/teste-lia-conta-claude.md`). Usa o escritório de

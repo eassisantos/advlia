@@ -21,7 +21,7 @@
 [data-slot="record-table-frame"] { background: var(--painel); }
 .link-caso { color: var(--primaria); text-decoration-color: currentColor; }
 button[data-slot="link"] { color: var(--primaria); }
-[data-slot="toggle-group"] button[aria-pressed="true"] { color: var(--primaria); }
+[data-slot="toggle-group"] button[aria-pressed="true"], [data-slot="toggle-group"] button[aria-checked="true"] { color: var(--primaria); }
 [data-slot="filter-chip"] { background: var(--selecionado); border-color: var(--primaria); }
 @media (max-width: 47.99rem) {
   [data-slot="app-rail"] { border-top-color: var(--trilho-fundo); }

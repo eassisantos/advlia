@@ -124,7 +124,7 @@
       el('p', { class: 'peq suave', text: 'Aparecem os casos ativos ainda sem pacote. Os dados do cliente vêm do cadastro do caso; o que faltar vira [lacuna] para a advogada completar.' })];
     } else {
       titulo = 'Revisar e gerar'; sub = 'Gerar não envia nada: o pacote vai para Aprovações, a advogada lê e aprova e só então sai o link para o cliente.';
-      const data = el('input', { type: 'date', value: n.data, on: { change: (e) => { n.data = e.target.value || HOJE; } } });
+      const data = el('input', { type: 'date', 'aria-label': 'Data', value: n.data, on: { change: (e) => { n.data = e.target.value || HOJE; } } });
       corpo = [el('dl', { slot: 'foco-resumo' },
         el('dt', { text: 'Caso' }), el('dd', {}, k ? el('strong', {}, ...fict(k.apelido)) : '—', k ? el('span', { class: 'peq suave', text: ` · ${nomeBeneficio(k.beneficio)} · ${nomeEtapa(k.etapa)}` }) : null),
         el('dt', { text: 'Documentos' }), el('dd', { text: [...DOCS_PACOTE.map(([, t]) => t), ...(n.judicial ? ['Procuração judicial'] : [])].join(' · ') }),

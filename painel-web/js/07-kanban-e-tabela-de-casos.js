@@ -122,7 +122,7 @@
     { id: 'acao', nome: 'Próxima ação', td: (c) => {
       const pa = c.proxima_acao;
       const valor = pa?.descricao
-        ? el('span', { slot: 'acao-celula' }, el('span', { slot: 'acao-data', 'data-estado': acaoVencida(c) ? 'urgente' : null, text: quando(pa.data) }), el('span', { slot: 'acao-texto', text: pa.descricao }))
+        ? el('span', { slot: 'acao-celula' }, el('span', { slot: 'acao-data', 'data-estado': acaoVencida(c) ? 'urgente' : null, text: quando(pa.data) }), pa.tipo ? el('span', { class: 'linha', title: (N.TIPOS_ACAO || {})[pa.tipo] }, icone(ICONE_TIPO_ACAO[pa.tipo] || 'list-todo')) : null, el('span', { slot: 'acao-texto', text: pa.descricao }))
         : el('span', { class: 'suave', text: c.etapa === 'encerrado' ? '—' : 'Definir ação' });
       return el('td', { title: pa?.descricao || null }, c.etapa === 'encerrado' ? valor : celulaEditavel(`Editar a próxima ação de ${semFict(c.apelido)}${pa?.descricao ? `: ${pa.descricao}, ${quando(pa.data)}` : ''}`, valor, (b) => editarAcaoNaCelula(c, b)));
     } },

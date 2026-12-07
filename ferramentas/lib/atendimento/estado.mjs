@@ -165,6 +165,24 @@ export function anotarConversa(estado, { texto, por, mencoes = [], agora = Date.
 }
 
 /**
+ * Útil ou não útil (item 246 do LíderHub, 0.141.0): a equipe marca uma resposta da assistente para rever roteiros e
+ * critérios. Só a equipe vê; nada vai ao cliente nem muda a conversa. Uma marca por mensagem (a última vale); nota
+ * vazia tira. Guarda até 300 marcas por contato, sem o texto da mensagem.
+ */
+export const NOTAS_UTILIDADE = ['util', 'nao_util'];
+export function marcarUtilidade(estado, { mensagem, nota, por, agora = Date.now() } = {}) {
+  const id = String(mensagem || '').trim();
+  if (!id || id.length > 120) throw new ErroAdv('Informe --mensagem <id da mensagem da assistente>');
+  if (!String(por || '').trim()) throw new ErroAdv('Informe --por <nome> (quem marcou)');
+  const n = String(nota || '');
+  if (n && !NOTAS_UTILIDADE.includes(n)) throw new ErroAdv(`--nota é ${NOTAS_UTILIDADE.join(' ou ')} (vazia tira a marca)`);
+  const outras = (estado.utilidade || []).filter((u) => u.mensagem !== id);
+  const marca = n ? { mensagem: id, nota: n, por: String(por).trim().slice(0, 80), em: new Date(agora).toISOString() } : null;
+  estado.utilidade = (marca ? [...outras, marca] : outras).slice(-300);
+  return marca;
+}
+
+/**
  * Soneca (item 155): a conversa some da lista até a data (de 1 hora a 30 dias) ou até a pessoa escrever de novo.
  * `ate` vazio tira a soneca.
  */

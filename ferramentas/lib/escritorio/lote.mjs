@@ -5,7 +5,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ErroAdv } from '../nucleo/erro.mjs';
 import { iso, paraDia, paraIso } from '../nucleo/datas.mjs';
-import { alterarCaso, anotar, lerCaso, listarCasos, mudarEtapa, ETAPAS } from './caso.mjs';
+import { alterarCaso, anotar, lerCaso, listarCasos, mudarEtapa, ETAPAS, proximaAcao } from './caso.mjs';
 import { conferirDocumentos } from './documentos.mjs';
 import { resumoDoCaso, resumoEmMarkdown } from './resumo.mjs';
 
@@ -40,7 +40,7 @@ export function executarLote(escritorio, ids, acao, op = {}, { hoje } = {}) {
         return { caso, ok: true, texto: `etapa agora: ${c.etapa}` };
       }
       if (acao === 'proxima') {
-        const r = alterarCaso(pasta, (c) => { c.proxima_acao = { descricao: op.descricao, data: iso(op.data), responsavel: op.responsavel || c.responsavel || '' }; return c.proxima_acao; });
+        const r = alterarCaso(pasta, (c) => { c.proxima_acao = proximaAcao(c.proxima_acao, { descricao: op.descricao, data: iso(op.data), responsavel: op.responsavel, tipo: op.tipo }, c.responsavel); return c.proxima_acao; });
         return { caso, ok: true, texto: `próxima ação: ${r.descricao} (${r.data})` };
       }
       if (acao === 'anotar') {

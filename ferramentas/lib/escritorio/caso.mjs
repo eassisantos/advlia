@@ -41,6 +41,17 @@ export const ARQUIVOS_DA_ETAPA = {
 };
 
 export const TIPOS_AGENDA = ['atendimento', 'retorno', 'pericia_medica', 'avaliacao_social', 'audiencia', 'entrevista_rural', 'outro'];
+/**
+ * Tipo da próxima ação (0.141.0; LíderHub: Tarefa, Ligação, Reunião, E-mail): só registro, para o ícone na lista e na
+ * agenda. Nada liga, marca reunião nem envia e-mail. Fonte única = referencias/caso.md = painel-web/publico/nomes.json.
+ */
+export const TIPOS_ACAO = ['tarefa', 'ligar', 'reuniao', 'email'];
+/** Próxima ação nova: o tipo vem do pedido; sem tipo, fica o de antes se a descrição não mudou. */
+export function proximaAcao(atual, { descricao, data, responsavel, tipo } = {}, responsavelDoCaso = '') {
+  if (tipo != null && tipo !== '' && !TIPOS_ACAO.includes(String(tipo))) throw new ErroAdv(`--tipo é ${TIPOS_ACAO.join(', ')}`);
+  const t = tipo ? String(tipo) : atual?.descricao === descricao ? atual?.tipo || '' : '';
+  return { descricao, data, responsavel: responsavel || responsavelDoCaso || '', ...(t ? { tipo: t } : {}) };
+}
 export const CAMPOS_CLIENTE = ['nome', 'cpf', 'rg', 'nascimento', 'nacionalidade', 'estado_civil', 'profissao', 'endereco', 'telefone', 'email', 'cidade_uf', 'contato_confianca', 'canal_preferido', 'origem', 'consentimento_lgpd', 'consentimento_em'];
 export const CAMPOS_CONTRATO = ['modelo', 'honorarios_percentual', 'honorarios_outros', 'assinado_em', 'meio_assinatura', 'procuracao_em'];
 /** Benefício (concedido, indeferido ou em pedido): datas que a vigia de direitos acompanha (referencias/vigia.md). */
@@ -303,6 +314,28 @@ export function definirResponsavel(pasta, nome, { por = '' } = {}) {
   caso.atualizado_em = hoje();
   gravarJson(join(pasta, 'caso.json'), caso);
   registrarHistorico(pasta, { por, acao: 'campo', alvo: 'caso', campo: 'responsavel', de, para });
+  return { de, para, mudou: true };
+}
+
+/**
+ * Nota do caso (item 210 do LíderHub, 0.141.0): um texto fixo, à vista na coluna da ficha, que se reescreve (ao
+ * contrário das anotações, que são datadas e ficam na linha do tempo). Até `LIMITE_NOTA_CASO` caracteres; vazio apaga.
+ * Cada troca fica em `alteracoes` e no historico.jsonl (de/para).
+ */
+export const LIMITE_NOTA_CASO = 1000;
+export function definirNotaDoCaso(pasta, texto, { por = '' } = {}) {
+  const para = String(texto ?? '').replace(/\r\n?/g, '\n').trim();
+  if (para.length > LIMITE_NOTA_CASO) throw new ErroAdv(`A nota do caso passa de ${LIMITE_NOTA_CASO} caracteres`);
+  if (!String(por || '').trim()) throw new ErroAdv('Informe --por <nome> (quem escreveu a nota)');
+  const caso = lerCaso(pasta);
+  const de = caso.nota?.texto || '';
+  if (de === para) return { de, para, mudou: false };
+  caso.nota = para ? { texto: para, por: String(por).trim().slice(0, 80), em: new Date().toISOString() } : null;
+  if (!para) delete caso.nota;
+  caso.alteracoes = [...(caso.alteracoes || []), { em: new Date().toISOString(), por: String(por).trim(), grupo: 'caso', campo: 'nota', de, para }];
+  caso.atualizado_em = hoje();
+  gravarJson(join(pasta, 'caso.json'), caso);
+  registrarHistorico(pasta, { por, acao: 'campo', alvo: 'caso', campo: 'nota', de, para });
   return { de, para, mudou: true };
 }
 

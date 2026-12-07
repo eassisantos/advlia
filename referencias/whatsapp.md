@@ -263,6 +263,12 @@ Decisão do dono (05/12/2026). Fonte: `conferirControle` em `comandos/whatsapp.m
   conversa da caixa de entrada de 1 hora a 30 dias. Volta sozinha quando a hora chega **ou quando o cliente escreve**.
 - Lida, não lida e fixada são da pessoa, guardadas só no navegador dela (não mudam a conversa para os outros).
 - Cada mensagem nova tem um `id` (UUID); nas antigas, o painel usa o instante. "Copiar ID" copia esse valor.
+- **Útil / não útil** (0.141.0; `adv whatsapp utilidade --contato --mensagem --nota util|nao_util --por`, nota vazia tira;
+  ação `whatsapp_utilidade`): marca uma resposta da assistente para a equipe acompanhar a qualidade. Fica no `estado.json`
+  (as 300 últimas, uma por mensagem), nunca vai ao cliente e não muda a conversa.
+- **Canal de saída** (0.141.0): o compositor mostra por qual número a resposta sai, que é sempre o canal de entrada
+  (ver "Canais"); o painel não escolhe outro. O contador avisa em 3.500 caracteres, mostra quando passa de uma mensagem
+  (4.096, Cloud API) e trava no máximo do envio.
 
 ## Avaliação ao encerrar
 

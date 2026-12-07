@@ -41,7 +41,7 @@
           k.assumido ? comDica(selo(`Com ${semFict(k.assumido.por) || 'a advogada'}`, 'pendente', 'hand'), 'A advogada assumiu esta etapa no portão: a automação não mexe nela até a próxima decisão.') : null,
           k.desfecho ? selo(N.DESFECHOS?.[k.desfecho.resultado]?.nome || k.desfecho.resultado, { favoravel: 'assinado', desfavoravel: 'urgente', parcial: 'novo' }[tipoDesfecho(k)] || null, 'scale') : null),
         titulo,
-        el('div', { class: 'peq suave', text: `${nomeBeneficio(k.beneficio)} · ${k.fase === 'judicial' ? 'judicial' : 'administrativa'} · ${k.id}` })),
+        metaDoCaso(k, ct)),
       navegarNaGaveta(k, aba),
       botaoAmpliar(),
       botao('Fechar', { variante: 'fantasma', soIcone: true, icone: 'x', on: { click: fechar } }));
@@ -58,7 +58,14 @@
       contrato: pendentes().some((a) => a.caso === k.id && a.tipo === 'contrato') ? 1 : null,
       linha: x ? (x.historico.length + x.anotacoes.length) || null : null,
     };
-    const abaBotao = ([a, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(a === aba), id: `aba-${a}`, 'aria-controls': 'painel-aba', on: { click: () => ir(`casos/${encodeURIComponent(k.id)}/${a}`) } }, t, n[a] ? el('span', {}, ' ', contagem(n[a], a === 'contrato' ? 'pendente' : null)) : null);
+    // Item 220: cada contagem diz o que conta (a soma das partes, na dica).
+    const dicaN = {
+      documentos: x ? `${x.documentos.faltam.length} faltando + ${x.documentos.a_organizar.length} a organizar` : `${k.documentos_pendentes?.length || 0} faltando + ${k.documento_novo || 0} novo(s)`,
+      prazos: x ? `${x.prazos.filter((p) => !p.cumprido).length} prazo(s) aberto(s) + ${x.agenda.filter((e) => !e.realizado).length} compromisso(s) por vir` : 'prazo e compromisso abertos',
+      contrato: 'pacote do contrato esperando a aprovação da advogada',
+      linha: x ? `${x.historico.length} mudança(s) de etapa + ${x.anotacoes.length} anotação(ões)` : '',
+    };
+    const abaBotao = ([a, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(a === aba), id: `aba-${a}`, 'aria-controls': 'painel-aba', title: n[a] ? `${t}: ${dicaN[a]}` : null, on: { click: () => ir(`casos/${encodeURIComponent(k.id)}/${a}`) } }, t, n[a] ? el('span', {}, ' ', contagem(n[a], a === 'contrato' ? 'pendente' : null), el('span', { class: 'sr', text: ` (${dicaN[a]})` })) : null);
     // 05/12/2026 (pedido do dono): todas as abas numa faixa só, com rolagem horizontal, no lugar do menu "Mais".
     // A aba aberta é centralizada; a sombra de cada lado aparece só quando há aba escondida daquele lado; a roda do
     // mouse rola a faixa para o lado; as setas do teclado andam entre as abas.
@@ -82,7 +89,9 @@
       el('div', { slot: 'sheet-corpo' },
         el('div', { slot: 'sheet-principal' }, abas, el('div', { role: 'tabpanel', id: 'painel-aba', 'aria-labelledby': `aba-${aba}` }, corpo)),
         aba === 'contrato' ? camposDoContrato(k) : camposDoCaso(k, ct, aba)));
-    d.addEventListener('cancel', (e) => { e.preventDefault(); fechar(); });
+    // Item 211: Esc num campo, na nota ou num seletor aberto fecha só aquilo (o editor marca o evento); o segundo Esc fecha a ficha.
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (e.defaultPrevented || e.target.closest?.('[data-edicao-na-linha], [data-slot="menu-popover"]'))) { e.preventDefault(); d._escInterno = true; } }, true);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); if (d._escInterno) { d._escInterno = false; return; } fechar(); });
     d._foco = titulo;
     return d;
   }
@@ -386,10 +395,123 @@
   }
   /** Coluna de campos do caso aberto (296 px): ações no topo e uma linha por campo, rótulo com ícone à esquerda. */
   /** Na gaveta, o valor vira o mesmo botão da célula da Lista (caso encerrado não muda). */
+  /**
+   * Item 205 (LíderHub: linha de meta do contato): abaixo do nome, há quanto tempo o caso existe, a última movimentação e
+   * de onde veio. O id continua em Detalhes.
+   */
+  function metaDoCaso(k, ct) {
+    const x = k.detalhe;
+    const datas = [x?.anotacoes?.[0]?.data, ...(x?.historico || []).map((h) => h.data), ...(x?.edicoes || []).map((h) => String(h.em || '').slice(0, 10)), k.parado_dias != null ? somaDias(HOJE, -(k.parado_dias || 0)) : ''].filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d || '')).map((d) => d.slice(0, 10)).sort();
+    const ultima = datas.at(-1);
+    const origem = ct ? 'veio pelo WhatsApp' : x?.dados?.cliente?.origem && !/^preenchido$|^•/.test(x.dados.cliente.origem) ? `veio de ${x.dados.cliente.origem}` : '';
+    const partes = [nomeBeneficio(k.beneficio), k.criado_em ? `aberto há ${emDias(Math.max(0, -diasAte(k.criado_em.slice(0, 10))))}` : '',
+      ultima ? (ultima === HOJE ? 'movimentado hoje' : `última movimentação há ${emDias(-diasAte(ultima))}`) : '', origem].filter(Boolean);
+    return el('div', { slot: 'sheet-meta', class: 'peq suave', title: [k.criado_em ? `Aberto em ${dataBR(k.criado_em)}` : '', ultima ? `Última movimentação em ${dataBR(ultima)} (anotação, etapa ou edição)` : '', `Fase ${k.fase === 'judicial' ? 'judicial' : 'administrativa'}`].filter(Boolean).join(' · '), text: partes.join(' · ') });
+  }
+  /** Item 206 (LíderHub: Destaques 2×2): quatro cartões, cada um leva à aba dele. */
+  function destaquesDoCaso(k) {
+    const ct = D.contatos.find((c) => c.caso === k.id);
+    const pa = k.proxima_acao || {};
+    const x = k.detalhe;
+    const faltam = x ? x.documentos.faltam.length : k.documentos_pendentes?.length || 0;
+    const novos = x ? x.documentos.a_organizar.length : k.documento_novo || 0;
+    const ap = pendentes().find((a) => a.caso === k.id && a.tipo === 'contrato');
+    const cartao = (href, ic, titulo, valor, sub, estado) => el('a', { slot: 'caso-destaque', href, 'data-estado': estado || null }, el('span', { slot: 'caso-destaque-titulo' }, icone(ic), titulo), el('strong', { text: valor }), el('span', { class: 'peq suave', text: sub }));
+    const base = `#/casos/${encodeURIComponent(k.id)}`;
+    return el('div', { slot: 'caso-destaques', role: 'list', 'aria-label': 'Destaques do caso' },
+      cartao(`${base}/prazos`, ICONE_TIPO_ACAO[pa.tipo] || 'clock', 'Próxima ação e prazo', pa.descricao ? `${pa.descricao}` : 'Sem próxima ação',
+        [pa.data ? quando(pa.data) : '', k.prazo ? `prazo ${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` : ''].filter(Boolean).join(' · ') || 'Defina o próximo passo', acaoVencida(k) || k.prazo?.nivel === 'urgente' ? 'urgente' : !pa.descricao ? 'pendente' : null),
+      cartao(ct ? `#/atendimento/todas/${encodeURIComponent(ct.id)}` : `${base}/linha`, 'message-circle', 'Última conversa do WhatsApp', ct ? ct.ultima || '—' : 'Sem conversa',
+        ct ? (ct.ultima_entrada && ct.ultima_entrada > (ct.ultima_saida || '') ? 'a pessoa escreveu por último' : 'o escritório respondeu por último') : 'Nenhum contato ligado ao caso', ct && ct.ultima_entrada > (ct.ultima_saida || '') ? 'pendente' : null),
+      cartao(`${base}/documentos`, 'files', 'Documentos que faltam', faltam ? `${faltam} faltando` : 'Nada faltando', novos ? `${novos} novo${novos > 1 ? 's' : ''} para organizar` : 'pela lista do benefício', faltam ? 'pendente' : novos ? 'novo' : null),
+      cartao(`${base}/contrato`, 'signature', 'Contrato e assinatura', k.assinatura === 'assinado' ? 'Assinado' : ap ? 'Esperando aprovação' : k.contrato?.pacote_aprovado_em ? 'Pacote aprovado' : 'Sem contrato',
+        k.contrato?.assinado_em ? `em ${dataBR(k.contrato.assinado_em)}` : ap ? 'a advogada aprova o pacote' : 'gerado na etapa de contratação', ap ? 'pendente' : k.assinatura === 'assinado' ? 'assinado' : null));
+  }
+  /**
+   * Item 210: Nota do caso, fixa na coluna (LíderHub: a nota amarela da ficha do contato). Clique para escrever; Enter
+   * grava, Shift+Enter quebra a linha, Esc desiste (só a nota; a ficha continua aberta, item 211).
+   */
+  function notaDoCaso(k) {
+    const x = k.detalhe;
+    const atual = x?.nota?.texto || '';
+    if (MODO_API && !x) return null;
+    const editando = E.notaCasoEditando === k.id;
+    if (!editando) {
+      return el('button', { type: 'button', slot: 'nota-do-caso', 'data-vazia': !atual || null, title: 'Nota fixa do caso: fica à vista aqui e qualquer pessoa reescreve. As anotações datadas vão para a linha do tempo.', on: { click: () => { E.notaCasoEditando = k.id; conteudo(rota()); } } },
+        el('span', { slot: 'nota-do-caso-titulo' }, icone('sticky-note'), 'Nota do caso'),
+        el('span', { slot: 'nota-do-caso-texto', text: atual || 'Escreva o que todos precisam saber deste caso (fica fixo aqui).' }),
+        x?.nota?.por ? el('span', { class: 'peq suave', text: `${semFict(x.nota.por)}${x.nota.em ? ` · ${dataBR(x.nota.em.slice(0, 10))}` : ''}` }) : null);
+    }
+    const ta = el('textarea', { slot: 'nota-do-caso-campo', maxlength: 1000, rows: 4, 'aria-label': 'Nota do caso', 'data-edicao-na-linha': '' }, atual);
+    const sair = () => { E.notaCasoEditando = null; conteudo(rota()); };
+    const gravarNota = () => {
+      if (ta.value.trim() === atual.trim()) { sair(); return; }
+      E.notaCasoEditando = null;
+      fazer(`adv caso nota --caso casos/${k.id} --texto "…" --por "${D.usuario?.nome || ''}"`, { acao: 'caso_nota', caso: k.id, texto: ta.value.trim() }).then(() => { if (k.detalhe) k.detalhe.nota = ta.value.trim() ? { texto: ta.value.trim(), por: D.usuario?.nome || '', em: new Date().toISOString() } : null; }).catch(() => {});
+    };
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); sair(); }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); gravarNota(); }
+    });
+    requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
+    return el('div', { slot: 'nota-do-caso', 'data-editando': '' }, el('span', { slot: 'nota-do-caso-titulo' }, icone('sticky-note'), 'Nota do caso'), ta,
+      el('div', { class: 'linha peq suave', style: 'justify-content:space-between' }, el('span', { text: 'Enter grava · Shift+Enter quebra a linha · Esc desiste' }),
+        el('span', { class: 'linha', style: 'gap:4px' }, botao('Cancelar', { variante: 'fantasma', on: { click: sair } }), botao('Gravar', { variante: 'primario', escrita: true, on: { click: gravarNota } }))));
+  }
+  /**
+   * Item 209: campo vazio da lista fechada mostra "Adicionar …" e edita na linha (caso_campos, pelo papel: contrato só a
+   * advogada). Enter grava, Esc desiste (item 211).
+   */
+  function valorNaLinha(k, grupo, campo, valor) {
+    const rot = NOMES_CAMPOS[grupo]?.[campo] || campo;
+    const pode = grupo !== 'contrato' || SESSAO?.papel === 'advogada' || !MODO_API;
+    const chave = `${k.id}:${grupo}.${campo}`;
+    if (E.campoNaLinha === chave) {
+      const inp = el('input', { 'data-edicao-na-linha': '', 'aria-label': rot, maxlength: 300, value: '', type: CAMPOS_DATA_TELA.includes(campo) ? 'date' : campo === 'email' ? 'email' : campo === 'telefone' ? 'tel' : 'text' });
+      const sair = () => { E.campoNaLinha = null; conteudo(rota()); };
+      const gravarCampo = () => {
+        const v = inp.value.trim();
+        if (!v) { sair(); return; }
+        E.campoNaLinha = null;
+        fazer(`adv caso ${grupo} --caso casos/${k.id} --${campo} "…" --por "${D.usuario?.nome || ''}"`, { acao: 'caso_campos', caso: k.id, grupo, valores: { [campo]: v } }).then(() => { k.detalhe = null; }).catch(() => {});
+      };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); sair(); } if (e.key === 'Enter') { e.preventDefault(); gravarCampo(); } });
+      inp.addEventListener('blur', () => setTimeout(() => { if (E.campoNaLinha === chave && !inp.value.trim()) sair(); }, 120));
+      requestAnimationFrame(() => inp.focus());
+      return el('span', { slot: 'campo-na-linha' }, inp, botao('Gravar', { variante: 'primario', soIcone: true, icone: 'check', escrita: true, on: { mousedown: (e) => e.preventDefault(), click: gravarCampo } }));
+    }
+    const vazio = valor == null || valor === '';
+    if (!vazio) return String(valor);
+    return pode && k.etapa !== 'encerrado'
+      ? el('button', { type: 'button', slot: 'adicionar-na-linha', on: { click: () => { E.campoNaLinha = chave; conteudo(rota()); } } }, icone('plus'), `Adicionar ${minuscula(rot)}`)
+      : el('span', { class: 'suave', text: '—' });
+  }
+  /** Item 221: telefone com copiar; só quem vê o número inteiro (a advogada). A equipe vê os 2 últimos dígitos, sem copiar. */
+  function telefoneComCopiar(x) {
+    const t = x?.dados?.cliente?.telefone || '';
+    if (!t || !x.dados_completos || /^•|^preenchido$/.test(t)) return null;
+    return el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': 'Copiar o telefone', title: 'Copiar o telefone', on: { click: () => copiar(t, 'Telefone copiado.') } }, icone('copy'));
+  }
   const editavelNaFolha = (k, rotulo, valor, abrir) => (k.etapa === 'encerrado' ? valor : celulaEditavel(rotulo, valor, abrir));
   function camposDoCaso(k, ct, aba) {
     const pa = k.proxima_acao || {};
-    const linha = (ic, rotulo, ...valor) => el('div', { slot: 'panel-row', 'data-campo-caso': rotulo }, el('dt', {}, icone(ic), rotulo), el('dd', {}, ...valor));
+    // Item 208: "Esconder vazios" guardado no navegador; a linha sem valor some (a dica diz isso).
+    const esconder = E.esconderVazios ??= (() => { try { return localStorage.getItem('adv-caso-esconder-vazios') === '1'; } catch { return false; } })();
+    const vazioNo = (v) => v == null || v === '' || (v instanceof Node && (v.dataset?.vazio != null || v.matches?.('[slot="adicionar-na-linha"], [data-slot="adicionar-na-linha"]')));
+    const linha = (ic, rotulo, ...valor) => (esconder && valor.every(vazioNo) ? null : el('div', { slot: 'panel-row', 'data-campo-caso': rotulo }, el('dt', {}, icone(ic), rotulo), el('dd', {}, ...valor)));
+    const nada = () => el('span', { class: 'suave', 'data-vazio': '', text: '—' });
+    // Item 207: grupos recolhíveis (Caso, Datas, Pessoa, Detalhes); a escolha vale enquanto a página estiver aberta.
+    E.gruposCasoFechados ??= new Set();
+    const grupoCampos = (id, titulo, ...linhas) => {
+      const itens = linhas.flat().filter(Boolean);
+      if (!itens.length) return null;
+      const g = el('details', { slot: 'sheet-grupo', open: !E.gruposCasoFechados.has(id) }, el('summary', { slot: 'sheet-secao-titulo' }, titulo, icone('chevron-down')), el('dl', {}, itens));
+      g.addEventListener('toggle', () => { if (g.open) E.gruposCasoFechados.delete(id); else E.gruposCasoFechados.add(id); });
+      return g;
+    };
+    const x = k.detalhe;
+    const cli = x?.dados?.cliente || {};
+    const PESSOA = [['telefone', 'phone'], ['email', 'mail'], ['cidade_uf', 'map-pin'], ['canal_preferido', 'message-circle'], ['origem', 'megaphone'], ['contato_confianca', 'users'], ['profissao', 'briefcase']];
     return el('aside', { slot: 'sheet-campos', 'aria-label': 'Dados do caso', 'data-aba': aba },
       el('div', { slot: 'sheet-campos-acoes' },
         ct ? el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/atendimento/todas/${ct.id}` }, icone('message-circle'), 'Abrir conversa') : null,
@@ -407,27 +529,32 @@
           itemMenu('copy', 'Copiar resumo', 'Texto curto do caso', () => copiar(`${semFict(k.apelido)} (${k.id})\n${resumo(k)}`, 'Resumo copiado.'), fechar),
           itemMenu('printer', 'Imprimir', 'A folha do caso', () => { document.body.dataset.imprimindo = 'caso'; window.print(); setTimeout(() => delete document.body.dataset.imprimindo, 500); }, fechar),
         ], 260) } })),
-      el('dl', {},
+      notaDoCaso(k),
+      el('label', { slot: 'esconder-vazios', title: 'Esconde as linhas sem valor nesta coluna. Fica guardado neste navegador; desligue para ver e preencher os campos vazios.' },
+        el('input', { type: 'checkbox', role: 'switch', checked: esconder, on: { change: (e) => { E.esconderVazios = e.target.checked; try { e.target.checked ? localStorage.setItem('adv-caso-esconder-vazios', '1') : localStorage.removeItem('adv-caso-esconder-vazios'); } catch {} conteudo(rota()); } } }),
+        'Esconder vazios'),
+      grupoCampos('caso', 'Caso',
         linha('briefcase', 'Benefício', nomeBeneficio(k.beneficio)),
         linha(k.fase === 'judicial' ? 'gavel' : 'landmark', 'Fase', k.fase === 'judicial' ? 'Judicial' : 'Administrativa'),
         linha('kanban', 'Etapa', editavelNaFolha(k, `Mudar a etapa (hoje: ${nomeEtapa(k.etapa)})`, el('span', {}, nomeEtapa(k.etapa), N.PORTOES[k.etapa] ? el('span', { class: 'peq suave', text: `\u00a0· ${N.PORTOES[k.etapa].nome}` }) : null), (b) => editarEtapaNaCelula(k, b))),
         linha('user', 'Responsável', editavelNaFolha(k, `Mudar o responsável (hoje: ${semFict(k.responsavel) || 'ninguém'})`, k.responsavel ? el('span', { class: 'linha' }, avatar(k.responsavel, { p: true }), semFict(k.responsavel)) : el('span', { class: 'suave', text: 'Sem responsável' }), (b) => editarResponsavelNaCelula(k, b))),
         k.etapa === 'encerrado' ? null : linha('clock', 'Próxima ação', editavelNaFolha(k, 'Editar a próxima ação', pa.descricao ? el('span', { 'data-estado': acaoVencida(k) ? 'urgente' : null, text: `${pa.descricao} · ${quando(pa.data)}` }) : el('span', { 'data-estado': 'pendente', text: 'Sem próxima ação' }), (b) => editarAcaoNaCelula(k, b))),
-        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : el('span', { class: 'suave', text: '—' })),
+        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : nada()),
         k.etapa === 'encerrado' ? null : linha('calendar-clock', 'Na etapa', el('span', { 'data-estado': acimaDaMeta(k) ? 'pendente' : null, text: `${emDias(k.parado_dias || 0)}${k.meta != null ? ` · meta ${emDias(k.meta)}` : ''}` })),
         k.agenda ? linha('calendar', 'Compromisso', `${k.agenda.tipo} ${quando(k.agenda.data)}`) : null,
-        linha('signature', 'Contrato', k.assinatura === 'assinado' ? 'Assinado' : k.assinatura ? String(k.assinatura) : el('span', { class: 'suave', text: '—' })),
+        linha('signature', 'Contrato', k.assinatura === 'assinado' ? 'Assinado' : k.assinatura ? String(k.assinatura) : nada()),
         // Honorários estimados (item 44): do cálculo de atrasados gravado no caso; sem cálculo, diz como fazer.
         linha('scale', 'Honorários', k.honorarios ? el('span', { title: `Atrasados corrigidos: ${reais(k.honorarios.corrigido || 0)} · ${k.honorarios.requisicao}`, text: `${reais(k.honorarios.valor)} (${k.honorarios.percentual ?? '?'}%)` }) : el('span', { class: 'suave', title: 'adv atrasados --caso … --gravar', text: 'sem estimativa' })),
         k.documento_novo ? linha('file-plus', 'Documentos', el('span', { 'data-estado': 'novo', text: `${k.documento_novo} novo${k.documento_novo > 1 ? 's' : ''}` })) : null,
       ),
       // Item 193 (LíderHub: seções FUNIL · DATAS · MOTIVO DA PERDA com título em caixa alta; rodapé com o estado).
-      el('h3', { slot: 'sheet-secao-titulo', text: 'Datas' }),
-      el('dl', {},
-        linha('calendar-days', 'Criado', k.criado_em ? dataBR(k.criado_em) : el('span', { class: 'suave', text: '—' })),
+      grupoCampos('datas', 'Datas',
+        linha('calendar-days', 'Criado', k.criado_em ? dataBR(k.criado_em) : nada()),
         k.etapa !== 'encerrado' ? linha('calendar-clock', 'Na etapa desde', k.parado_dias != null ? dataBR(somaDias(HOJE, -(k.parado_dias || 0))) : '—') : null,
         k.contrato?.assinado_em ? linha('signature', 'Assinado', dataBR(k.contrato.assinado_em)) : null,
         k.encerrado_em ? linha('circle-check', 'Encerrado', dataBR(k.encerrado_em)) : null),
+      // Pessoa: os campos de contato do cadastro (lista fechada); a equipe vê "preenchido" ou os 2 últimos dígitos.
+      x?.dados ? grupoCampos('pessoa', 'Pessoa', PESSOA.map(([c, ic]) => linha(ic, NOMES_CAMPOS.cliente[c], valorNaLinha(k, 'cliente', c, cli[c]), c === 'telefone' ? telefoneComCopiar(x) : null))) : null,
       k.desfecho ? [el('h3', { slot: 'sheet-secao-titulo', text: 'Desfecho' }),
         el('div', { slot: 'sheet-desfecho' },
           selo(N.DESFECHOS?.[k.desfecho.resultado]?.nome || k.desfecho.resultado, { favoravel: 'assinado', desfavoravel: 'urgente', parcial: 'novo' }[tipoDesfecho(k)] || null, 'scale'),
@@ -437,7 +564,7 @@
         el('span', { class: 'peq suave', text: k.etapa === 'encerrado' ? `Caso encerrado${k.encerrado_em ? ` em ${dataBR(k.encerrado_em)}` : ''}.` : `Em andamento: ${nomeEtapa(k.etapa)}${acimaDaMeta(k) ? ', acima da meta da etapa' : ''}.` }),
         k.etapa === 'encerrado' ? botao('Reabrir caso', { escrita: true, icone: 'rotate-ccw', on: { click: () => moverCaso(k) } }) : botao('Registrar desfecho e encerrar…', { escrita: true, icone: 'scale', on: { click: () => registrarDesfechoModal(k) } })),
       // Detalhes (LíderHub: ID com copiar e criada em, no pé dos painéis laterais).
-      el('section', { slot: 'sheet-detalhes', 'aria-label': 'Detalhes' }, el('h3', { class: 'peq suave', text: 'Detalhes' }),
+      el('details', { slot: 'sheet-detalhes', 'aria-label': 'Detalhes', open: !E.gruposCasoFechados.has('detalhes'), on: { toggle: (e) => { if (e.currentTarget.open) E.gruposCasoFechados.delete('detalhes'); else E.gruposCasoFechados.add('detalhes'); } } }, el('summary', { slot: 'sheet-secao-titulo' }, 'Detalhes', icone('chevron-down')),
         el('div', { class: 'peq linha' }, el('span', { class: 'suave', text: 'ID' }), el('code', { text: k.id }), el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': `Copiar o ID ${k.id}`, title: 'Copiar o ID', on: { click: () => copiar(k.id) } }, icone('copy'))),
         el('div', { class: 'peq linha' }, el('span', { class: 'suave', text: 'Pasta' }), el('code', { text: `casos/${k.id}` }), el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': 'Copiar a pasta', title: 'Copiar a pasta', on: { click: () => copiar(`casos/${k.id}`) } }, icone('copy')))));
   }
@@ -457,10 +584,6 @@
       el('p', {}, el('strong', { text: `${quando(k.prazo.data)} (${curta(k.prazo.data)})` }), ` · ${k.prazo.descricao}`),
       el('p', { class: 'peq suave', text: k.prazo.conferido ? 'Conferido por uma pessoa.' : 'Estimativa: confira feriado local e portaria de suspensão antes de contar com esta data.' })] : [];
     const prazoCard = k.prazo ? cartaoCaso('Prazo', 'hourglass', k.prazo.nivel === 'urgente' ? 'urgente' : null, ...prazoBloco) : null;
-    const documentosCard = k.documentos_pendentes?.length || k.documento_novo ? cartaoCaso('Documentos', 'files', k.documento_novo ? 'novo' : null,
-      k.documento_novo ? el('p', { style: 'color:var(--novo-ink);font-weight:500', text: `${k.documento_novo} documento${k.documento_novo > 1 ? 's' : ''} novo${k.documento_novo > 1 ? 's' : ''} para organizar.` }) : null,
-      k.documentos_pendentes?.length ? el('ul', { slot: 'lista-linhas' }, k.documentos_pendentes.map((d) => el('li', {}, icone('circle-dashed'), el('div', { text: `Falta: ${d}` })))) : null,
-      el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/casos/${encodeURIComponent(k.id)}/documentos`, style: 'justify-self:start' }, 'Ver documentos')) : null;
     let principal;
     if (encerrado) principal = cartaoCaso('Caso encerrado', 'circle-check', null, el('p', { class: 'suave', text: 'Sem ações pendentes.' }));
     else if (ap) principal = cartaoCaso(`${aguardaQuem()}: ${ap.titulo}`, 'stamp', acaoVencida(k) ? 'urgente' : 'pendente',
@@ -480,9 +603,37 @@
     }
     // Com decisão pendente ou caso encerrado, o prazo segue num card próprio; sem isso ele já está dentro de "Próxima ação e prazo".
     const prazoSeparado = (ap || encerrado) ? prazoCard : null;
-    return el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, documentosCard, ...conferenciaAviso, resumoRecolhivel(k));
+    return [destaquesDoCaso(k), conversasDoCaso(k), el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, ...conferenciaAviso, resumoRecolhivel(k))];
   }
 
+  /**
+   * Itens 214 e 215 (LíderHub: aba Atendimentos do contato, faixa de números e filtros): as conversas do WhatsApp deste
+   * caso (o contato ligado e os do mesmo telefone). Com mais de uma, filtros por fase e período.
+   */
+  function conversasDoCaso(k) {
+    const todas = D.contatos.filter((c) => c.caso === k.id || c.casos?.includes(k.id));
+    if (!todas.length) return null;
+    const f = E.convCaso?.caso === k.id ? E.convCaso : { caso: k.id, fase: '', dias: 0 };
+    const lista = todas.filter((c) => (!f.fase || c.fase === f.fase) && (!f.dias || (c.ultima_em && Date.parse(c.ultima_em) >= Date.now() - f.dias * DIA_MS)));
+    const notas = lista.flatMap((c) => (c.avaliacoes || []).map((a) => a.nota)).filter(Number.isFinite);
+    const ultResp = lista.map((c) => c.ultima_saida).filter(Boolean).sort().at(-1);
+    const resolvidas = lista.reduce((n, c) => n + (c.resolucoes?.length || 0), 0);
+    const numero = (v, t, dicaTxt) => el('div', { slot: 'faixa-numero', title: dicaTxt }, el('strong', { text: v }), el('span', { class: 'peq suave', text: t }));
+    const mudar = (campo, v) => { E.convCaso = { ...f, [campo]: v }; conteudo(rota()); };
+    const fases = [...new Set(todas.map((c) => c.fase).filter(Boolean))];
+    return el('section', { slot: 'conversas-do-caso', 'aria-label': 'Conversas deste caso' },
+      el('div', { slot: 'card-titulo' }, icone('message-circle'), el('h2', { text: 'Conversas deste caso' })),
+      todas.length > 1 ? el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Filtrar as conversas' },
+        el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Fase do atendimento', on: { change: (e) => mudar('fase', e.target.value) } }, [['', 'Todas as fases'], ...fases.map((x) => [x, N.FASES_WA?.[x]?.nome || N.FASES_WA?.[x] || x])].map(([v, t]) => el('option', { value: v, text: t, selected: f.fase === v }))),
+        el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Período', on: { change: (e) => mudar('dias', Number(e.target.value)) } }, [[0, 'Qualquer data'], [7, 'Últimos 7 dias'], [30, 'Últimos 30 dias'], [90, 'Últimos 90 dias']].map(([v, t]) => el('option', { value: String(v), text: t, selected: f.dias === v })))) : null,
+      el('div', { slot: 'faixa-numeros' },
+        numero(String(lista.length), lista.length === 1 ? 'conversa' : 'conversas', 'Contatos do WhatsApp ligados a este caso (o do caso e os do mesmo telefone), dentro do filtro'),
+        numero(ultResp ? quandoFoi(ultResp) : '—', 'última resposta da equipe', 'Quando o escritório respondeu por último (equipe ou assistente)'),
+        numero(notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—', notas.length ? `avaliação média (${notas.length} nota${notas.length > 1 ? 's' : ''})` : 'sem avaliação', 'Média das notas de 1 a 5 que a pessoa deu ao encerrar'),
+        numero(String(resolvidas), resolvidas === 1 ? 'atendimento resolvido' : 'atendimentos resolvidos', 'Quantas vezes a conversa foi resolvida (cada resolução conta uma)')),
+      el('ul', { slot: 'lista-linhas' }, lista.map((c) => el('li', {}, icone('message-circle'), el('div', { style: 'flex:1;min-width:0' }, el('div', { text: semFict(c.nome) }), el('div', { class: 'peq suave', text: [N.FASES_WA?.[c.fase]?.nome || N.FASES_WA?.[c.fase] || c.fase, c.ultima].filter(Boolean).join(' · ') })),
+        el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/atendimento/todas/${encodeURIComponent(c.id)}` }, 'Abrir a conversa')))));
+  }
   /** Card do Resumo recolhível (nativo, com teclado). Fica aberto por padrão; a escolha da pessoa vale até trocar de caso. */
   function resumoRecolhivel(k) {
     E.resumoFechado ??= new Set();
@@ -493,14 +644,63 @@
     return d;
   }
 
+  /** URL do documento no servidor (nunca o caminho do disco): o servidor confere que o arquivo é da pasta do caso. */
+  const urlDocumento = (k, arquivo, baixar = false) => `/api/caso/documento?caso=${encodeURIComponent(k.id)}&arquivo=${encodeURIComponent(String(arquivo).startsWith('documentos/') ? arquivo : `documentos/${arquivo}`)}${baixar ? '&baixar=1' : ''}`;
+  /**
+   * Item 219 (LíderHub abria a URL crua do armazenamento): o documento abre num visor dentro do painel (imagem e PDF),
+   * com [Baixar] e [Voltar]. Outro tipo: só baixar. Com a privacidade ligada, a imagem vem borrada até revelar.
+   */
+  function abrirVisor(k, doc) {
+    const nome = String(doc.titulo || doc.arquivo).split('/').pop();
+    const url = urlDocumento(k, doc.arquivo);
+    const img = /\.(png|jpe?g|webp|gif)$/i.test(doc.arquivo || '');
+    const pdf = /\.pdf$/i.test(doc.arquivo || '');
+    const chave = `${k.id}:${doc.arquivo}`;
+    const corpo = !MODO_API ? el('p', { class: 'suave', text: 'Protótipo: no servidor, o documento abre aqui.' })
+      : img ? el('img', { slot: 'visor-img', src: url, alt: nome, 'data-borrado': (E.lgpdBorrar && !E.reveladosDoc.has(chave)) || null })
+        : pdf ? el('iframe', { slot: 'visor-pdf', src: url, title: nome })
+          : el('p', { class: 'suave', text: 'Sem prévia para este tipo de arquivo: baixe para abrir.' });
+    const d = el('dialog', { slot: 'visor', 'aria-label': `Documento: ${nome}` },
+      el('header', { slot: 'visor-topo' }, botao('Voltar', { variante: 'fantasma', icone: 'arrow-left', on: { click: () => d.close() } }), el('strong', { text: nome }), el('span', { class: 'espaco' }),
+        img && E.lgpdBorrar ? botao('Revelar', { variante: 'contorno', icone: 'eye', on: { click: (e) => { E.reveladosDoc.add(chave); corpo.removeAttribute('data-borrado'); e.currentTarget.remove(); } } }) : null,
+        MODO_API ? el('a', { slot: 'button', 'data-variante': 'contorno', href: urlDocumento(k, doc.arquivo, true), download: nome }, icone('download'), 'Baixar') : null),
+      el('div', { slot: 'visor-corpo' }, corpo));
+    d.addEventListener('close', () => d.remove());
+    (document.querySelector('dialog[data-slot="sheet"][open]') || document.body).append(d);
+    d.showModal();
+  }
+  /** Item 216: tipo do documento previdenciário, pelo nome que o organizador deu (ou o do arquivo). */
+  const TIPOS_DOC = [['identidade', 'Identidade', /\b(rg|cpf|cnh|identidade|certid[aã]o|nascimento|casamento)\b/i], ['cnis', 'CNIS', /\bcnis\b/i], ['ctps', 'CTPS', /\b(ctps|carteira de trabalho)\b/i], ['ppp', 'PPP', /\b(ppp|ltcat|perfil profissiogr)/i],
+    ['laudos', 'Laudos', /\b(laudo|atestado|exame|receita|relat[oó]rio m[eé]dico|prontu[aá]rio|cid)\b/i], ['comprovantes', 'Comprovantes', /\b(comprovante|resid[eê]ncia|renda|extrato|conta de|holerite|contracheque)\b/i]];
+  const tipoDoc = (t) => TIPOS_DOC.find(([, , re]) => re.test(`${t.titulo || ''} ${t.nome || ''} ${String(t.arquivo || '').replace(/[_-]/g, ' ')}`))?.[0] || 'outros';
   function documentosReais(k, x) {
     const d = x.documentos;
-    const todos = [...d.a_organizar.map((a) => ({ ...a, novo: true, titulo: a.arquivo.split('/').pop() })), ...d.organizados.map((o) => ({ ...o, titulo: o.nome }))];
+    const todosSemFiltro = [...d.a_organizar.map((a) => ({ ...a, novo: true, titulo: a.arquivo.split('/').pop() })), ...d.organizados.map((o) => ({ ...o, titulo: o.nome }))];
+    // Item 216: chips pelo tipo, com contagem, e "Falta organizar"; o total é a soma das partes (item 220).
+    const filtroDoc = E.docTipo?.caso === k.id ? E.docTipo.tipo : '';
+    const conta = (tp) => todosSemFiltro.filter((t) => (tp === 'novos' ? t.novo : !t.novo && tipoDoc(t) === tp)).length;
+    const todos = filtroDoc ? todosSemFiltro.filter((t) => (filtroDoc === 'novos' ? t.novo : !t.novo && tipoDoc(t) === filtroDoc)) : todosSemFiltro;
+    const chipDoc = (v, t, n, dicaTxt) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(filtroDoc === v), title: dicaTxt, on: { click: () => { E.docTipo = { caso: k.id, tipo: v }; conteudo(rota()); } } }, t, ' ', contagem(n, v === 'novos' && n ? 'novo' : null));
+    const chips = todosSemFiltro.length ? el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Tipo de documento' },
+      chipDoc('', 'Todos', todosSemFiltro.length, `Todos os ${todosSemFiltro.length} arquivos da pasta: ${d.organizados.length} organizado${d.organizados.length === 1 ? '' : 's'} + ${d.a_organizar.length} a organizar`),
+      [...TIPOS_DOC.map(([v, t]) => [v, t]), ['outros', 'Outros']].map(([v, t]) => [v, t, conta(v)]).filter(([, , n]) => n).map(([v, t, n]) => chipDoc(v, t, n, `Documentos organizados que parecem ${t.toLowerCase()} (pelo nome)`)),
+      conta('novos') ? chipDoc('novos', 'Falta organizar', conta('novos'), 'Chegaram e ainda não foram classificados pelo organizador') : null,
+      el('span', { class: 'espaco' }),
+      el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Ver como' }, [['lista', 'Lista', 'list'], ['grade', 'Grade', 'layout-grid']].map(([v, t, ic]) =>
+        el('button', { type: 'button', 'aria-pressed': String((E.docVisao || 'lista') === v), 'aria-label': t, title: t, on: { click: () => { E.docVisao = v; conteudo(rota()); } } }, icone(ic))))) : null;
     const sel = todos.find((t) => t.arquivo === E.docSel) || null;
     const escolher = (t) => { E.docSel = t.arquivo === E.docSel ? null : t.arquivo; conteudo(rota()); };
     const item = (t, ic, sub, seloFim) => el('li', { 'data-selecionado': sel?.arquivo === t.arquivo || null },
       el('button', { type: 'button', 'aria-pressed': String(sel?.arquivo === t.arquivo), style: 'display:flex;align-items:center;gap:10px;width:100%;text-align:left',
         on: { click: () => escolher(t) } }, icone(ic), el('div', { style: 'flex:1;min-width:0' }, el('div', { text: t.titulo }), el('div', { class: 'peq suave', text: sub })), seloFim));
+    // Item 217: grade de miniaturas (a imagem; PDF e outros com o ícone, sem ler o conteúdo).
+    const ladrilho = (t) => {
+      const ehImgT = /\.(png|jpe?g|webp|gif)$/i.test(t.arquivo || '');
+      const chaveT = `${k.id}:${t.arquivo}`;
+      return el('li', {}, el('button', { type: 'button', slot: 'doc-ladrilho', 'aria-pressed': String(sel?.arquivo === t.arquivo), title: t.titulo, on: { click: () => escolher(t), dblclick: () => abrirVisor(k, t) } },
+        el('span', { slot: 'doc-ladrilho-previa' }, ehImgT && MODO_API ? el('img', { src: urlDocumento(k, t.arquivo), alt: '', loading: 'lazy', 'data-borrado': (E.lgpdBorrar && !E.reveladosDoc.has(chaveT)) || null }) : icone(/\.pdf$/i.test(t.arquivo || '') ? 'file-text' : 'file')),
+        el('span', { slot: 'doc-ladrilho-nome', text: t.titulo }), t.novo ? selo('Novo', 'novo') : !t.legivel && t.legivel !== undefined ? selo('Ilegível', 'urgente') : null));
+    };
     const linhas = [
       ...todos.filter((t) => t.novo).map((a) => item(a, 'file-plus', a.duplicado ? 'parece duplicado' : `${(ORIGEM_DOC[a.origem] || ['', 'chegou'])[1].toLowerCase()}${a.chegou_em ? ` · ${dataBR(a.chegou_em)}` : ''} · falta organizar`, selo('Novo', 'novo', 'file-plus'))),
       ...todos.filter((t) => !t.novo).map((o) => item(o, 'file-text', [o.data ? dataBR(o.data) : '', o.titular].filter(Boolean).join(' · '), !o.legivel ? selo('Ilegível', 'urgente') : o.duplicado ? selo('Duplicado') : null)),
@@ -545,9 +745,14 @@
         avisar(err.message, null, null, true);
       }
     } } }) : null;
+    // Item 218: o vazio diz de onde os documentos chegam e como pedir o que falta.
+    const vazioDocs = el('div', { slot: 'doc-vazio' }, el('p', { text: 'Nenhum documento ainda.' }),
+      el('p', { class: 'peq suave', text: 'O que o cliente manda pelo WhatsApp cai em “A organizar” (Documentos › A organizar) e, organizado, aparece aqui. Para pedir o que falta, veja a lista “Faltam” ao lado: o pedido sai pela conversa do cliente.' }),
+      D.contatos.find((c) => c.caso === k.id) ? el('a', { slot: 'button', 'data-variante': 'contorno', href: `#/atendimento/todas/${encodeURIComponent(D.contatos.find((c) => c.caso === k.id).id)}` }, icone('message-circle'), 'Abrir a conversa') : null);
     return el('div', { slot: 'case-grid' },
-      cartaoCaso('Na pasta do caso', 'folder-open', d.a_organizar.length ? 'novo' : null,
-        linhas.length ? el('ul', { slot: 'lista-linhas' }, linhas) : el('p', { class: 'suave', text: 'Nenhum documento ainda.' }),
+      cartaoCaso('Na pasta do caso', 'folder-open', d.a_organizar.length ? 'novo' : null, chips,
+        !todosSemFiltro.length ? vazioDocs : !todos.length ? el('p', { class: 'suave', text: 'Nenhum documento deste tipo.' })
+          : (E.docVisao || 'lista') === 'grade' ? el('ul', { slot: 'doc-grade' }, todos.map(ladrilho)) : el('ul', { slot: 'lista-linhas' }, linhas),
         MODO_API ? el('div', { class: 'linha', style: 'margin-top:8px' }, inputDoc, botao('Enviar documento…', { variante: 'contorno', escrita: true, icone: 'upload', on: { click: () => inputDoc.click() } })) : null),
       linhas.length ? detalhe : null,
       cartaoCaso('Faltam', 'files', null, faltas.length ? el('ul', { slot: 'lista-linhas' }, faltas.map(([t, rot]) => el('li', {}, icone('circle-dashed'), el('div', { text: t }), selo(rot)))) : el('p', { class: 'suave', text: 'Nada pendente pela lista do benefício.' }),
@@ -618,7 +823,7 @@
     const nomeAtual = arqRel.split('/').pop();
     const urlDoc = `/api/caso/documento?caso=${encodeURIComponent(k.id)}&arquivo=${encodeURIComponent(arqRel)}`;
     return el('div', { class: 'linha', style: 'gap:6px;flex-wrap:wrap;margin-top:8px' },
-      el('a', { slot: 'button', 'data-variante': 'contorno', href: urlDoc, target: '_blank', rel: 'noopener' }, icone('eye'), 'Abrir'),
+      botao('Abrir', { variante: 'contorno', icone: 'eye', on: { click: () => abrirVisor(k, doc) } }),
       el('a', { slot: 'button', 'data-variante': 'contorno', href: `${urlDoc}&baixar=1`, download: nomeAtual }, icone('download'), 'Baixar'),
       botao('Renomear', { icone: 'pencil', escrita: true, on: { click: () => {
         const nome = el('input', { required: true, maxlength: '120', value: nomeAtual.replace(/\.[^.]+$/, '') });
@@ -639,6 +844,43 @@
           pedido: () => ({ acao: 'documento', op: 'excluir', caso: k.id, arquivo: arqRel, ...(motivo.value.trim() ? { motivo: motivo.value.trim() } : {}) }) });
       } } }));
   }
+  /**
+   * Item 212 (LíderHub: compositor da aba Atividades): no topo de Prazos e agenda, escrever e escolher o que é — anotação,
+   * próxima ação (com tipo e data) ou compromisso (tipo, data e hora). Prazo processual continua pelo diálogo, com a
+   * conferência. Esc limpa só o compositor (item 211).
+   */
+  function compositorDoCaso(k) {
+    if (k.etapa === 'encerrado') return null;
+    const st = E.compCaso?.caso === k.id ? E.compCaso : (E.compCaso = { caso: k.id, tipo: 'anotacao', tipoAcao: '', tipoAg: 'atendimento', data: somaDias(HOJE, 1), hora: '' });
+    const texto = el('textarea', { slot: 'compositor-caso-texto', rows: 2, maxlength: 500, 'data-edicao-na-linha': '', 'aria-label': 'O que registrar no caso',
+      placeholder: st.tipo === 'anotacao' ? 'Anote o que aconteceu (vai para a linha do tempo)' : st.tipo === 'acao' ? 'Próxima ação: verbo e objeto, ex.: Ligar para a cliente' : 'Detalhe do compromisso (opcional), ex.: levar laudos' });
+    texto.value = st.texto || '';
+    texto.addEventListener('input', () => { st.texto = texto.value; atualizarPe(); });
+    const dia = el('input', { type: 'date', 'aria-label': 'Data', value: st.data, min: HOJE, on: { change: (e) => { st.data = e.target.value; atualizarPe(); } } });
+    const hora = el('input', { type: 'time', 'aria-label': 'Hora (vazia = dia inteiro)', value: st.hora, on: { change: (e) => { st.hora = e.target.value; } } });
+    const tipos = el('div', { slot: 'toggle-group', role: 'radiogroup', 'aria-label': 'O que é' }, [['anotacao', 'Anotação', 'sticky-note'], ['acao', 'Próxima ação', 'clock'], ['compromisso', 'Compromisso', 'calendar']].map(([v, t, ic]) =>
+      el('button', { type: 'button', role: 'radio', 'aria-checked': String(st.tipo === v), on: { click: () => { st.tipo = v; conteudo(rota()); } } }, icone(ic), t)));
+    const extra = st.tipo === 'acao'
+      ? [el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Tipo da ação', on: { change: (e) => { st.tipoAcao = e.target.value; } } }, [['', 'Tipo (opcional)'], ...Object.entries(N.TIPOS_ACAO || {})].map(([v, t]) => el('option', { value: v, text: t, selected: st.tipoAcao === v }))), dia]
+      : st.tipo === 'compromisso'
+        ? [el('select', { slot: 'select', 'data-tamanho': 'p', 'aria-label': 'Tipo de compromisso', on: { change: (e) => { st.tipoAg = e.target.value; } } }, Object.entries(N.COMPROMISSOS || {}).map(([v, t]) => el('option', { value: v, text: t, selected: st.tipoAg === v }))), dia, hora]
+        : [];
+    const enviar = botao(st.tipo === 'anotacao' ? 'Anotar' : st.tipo === 'acao' ? 'Marcar a ação' : 'Agendar', { variante: 'primario', escrita: true, icone: 'check', on: { click: () => {
+      const t = texto.value.trim();
+      const limpar = () => { E.compCaso = null; k.detalhe = null; };
+      if (st.tipo === 'anotacao') { if (!t) { texto.focus(); return; } fazer(`adv caso anotar --caso casos/${k.id} --texto "…"`, { acao: 'anotar', casos: [k.id], texto: t }).then(limpar).catch(() => {}); return; }
+      if (!st.data) { dia.focus(); return; }
+      if (st.tipo === 'acao') { if (!t) { texto.focus(); return; } fazer(`adv caso proxima --caso casos/${k.id} --descricao "${t}" --data ${st.data}${st.tipoAcao ? ` --tipo ${st.tipoAcao}` : ''}`, { acao: 'remarcar', casos: [k.id], data: st.data, descricao: t, ...(st.tipoAcao ? { tipo: st.tipoAcao } : {}) }).then(limpar).catch(() => {}); return; }
+      fazer(`adv agenda add --caso casos/${k.id} --tipo ${st.tipoAg} --data ${st.data}${st.hora ? ` --hora ${st.hora}` : ''}`, { acao: 'agenda_novo', caso: k.id, tipo: st.tipoAg, data: st.data, ...(st.hora ? { hora: st.hora } : {}), ...(t ? { descricao: t } : {}) }).then(limpar).catch(() => {});
+    } } });
+    const pe = el('span', { class: 'peq suave' });
+    function atualizarPe() { pe.textContent = st.tipo === 'anotacao' ? `${texto.value.length}/500 · fica na linha do tempo com o seu nome` : st.data ? `para ${dataRelativa(st.data)} (${dataBR(st.data)})` : 'escolha a data'; }
+    atualizarPe();
+    texto.addEventListener('keydown', (e) => { if (e.key === 'Escape' && texto.value) { e.preventDefault(); texto.value = ''; st.texto = ''; atualizarPe(); } if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enviar.click(); } });
+    return el('section', { slot: 'compositor-caso', 'aria-label': 'Registrar no caso' }, tipos, texto,
+      el('div', { slot: 'compositor-caso-pe' }, ...extra, pe, el('span', { class: 'espaco' }),
+        botao('Lançar prazo…', { variante: 'fantasma', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), enviar));
+  }
   function prazosReais(k, x) {
     const prazos = x.prazos.filter((p) => !p.cumprido).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
     const agenda = x.agenda.filter((e) => !e.realizado).sort((a, b) => `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`));
@@ -647,12 +889,11 @@
         selo(quando(p.vencimento), diasAte(p.vencimento) <= 3 ? 'urgente' : null), acoesDoItem(k, p.item, () => editarPrazo(k, p)))),
       ...agenda.map((e) => el('li', {}, icone('calendar'), el('div', {}, el('div', { text: e.tipo + (e.a_confirmar ? ' (a confirmar)' : '') }), el('div', { class: 'peq suave', text: [dataBR(e.data), e.hora, e.local].filter(Boolean).join(' · ') })), selo(quando(e.data)), acoesDoItem(k, e.item, () => editarCompromisso(k, e)))),
     ];
-    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone('clock'), el('div', {}, el('div', { text: `Próxima ação: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
+    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone(ICONE_TIPO_ACAO[k.proxima_acao.tipo] || 'clock'), el('div', {}, el('div', { text: `Próxima ação${k.proxima_acao.tipo ? ` (${(N.TIPOS_ACAO || {})[k.proxima_acao.tipo]})` : ''}: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
     const cumpridos = x.prazos.filter((p) => p.cumprido).length;
-    if (!itens.length) return vazio(cumpridos ? `Nenhum prazo aberto (${cumpridos} cumprido${cumpridos > 1 ? 's' : ''}).` : 'Nenhum prazo nem compromisso neste caso.', botao('Lançar prazo', { variante: 'primario', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.');
-    return el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
-      el('p', { class: 'peq suave', text: `Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.${cumpridos ? ` ${cumpridos} prazo${cumpridos > 1 ? 's' : ''} já cumprido${cumpridos > 1 ? 's' : ''}.` : ''}` }),
-      el('div', {}, botao('Lançar prazo', { icone: 'hourglass', on: { click: () => lancarPrazo(k) } }))));
+    if (!itens.length) return [compositorDoCaso(k), vazio(cumpridos ? `Nenhum prazo aberto (${cumpridos} cumprido${cumpridos > 1 ? 's' : ''}).` : 'Nenhum prazo nem compromisso neste caso.', botao('Lançar prazo', { variante: 'primario', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.')];
+    return [compositorDoCaso(k), el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
+      el('p', { class: 'peq suave', text: `Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.${cumpridos ? ` ${cumpridos} prazo${cumpridos > 1 ? 's' : ''} já cumprido${cumpridos > 1 ? 's' : ''}.` : ''}` })))];
   }
   function decisoesReais(k, x) {
     const etapas = Object.keys(N.ETAPAS);
@@ -756,7 +997,7 @@
   /** "Gerar o pacote de contratação" (item 65): no servidor gera pela ação contratacao_gerar; no protótipo, o comando. */
   function gerarPacote(k) {
     const jud = el('input', { type: 'checkbox', checked: k.fase === 'judicial' });
-    const data = el('input', { type: 'date', value: HOJE });
+    const data = el('input', { type: 'date', 'aria-label': 'Data', value: HOJE });
     dialogoComando({ titulo: 'Gerar o pacote de contratação', descricao: `${semFict(k.apelido)}: contrato, procuração do INSS, hipossuficiência e termo LGPD${k.fase === 'judicial' ? ', e a procuração judicial' : ''}.`,
       campos: [el('label', { slot: 'checkbox-rotulo' }, jud, 'Incluir a procuração judicial'), campo('Data do pacote', data)],
       montar: () => ['adv peca contratacao', `--caso casos/${k.id}`, jud.checked ? '--judicial' : '', data.value && data.value !== HOJE ? `--data ${data.value}` : ''].filter(Boolean).join(' '),
@@ -798,11 +1039,10 @@
     const itens = [];
     if (k.prazo) itens.push(el('li', {}, icone('hourglass'), el('div', {}, el('div', { text: k.prazo.descricao }), el('div', { class: 'peq suave', text: `${curta(k.prazo.data)} · ${k.prazo.conferido ? 'conferido' : 'estimado, sem conferência'}` })), selo(quando(k.prazo.data), k.prazo.nivel === 'urgente' ? 'urgente' : null)));
     if (k.agenda) itens.push(el('li', {}, icone('calendar'), el('div', {}, el('div', { text: k.agenda.tipo }), el('div', { class: 'peq suave', text: curta(k.agenda.data) })), selo(quando(k.agenda.data))));
-    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone('clock'), el('div', {}, el('div', { text: `Próxima ação: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
-    if (!itens.length) return vazio('Nenhum prazo nem compromisso neste caso.', pedirALia(`Quais prazos, compromissos e próxima ação o caso @${semFict(k.apelido).replace(/\s+/g, '-')} deveria ter agora?`, el('div', { class: 'linha' }, botao('Lançar prazo', { variante: 'contorno', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), botao('Remarcar ação', { escrita: true, icone: 'calendar', on: { click: () => remarcar([k]) } }))), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.');
-    return el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
-      el('p', { class: 'peq suave', text: 'Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.' }),
-      el('div', {}, botao('Lançar prazo', { icone: 'hourglass', on: { click: () => lancarPrazo(k) } }))));
+    if (k.proxima_acao?.descricao) itens.push(el('li', {}, icone(ICONE_TIPO_ACAO[k.proxima_acao.tipo] || 'clock'), el('div', {}, el('div', { text: `Próxima ação${k.proxima_acao.tipo ? ` (${(N.TIPOS_ACAO || {})[k.proxima_acao.tipo]})` : ''}: ${k.proxima_acao.descricao}` }), el('div', { class: 'peq suave', text: semFict(k.proxima_acao.responsavel) })), selo(quando(k.proxima_acao.data), acaoVencida(k) ? 'urgente' : null)));
+    if (!itens.length) return [compositorDoCaso(k), vazio('Nenhum prazo nem compromisso neste caso.', pedirALia(`Quais prazos, compromissos e próxima ação o caso @${semFict(k.apelido).replace(/\s+/g, '-')} deveria ter agora?`, el('div', { class: 'linha' }, botao('Lançar prazo', { variante: 'contorno', icone: 'hourglass', on: { click: () => lancarPrazo(k) } }), botao('Remarcar ação', { escrita: true, icone: 'calendar', on: { click: () => remarcar([k]) } }))), 'os prazos lançados no caso, os compromissos da agenda e a próxima ação, do mais próximo ao mais distante.')];
+    return [compositorDoCaso(k), el('div', { slot: 'case-grid' }, cartaoCaso('Prazos, compromissos e ações', 'calendar-clock', null, el('ul', { slot: 'lista-linhas' }, itens),
+      el('p', { class: 'peq suave', text: 'Prazo é estimativa até alguém conferir: feriado local e portaria de suspensão não entram na conta.' })))];
   }
   function casoDecisoes(k) {
     const etapas = Object.keys(N.ETAPAS);

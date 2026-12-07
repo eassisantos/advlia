@@ -50,6 +50,8 @@ function contatoDaTela(e, fila, hoje, mascarar = true) {
     motivo: e.pessoa_no_controle ? 'assumido' : f?.motivo || null,
     urgente: Boolean(espera?.urgente),
     caso: e.caso ? basename(e.caso) : null,
+    // Item 225: outros casos da mesma pessoa (pelo telefone do cadastro); só os ids.
+    casos: [...new Set([...(e.caso ? [basename(e.caso)] : []), ...(e.casos_do_telefone || [])])],
     ultima: quandoCurto(ultimaEm, hoje),
     ultima_em: ultimaEm,
     previa: M(f?.resumo || ''),
@@ -67,6 +69,10 @@ function contatoDaTela(e, fila, hoje, mascarar = true) {
     // Envio pela equipe: até quando a janela de 24 h vale e o que está na fila do serviço (sem o número do cliente).
     janela_ate: e.ultima_entrada ? new Date(Date.parse(e.ultima_entrada) + 24 * 3_600_000).toISOString() : '',
     parou: Boolean(e.parou),
+    // Item 249: canal em que a pessoa escreveu por último (a resposta sai por ele; regra dos canais).
+    canal: e.canal || '',
+    // Item 246: marcas de útil/não útil nas respostas da assistente (só o id da mensagem; sem texto).
+    utilidade: (e.utilidade || []).slice(-300).map((u) => ({ mensagem: u.mensagem, nota: u.nota, por: u.por || '' })),
     envios: (e.envios_pendentes || []).filter((x) => !x.enviado_em).map((x) => ({ id: x.id, tipo: x.tipo, texto: ['resposta', 'avaliacao'].includes(x.tipo) ? M(x.texto) : '', por: x.aprovado_por || '', em: x.aprovado_em || '', liberar_em: x.liberar_em || '', agendada: Boolean(x.agendada) })),
     // Item 173: quando saíram as agendadas (só a data), para o desempenho de 7, 30 e 90 dias.
     agendadas_enviadas: (e.envios_pendentes || []).filter((x) => x.agendada && x.enviado_em).map((x) => x.enviado_em).slice(-200),
@@ -113,7 +119,7 @@ export function modeloDoPainel(d, { usuario, usuarios = [], mascarar = true } = 
     const pa = c.proxima_acao || {};
     return {
       id: c.id, apelido: c.apelido || c.id, beneficio: c.beneficio, fase: c.fase, etapa: c.etapa, responsavel: c.responsavel || '',
-      proxima_acao: { descricao: pa.descricao || '', data: pa.data || '', responsavel: pa.responsavel || '' },
+      proxima_acao: { descricao: pa.descricao || '', data: pa.data || '', responsavel: pa.responsavel || '', ...(pa.tipo ? { tipo: pa.tipo } : {}) },
       parado_dias: x.dias_na_etapa ?? 0, meta: metas[c.etapa] ?? null,
       prazo: prazo ? { descricao: prazo.descricao, data: prazo.vencimento, dias: prazo.faltam, nivel: urgentes.has(`${c.id}|${prazo.descricao}|${prazo.vencimento}`) || prazo.faltam < 0 ? 'urgente' : null, conferido: Boolean(prazo.conferido_por) } : null,
       agenda: ag ? { tipo: NOMES.COMPROMISSOS[ag.tipo] || ag.tipo, data: ag.data } : null,
@@ -252,6 +258,8 @@ export function modeloDoCaso(status, conferir, aOrganizar, arquivos = null, { pa
       ...(h.de !== undefined ? { de: tela(h.campo, h.de) } : {}), ...(h.para !== undefined ? { para: tela(h.campo, h.para) } : {}) })),
     decisao_viabilidade: c.decisao_viabilidade ? { decisao: c.decisao_viabilidade.decisao, data: c.decisao_viabilidade.data, por: c.decisao_viabilidade.por } : null,
     criado_em: c.criado_em || '', criado_por: c.criado_por || '',
+    // Item 210: nota fixa do caso (só na ficha, nunca no /api/painel).
+    nota: c.nota?.texto ? { texto: c.nota.texto, por: c.nota.por || '', em: c.nota.em || '' } : null,
     arquivado: c.arquivado ? { em: c.arquivado.em, por: c.arquivado.por || '', motivo: c.arquivado.motivo || '' } : null,
     // Campos editáveis (= CAMPOS_* da lib). Os pessoais chegam mascarados: o navegador não recebe nome, CPF, endereço…
     dados: Object.fromEntries(Object.entries(GRUPOS_EDITAVEIS).map(([g, campos]) => [g, Object.fromEntries(campos.map((k) => [k, tela(k, (c[g] || {})[k])]))])),

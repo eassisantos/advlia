@@ -70,6 +70,8 @@
     d.showModal();
     ok.focus();
   }
+  /** Nome do canal para a tela: o que a advogada deu em Integrações, senão "número <id>"; nunca o telefone. */
+  const nomeDoCanal = (id) => { const k = (E.chaves?.canais_do_escritorio || []).find((x) => x.id === id); return k?.nome ? `número ${k.nome}` : id === 'principal' ? 'número principal' : `número “${id}”`; };
   function compositor(c) {
     const nota = E.abaWA === 'nota';
     // Auditoria de UX (05/12/2026): sem assumir, a resposta não sai. Em vez do compositor desligado (7 controles apagados
@@ -88,7 +90,7 @@
           botao('Assumir', { escrita: true, variante: 'primario', icone: 'user-plus', on: { click: assumir(c) } }),
           botao('Escrever nota interna', { variante: 'fantasma', icone: 'sticky-note', on: { click: () => { E.abaWA = 'nota'; conteudo(rota()); } } })));
     }
-    const ta = el('textarea', { slot: 'chat-input-textarea', 'data-nota': nota || null, rows: 2, 'aria-label': nota ? 'Nota interna' : 'Resposta ao cliente',
+    const ta = el('textarea', { slot: 'chat-input-textarea', 'data-nota': nota || null, rows: 1, 'aria-label': nota ? 'Nota interna' : 'Resposta ao cliente',
       placeholder: nota ? 'Só a equipe vê. Ex.: cliente prefere ligação à tarde.' : 'Escreva a resposta. Enviar põe na fila do serviço do WhatsApp (sai em 1 minuto; dá para desfazer). Ou guarde como sugestão.' });
     if (!nota && E.textoDeVolta?.contato === c.id) { ta.value = E.textoDeVolta.texto; E.textoDeVolta = null; } else if (!nota && c.sugestao) ta.value = c.sugestao;
     // Item 114: o que se escreve fica nesta aba (sessionStorage) até gravar ou enviar; a releitura a cada 30 s não apaga.
@@ -97,15 +99,30 @@
     if (guardado && guardado !== ta.value) ta.value = guardado;
     const naoSalvo = el('span', { slot: 'nao-salvo', hidden: !guardado, title: 'Fica só nesta aba até você gravar ou enviar; fechar a aba apaga.' }, icone('pencil'), 'Rascunho nesta aba');
     ta.addEventListener('input', () => { if (ta.value.trim() && ta.value !== (nota ? '' : c.sugestao || '')) { gravarRascunho(chaveR, [ta.value]); naoSalvo.hidden = false; } else { apagarRascunho(chaveR); naoSalvo.hidden = true; } });
-    // Itens 48–50 e 47: atalho "/" para mensagem do escritório, variáveis, contador (4.096) e prévia no celular.
-    const LIMITE = 4096;
+    // Itens 48–50 e 47: atalho "/" para mensagem do escritório, variáveis, contador e prévia no celular.
+    // Item 248 (0.141.0): o contador só aparece perto do limite (3.500); acima de 4.096 a resposta sai em 2 mensagens e,
+    // acima de 8.192 (o máximo do envio, envio.mjs), [Enviar…] desliga com o motivo.
+    const L = LIMITES_RESPOSTA;
     const conta = el('span', { class: 'peq suave', 'aria-live': 'polite' });
     const previa = el('div', { slot: 'celular', hidden: true });
+    let botaoEnviar = null;
+    // Item 247: o campo começa com 44 px e cresce até 200 px (onde o navegador não tem field-sizing).
+    const crescer = () => { if (CSS.supports?.('field-sizing', 'content')) return; ta.style.height = 'auto'; ta.style.height = `${Math.min(200, Math.max(44, ta.scrollHeight + 2))}px`; };
     const atualizarCompositor = () => {
       const txt = comAssinaturaWA(resolverVariaveis(ta.value, c));
-      conta.textContent = `${txt.length.toLocaleString('pt-BR')}/${LIMITE.toLocaleString('pt-BR')}`;
-      conta.dataset.estado = txt.length > LIMITE ? 'urgente' : txt.length > LIMITE * 0.9 ? 'pendente' : '';
+      const n = txt.length;
+      conta.hidden = !nota ? n <= L.aviso : n <= 900;
+      const limite = nota ? 1000 : L.mensagem;
+      conta.textContent = !nota && n > L.mensagem ? `${n.toLocaleString('pt-BR')} caracteres: ${n > L.maximo ? `passa do máximo de ${L.maximo.toLocaleString('pt-BR')}` : 'sai em 2 mensagens'}` : `${n.toLocaleString('pt-BR')}/${limite.toLocaleString('pt-BR')}`;
+      conta.dataset.estado = (nota ? n > 1000 : n > L.maximo) ? 'urgente' : n > limite * 0.9 ? 'pendente' : '';
+      if (botaoEnviar) {
+        const passou = n > L.maximo;
+        const motivoBase = MODO_API && c.parou ? 'A pessoa pediu para não receber mais mensagens.' : '';
+        botaoEnviar.disabled = Boolean(motivoBase) || passou || Boolean(E.gravando);
+        botaoEnviar.title = motivoBase || (passou ? `A resposta passa de ${L.maximo.toLocaleString('pt-BR')} caracteres: encurte para enviar.` : '');
+      }
       if (!previa.hidden) previa.replaceChildren(bolhaWhatsApp(txt || '…'));
+      crescer();
     };
     ta.addEventListener('input', () => { atualizarCompositor(); atalhoBarra(ta, c, atualizarCompositor); if (nota) atalhoMencao(ta); else atalhoCampo(ta, atualizarCompositor); });
     ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelector('[data-slot="barra-mensagens"]')?.remove(); });
@@ -130,9 +147,12 @@
       ta, ferramentas || (nota ? el('div', { slot: 'chat-input-ferramentas' }, el('span', { class: 'peq suave', text: 'Digite @ para chamar alguém da equipe: a conversa aparece em Menções para essa pessoa.' })) : null), previa,
       nota ? null : filaDeEnvio(c),
       el('div', { slot: 'chat-input-pe' }, nota ? el('span', { class: 'peq suave linha' }, icone('lock'), 'Nota interna: nunca vai ao cliente.') : situacaoJanela(c),
+        // Item 249: só leitura. A resposta sai pelo número em que a pessoa escreveu por último (regra dos canais).
+        nota || !c.canal ? null : el('span', { slot: 'canal-de-saida', title: 'A resposta sai pelo número em que a pessoa escreveu por último. Para mudar, a pessoa escreve no outro número.' },
+          icone('smartphone'), `Sai pelo ${nomeDoCanal(c.canal)}`),
         el('span', { class: 'espaco' }),
         nota ? null : el('span', { slot: 'pendencia', 'aria-live': 'polite', text: c.parou ? 'Cliente pediu para parar.' : c.estado !== 'equipe' ? 'Assuma a conversa para enviar.' : '' }),
-        nota ? null : botao('Enviar…', { escrita: true, variante: 'primario', icone: 'send', motivo: c.parou ? 'A pessoa pediu para não receber mais mensagens.' : c.estado !== 'equipe' ? 'Assuma a conversa para enviar.' : '', on: { click: () => enviarResposta(c, ta) } }),
+        nota ? null : (botaoEnviar = botao('Enviar…', { escrita: true, variante: 'primario', icone: 'send', motivo: c.parou ? 'A pessoa pediu para não receber mais mensagens.' : c.estado !== 'equipe' ? 'Assuma a conversa para enviar.' : '', on: { click: () => { if (comAssinaturaWA(resolverVariaveis(ta.value, c)).length > L.maximo) { avisar(`A resposta passa de ${L.maximo.toLocaleString('pt-BR')} caracteres: encurte para enviar.`); return; } enviarResposta(c, ta); } } })),
         botao(nota ? 'Guardar nota' : 'Guardar sugestão', { escrita: true, variante: nota ? 'primario' : 'contorno', icone: nota ? 'sticky-note' : 'file-pen-line', on: { click: () => {
           if (!ta.value.trim()) { avisar('Escreva o texto primeiro.'); ta.focus(); return; }
           // Item 160: a nota fica na conversa (só a equipe vê); quem foi citado com @ a vê em Menções.

@@ -15,7 +15,7 @@ button[aria-label="O que é isto"] { min-width: 24px; min-height: 24px; }
   [data-slot="coluna-menu"], [data-slot="copiar-pequeno"], button[aria-label="O que é isto"] { min-width: 36px; min-height: 36px; }
 }
 /* Conversas: horário com 12 px e o número de não lidas com 11 px. */
-[data-slot="conversation-item-meta"] { font-size: 12px; }
+[data-slot="conversation-item-meta"] { font-size: 11px; }
 [data-slot="conversation-item-badge"] { font-size: 11px; }
 /* Conversas: o nome de cada pílula embaixo dela. */
 [data-slot="conversation-status"] { flex: 1; min-width: 0; display: grid; gap: 3px; }

@@ -6,7 +6,8 @@
     clearTimeout(avisoTimer);
     const t = el('div', { slot: 'toast', role: erro ? 'alert' : 'status', 'data-estado': erro ? 'urgente' : null }, icone(erro ? 'triangle-exclamation-point' : 'info'), el('div', {}, el('div', { text: texto }), comando ? el('div', { class: 'mono peq', style: 'opacity:.8;margin-top:4px;overflow-wrap:anywhere', text: comando }) : null),
       acao ? el('button', { type: 'button', slot: 'toast-acao', on: { click: () => { t.remove(); acao[1](); } } }, acao[0]) : null);
-    (document.querySelector('dialog[data-slot="sheet"][open]') || document.body).append(t);
+    // Item 236: dentro do diálogo aberto mais em cima (folha ou diálogo), o aviso fica visível e acima do rodapé dele.
+    ([...document.querySelectorAll('dialog[open]')].at(-1) || document.body).append(t);
     avisoTimer = setTimeout(() => t.remove(), 6500);
   }
   function chaveNova() {
@@ -132,7 +133,7 @@
   }
   function remarcar(casos) {
     const um = casos.length === 1 ? casos[0] : null;
-    const data = el('input', { type: 'date', required: true, 'data-rotulo': 'A data', value: um?.proxima_acao?.data && um.proxima_acao.data >= HOJE ? um.proxima_acao.data : '', min: HOJE });
+    const data = el('input', { type: 'date', 'aria-label': 'Data da próxima ação', required: true, 'data-rotulo': 'A data', value: um?.proxima_acao?.data && um.proxima_acao.data >= HOJE ? um.proxima_acao.data : '', min: HOJE });
     const desc = um ? el('input', { required: !um.proxima_acao?.descricao, maxlength: 200, value: um.proxima_acao?.descricao || '', placeholder: 'O que precisa ser feito' }) : null;
     const dow = (iso) => (new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7;
     const atalhos = [['Hoje', HOJE], ['Amanhã', somaDias(HOJE, 1)], ['Em 3 dias', somaDias(HOJE, 3)], ['Segunda', somaDias(HOJE, 7 - dow(HOJE))], ['Em 1 semana', somaDias(HOJE, 7)]];
@@ -141,12 +142,15 @@
     for (const [t, d] of atalhos) grupo.append(el('button', { type: 'button', 'data-data': d, 'aria-pressed': 'false', title: dataBR(d), on: { click: () => { data.value = d; marcar(); } } }, t));
     data.addEventListener('input', marcar);
     marcar();
+    // Item 213: tipo da ação (só registro, para o ícone na lista e na agenda; nada liga nem envia).
+    let tipo = um?.proxima_acao?.tipo || '';
+    const tipos = um ? el('div', { slot: 'toggle-group', role: 'radiogroup', 'aria-label': 'Tipo da ação' }, Object.entries(N.TIPOS_ACAO || {}).map(([v, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(tipo === v), on: { click: (e) => { tipo = tipo === v ? '' : v; for (const b of tipos.children) b.setAttribute('aria-checked', String(b.dataset.v === tipo)); } }, 'data-v': v }, icone(ICONE_TIPO_ACAO[v] || 'list-todo'), t))) : null;
     dialogo({
       titulo: um ? 'Remarcar ação' : `Remarcar ação de ${casos.length} casos`,
       descricao: um ? null : 'A descrição de cada caso continua a mesma; muda só a data. Caso sem próxima ação fica de fora.',
-      campos: [fichasDeCasos(casos), desc ? campo('O que fazer', desc) : null, desc ? contadorCurto(desc) : null, el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Quando' }), grupo, data)].filter(Boolean), confirmar: 'Remarcar',
-      comando: () => um ? `adv caso proxima --caso casos/${um.id} --descricao "${desc?.value || um.proxima_acao?.descricao || ''}" --data ${data.value}` : `adv caso proxima … --data ${data.value} (em ${casos.length} casos)`,
-      pedido: () => ({ acao: 'remarcar', casos: casos.map((c) => c.id), data: data.value, ...(desc && desc.value.trim() && desc.value !== um.proxima_acao?.descricao ? { descricao: desc.value.trim() } : !um?.proxima_acao?.descricao && desc ? { descricao: desc.value } : {}) }),
+      campos: [fichasDeCasos(casos), desc ? campo('O que fazer', desc) : null, desc ? contadorCurto(desc) : null, tipos ? el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Tipo (opcional)' }), tipos) : null, el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Quando' }), grupo, data)].filter(Boolean), confirmar: 'Remarcar',
+      comando: () => um ? `adv caso proxima --caso casos/${um.id} --descricao "${desc?.value || um.proxima_acao?.descricao || ''}" --data ${data.value}${tipo ? ` --tipo ${tipo}` : ''}` : `adv caso proxima … --data ${data.value} (em ${casos.length} casos)`,
+      pedido: () => ({ acao: 'remarcar', casos: casos.map((c) => c.id), data: data.value, ...(um && tipo ? { tipo } : {}), ...(desc && desc.value.trim() && desc.value !== um.proxima_acao?.descricao ? { descricao: desc.value.trim() } : !um?.proxima_acao?.descricao && desc ? { descricao: desc.value } : {}) }),
     });
   }
   /**
@@ -187,7 +191,7 @@
   function registrarDesfechoModal(c) {
     const resSel = el('select', { slot: 'select', required: true },
       Object.entries(N.DESFECHOS).map(([k, v]) => el('option', { value: k, text: `${v.nome} (${v.tipo === 'favoravel' ? 'favorável' : v.tipo === 'desfavoravel' ? 'desfavorável' : v.tipo})` })));
-    const emInp = el('input', { type: 'date', value: HOJE });
+    const emInp = el('input', { type: 'date', 'aria-label': 'Data', value: HOJE });
     const valInp = el('input', { type: 'text', inputmode: 'decimal', maxlength: '20', placeholder: 'Opcional (ex.: 45000.00)' });
     const notaInp = el('textarea', { rows: 2, maxlength: '300', placeholder: 'Resumo do resultado, RPV/precatório ou acordo' });
     dialogo({
@@ -500,8 +504,8 @@
   function lancarPrazo(k) {
     const P = N.PRAZOS || {};
     let tipo = Object.keys(P)[0] || 'outro';
-    const intim = el('input', { type: 'date', value: HOJE, max: HOJE });
-    const venc = el('input', { type: 'date', min: HOJE });
+    const intim = el('input', { type: 'date', 'aria-label': 'Data da intimação', value: HOJE, max: HOJE });
+    const venc = el('input', { type: 'date', 'aria-label': 'Vencimento', min: HOJE });
     const dias = el('input', { type: 'number', min: '1', max: '365', value: '15' });
     const contagem = el('select', { slot: 'select' }, [['uteis', 'dias úteis'], ['corridos', 'dias corridos']].map(([v, t]) => el('option', { value: v, text: t })));
     const descOutro = el('input', { maxlength: '120', placeholder: 'Ex.: Manifestação sobre o laudo' });
@@ -532,12 +536,14 @@
     const tipos = el('div', { slot: 'tipo-botoes', role: 'radiogroup', 'aria-label': 'Tipo' }, Object.entries(N.COMPROMISSOS).map(([v, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(v === tipo), on: { click: (e) => { tipo = v; for (const b of tipos.children) b.setAttribute('aria-checked', String(b === e.currentTarget)); } } },
       icone({ atendimento: 'users', retorno: 'rotate-ccw', pericia_medica: 'stamp', avaliacao_social: 'user-check', audiencia: 'gavel', entrevista_rural: 'landmark', outro: 'calendar' }[v] || 'calendar'), t)));
     const casoSel = el('select', { slot: 'select' }, ativos().map((c) => el('option', { value: c.id, text: semFict(c.apelido), selected: k?.id === c.id })));
-    const dia = el('input', { type: 'date', value: data, min: HOJE });
-    const hora = el('input', { type: 'time' });
+    const dia = el('input', { type: 'date', 'aria-label': 'Data do compromisso', value: data, min: HOJE });
+    const hora = el('input', { type: 'time', 'aria-label': 'Hora do compromisso' });
     const local = el('input', { maxlength: '120', placeholder: 'Ex.: Justiça Federal, sala 2' });
+    // Item 230: "Quando" em popover (atalhos, data, hora e dia inteiro) preenche a data e a hora.
+    const quandoBtn = botao('Escolher quando', { variante: 'fantasma', icone: 'calendar', on: { click: (e) => popoverQuando(e.currentTarget, { data: dia.value || HOJE, hora: hora.value }, ({ data: d2, hora: h2 }) => { dia.value = d2; hora.value = h2; }) } });
     dialogoComando({
       titulo: 'Novo compromisso', descricao: 'Perícia, audiência, atendimento… O adv controla os avisos ao cliente (7 e 1 dia antes).',
-      campos: [campo('Caso', casoSel), el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Tipo' }), tipos), el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, campo('Data', dia), campo('Hora', hora)), campo('Local', local)],
+      campos: [campo('Caso', casoSel), el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Tipo' }), tipos), el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, campo('Data', dia), campo('Hora (vazia = dia inteiro)', hora)), quandoBtn, campo('Local', local)],
       montar: () => ['adv agenda add', `--caso casos/${casoSel.value}`, `--tipo ${tipo}`, `--data ${dia.value || '<AAAA-MM-DD>'}`, hora.value ? `--hora ${hora.value}` : '', local.value.trim() ? `--local ${aspas(local.value.trim())}` : ''].filter(Boolean).join(' '),
       aviso: 'O painel não cria compromisso: rode no terminal. Depois, "Atualizar agora" traz para a Agenda.',
       pendencia: () => (!casoSel.value ? 'o caso' : !dia.value ? 'a data' : ''),
