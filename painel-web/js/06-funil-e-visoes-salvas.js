@@ -24,6 +24,8 @@
       el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Visão' },
         [['kanban', 'Kanban', 'square-kanban'], ['lista', 'Lista', 'list'], ['relatorio', 'Relatório', 'chart-column']].map(([v, t, ic]) =>
           el('button', { type: 'button', 'aria-pressed': String(visao === v), 'aria-label': t, title: t, on: { click: () => { E.visao = v; E.visaoDe = chaveVisao; conteudo(rota()); } } }, icone(ic), el('span', { class: 'rotulo-largo' }, t)))),
+      // Celular (item 288): título, visões e [+] na primeira linha; filtros, período e o resto numa faixa abaixo, que rola.
+      el('div', { slot: 'toolbar-extra' },
       barraDeFiltros(),
       visao !== 'relatorio' ? (() => {
         const p = PF();
@@ -36,7 +38,7 @@
       visao === 'kanban' ? botao(E.recolhidos?.size >= N.BLOCOS.length ? 'Expandir todos' : 'Recolher todos', { variante: 'fantasma', compacto: true, icone: E.recolhidos?.size >= N.BLOCOS.length ? 'chevron-down' : 'chevron-right', on: { click: () => { E.recolhidos = E.recolhidos?.size >= N.BLOCOS.length ? new Set() : new Set(N.BLOCOS.map((b) => b.id)); conteudo(rota()); } } }) : null,
       visao === 'lista' ? botao('Exportar', { variante: 'fantasma', soIcone: true, icone: 'download', on: { click: () => exportarCsv(lista, 'casos') } }) : null,
       visao === 'lista' ? botao('Colunas', { variante: 'fantasma', soIcone: true, icone: 'table', on: { click: (e) => abrirColunas(e.currentTarget) } }) : null,
-      lerVisoes().length ? null : botao('Salvar visão', { variante: 'fantasma', soIcone: true, icone: 'bookmark-plus', on: { click: novaVisao } }),
+      lerVisoes().length ? null : botao('Salvar visão', { variante: 'fantasma', soIcone: true, icone: 'bookmark-plus', on: { click: novaVisao } })),
       botao('Novo caso', { variante: 'primario', icone: 'plus', compacto: true, on: { click: () => novoCaso() } }));
     const corpo = !lista.length
       ? vazio('Nenhum caso com esses filtros.', botao('Limpar filtros', { on: { click: () => { Object.assign(E, { filtros: {}, busca: '' }); desenhar(); } } }), 'os casos da pasta casos/ do escritório, pelos filtros acima, pela busca do topo e pelo período. Caso novo entra pelo comando adv caso novo.')

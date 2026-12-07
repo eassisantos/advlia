@@ -8,7 +8,7 @@ import { ErroAdv } from '../nucleo/erro.mjs';
 import { TEXTOS, LIMITES } from './regras.mjs';
 import { vincularPorTelefone, datasDoTexto, datasInventadas } from './cliente.mjs';
 import { sincronizarFase } from './fechamento.mjs';
-import { analisarEntrada, conferirSaida, dentroDoHorario, janelaAberta, dividirMensagem } from './guardas.mjs';
+import { analisarEntrada, pareceOutroRobo, conferirSaida, dentroDoHorario, janelaAberta, dividirMensagem } from './guardas.mjs';
 import { registrarAvaliacao } from './envio.mjs';
 import { DEFINICOES, executar, garantirCaso } from './ferramentas.mjs';
 import { atualizarCampos, gravarJson } from '../escritorio/caso.mjs';
@@ -19,7 +19,7 @@ import { instrucoes } from './instrucoes.mjs';
 import { propostaVigente } from './propostas.mjs';
 import { hojeLocal } from '../nucleo/datas.mjs';
 import {
-  estadoDoNumero, gravarEstado, gravarMudancas, lerEstado, registrar, lerHistorico, gravarHistorico, entrarNaFila, pastaDoContato,
+  estadoDoNumero, gravarEstado, gravarMudancas, lerEstado, registrar, lerConversa, lerHistorico, gravarHistorico, entrarNaFila, pastaDoContato,
 } from './estado.mjs';
 
 const MAX_VOLTAS = 8;
@@ -200,6 +200,16 @@ export async function atender({ escritorio, cfg, entrada, cliente, agora = new D
     entrarNaFila(escritorio, estado, { motivo: 'mensagem_nova', resumo: texto.slice(0, 200) || `[${entrada.tipo}]` });
     eventos.push({ tipo: 'com_pessoa' });
     return fim();
+  }
+  // 1b. Outra automação do outro lado (item 271): para sem responder e passa à equipe, antes de gastar a API num laço.
+  if (entrada.tipo === 'text' || !entrada.tipo) {
+    const daPessoa = lerConversa(escritorio, estado.id).filter((m) => m.quem === 'cliente').map((m) => m.texto);
+    if (pareceOutroRobo(daPessoa)) {
+      estado.pessoa_no_controle = true;
+      entrarNaFila(escritorio, estado, { motivo: 'outro_robo', resumo: `Parece outra automação: ${texto.slice(0, 160)}` });
+      eventos.push({ tipo: 'handoff', motivo: 'outro_robo' });
+      return fim();
+    }
   }
   // 2. Pedido para parar.
   if (analisarEntrada(texto).parada) {

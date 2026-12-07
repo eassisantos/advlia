@@ -9,10 +9,11 @@
   }
   /** Busca uma parte (conversa, ficha) uma vez e redesenha o conteúdo quando chega. */
   const emLeitura = new Set();
-  function carregar(chave, caminho, guardar) {
+  /** `tudo`: redesenha também a casca (o trilho e a coluna contam com o que chegou, como os primeiros passos). */
+  function carregar(chave, caminho, guardar, { tudo = false } = {}) {
     if (emLeitura.has(chave)) return;
     emLeitura.add(chave);
-    api(caminho).then((r) => { guardar(r); redesenharNoLugar('conteudo'); }).catch((e) => avisar(`Não consegui ler: ${e.message}`)).finally(() => emLeitura.delete(chave));
+    api(caminho).then((r) => { guardar(r); redesenharNoLugar(tudo ? 'tudo' : 'conteudo'); }).catch((e) => avisar(`Não consegui ler: ${e.message}`)).finally(() => emLeitura.delete(chave));
   }
   function caminhoDe(no) {
     const p = [];

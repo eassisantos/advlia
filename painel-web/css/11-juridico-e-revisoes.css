@@ -132,6 +132,21 @@ mark[data-slot="campo-folha"][data-atual] { outline: 2px solid var(--primaria); 
 [data-slot="passos-resumo"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 [data-slot="passos-progresso"], [data-slot="passos-proximo"] { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); }
 [data-slot="passos-proximo"] { background: var(--elevado); }
+/* Primeiros passos em linha própria (itens 253 a 256, 0.142.0): ícone, texto, estado e ação numa linha; o próximo em destaque. */
+[data-slot="passos-lista"] { display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); overflow: hidden; }
+[data-slot="passo-linha"] { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--borda); }
+[data-slot="passo-linha"]:first-child { border-top: 0; }
+[data-slot="passo-linha"] > svg { color: var(--texto-suave); }
+[data-slot="passo-linha"][data-estado="feito"] > svg { color: var(--assinado-ink); }
+[data-slot="passo-linha"][data-estado="feito"] [slot="passo-texto"] a, [data-slot="passo-linha"][data-opcional] [data-slot="passo-texto"] a { color: var(--texto-suave); }
+[data-slot="passo-linha"][data-proximo] { background: var(--elevado); box-shadow: inset 3px 0 0 var(--primaria); }
+[data-slot="passo-texto"] { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+[data-slot="passo-texto"] a { font-weight: 550; }
+[data-slot="passo-acao"]:empty { display: none; }
+[data-slot="passo-acao"] [data-slot="settings-row-comando"] { max-width: 320px; }
+[data-slot="passos-pronto"] { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); }
+[data-slot="passos-pronto"] > svg { color: var(--assinado-ink); flex: none; }
+[data-slot="passos-pronto"] > div { flex: 1; }
 [data-slot="csat-previa-grade"] { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: center; padding-right: 16px; }
 [data-slot="csat-previa-controles"] { display: grid; gap: 4px; min-width: 0; }
 [data-slot="csat-previa-grade"][data-desligado] [data-slot="celular-tela"] { opacity: .6; filter: grayscale(.35); }
@@ -139,6 +154,8 @@ mark[data-slot="campo-folha"][data-atual] { outline: 2px solid var(--primaria); 
 [data-slot="csat-estrelas"] .ic { width: 16px; height: 16px; }
 @media (max-width: 53.99rem) {
   [data-slot="passos-resumo"], [data-slot="csat-previa-grade"] { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  [data-slot="passo-linha"] { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  [data-slot="passo-acao"] { grid-column: 2 / -1; }
 }
 
 /* Fase 2 (LíderHub): LGPD (blur de imagens sensíveis e documentos no chat). */
@@ -294,3 +311,77 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
 [data-slot="visor-pdf"] { width: 100%; height: 100%; border: 0; background: var(--painel); }
 [data-slot="conversation-chips"] { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid color-mix(in srgb, var(--borda) 60%, transparent); flex-wrap: wrap; }
 [data-slot="conversation-chips"] [data-slot="filter-pill"] .ic { width: 12px; height: 12px; }
+
+/* ---------- Ajuda, tour e relatar um problema (itens 258 a 263, 285 e 286, 0.142.0) ---------- */
+[data-slot="menu-popover"] [data-slot="menu-rotulo"] { padding: 6px 8px 2px; font-size: 12px; font-weight: 600; color: var(--texto-suave); }
+[data-slot="hoje-ajuda"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2px; }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"] { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: var(--raio-p); background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer; }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { background: var(--elevado); }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"] .ic { width: 16px; height: 16px; color: var(--texto-suave); }
+[data-slot="tour-convite"] { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); font-size: 13px; }
+[data-slot="tour-convite"] > span { flex: 1; min-width: 200px; }
+[data-slot="tour"] { position: fixed; inset: 0; z-index: 90; }
+[data-slot="tour-holofote"] { position: fixed; border-radius: var(--raio-g); box-shadow: 0 0 0 9999px rgb(16 24 40 / .45); outline: 2px solid var(--primaria); pointer-events: none; transition: all var(--dur) ease; }
+[data-slot="tour-cartao"] { position: fixed; display: grid; gap: 8px; padding: 16px; border: 1px solid var(--borda); border-radius: var(--raio-dialogo); background: var(--painel); box-shadow: var(--sombra-flutuante); }
+[data-slot="tour-cartao"] h2 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
+[data-slot="tour-cartao"] p { margin: 0; font-size: 14px; line-height: 1.5; }
+[data-slot="diagnostico"] { max-height: 260px; overflow: auto; margin: 0; padding: 10px 12px; border: 1px solid var(--borda); border-radius: var(--raio-p); background: var(--elevado); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+@media (prefers-reduced-motion: reduce) { [data-slot="tour-holofote"] { transition: none; } }
+
+/* ---------- Celular e faixas laterais (itens 287 a 296, 0.142.0; referencia-ui/32) ---------- */
+[data-slot="rail-item"][data-mais] { display: none; border: 0; background: none; font: inherit; font-size: 10px; color: var(--trilho-texto); cursor: pointer; }
+[data-slot="toolbar-extra"] { display: contents; }
+/* Faixas que rolam de lado: sem barra à vista, com esmaecido na borda que tem mais (item 293). */
+:is([data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"]) { scrollbar-width: none; }
+:is([data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"])::-webkit-scrollbar { display: none; }
+:is([data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"])[data-rola-dir] { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+:is([data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"])[data-rola-esq] { mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+:is([data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"])[data-rola-esq][data-rola-dir] { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+/* "O que o painel roda" num details (item 296): aberto na tela larga, recolhido no celular. */
+[data-slot="dialog-comando"] { display: grid; gap: 6px; }
+[data-slot="dialog-comando"] > summary { font-weight: 500; cursor: pointer; list-style: none; }
+[data-slot="dialog-comando"] > summary::-webkit-details-marker { display: none; }
+[data-slot="dialog-comando-curto"] { display: none; }
+/* Alvo de toque de 40 no celular (item 290): a área clicável cresce, o desenho não muda. */
+@media (pointer: coarse) {
+  :is([data-slot="message-menu"], [data-slot="message-utilidade"] button, [data-slot="filter-pill"]) { position: relative; }
+  [data-slot="message-menu"]::after { content: ""; position: absolute; inset: -9px; }
+  [data-slot="message-utilidade"] button::after { content: ""; position: absolute; inset: -8px -4px; }
+  [data-slot="filter-pill"]::after { content: ""; position: absolute; inset: -6px 0; }
+  [data-slot="message-utilidade"] { opacity: 1; gap: 8px; }
+}
+@media (max-width: 47.99rem) {
+  /* Barra de baixo com 5 fixas e [Mais] (item 287). */
+  [data-slot="app-rail"] { overflow-x: hidden; justify-content: space-around; mask-image: none !important; }
+  [data-slot="rail-item"][data-no-mais] { display: none; }
+  [data-slot="app-rail"] > [data-slot="rail-item"] { flex: 1 1 0; width: auto; min-width: 0; }
+  [data-slot="rail-item"][data-mais] { display: flex; }
+  [data-slot="rail-item"][data-mais][aria-current="page"] { background: var(--trilho-ativo); color: var(--trilho-texto-ativo); }
+  /* Casos: título, visões e [+] numa linha; filtros e o resto numa faixa abaixo (item 288). */
+  [data-slot="toolbar"][data-uma-linha] { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+  [data-slot="toolbar"][data-uma-linha] > [data-slot="toolbar-extra"] { display: flex; order: 9; flex: 1 1 100%; min-width: 0; align-items: center; gap: 6px; overflow-x: auto; }
+  [data-slot="toolbar-extra"] > * { flex: none; }
+  [data-slot="toolbar-extra"] > .espaco { display: none; }
+  [data-slot="toolbar"][data-uma-linha] > [data-variante="primario"] { position: static; box-shadow: none; margin-left: auto; }
+  /* Conversa: cabeçalho numa linha, o resto no [⋯] (item 289). */
+  [data-slot="conversation-thread-header"] { flex-wrap: nowrap; }
+  [data-slot="conversation-thread-header"] [data-menu-celular] { display: none !important; }
+  [data-slot="conversation-thread-header"] h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-slot="conversation-thread-header"] > [data-slot="badge"] { flex: none; }
+  /* Agenda: título e quando na mesma linha, avatar no fim (item 291). */
+  [data-slot="agenda-linha"] { grid-template-columns: 16px minmax(0, 1fr) auto auto auto; grid-template-areas: "ic t q av ac" "ic p p p p"; align-items: center; row-gap: 2px; padding: 6px 10px; min-height: 44px; }
+  [data-slot="agenda-linha"] > [data-slot="agenda-texto"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-slot="agenda-linha"] > .ic { margin-top: 0; }
+  /* Agenda: chips numa faixa que rola, o resto numa linha (item 292). */
+  [data-slot="toolbar"][data-agenda] { flex-wrap: wrap; row-gap: 6px; }
+  [data-slot="toolbar"][data-agenda] > [data-slot="filter-pills"] { order: 9; flex: 1 1 100%; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+  [data-slot="toolbar"][data-agenda] > [data-slot="filter-pills"] > * { flex: none; }
+  [data-slot="toolbar"][data-agenda] > [data-slot="select"] { max-width: 120px; }
+  /* Ficha: meta numa linha (item 294). */
+  [data-slot="sheet-meta"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-slot="meta-resto"] { display: none; }
+  /* Diálogo: o comando recolhido (item 296). */
+  [data-slot="dialog-comando-largo"] { display: none; }
+  [data-slot="dialog-comando-curto"] { display: inline; }
+  [data-slot="dialog-comando"] > summary { list-style: revert; color: var(--texto-suave); font-weight: 400; font-size: 13px; }
+}

@@ -5,6 +5,8 @@
     if (/^#\/config\/(rotinas|execucoes|lixeira|automacoes)\b/.test(location.hash)) history.replaceState(null, '', location.hash.replace('#/config/', '#/operacoes/'));
     // Equipe de IA (decisão do dono, 04/12/2026): especialistas, execuções e automações saíram de Gestão.
     if (/^#\/operacoes\/(especialistas|execucoes|automacoes)\b/.test(location.hash)) history.replaceState(null, '', location.hash.replace('#/operacoes/', '#/equipe/'));
+    // A seção se chama Início no trilho (item 257): #/inicio leva à Início › Hoje, como #/escritorio.
+    if (/^#\/inicio(?=$|[/?])/.test(location.hash)) history.replaceState(null, '', location.hash.replace(/^#\/inicio/, '#/escritorio'));
     const v = /^#\/casos\/(documentos|contratos|modelos)(?=$|[/?])/.exec(location.hash);
     if (v) history.replaceState(null, '', location.hash.replace(`#/casos/${v[1]}`, v[1] === 'documentos' ? '#/documentos/faltando' : `#/documentos/${v[1]}`));
     return rota0();
@@ -23,7 +25,7 @@
       { id: 'escritorio', nome: 'Início', icone: 'layout-dashboard', grupos: [{ itens: [
         { id: 'hoje', nome: 'Hoje', icone: 'sun' },
         { id: 'como-funciona', nome: 'Como funciona', icone: 'workflow' },
-        ...(passosPendentes().length ? [{ id: 'primeiros-passos', nome: 'Primeiros passos', icone: 'milestone', n: passosPendentes().length, estado: 'novo', linha: `${passos().length - passosPendentes().length} de ${passos().length} feitos` }] : []),
+        ...(passosPendentes().length ? [{ id: 'primeiros-passos', nome: 'Primeiros passos', icone: 'milestone', n: passosPendentes().length, estado: 'novo', linha: linhaPassos() }] : []),
       ] }] },
       { id: 'atendimento', nome: 'Conversas', curto: 'Conversas', /* 04/12/2026: um nome só (o cabeçalho dizia Atendimento; o trilho e a página, Conversas) */ icone: 'message-circle', n: naFila.length, estado: naFila.some((c) => c.urgente) ? 'urgente' : (naFila.length ? 'pendente' : null), grupos: [{ itens: [
         { id: 'todas', nome: 'Caixa de conversas', icone: 'inbox' },
@@ -131,6 +133,7 @@
     const ic = btnEl?.querySelector('.ic');
     if (ic) ic.replaceWith(icone(recolher ? 'chevron-right' : 'chevron-down'));
   }
+  const FIXAS_CELULAR = ['escritorio', 'atendimento', 'casos', 'prazos', 'aprovacoes'];
   function casca(r) {
     const S = secoes();
     // Gestão (04/12/2026): o item diz onde mora (`rota`); os endereços antigos continuam valendo.
@@ -139,7 +142,8 @@
     const [achada, achado] = S.flatMap((sc) => sc.grupos.flatMap((g) => g.itens).map((i) => [sc, i]))
       .filter(([sc, i]) => endereco === rotaDe(sc, i) || endereco.startsWith(`${rotaDe(sc, i)}/`))
       .sort((x, y) => rotaDe(...y).length - rotaDe(...x).length)[0] || [];
-    const sec = achada || S.find((s) => s.id === r[0]) || S[0];
+    // Notificações (item 295) não é de nenhuma seção: título próprio, sem a coluna nem as abas da Início.
+    const sec = achada || S.find((s) => s.id === r[0]) || (r[0] === 'notificacoes' ? { id: 'notificacoes', nome: 'Notificações', icone: 'bell', grupos: [], semColuna: true } : S[0]);
     // Uma conversa aberta (atendimento/<escopo>/<contato>) continua sendo a caixa.
     const item = achado || (sec.id === 'atendimento' ? sec.grupos[0].itens[0] : undefined);
     const rolTrilho = document.querySelector('[data-slot="app-rail"]')?.scrollTop || 0;
@@ -155,10 +159,18 @@
 
     const trilho = el('nav', { slot: 'app-rail', 'aria-label': 'Seções' },
       el('div', { slot: 'rail-marca', title: 'Marca provisória (a identidade virá do EDM)' }, 'ADV'),
-      S.map((s) => el('a', { slot: 'rail-item', href: destinoTrilho(s), title: s.nome, 'aria-current': s.id === sec.id ? 'page' : null, 'data-so-largo': s.soLargo || null },
+      // Celular (item 287): 5 seções fixas na barra de baixo e [Mais] com o resto (antes 8 rolavam e cortavam os nomes).
+      S.map((s) => el('a', { slot: 'rail-item', href: destinoTrilho(s), title: s.nome, 'aria-current': s.id === sec.id ? 'page' : null, 'data-so-largo': s.soLargo || null, 'data-no-mais': FIXAS_CELULAR.includes(s.id) ? null : '' },
         icone(s.icone), s.curto || s.nome,
         s.curto && s.curto !== s.nome ? el('span', { class: 'sr', text: ` (${s.nome})` }) : null,
         s.n ? [el('span', { class: 'sr', text: ', ' }), contagem(s.n, s.estado)] : null)),
+      (() => {
+        const resto = S.filter((s) => !FIXAS_CELULAR.includes(s.id));
+        const n = resto.reduce((t, s) => t + (s.n || 0), 0);
+        return el('button', { type: 'button', slot: 'rail-item', 'data-mais': '', 'aria-haspopup': 'menu', 'aria-current': resto.some((s) => s.id === sec.id) ? 'page' : null, title: 'Mais seções',
+          on: { click: (e) => popoverEm(e.currentTarget, 'mais', 'Mais seções', (_r, fechar) => resto.map((s) => el('a', { slot: 'menu-item', href: destinoTrilho(s), 'aria-current': s.id === sec.id ? 'page' : null, on: { click: fechar } }, icone(s.icone), s.nome, s.n ? contagem(s.n, s.estado) : null)), 240) } },
+          icone('ellipsis'), 'Mais', n ? [el('span', { class: 'sr', text: ', ' }), contagem(n, resto.some((s) => s.estado === 'urgente') ? 'urgente' : resto.find((s) => s.n)?.estado)] : null);
+      })(),
       el('div', { slot: 'rail-footer' },
         el('button', { type: 'button', slot: 'conta-botao', 'aria-haspopup': 'menu', 'aria-label': `${iniciais(D.usuario.nome)} — Conta: ${semFict(D.usuario.nome)}`, title: `${semFict(D.usuario.nome)} · ${D.usuario.papel}`, on: { click: (e) => abrirConta(e.currentTarget) } }, avatar(D.usuario.nome))));
 
@@ -290,7 +302,8 @@
         el('a', { slot: 'menu-item', href: '#/config/alertas', on: { click: fechar } }, icone('volume-2'), 'Alertas e sons'),
         el('a', { slot: 'menu-item', href: '#/operacoes', on: { click: fechar } }, icone('activity'), 'Gestão'),
         el('a', { slot: 'menu-item', href: '#/config/escritorio', on: { click: fechar } }, icone('settings'), 'Ajustes'),
-        el('a', { slot: 'menu-item', href: '#/escritorio/primeiros-passos', on: { click: fechar } }, icone('milestone'), 'Primeiros passos'),
+        el('div', { slot: 'menu-separador' }),
+        el('div', { slot: 'menu-grupo', role: 'group', 'aria-label': 'Ajuda' }, el('div', { slot: 'menu-rotulo', 'aria-hidden': 'true', text: 'Ajuda' }), ...itensDeAjuda(fechar)),
         el('div', { slot: 'menu-separador' }),
         el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Tema' }, [['escuro', 'Escuro', 'moon'], ['claro', 'Claro', 'sun'], ['sistema', 'Sistema', 'monitor']].map(([v, n, ic]) =>
           el('button', { type: 'button', 'aria-pressed': String(t === v), 'aria-label': n, title: n, on: { click: () => { trocarTema(v); redesenhar(); } } }, icone(ic)))),
@@ -315,6 +328,29 @@
     if (n.tipo === 'automacao') return ['Automação pausada', n.motivo || 'teto de gasto atingido', '#/equipe/automacoes'];
     return ['Documento novo', k ? semFict(k.apelido) : '', n.caso ? `#/casos/${encodeURIComponent(n.caso)}/documentos` : '#/escritorio/hoje'];
   }
+  /** Grupos por dia (Hoje, Ontem, dia da semana), os mesmos no sino e na página (item 268). */
+  function gruposNotif(l) {
+    const grupos = [];
+    for (const n of l) {
+      const d = n.em.slice(0, 10);
+      const nome = d === HOJE ? 'Hoje' : d === somaDias(HOJE, -1) ? 'Ontem' : `${SEMANA[new Date(`${d}T12:00:00Z`).getUTCDay()]}, ${curta(d)}`;
+      (grupos.find((g) => g.nome === nome) || grupos[grupos.push({ nome, l: [] }) - 1]).l.push(n);
+    }
+    return grupos;
+  }
+  /**
+   * Uma notificação (itens 269 e 270): o tempo relativo à direita, com a data e a hora completas na dica, e o
+   * `aria-label` com a frase inteira e se está lida.
+   */
+  function itemNotif(n, marcar, fechar) {
+    const [t, sub, href] = textoNotif(n);
+    const frase = [t, sub, haQuantoTempo(n.em), n.lida ? 'lida' : 'não lida'].filter(Boolean).join(', ');
+    return el('div', { slot: 'notif-item', 'data-lida': n.lida || null },
+      el('span', { slot: 'report-stat-icone' }, icone(ICONE_NOTIF[n.tipo] || 'bell')),
+      el('a', { href, 'aria-label': frase, on: { click: () => { marcar((x) => x.id === n.id); fechar?.(); } } }, el('div', { text: t }), sub ? el('div', { class: 'peq suave', text: sub }) : null),
+      el('time', { slot: 'notif-quando', datetime: n.em, title: dataHoraCompleta(n.em), text: haQuantoTempo(n.em) }),
+      n.lida ? el('span', { slot: 'notif-acao-vazia' }) : el('button', { type: 'button', 'aria-label': `Marcar como lida: ${t}`, title: 'Marcar como lida', on: { click: () => marcar((x) => x.id === n.id) } }, icone('check')));
+  }
   function botaoNotificacoes() {
     const nl = lerNotif().filter((x) => !x.lida).length;
     const av = avisosDoPainel().length;
@@ -327,25 +363,14 @@
   function abrirNotificacoes(ancora) {
     popoverEm(ancora, 'notificacoes', 'Notificações', (redesenhar, fechar) => {
       const l = lerNotif();
-      const grupos = [];
-      for (const n of l) {
-        const d = n.em.slice(0, 10);
-        const nome = d === HOJE ? 'Hoje' : d === somaDias(HOJE, -1) ? 'Ontem' : `${SEMANA[new Date(`${d}T12:00:00Z`).getUTCDay()]}, ${curta(d)}`;
-        (grupos.find((g) => g.nome === nome) || grupos[grupos.push({ nome, l: [] }) - 1]).l.push(n);
-      }
+      const grupos = gruposNotif(l);
       const marcar = (fn) => { gravarNotif(lerNotif().map((x) => (fn(x) ? { ...x, lida: true } : x))); redesenhar(); desenharSino(); };
       return [
         ...secaoAvisosNoSino(fechar),
         el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Notificações' }),
           l.some((x) => !x.lida) ? el('button', { type: 'button', slot: 'menu-acao', on: { click: () => marcar(() => true) } }, icone('check-check'), 'Marcar todas como lidas') : null),
         l.length ? el('div', { slot: 'notif-lista' }, grupos.map((g) => el('section', { 'aria-label': g.nome }, el('h3', { slot: 'notif-grupo', text: g.nome }),
-          g.l.map((n) => {
-            const [t, sub, href] = textoNotif(n);
-            return el('div', { slot: 'notif-item', 'data-lida': n.lida || null },
-              el('span', { slot: 'report-stat-icone' }, icone(ICONE_NOTIF[n.tipo] || 'bell')),
-              el('a', { href, on: { click: () => { marcar((x) => x.id === n.id); fechar(); } } }, el('div', { text: t }), el('div', { class: 'peq suave', text: [sub, new Date(n.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ') })),
-              n.lida ? null : el('button', { type: 'button', 'aria-label': 'Marcar como lida', title: 'Marcar como lida', on: { click: () => marcar((x) => x.id === n.id) } }, icone('check')));
-          }))))
+          g.l.map((n) => itemNotif(n, marcar, fechar)))))
           : el('p', { class: 'peq suave', style: 'padding:16px 12px', text: 'Nada por aqui. O painel anota cada evento novo que aparece ao reler o escritório (a cada 30 s), mesmo com os sons desligados.' }),
         el('div', { slot: 'menu-separador' }),
         el('a', { slot: 'menu-item', href: '#/notificacoes', on: { click: fechar } }, icone('list'), 'Ver todas as notificações'),
@@ -362,7 +387,7 @@
       l.length ? el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Precisa de atenção' })) : null,
       ...l.map((a) => itemAviso(a, fechar)),
       pend.length ? el('a', { slot: 'menu-item', href: '#/escritorio/primeiros-passos', on: { click: fechar } }, icone('milestone'),
-        `Primeiros passos: ${passos().length - pend.length} de ${passos().length} · próximo: ${pend[0].nome}`) : null,
+        `Primeiros passos: ${linhaPassos()} · próximo: ${pend[0].nome}`) : null,
       el('div', { slot: 'menu-separador' }),
     ].filter(Boolean);
   }
@@ -372,6 +397,12 @@
   const casoDaRota = (r) => (r[0] === 'casos' && r[1] ? caso(r[1]) : null);
   /** A tela que fica atrás do caso aberto: a última rota que não era caso (padrão: o funil). */
   const fundo = () => E.fundo || ['escritorio', 'funil'];
+  /**
+   * Faixas que rolam de lado (item 293): sem barra de rolagem à vista; o esmaecido na borda (data-rola-*) diz que tem
+   * mais. A régua das etapas, as abas da ficha e do Marketing, as visões salvas e as abas dos especialistas.
+   */
+  const FAIXAS_LATERAIS = '[data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"]';
+  const marcarFaixas = (raiz) => raiz.querySelectorAll(FAIXAS_LATERAIS).forEach((f) => { if (!f._faixa) { f._faixa = true; marcarRolagem(f); } });
   function conteudo(r) {
     const main = document.getElementById('conteudo');
     const k = casoDaRota(r);
@@ -400,6 +431,7 @@
     if (rolagemAjuste) { const pag = main.querySelector('[data-slot="settings-page"]'); if (pag) pag.scrollTop = rolagemAjuste; }
     if (rolagemLista) { const q = main.querySelector('[data-slot="record-table-frame"]:has(> table[data-lista-casos])'); if (q) [q.scrollLeft, q.scrollTop] = rolagemLista; }
     rotularCartoes(main);
+    marcarFaixas(main);
     ajustarColunas(main, tela);
     main.inert = Boolean(k);
     if (!k) gravarNaUrl(r);
@@ -409,6 +441,7 @@
     if (rolagem == null) folha.dataset.entrando = '';
     document.body.append(folha);
     ajustarColunas(folha, `caso:${r[2] || 'resumo'}`);
+    marcarFaixas(folha);
     colapsavelNaGaveta(folha);
     folha.showModal();
     if (aviso) folha.append(aviso);

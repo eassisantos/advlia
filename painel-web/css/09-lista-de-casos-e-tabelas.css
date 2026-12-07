@@ -86,3 +86,57 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
   table[data-ajustavel] td div.peq::before { content: ' · '; }
 }
 
+
+/* ---------- Tabelas que cabem e abrem (itens 276, 277, 300 a 302, 0.142.0) ---------- */
+/* Texto longo trunca com dica: a célula fica com a sobra da largura (max-width: 0 num width) e a tabela cabe em 1280. */
+[data-slot="record-table"] td[data-trunca] { width: 40%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Linha que abre ao clicar: cursor de clique, mesmo quando a moldura rola (o arrastar-para-rolar dava a mãozinha). */
+[data-slot="record-table-frame"] tbody tr[data-abre] { cursor: pointer !important; }
+/* Coluna Abrir fixa à direita. */
+[data-slot="record-table"] :is(td, th)[data-abrir] { position: sticky; right: 0; width: 44px; background: var(--painel); }
+[data-slot="record-table"] th[data-abrir] { background: var(--cabeca-tabela); z-index: 2; }
+[data-slot="record-table"] tr:hover td[data-abrir] { background: inherit; }
+/* Contatos: linha de 40 (LíderHub 37), centrada. */
+[data-slot="record-table"][data-tabela="contatos"] td { padding-block: 6px; vertical-align: middle; }
+[data-slot="record-table"][data-tabela="contatos"] [data-slot="badge"] { line-height: 18px; }
+/* Lista vazia com a forma (item 276): o cabeçalho fica, as linhas são só desenho. */
+[data-slot="vazio-previa"] { display: flex; flex-direction: column; }
+[data-slot="vazio-previa"] > [data-slot="record-table-frame"] { flex: none; padding-bottom: 0; overflow: hidden; }
+[data-slot="vazio-previa"] tr[data-fantasma] td { padding-block: 12px; }
+[data-slot="vazio-previa"] tr[data-fantasma]:nth-child(2) { opacity: .6; }
+[data-slot="vazio-previa"] tr[data-fantasma]:nth-child(3) { opacity: .3; }
+[data-slot="fantasma-barra"] { display: block; height: 10px; border-radius: 5px; background: var(--elevado); }
+[data-slot="vazio-previa"] > [data-slot="empty-state"] { margin-top: -8px; }
+
+/* ---------- Kanban (itens 278 a 282, 0.142.0; LíderHub: coluna de 280 e cartão de 264) ---------- */
+@media (min-width: 768px) {
+  /* Colunas da altura da janela em todos os blocos: os rodapés ficam alinhados (antes 503 e 436, conforme o bloco). */
+  [data-slot="kanban-column"]:not([data-vazia]):not([data-recolhida]) { width: 280px; height: calc(100dvh - var(--cabecalho) - var(--barra) - 80px); }
+  [data-slot="kanban-column"]:is([data-vazia], [data-recolhida]) { height: calc(100dvh - var(--cabecalho) - var(--barra) - 80px); }
+}
+[data-slot="kanban-column-cabecalho"] h2 { font-size: 13px; font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+[data-slot="kanban-coluna-conta"] { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-slot="kanban-column-cabecalho"] [data-slot="kanban-coluna-conta"] [data-slot="contagem"] { margin-left: 0; }
+/* Cartão de altura igual: cada linha numa linha só. */
+[data-slot="case-card-meta"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-slot="case-card-titulo"] a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-slot="case-card-titulo"] { min-width: 0; }
+[data-slot="case-card-acao"] { grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; }
+[data-slot="case-card-acao"] .ic { margin-top: 0; }
+[data-slot="case-card-acao-texto"] { -webkit-line-clamp: 1; line-clamp: 1; }
+[data-slot="case-card-acao-data"] { grid-column: 3; }
+[data-slot="case-card-selos"] { min-height: 22px; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+/* A conversa do caso fica à vista (item 281); o menu ⋯ aparece ao passar o mouse. */
+@media (hover: hover) {
+  [data-slot="case-card"] [data-slot="case-card-botoes"] { opacity: 1; }
+  [data-slot="case-card"] [data-slot="case-card-botoes"] > button { opacity: 0; }
+  [data-slot="case-card"]:is(:hover, :focus-within) [data-slot="case-card-botoes"] > button { opacity: 1; }
+}
+
+/* Funil do relatório com a cauda de etapas vazias recolhida (item 284). */
+[data-slot="report-funnel-com-cauda"] { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+[data-slot="report-funnel-com-cauda"] > [data-slot="report-funnel"] { flex: 0 1 auto; }
+[data-slot="report-funnel-com-cauda"] > [data-slot="button"] { align-self: flex-start; }
+[data-slot="report-funnel-mais"] { flex: none; width: 112px; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 8px; border: 1px dashed var(--borda-forte); border-radius: var(--raio-g); background: none; color: var(--texto-suave); font: inherit; font-size: 12px; cursor: pointer; text-align: center; }
+[data-slot="report-funnel-mais"]:hover { background: var(--elevado); color: var(--texto); }
+[data-slot="report-funnel-mais"] strong { font-size: 18px; color: var(--texto); }

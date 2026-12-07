@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.142.0 — 07/12/2026
+
+**Lote 0.142.0 do LíderHub: início, notificações, Kanban, celular e contatos** (itens 252 a 304 de
+`docs/painel-web-backlog-liderhub.md`, refs 30 a 33; 50 feitos).
+- **WhatsApp (caminho B): guarda contra outra automação** (`OUTRO_ROBO` e `pareceOutroRobo`, `regras.mjs` e `guardas.mjs`
+  = `referencias/whatsapp.md`). Das 3 últimas mensagens da pessoa, as 3 iguais (3 palavras ou mais) ou 2 com cara de
+  resposta automática: a assistente para sem chamar o modelo e põe na fila como `outro_robo` (novo gatilho da lista
+  fechada, nome em `nomes.json`). Evita laço entre dois robôs gastando a API.
+- **Primeiros passos:** uma contagem só no trilho, no sino e na página (`contagemPassos`); "a conferir" nunca conta como
+  feito nem como pendente; WhatsApp oficial e ZapSign viram opcionais, fora da conta; linha própria com o que falta
+  primeiro e o próximo em destaque; faixa "Escritório pronto" quando tudo está feito.
+- **Ajuda:** `#/inicio` abre a Início; grupo Ajuda (Como funciona, Glossário, Atalhos, Fazer o tour, Primeiros passos,
+  Relatar um problema) no menu [?], no menu da conta e na Hoje (com Pergunte à Lia). **Tour** de 5 paradas no trilho,
+  só no navegador, sem abrir nada, com foco preso, `aria-live` e volta ao lugar de onde saiu; convite discreto na primeira
+  entrada. **Relatar um problema** copia um diagnóstico (versão, tela sem id de caso ou contato, janela, navegador e os
+  últimos erros do painel); nada sai do computador.
+- **Notificações:** mesmos grupos por dia na página e no sino, "há 2 h", "ontem", "3 d" com data completa na dica,
+  `aria-label` com a frase e "lida" ou "não lida", página com largura de leitura e título próprio no celular.
+- **Agendadas:** abas Fila e Desempenho (`?vista=`), "Só as minhas", Canal e a coluna "Sai pelo"; lista vazia mostra a
+  forma (também em Contatos e Documentos › Todos); mensagem longa trunca com dica.
+- **Kanban:** colunas de 280 da altura da janela (rodapés alinhados), cartões de altura igual com cada linha numa linha,
+  conversa à vista no cartão, "N · X%" no cabeçalho. **Relatório:** cartões mais leves (raio 14, valor 24/600) e as
+  etapas vazias do fim do funil recolhidas em "+N etapas sem casos".
+- **Celular:** barra de baixo com 5 seções e [Mais]; Casos com título, visões e [+] numa linha; cabeçalho da conversa
+  numa linha com [⋯]; alvo de toque de 40; Agenda mais baixa e com os chips numa faixa; faixas laterais sem barra de
+  rolagem e com esmaecido; meta da ficha numa linha; "O que o painel roda" recolhido.
+- **Contatos:** colunas Canal, Atendimentos e Primeiro contato, [Colunas visíveis], linha de 40, a tabela cabe em 1440
+  com Abrir fixa, cursor de clique; mídia na prévia vira "[áudio]", "[foto]"… (nunca "08:32 ·"). **Documentos ›
+  Faltando:** sem a borda tracejada (o seletor da quebra de página pegava as células).
+- Teste `liderhub-lote-0142`.
+
 ## 0.141.0 — 07/12/2026
 
 **Lote 0.141.0 do LíderHub: ficha do caso, Agenda e Conversas** (itens 205 a 250 de

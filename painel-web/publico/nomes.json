@@ -153,6 +153,7 @@
     "documento_sensivel": "documento sem autorização",
     "nao_sabe": "agente não soube responder",
     "fora_do_perfil": "fora do perfil do escritório",
+    "outro_robo": "parece outro robô",
     "audio": "mandou áudio",
     "mensagem_nova": "mensagem nova",
     "assumido": "com a equipe",

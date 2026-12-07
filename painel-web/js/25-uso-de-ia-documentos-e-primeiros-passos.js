@@ -49,9 +49,9 @@
         // fora da tela. Agora a lista vem inteira, um documento por linha, e as duas formas de pedir ficam juntas.
         el('tbody', {}, l.map((c) => el('tr', { tabindex: '0', on: { click: (e) => { if (!e.target.closest('a,button')) ir(`casos/${encodeURIComponent(c.id)}/documentos`); } } },
           el('td', {}, el('strong', {}, ...fict(c.apelido)), el('div', { class: 'peq suave', text: `${nomeBeneficio(c.beneficio)} · ${nomeEtapa(c.etapa)}` })),
-          el('td', { 'data-quebra': '', style: 'min-width:260px' }, el('ul', { slot: 'docs-faltando' }, c.documentos_pendentes.map((d) => el('li', { text: d })))),
+          el('td', { 'data-quebra-texto': '', style: 'min-width:260px' }, el('ul', { slot: 'docs-faltando' }, c.documentos_pendentes.map((d) => el('li', { text: d })))),
           // O painel não envia ao cliente: abre a conversa (quem assumiu responde) ou copia o pedido para mandar por fora.
-          el('td', { 'data-quebra': '' }, el('div', { slot: 'docs-faltando-acoes' },
+          el('td', { 'data-quebra-texto': '' }, el('div', { slot: 'docs-faltando-acoes' },
             botao('Copiar o pedido', { variante: c.contato ? 'contorno' : 'primario', icone: 'copy', on: { click: (e) => { e.stopPropagation(); copiar(texto(c), c.contato ? 'Pedido copiado: cole na conversa com o cliente.' : 'Pedido copiado: mande ao cliente por onde ele fala com o escritório.'); } } }),
             c.contato ? el('a', { slot: 'button', 'data-variante': 'primario', href: `#/atendimento/todas/${c.contato}` }, icone('message-circle'), 'Abrir a conversa') : el('span', { class: 'peq suave', text: 'Sem conversa no WhatsApp: copie e mande por outro meio.' }),
             abrirDocsDoCaso(c))))))))
@@ -80,7 +80,8 @@
           el('td', {}, ...fict(d.apelido)), el('td', { text: d.titular || '—' }), el('td', { text: d.data ? dataBR(d.data) : '—' }),
           el('td', {}, origemDoc(d.origem), d.em ? el('div', { class: 'peq suave', text: dataBR(d.em) }) : null), el('td', {}, situacao(d)),
           el('td', { slot: 'abrir-celula' }, el('a', { href: `#/casos/${encodeURIComponent(d.caso)}/documentos`, tabindex: '-1', 'aria-label': `Abrir no caso ${semFict(d.apelido)}` }, icone('maximize-2'))))))))
-        : vazio(todos.length ? 'Nenhum documento com esse filtro.' : 'Nenhum documento nas pastas dos casos ainda.', todos.length ? botao('Limpar os filtros', { on: { click: () => { E.buscaDocs = ''; E.tipoDocs = ''; E.sitDocs = ''; conteudo(rota()); } } }) : null)];
+        : todos.length ? vazio('Nenhum documento com esse filtro.', botao('Limpar os filtros', { on: { click: () => { E.buscaDocs = ''; E.tipoDocs = ''; E.sitDocs = ''; conteudo(rota()); } } }))
+          : vazioComPrevia(['Documento', 'Caso', 'Titular', 'Data', 'De onde', 'Situação', ''], 'Nenhum documento nas pastas dos casos ainda.', null, 'os arquivos que chegam pelo WhatsApp, pelo painel ou direto na pasta do caso, com tipo, titular, data e situação.')];
   }
   function telaConfigExecucoes() {
     if (!MODO_API) return paginaAjuste('Execuções', 'O que a equipe e as rotinas rodaram.', secaoAjuste('Na demonstração', null, vazio('A demonstração estática não roda a equipe.', null, 'no servidor ligado com --executor, cada pedido rodado, com o estado, o custo e o passo a passo; e quando cada rotina (vigia, backup) rodou.')));
@@ -269,12 +270,8 @@
       el('span', { class: 'espaco' }),
       todas.some((n) => !n.lida) ? botao('Marcar todas como lidas', { variante: 'fantasma', icone: 'check-check', on: { click: () => marcar(() => true) } }) : null,
       todas.length ? botao('Limpar lidas', { variante: 'fantasma', icone: 'x', on: { click: () => { const antes = lerNotif(); gravarNotif(antes.filter((x) => !x.lida)); desenhar(); avisar('Notificações lidas removidas.', null, ['Desfazer', () => { gravarNotif(antes); desenhar(); }]); } } }) : null),
-    el('div', { slot: 'report-corpo' }, l.length ? el('section', { slot: 'report-chart-card' }, l.map((n) => {
-      const [t, sub, href] = textoNotif(n);
-      return el('div', { slot: 'notif-item', 'data-lida': n.lida || null }, el('span', { slot: 'report-stat-icone' }, icone(ICONE_NOTIF[n.tipo] || 'bell')),
-        el('a', { href, on: { click: () => marcar((x) => x.id === n.id) } }, el('div', { text: t }), el('div', { class: 'peq suave', text: [sub, `${dataBR(n.em)} ${new Date(n.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`].filter(Boolean).join(' · ') })),
-        n.lida ? null : el('button', { type: 'button', 'aria-label': 'Marcar como lida', title: 'Marcar como lida', on: { click: () => marcar((x) => x.id === n.id) } }, icone('check')));
-    }), el('p', { class: 'peq suave', style: 'text-align:center;padding:8px', text: 'Você chegou ao fim. O painel guarda as 60 mais recentes, só neste navegador.' }))
+    el('div', { slot: 'report-corpo', 'data-notif-pagina': '' }, l.length ? el('div', { slot: 'notif-lista', 'data-pagina': '' }, gruposNotif(l).map((g) => el('section', { slot: 'report-chart-card', 'aria-label': g.nome }, el('h2', { slot: 'notif-grupo', text: g.nome }),
+      g.l.map((n) => itemNotif(n, marcar)))), el('p', { class: 'peq suave', style: 'text-align:center;padding:8px', text: 'Você chegou ao fim. O painel guarda as 60 mais recentes, só neste navegador.' }))
       : vazio(aba === 'tudo' ? 'Nenhuma notificação ainda.' : 'Nenhuma não lida.'))];
   }
 
@@ -306,55 +303,70 @@
     return [
       { id: 'claude', nome: 'Chave do Claude (API da Anthropic)', desc: 'Liga o atendente do WhatsApp, a Lia do painel e a equipe de IA. Sem ela, o resto do painel funciona.', feito: tem('ANTHROPIC_API_KEY'), acao: 'Abrir Integrações', cmd: MODO_API ? null : 'adv chaves --definir ANTHROPIC_API_KEY', href: '#/config/integracoes' },
       { id: 'wa-atendimento', nome: 'WhatsApp de atendimento', desc: 'O número que conversa com quem procura o escritório. No não oficial (Evolution), pareie pelo QR Code em Integrações; no oficial, confira as chaves da Meta.', feito: ch ? canais.some((c) => c.funcao === 'atendimento' && credOk(c)) : null, acao: 'Conectar em Integrações', cmd: MODO_API ? null : 'adv whatsapp canal --id atendimento --provedor evolution --funcao atendimento --instancia <nome>', href: '#/config/integracoes' },
-      { id: 'wa-oficial', nome: 'WhatsApp oficial dos anúncios (opcional)', desc: 'Só se o escritório anuncia com o botão do WhatsApp: o número da API oficial da Meta, com a função marketing.', feito: ch ? canais.some((c) => c.funcao === 'marketing' && c.provedor === 'meta' && credOk(c)) : null, acao: 'Ver canais', cmd: MODO_API ? null : 'adv whatsapp canal --id marketing --provedor meta --funcao marketing --phone-number-id <id>', href: '#/config/integracoes' },
+      { id: 'wa-oficial', opcional: true, nome: 'WhatsApp oficial dos anúncios', desc: 'Só se o escritório anuncia com o botão do WhatsApp: o número da API oficial da Meta, com a função marketing.', feito: ch ? canais.some((c) => c.funcao === 'marketing' && c.provedor === 'meta' && credOk(c)) : null, acao: 'Ver canais', cmd: MODO_API ? null : 'adv whatsapp canal --id marketing --provedor meta --funcao marketing --phone-number-id <id>', href: '#/config/integracoes' },
       { id: 'roteiros', nome: 'Atendimento e roteiros', desc: 'Horários, consultas e os assuntos que a assistente atende (roteiros ligados).', feito: Boolean(D.atendimento), acao: 'Ajustar o atendimento', cmd: MODO_API ? null : 'adv whatsapp config', href: '#/config/atendimento' },
       ...(advogada ? [{ id: 'proposta', nome: 'Proposta padrão aprovada', desc: 'O texto de honorários que a assistente pode apresentar sem esperar caso a caso. Só a advogada escreve e aprova.', feito: MODO_API && E.propostasPadrao ? E.propostasPadrao.some((p) => p.estado === 'aprovada') : null, acao: 'Escrever a proposta', cmd: MODO_API ? null : 'adv whatsapp proposta-padrao --roteiro <id> --modelo --por "<nome>"', href: '#/config/atendimento' }] : []),
-      { id: 'zapsign', nome: 'ZapSign no sandbox', desc: 'Assinatura do pacote aprovado. Comece no sandbox (nada vale juridicamente) e troque para produção depois do teste.', feito: tem('ZAPSIGN_API_TOKEN'), acao: 'Configurar o ZapSign', cmd: MODO_API ? null : 'adv chaves --definir ZAPSIGN_API_TOKEN', href: '#/config/integracoes' },
+      { id: 'zapsign', opcional: true, nome: 'ZapSign no sandbox', desc: 'Assinatura do pacote aprovado. Comece no sandbox (nada vale juridicamente) e troque para produção depois do teste.', feito: tem('ZAPSIGN_API_TOKEN'), acao: 'Configurar o ZapSign', cmd: MODO_API ? null : 'adv chaves --definir ZAPSIGN_API_TOKEN', href: '#/config/integracoes' },
       { id: 'executor', nome: 'Equipe de IA ligada (executor)', desc: 'Roda os pedidos da equipe de IA e as automações, um por vez, com teto de gasto. Liga com o painel pelo /adv.', feito: MODO_API && EXECUTOR ? Boolean(EXECUTOR.ligado) : null, acao: 'Ver a equipe de IA', cmd: MODO_API ? null : 'adv config --painel-executor sim', href: '#/equipe/execucoes' },
     ];
   }
-  const passosPendentes = () => (D.config ? passos().filter((p) => p.feito === false) : []);
+  /**
+   * Contagem única de Primeiros passos (item 252): o trilho, o sino e a página contam igual. Só os obrigatórios entram
+   * na conta (item 256); `feito: null` é "a conferir", nunca feito nem pendente.
+   */
+  function contagemPassos() {
+    const l = D.config ? passos() : [];
+    const obrig = l.filter((p) => !p.opcional);
+    const feitos = obrig.filter((p) => p.feito === true).length;
+    const falta = obrig.filter((p) => p.feito === false);
+    return { l, obrig, feitos, falta, conferir: obrig.filter((p) => p.feito === null).length, total: obrig.length, pct: obrig.length ? Math.round((feitos / obrig.length) * 100) : 0 };
+  }
+  const passosPendentes = () => contagemPassos().falta;
+  const linhaPassos = () => { const c = contagemPassos(); return `${c.feitos} de ${c.total} feitos`; };
 
   function telaPrimeirosPassos() {
     // As leituras à parte que dizem se os passos dos canais estão feitos (Lote 5).
-    if (MODO_API && !E.chaves) carregar('chaves', '/api/chaves', (r) => { E.chaves = r; });
-    if (MODO_API && SESSAO?.papel === 'advogada' && E.propostasPadrao === undefined) carregar('propostas-padrao', '/api/propostas-padrao', (r) => { E.propostasPadrao = r.propostas; });
+    // Item 252: ao chegar, redesenha também a coluna e o sino, para contarem igual à página.
+    if (MODO_API && !E.chaves) carregar('chaves', '/api/chaves', (r) => { E.chaves = r; }, { tudo: true });
+    if (MODO_API && SESSAO?.papel === 'advogada' && E.propostasPadrao === undefined) carregar('propostas-padrao', '/api/propostas-padrao', (r) => { E.propostasPadrao = r.propostas; }, { tudo: true });
     if (MODO_API && !EXECUTOR) carregarExecucoes();
-    const l = passos();
-    const feitos = l.filter((p) => p.feito).length;
-    const pctFeito = l.length ? Math.round((feitos / l.length) * 100) : 0;
-    const prox = l.find((p) => !p.feito) || null;
-    const resumo = el('div', { slot: 'passos-resumo' },
-      el('div', { slot: 'passos-progresso' },
+    const c = contagemPassos();
+    // O que falta salta à vista (item 254): primeiro o que falta, depois o que é para conferir, os feitos e os opcionais.
+    const ordem = (p) => (p.opcional ? 3 : p.feito === false ? 0 : p.feito === null ? 1 : 2);
+    const l = [...c.l].sort((a, b) => ordem(a) - ordem(b));
+    const prox = c.falta[0] || null;
+    const estado = (p) => (p.feito ? ['Feito', 'assinado'] : p.feito === null ? [MODO_API ? 'A conferir' : 'No servidor', null] : [p.opcional ? 'Não usado' : 'Falta', p.opcional ? null : 'pendente']);
+    const acao = (p) => {
+      if (p.feito) return null;
+      if (MODO_API && p.rodar) return botaoRodarRotina(p.rodar);
+      if (p.cmd) return el('div', { slot: 'settings-row-comando', 'data-sempre': '' }, el('code', { text: p.cmd }), el('button', { type: 'button', 'aria-label': `Copiar o comando: ${p.cmd}`, title: 'Copiar o comando', on: { click: () => copiar(p.cmd, CMD_COPIADO) } }, icone('copy')));
+      return el('a', { slot: 'button', 'data-variante': p === prox ? 'primario' : 'contorno', 'data-tamanho': 'm', href: p.href }, p.acao, p === prox ? icone('arrow-right') : null);
+    };
+    // Tudo pronto (item 255): uma faixa no lugar do cartão de progresso; a página segue no menu de ajuda.
+    const topo = c.falta.length || c.conferir
+      ? el('div', { slot: 'passos-progresso' },
         el('div', { class: 'linha', style: 'justify-content:space-between;width:100%' },
-          el('strong', { text: `${pctFeito}% concluído` }),
-          el('span', { class: 'peq suave', text: `${feitos} de ${l.length} etapas prontas` })),
-        el('div', { slot: 'case-card-regua', style: 'height:8px', role: 'progressbar', 'aria-label': 'Progresso dos primeiros passos', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pctFeito) },
-          l.map((p) => el('i', { 'data-passo': p.feito ? 'feito' : 'futuro' }))),
-        el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap;margin-top:4px' },
-          el('a', { slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', href: '#/config/integracoes' }, icone('key-round'), 'Chaves e integrações'),
-          el('a', { slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', href: '#/config/conta' }, icone('shield-check'), 'Minha conta e 2FA'))),
-      prox ? el('div', { slot: 'passos-proximo' },
-        el('span', { class: 'peq suave', text: 'Próximo passo recomendado' }),
-        el('strong', { text: prox.nome }),
-        el('p', { class: 'peq suave', text: prox.desc }),
-        el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap;margin-top:auto' },
-          MODO_API && prox.rodar ? botaoRodarRotina(prox.rodar) : null,
-          el('a', { slot: 'button', 'data-variante': 'primario', href: prox.href }, prox.acao, icone('arrow-right'))))
-        : el('div', { slot: 'passos-proximo' },
-          el('strong', { text: 'Escritório configurado!' }),
-          el('p', { class: 'peq suave', text: 'Todos os passos iniciais estão concluídos. Confira também Integrações para WhatsApp e ZapSign.' }),
-          el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/escritorio/hoje' }, 'Ir para Hoje', icone('arrow-right'))));
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Primeiros passos' }), el('span', { class: 'peq suave', text: `${feitos} de ${l.length} feitos · ${pctFeito}%` })),
+          el('strong', { text: c.falta.length ? `Falta${c.falta.length > 1 ? 'm' : ''} ${c.falta.length} passo${c.falta.length > 1 ? 's' : ''}` : 'Nada falta: confira os marcados "a conferir"' }),
+          el('span', { class: 'peq suave', text: `${c.feitos} de ${c.total} feitos · ${c.pct}%` })),
+        el('div', { slot: 'case-card-regua', style: 'height:8px', role: 'progressbar', 'aria-label': 'Progresso dos primeiros passos', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(c.pct) },
+          c.obrig.map((p) => el('i', { 'data-passo': p.feito ? 'feito' : 'futuro' }))))
+      : el('div', { slot: 'passos-pronto', role: 'status' }, icone('circle-check'),
+        el('div', {}, el('strong', { text: 'Escritório pronto' }), el('div', { class: 'peq suave', text: 'Todos os passos obrigatórios estão feitos. Esta página continua no menu da conta, em Ajuda.' })),
+        el('a', { slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', href: '#/escritorio/hoje' }, 'Ir para Hoje'));
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Primeiros passos' }), el('span', { class: 'peq suave', text: `${linhaPassos()} · ${c.pct}%` })),
       el('div', { slot: 'settings-page' },
-        resumo,
-        el('div', { slot: 'settings-section-content' }, l.map((p) => el('div', { slot: 'settings-row' },
-          el('div', { slot: 'settings-row-rotulo' }, icone(p.feito ? 'circle-check' : 'circle-dashed'),
-            el('div', {}, el('a', { href: p.href, text: p.nome }), el('div', { class: 'peq suave', style: 'font-weight:400', text: p.desc }))),
-          el('div', { slot: 'settings-row-valor' }, selo(p.feito ? 'Feito' : p.feito === null ? (MODO_API ? 'Conferindo…' : 'No servidor') : 'Falta', p.feito ? 'assinado' : p.feito === null ? null : 'pendente')),
-          MODO_API && p.rodar && !p.feito ? botaoRodarRotina(p.rodar)
-            : p.cmd && !p.feito ? el('div', { slot: 'settings-row-comando', 'data-sempre': '' }, el('code', { text: p.cmd }), el('button', { type: 'button', 'aria-label': `Copiar o comando: ${p.cmd}`, title: 'Copiar o comando', on: { click: () => copiar(p.cmd, CMD_COPIADO) } }, icone('copy')))
-              : !p.feito ? el('a', { slot: 'button', 'data-variante': 'contorno', href: p.href }, p.acao) : el('span')))),
-        el('p', { class: 'peq suave', text: MODO_API ? 'Some da coluna quando tudo estiver feito. Tudo pode ser configurado pelo próprio painel (incluindo chaves e WhatsApp em Ajustes › Integrações).' : 'Some da coluna quando tudo estiver feito. No protótipo, os botões levam às telas de configuração.' }))];
+        topo,
+        el('div', { slot: 'passos-lista' }, l.map((p) => {
+          const [rot, est] = estado(p);
+          return el('div', { slot: 'passo-linha', 'data-estado': p.feito ? 'feito' : p.feito === null ? 'conferir' : 'falta', 'data-proximo': p === prox ? '' : null, 'data-opcional': p.opcional ? '' : null },
+            icone(p.feito ? 'circle-check' : p.feito === null ? 'circle-question-mark' : 'circle-dashed'),
+            el('div', { slot: 'passo-texto' },
+              el('div', { class: 'linha', style: 'gap:6px;flex-wrap:wrap' }, el('a', { href: p.href, text: p.nome }), p.opcional ? selo('Opcional', null) : null, p === prox ? el('span', { class: 'peq', style: 'color:var(--primaria)', text: 'próximo' }) : null),
+              el('div', { class: 'peq suave', text: p.desc })),
+            selo(rot, est),
+            el('div', { slot: 'passo-acao' }, acao(p)));
+        })),
+        el('p', { class: 'peq suave', text: MODO_API ? 'Os opcionais não entram na conta. Tudo pode ser configurado pelo próprio painel (incluindo chaves e WhatsApp em Ajustes › Integrações).' : 'Os opcionais não entram na conta. No protótipo, os botões levam às telas de configuração.' }))];
   }
+
 

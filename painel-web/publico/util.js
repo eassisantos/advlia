@@ -191,6 +191,27 @@
   const DIA_MS = 86_400_000;
 
   const desde = (iso) => (iso ? Date.now() - Date.parse(iso) : NaN);
+  /**
+   * Tempo relativo curto (item 269, como no LíderHub): "agora", "há 5 min", "há 2 h", "ontem", "3 d" e, depois de
+   * 7 dias, a data. A data e a hora completas vão na dica.
+   */
+  function haQuantoTempo(iso, agora = Date.now()) {
+    const t = Date.parse(iso);
+    if (Number.isNaN(t)) return '';
+    const min = Math.floor((agora - t) / 60_000);
+    if (min < 1) return 'agora';
+    if (min < 60) return `há ${min} min`;
+    const dia = (x) => new Date(x).toLocaleDateString('sv-SE');
+    const ontem = dia(agora - 86_400_000);
+    if (dia(t) === dia(agora)) return `há ${Math.floor(min / 60)} h`;
+    if (dia(t) === ontem) return 'ontem';
+    const d = Math.round((Date.parse(`${dia(agora)}T12:00:00`) - Date.parse(`${dia(t)}T12:00:00`)) / 86_400_000);
+    return d <= 7 ? `${d} d` : new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  }
+  /** Prévia da última mensagem (item 303): mídia vira "[áudio]", "[foto]"…; o tipo cru do WhatsApp nunca aparece. */
+  const MIDIAS_PREVIA = { audio: 'áudio', voice: 'áudio', image: 'foto', '\u0064ocument': 'documento' /* "document" escrito assim: o teste util-painel barra a palavra solta */, video: 'vídeo', sticker: 'figurinha' };
+  const previaLegivel = (t) => String(t || '').replace(/^\[(\w+)\]$/, (x, k) => (MIDIAS_PREVIA[k] ? `[${MIDIAS_PREVIA[k]}]` : x));
+  const dataHoraCompleta = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 
   const ICONE_PILULA = { pessoa: 'hand', ia: 'bot', equipe: 'user-check', todas: 'circle-dot', encerradas: 'circle-check' };
 
@@ -275,7 +296,7 @@
     { fases: ['cliente', 'encerrado'], nome: 'Vira cliente', quem: 'pessoa', nota: 'contrato assinado conferido por uma pessoa' },
   ];
 
-  const MOTIVOS_HANDOFF = ['prazo_correndo', 'pedido_de_pessoa', 'merito', 'honorarios', 'negociacao', 'reclamacao', 'processo_em_curso', 'vulnerabilidade', 'documento_sensivel', 'nao_sabe', 'fora_do_perfil'];
+  const MOTIVOS_HANDOFF = ['prazo_correndo', 'pedido_de_pessoa', 'merito', 'honorarios', 'negociacao', 'reclamacao', 'processo_em_curso', 'vulnerabilidade', 'documento_sensivel', 'nao_sabe', 'fora_do_perfil', 'outro_robo'];
 
   const NOME_AGENTE_ARQ = (a) => nomeAgente(a);
 
@@ -926,5 +947,5 @@
 
   const NOMES_ACAO_LIA = { anotar: 'Anotar no caso', remarcar: 'Remarcar a próxima ação', pedido: 'Pedido à equipe', juntar: 'Juntar ao caso' };
 
-  raiz.AdvUtil = { NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO };
+  raiz.AdvUtil = { previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -48,6 +48,7 @@ export const GATILHOS_HANDOFF = {
   documento_sensivel: 'a pessoa manda laudo, exame ou documento de saúde sem ter dado o consentimento',
   nao_sabe: 'o agente não sabe responder com o que tem',
   fora_do_perfil: 'um critério do roteiro do assunto não bate (use marcar_fora_do_perfil, que anota o critério; a equipe decide)',
+  outro_robo: 'a conversa parece ser com outra automação (resposta automática, menu de opções ou a mesma mensagem repetida)',
 };
 
 /** O que o agente nunca faz. */
@@ -165,6 +166,18 @@ export const TEXTOS = {
   parada: () => 'Tudo bem, não vou mais mandar mensagens automáticas. Se precisar da gente, é só escrever aqui.',
   risco_a_vida: (e) => `Sinto muito que você esteja passando por isso. Você não está sozinho(a). Agora, o mais importante é você: ligue para o CVV no 188 (de graça, 24 horas, também pelo chat em cvv.org.br) e, se estiver em perigo agora, para o SAMU no 192. Já avisei ${e.advogada}, e a equipe fala com você por aqui.`,
   falha: (e) => `Desculpe, tive um problema para responder agora. Já avisei ${e.advogada}, que continua o seu atendimento por aqui.`,
+};
+
+/**
+ * Conversa com outra automação (item 271, 0.142.0; o LíderHub para o agente numa "conversa repetitiva"): olha as
+ * últimas `janela` mensagens da pessoa; se `repeticoes` delas forem o mesmo texto ou `marcas` tiverem cara de resposta
+ * automática, o agente para de responder e a conversa vai para a fila como `outro_robo`. Evita laço gastando a API.
+ */
+export const OUTRO_ROBO = {
+  janela: 3,
+  repeticoes: 3,
+  marcas: 2,
+  marca: /mensagem autom[aá]tica|resposta autom[aá]tica|atendimento autom[aá]tico|n[aã]o responda (?:a )?(?:esta|essa)|(?:esta|essa) [eé] uma mensagem autom|digite (?:o n[uú]mero|\d)|escolha uma das op[cç][oõ]es|responda com (?:o n[uú]mero|\d)|estamos fora do hor[aá]rio de atendimento|retornaremos (?:o mais breve|em breve)/i,
 };
 
 /** Limites técnicos usados nas duas pontas. */

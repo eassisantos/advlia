@@ -32,8 +32,10 @@ test('descrição nas telas Início, Funil, Conversas e Aprovações', () => {
 });
 
 test('primeiros passos dos canais e da IA, sem contar como pendente o que não foi conferido', () => {
-  for (const id of ['claude', 'wa-atendimento', 'wa-oficial', 'roteiros', 'proposta', 'zapsign', 'executor']) assert.match(APP, new RegExp(`\\{ id: '${id}', nome: '`));
-  assert.match(APP, /passos\(\)\.filter\(\(p\) => p\.feito === false\)/);
+  for (const id of ['claude', 'wa-atendimento', 'wa-oficial', 'roteiros', 'proposta', 'zapsign', 'executor']) assert.match(APP, new RegExp(`\\{ id: '${id}', (?:opcional: true, )?nome: '`));
+  // 0.142.0 (item 252): uma contagem só; o que não foi conferido (feito: null) não conta como pendente nem como feito.
+  assert.match(APP, /obrig\.filter\(\(p\) => p\.feito === false\)/);
+  assert.match(APP, /obrig\.filter\(\(p\) => p\.feito === true\)/);
 });
 
 test('textos incoerentes corrigidos (não voltam)', () => {

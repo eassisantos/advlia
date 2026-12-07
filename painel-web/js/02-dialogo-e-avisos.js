@@ -329,7 +329,10 @@
         p ? el('p', { class: 'peq linha', 'data-estado': 'pendente' }, icone('circle-dashed'), `Falta: ${p}`) : el('p', { class: 'peq linha', 'data-estado': 'assinado' }, icone('circle-check'), roda ? 'Pronto' : 'Pronto para copiar'));
     };
     const avisoV = roda && rodar.aviso !== undefined ? rodar.aviso : aviso;
-    const principal = [...campos.filter(Boolean), el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: roda ? 'O que o painel roda' : 'Comando' }), cmd), avisoV ? el('p', { class: 'peq suave', text: avisoV }) : null, roda ? saida : null];
+    const principal = [...campos.filter(Boolean), (roda
+      // Celular (item 296): o comando que o painel roda fica recolhido em "Ver o comando"; na tela larga, aberto.
+      ? el('details', { slot: 'dialog-comando', open: innerWidth >= 768 || null }, el('summary', {}, el('span', { slot: 'dialog-comando-largo', text: 'O que o painel roda' }), el('span', { slot: 'dialog-comando-curto', text: 'Ver o comando' })), cmd)
+      : el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Comando' }), cmd)), avisoV ? el('p', { class: 'peq suave', text: avisoV }) : null, roda ? saida : null];
     const corpo = el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: titulo }), descricao ? el('p', { class: 'suave', text: descricao }) : null,
       resumo ? el('div', { slot: 'dialog-com-resumo' }, el('div', { slot: 'dialog-campos' }, principal), lado) : principal);
     corpo.addEventListener('input', atualizarCmd); corpo.addEventListener('change', atualizarCmd); corpo.addEventListener('click', () => setTimeout(atualizarCmd));

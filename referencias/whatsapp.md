@@ -77,6 +77,7 @@ perguntar, o agente diz que é a assistente virtual do escritório.
 - `documento_sensivel`: a pessoa manda laudo, exame ou documento de saúde sem ter dado o consentimento.
 - `nao_sabe`: o agente não sabe responder com o que tem.
 - `fora_do_perfil`: um critério do roteiro do assunto não bate (use marcar_fora_do_perfil, que anota o critério; a equipe decide).
+- `outro_robo`: a conversa parece ser com outra automação (resposta automática, menu de opções ou a mesma mensagem repetida).
 
 Depois do handoff, o agente para de responder naquela conversa até a equipe devolver (`adv whatsapp devolver`). Fora do
 horário, a mensagem diz quando a equipe responde.
@@ -104,6 +105,7 @@ qualquer menção a senha que não seja para dizer que nunca se passa a senha.
 | Sinal de urgência (negado, indeferido, cortado, exigência, prazo, recurso, perícia marcada) | Aviso imediato à pessoa e fila urgente; o modelo pergunta a data da carta e conta o prazo. "Qual o prazo?" é dúvida, não urgência. O aviso não se repete na mesma conversa por `LIMITES.urgencia_reaviso_dias` (7 dias); depois disso, um sinal novo avisa de novo |
 | Fala de risco à vida (se matar, tirar a própria vida, não querer mais viver; `RISCO_A_VIDA`) | Antes do modelo, em qualquer assunto e mesmo com uma pessoa no controle: manda o CVV (188) e o SAMU (192), passa à equipe e põe na fila como `vulnerabilidade` urgente. No caminho A, a mesma orientação vai nas instruções do agente |
 | "Quero falar com a advogada" / com uma pessoa | Handoff direto, sem modelo |
+| Outra automação do outro lado (`OUTRO_ROBO`, 0.142.0): das 3 últimas mensagens da pessoa, as 3 iguais (com 3 palavras ou mais) ou 2 com cara de resposta automática ("mensagem automática", "digite 1", "estamos fora do horário de atendimento"…) | Para sem responder e sem chamar o modelo, passa à equipe e põe na fila como `outro_robo`; o sino avisa. Evita laço entre dois robôs gastando a API |
 | "Parar" | Confirma e não manda mais nada automático |
 | Documento ou imagem sem autorização | Não baixa; pede autorização; baixa depois do SIM. Só a resposta curta e clara conta sozinha ("sim", "autorizo", "pode sim"; "não", "não autorizo"); "ok", "pode" e "pode ser amanhã?" não contam, e o modelo decide com `registrar_consentimento` |
 | Áudio | Transcrito no servidor (whisper.cpp, nada sai da máquina) e tratado como mensagem escrita, com aviso ao modelo de que pode haver erro em nomes, datas e números; sem transcrição configurada, pede para escrever e põe na fila |

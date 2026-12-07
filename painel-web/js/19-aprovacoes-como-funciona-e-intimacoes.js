@@ -30,6 +30,8 @@
       icone('info'), slot ? el('span', { text: 'Sobre' }) : null);
   }
   function telaComoFunciona() {
+    // Ajuda › Glossário (item 258) chega por ?ver=glossario: rola até ele depois de desenhar.
+    if (/[?&]ver=glossario\b/.test(location.hash)) setTimeout(() => { const g = document.getElementById('glossario'); g?.scrollIntoView({ block: 'start' }); g?.focus({ preventScroll: true }); }, 0);
     const quem = (q) => el('span', { class: 'linha peq', style: 'gap:4px' }, ...q.flatMap((x) => [icone(QUEM_AGE[x][0]), el('span', { text: QUEM_AGE[x][1] })]));
     return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Como funciona o escritório' }), el('span', { class: 'peq suave', text: 'Do anúncio ao acompanhamento' })),
       el('div', { slot: 'settings-page' },
@@ -43,7 +45,7 @@
               el('a', { href: p.tela[1] }, `Tela: ${p.tela[0]}`),
               el('span', { text: `Fase da conversa: ${p.fase}` }),
               el('span', { text: `Etapa do caso: ${p.etapa}` }))))),
-        el('h2', { text: 'Glossário', style: 'margin-top:16px' }),
+        el('h2', { id: 'glossario', tabindex: '-1', text: 'Glossário', style: 'margin-top:16px' }),
         el('dl', { slot: 'settings-section-content', style: 'padding:12px 16px;display:grid;gap:8px' }, GLOSSARIO.flatMap(([t, d]) => [el('dt', { style: 'font-weight:600', text: t }), el('dd', { class: 'peq suave', style: 'margin:0 0 4px', text: d })])))];
   }
   /**

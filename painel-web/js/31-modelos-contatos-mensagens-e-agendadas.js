@@ -1,4 +1,36 @@
   /** Contatos do WhatsApp (item 37): lista só de leitura, com fase, situação, caso e última mensagem. */
+  /**
+   * Colunas de Contatos (itens 297 a 299, LíderHub: Canal, Conversas, Criado em e [Colunas visíveis]). "Contato" não sai;
+   * Atendimentos e Primeiro contato ficam escondidas por padrão.
+   */
+  const COLUNAS_CONTATOS = [
+    { id: 'canal', nome: 'Canal' },
+    { id: 'fase', nome: 'Fase' },
+    { id: 'situacao', nome: 'Situação' },
+    { id: 'caso', nome: 'Caso' },
+    { id: 'ultima', nome: 'Última mensagem' },
+    { id: 'nao_lidas', nome: 'Não lidas' },
+    { id: 'atendimentos', nome: 'Atendimentos', padrao: false },
+    { id: 'primeiro', nome: 'Primeiro contato', padrao: false },
+  ];
+  const chaveColContatos = () => `adv-colunas-contatos:${D.usuario?.login || 'demo'}`;
+  function colunasContatos() {
+    try { const v = JSON.parse(localStorage.getItem(chaveColContatos()) || 'null'); if (Array.isArray(v)) return COLUNAS_CONTATOS.map((k) => k.id).filter((id) => v.includes(id)); } catch { /* padrão */ }
+    return COLUNAS_CONTATOS.filter((k) => k.padrao !== false).map((k) => k.id);
+  }
+  function abrirColunasContatos(ancora) {
+    popoverEm(ancora, 'colunas', 'Colunas visíveis', (redesenhar) => {
+      const vis = colunasContatos();
+      const salvar = (l) => { try { localStorage.setItem(chaveColContatos(), JSON.stringify(l)); } catch { /* só nesta aba */ } conteudo(rota()); redesenhar(); };
+      return [el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Colunas visíveis' })),
+        el('div', { slot: 'menu-item', 'aria-disabled': 'true', class: 'suave' }, icone('lock'), 'Contato (sempre)'),
+        COLUNAS_CONTATOS.map((k) => el('label', { slot: 'menu-item' }, el('input', { type: 'checkbox', checked: vis.includes(k.id), on: { change: (e) => salvar(e.target.checked ? [...vis, k.id] : vis.filter((id) => id !== k.id)) } }), k.nome)),
+        el('div', { slot: 'menu-separador' }),
+        el('button', { type: 'button', slot: 'menu-item', on: { click: () => { try { localStorage.removeItem(chaveColContatos()); } catch { /* nada */ } conteudo(rota()); redesenhar(); } } }, icone('rotate-ccw'), 'Restaurar padrão')];
+    }, 240);
+  }
+  /** Quantos atendimentos a pessoa teve: os resolvidos e o aberto, se a última mensagem veio depois da última resolução. */
+  const atendimentosDe = (c) => { const r = c.resolucoes || []; const ult = r.at(-1)?.em || ''; return r.length + (!ult || (c.ultima_entrada || '') > ult ? 1 : 0); };
   function telaContatos() {
     const q = (E.buscaContatos || '').toLowerCase();
     const fase = E.faseContatos || '';
@@ -6,20 +38,40 @@
     const lista = D.contatos.filter((c) => (!fase || c.fase === fase) && (!q || semFict(c.nome).toLowerCase().includes(q)))
       .sort((a, b) => (ordC === 'nome' ? semFict(a.nome).localeCompare(semFict(b.nome), 'pt-BR') : ordC === 'fase' ? Object.keys(N.FASES_WA).indexOf(a.fase) - Object.keys(N.FASES_WA).indexOf(b.fase) : (b.ultima_em || "").localeCompare(a.ultima_em || "")));
     const sit = (c) => (c.estado === 'ia' ? ['Com a assistente', null] : c.estado === 'equipe' ? [`Com ${semFict(c.com)}`, null] : ['Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente']);
+    const ultima = (c) => [c.ultima, previaLegivel(c.previa)].filter(Boolean).join(' · ');
+    const canal = (c) => (c.canal ? nomeDoCanal(c.canal).replace(/^número /, '') : '—');
+    const vis = colunasContatos();
+    const cols = COLUNAS_CONTATOS.filter((k) => vis.includes(k.id));
+    const celula = {
+      canal: (c) => el('td', { class: 'suave', text: canal(c) }),
+      fase: (c) => el('td', { text: N.FASES_WA[c.fase] || c.fase }),
+      situacao: (c) => { const [t, est] = sit(c); return el('td', {}, selo(t, est)); },
+      caso: (c) => { const k = c.caso ? caso(c.caso) : null; return el('td', {}, k ? el('a', { href: `#/casos/${encodeURIComponent(k.id)}`, class: 'link-caso' }, ...fict(k.apelido)) : el('span', { class: 'suave', text: 'sem caso' })); },
+      ultima: (c) => el('td', { class: 'suave', 'data-trunca': '', title: ultima(c) || null, text: ultima(c) || '—' }),
+      nao_lidas: (c) => el('td', {}, c.nao_lidas ? contagem(c.nao_lidas, 'novo') : '—'),
+      atendimentos: (c) => el('td', { text: String(atendimentosDe(c)) }),
+      primeiro: (c) => el('td', { class: 'suave', title: c.criado_em ? dataHoraCompleta(c.criado_em) : null, text: c.criado_em ? dataBR(c.criado_em) : '—' }),
+    };
+    const titulos = ['Contato', ...cols.map((k) => k.nome), ''];
+    const ver = (c) => ({ Contato: semFict(c.nome), Canal: canal(c), Fase: N.FASES_WA[c.fase] || c.fase, 'Situação': sit(c)[0], Caso: c.caso ? semFict(caso(c.caso)?.apelido || c.caso) : '', 'Última mensagem': ultima(c), 'Não lidas': c.nao_lidas || 0, Atendimentos: atendimentosDe(c), 'Primeiro contato': c.criado_em ? dataBR(c.criado_em) : '' });
     return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Contatos' }), el('span', { class: 'peq suave', text: `${D.contatos.length} contatos` }),
       el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Fase', on: { change: (e) => { E.faseContatos = e.target.value; conteudo(rota()); } } }, [['', 'Todas as fases'], ...Object.entries(N.FASES_WA)].map(([v, t]) => el('option', { value: v, text: t, selected: fase === v }))),
       el('select', { slot: 'select', 'data-tamanho': 'm', 'data-largura': 'auto', 'aria-label': 'Ordenar', on: { change: (e) => { E.ordemContatos = e.target.value; conteudo(rota()); } } }, [['recente', 'Última mensagem'], ['nome', 'Nome (A → Z)'], ['fase', 'Fase']].map(([v, t]) => el('option', { value: v, text: `Ordenar: ${t}`, selected: ordC === v }))),
-      botao('Exportar planilha', { variante: 'fantasma', icone: 'download', on: { click: () => baixarCsv('contatos', ['Contato', 'Fase', 'Situação', 'Caso', 'Última mensagem', 'Não lidas'], lista.map((c) => [semFict(c.nome), N.FASES_WA[c.fase] || c.fase, sit(c)[0], c.caso ? semFict(caso(c.caso)?.apelido || c.caso) : '', c.ultima, c.nao_lidas || 0])) } }),
-      el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:200px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar pelo nome', 'aria-label': 'Buscar contato pelo nome', value: E.buscaContatos || '', on: { input: (e) => { E.buscaContatos = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const x = document.querySelector('[aria-label="Buscar contato pelo nome"]'); x?.focus(); x?.setSelectionRange(pos, pos); } } }))),
-      lista.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
-        el('thead', {}, el('tr', {}, ['Contato', 'Fase', 'Situação', 'Caso', 'Última mensagem', 'Não lidas', ''].map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Abrir' }))))),
-        el('tbody', {}, lista.map((c) => { const [t, est] = sit(c); const k = c.caso ? caso(c.caso) : null; const abrir = () => ir(`atendimento/todas/${encodeURIComponent(c.id)}`);
-          return el('tr', { tabindex: '0', 'data-estado': est, on: { click: (e) => { if (!e.target.closest('a')) abrir(); }, keydown: (e) => { if (e.key === 'Enter') abrir(); } } },
-            el('td', {}, el('span', { class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))), el('td', { text: N.FASES_WA[c.fase] || c.fase }), el('td', {}, selo(t, est)),
-            el('td', {}, k ? el('a', { href: `#/casos/${encodeURIComponent(k.id)}`, class: 'link-caso' }, ...fict(k.apelido)) : el('span', { class: 'suave', text: 'sem caso' })),
-            el('td', { class: 'suave' }, `${c.ultima} · `, el('span', { text: c.previa })), el('td', {}, c.nao_lidas ? contagem(c.nao_lidas, 'novo') : '—'),
-            el('td', { slot: 'abrir-celula' }, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, tabindex: '-1', 'aria-label': `Abrir a conversa de ${semFict(c.nome)}` }, icone('maximize-2'))));
-        })))) : vazio('Nenhum contato com esse filtro.')];
+      el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:200px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar pelo nome', 'aria-label': 'Buscar contato pelo nome', value: E.buscaContatos || '', on: { input: (e) => { E.buscaContatos = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const i = document.querySelector('[aria-label="Buscar contato pelo nome"]'); i?.focus(); i?.setSelectionRange(pos, pos); } } })),
+      el('span', { class: 'espaco' }),
+      botao('Exportar planilha', { variante: 'fantasma', icone: 'download', on: { click: () => baixarCsv('contatos', titulos.slice(0, -1), lista.map((c) => titulos.slice(0, -1).map((t) => ver(c)[t]))) } }),
+      botao('Colunas visíveis', { variante: 'fantasma', soIcone: true, icone: 'columns-3', on: { click: (e) => abrirColunasContatos(e.currentTarget) } })),
+      lista.length ? el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '', 'data-tabela': 'contatos' },
+        el('thead', {}, el('tr', {}, titulos.map((t) => el('th', { scope: 'col', 'data-abrir': t ? null : '' }, t || el('span', { class: 'sr', text: 'Abrir' }))))),
+        el('tbody', {}, lista.map((c) => { const est = sit(c)[1]; const abrir = () => ir(`atendimento/todas/${encodeURIComponent(c.id)}`);
+          // Linha que abre (item 302): cursor de clique, Enter abre; o nome é o link.
+          return el('tr', { tabindex: '0', 'data-abre': '', 'data-estado': est, on: { click: (e) => { if (!e.target.closest('a')) abrir(); }, keydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) abrir(); } } },
+            el('td', {}, el('span', { class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))),
+            ...cols.map((k) => celula[k.id](c)),
+            el('td', { slot: 'abrir-celula', 'data-abrir': '' }, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, tabindex: '-1', 'aria-label': `Abrir a conversa de ${semFict(c.nome)}` }, icone('maximize-2'))));
+        }))))
+        : D.contatos.length ? vazio('Nenhum contato com esse filtro.')
+          : vazioComPrevia(titulos, 'Nenhum contato ainda.', null, 'cada pessoa que escreve no WhatsApp do escritório vira um contato (um por telefone). O caso nasce em Casos › Novo caso.')];
   }
   function telaMensagens() {
     const l = D.mensagens || [];
@@ -45,27 +97,51 @@
    * saíram, de todas as conversas, com cancelar (a mesma ação da conversa). Quem envia é o serviço do WhatsApp.
    */
   function telaAgendadas() {
-    const lista = D.contatos.flatMap((c) => (c.envios || []).filter((x) => x.agendada).map((x) => ({ c, x }))).sort((a, b) => (a.x.liberar_em || '').localeCompare(b.x.liberar_em || ''));
+    const eu = semFict(D.usuario?.nome || '');
+    const q = new URLSearchParams(location.hash.split('?')[1] || '');
+    const vista = q.get('vista') === 'desempenho' ? 'desempenho' : 'fila';
+    const soMinhas = Boolean(E.agendadasMinhas);
+    const canalF = E.agendadasCanal || '';
+    const todas = D.contatos.flatMap((c) => (c.envios || []).filter((x) => x.agendada).map((x) => ({ c, x }))).sort((a, b) => (a.x.liberar_em || '').localeCompare(b.x.liberar_em || ''));
+    const lista = todas.filter(({ c, x }) => (!soMinhas || semFict(x.por) === eu) && (!canalF || (c.canal || 'principal') === canalF));
+    const canais = [...new Set(todas.map(({ c }) => c.canal || 'principal'))];
+    const ligados = [soMinhas, canalF].filter(Boolean).length;
     const saidas = D.contatos.flatMap((c) => c.agendadas_enviadas || []);
     const periodo = Number(E.periodoAgendadas || 30);
     const noPeriodo = saidas.filter((iso) => Date.now() - Date.parse(iso) <= periodo * DIA_MS).length;
     const quando = (iso) => new Date(iso).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Mensagens agendadas' }),
-      el('span', { class: 'peq suave', text: `${lista.length} na fila` })),
-      el('div', { slot: 'report-corpo' },
-        el('section', { 'aria-label': 'Desempenho' }, el('div', { slot: 'report-section-head' }, el('h2', { text: 'Desempenho' }), dica('Quantas mensagens agendadas o serviço do WhatsApp já enviou no período. Agendada fora da janela de 24 h espera a pessoa escrever de novo.')),
-          el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Período' }, [7, 30, 90].map((n) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(periodo === n), on: { click: () => { E.periodoAgendadas = n; conteudo(rota()); } } }, `${n} dias`))),
-          el('div', { slot: 'report-numeros' },
-            cartaoNumero({ ic: 'send', rotulo: 'Enviadas', valor: noPeriodo, apoio: `nos últimos ${periodo} dias`, texto: 'Contadas pelo dia em que o serviço enviou.' }),
-            cartaoNumero({ ic: 'calendar-clock', rotulo: 'Na fila', valor: lista.length, apoio: 'esperando a hora', texto: 'É o estado de agora: não muda com o período.' }))),
-        el('section', { 'aria-label': 'Na fila' }, el('h2', { slot: 'report-section-head', text: 'Na fila' }),
-          lista.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
-            el('thead', {}, el('tr', {}, ['Contato', 'Sai em', 'Mensagem', 'Quem agendou', ''].map((t) => el('th', { scope: 'col', text: t })))),
-            el('tbody', {}, lista.map(({ c, x }) => el('tr', {},
-              el('td', {}, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))),
-              el('td', { text: x.liberar_em ? quando(x.liberar_em) : '—' }), el('td', { class: 'peq', text: x.texto.length > 120 ? `${x.texto.slice(0, 120)}…` : x.texto }), el('td', { text: semFict(x.por) }),
-              el('td', {}, botao('Cancelar', { variante: 'fantasma', escrita: true, compacto: true, icone: 'x', on: { click: () => cancelarEnvio(c, x.id, x.texto) } })))))))
-            : vazio('Nada agendado.', el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/atendimento/equipe' }, icone('message-square'), 'Ir às conversas com a equipe'), 'as respostas agendadas pela conversa: assuma, escreva e, em Enviar…, escolha Agendar.')))];
+    const mudarVista = (v) => { location.hash = `#/atendimento/agendadas${v === 'fila' ? '' : `?vista=${v}`}`; };
+    // Fila e Desempenho em abas (item 272), com a vista no endereço; a fila tem os filtros (274) e o canal de saída (275).
+    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Mensagens agendadas', style: 'border:0;padding:0;background:none;position:static' },
+      [['fila', 'Fila', todas.length], ['desempenho', 'Desempenho', null]].map(([v, t, n]) =>
+        el('button', { type: 'button', role: 'tab', 'aria-selected': String(vista === v), on: { click: () => mudarVista(v) } }, t, n != null ? [' ', contagem(n)] : null)));
+    const colunas = ['Contato', 'Sai em', 'Sai pelo', 'Mensagem', 'Quem agendou', ''];
+    const fila = [
+      el('div', { slot: 'filter-pills', role: 'group', 'aria-label': `Filtros${ligados ? ` (${ligados} ligado${ligados > 1 ? 's' : ''})` : ''}`, style: 'padding:0 16px' },
+        el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(soMinhas), on: { click: () => { E.agendadasMinhas = !soMinhas; conteudo(rota()); } } }, icone('user'), 'Só as minhas'),
+        canais.length > 1 || canalF ? el('select', { slot: 'select', 'data-tamanho': 'm', 'data-largura': 'auto', 'aria-label': 'Canal', on: { change: (e) => { E.agendadasCanal = e.target.value; conteudo(rota()); } } },
+          [['', 'Todos os canais'], ...canais.map((k) => [k, nomeDoCanal(k).replace(/^número /, '')])].map(([v, t]) => el('option', { value: v, text: v ? `Canal: ${t}` : t, selected: canalF === v }))) : null,
+        ligados ? botao(`Limpar filtros (${ligados})`, { variante: 'fantasma', compacto: true, icone: 'x', on: { click: () => { E.agendadasMinhas = false; E.agendadasCanal = ''; conteudo(rota()); } } }) : null),
+      lista.length ? el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
+        el('thead', {}, el('tr', {}, colunas.map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
+        el('tbody', {}, lista.map(({ c, x }) => el('tr', {},
+          el('td', {}, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))),
+          el('td', { style: 'white-space:nowrap', text: x.liberar_em ? quando(x.liberar_em) : '—' }),
+          el('td', { class: 'suave', text: nomeDoCanal(c.canal || 'principal').replace(/^número /, '') }),
+          el('td', { class: 'peq', 'data-trunca': '', title: x.texto, text: x.texto }), el('td', { text: semFict(x.por) }),
+          el('td', {}, botao('Cancelar', { variante: 'fantasma', escrita: true, compacto: true, icone: 'x', on: { click: () => cancelarEnvio(c, x.id, x.texto) } })))))))
+        : todas.length ? vazio('Nenhuma agendada com esses filtros.')
+          : vazioComPrevia(colunas, 'Nada agendado.', el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/atendimento/equipe' }, icone('message-square'), 'Ir às conversas com a equipe'), 'as respostas agendadas pela conversa: assuma, escreva e, em Enviar…, escolha Agendar.')];
+    const desempenho = [el('section', { 'aria-label': 'Desempenho' }, el('div', { slot: 'report-section-head' }, el('h2', { text: 'Desempenho' }), dica('Quantas mensagens agendadas o serviço do WhatsApp já enviou no período. Agendada fora da janela de 24 h espera a pessoa escrever de novo.')),
+      el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Período' }, [7, 30, 90].map((n) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(periodo === n), on: { click: () => { E.periodoAgendadas = n; conteudo(rota()); } } }, `${n} dias`))),
+      // O que o período cobre (item 273).
+      el('p', { class: 'peq suave', text: `Enviadas: as que saíram nos últimos ${periodo} dias. Na fila: as de agora, que não mudam com o período.` }),
+      el('div', { slot: 'report-numeros' },
+        cartaoNumero({ ic: 'send', rotulo: 'Enviadas', valor: noPeriodo, apoio: `nos últimos ${periodo} dias`, texto: 'Contadas pelo dia em que o serviço enviou.' }),
+        cartaoNumero({ ic: 'calendar-clock', rotulo: 'Na fila', valor: todas.length, apoio: 'agora', texto: 'É o estado de agora: não muda com o período.' })))];
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Mensagens agendadas' }), abas,
+      el('span', { class: 'peq suave', text: vista === 'fila' ? `${lista.length}${ligados ? ` de ${todas.length}` : ''} na fila` : '' })),
+      el('div', { slot: 'report-corpo' }, vista === 'fila' ? fila : desempenho)];
   }
   function previaMensagem(m) {
     const contatoSel = el('select', { slot: 'select', 'aria-label': 'Contato para preencher a prévia' }, el('option', { value: '', text: 'Sem contato (mostra os campos)' }), D.contatos.map((c) => el('option', { value: c.id, text: semFict(c.nome) })));

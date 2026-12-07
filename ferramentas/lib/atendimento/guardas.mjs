@@ -1,7 +1,7 @@
 // Guardas determinísticas do atendimento: valem mesmo que o modelo erre. Entrada (urgência, pedido de pessoa, parada),
 // saída (frases e padrões proibidos), horário de atendimento, janela de 24 h e divisão de mensagens longas.
 import { temJanela24h } from './provedor.mjs';
-import { FRASES_PROIBIDAS, PADROES_PROIBIDOS, SINAIS_URGENCIA, PEDIDO_DE_PESSOA, PEDIDO_DE_PARADA, RISCO_A_VIDA, LIMITES } from './regras.mjs';
+import { FRASES_PROIBIDAS, PADROES_PROIBIDOS, SINAIS_URGENCIA, PEDIDO_DE_PESSOA, PEDIDO_DE_PARADA, RISCO_A_VIDA, LIMITES, OUTRO_ROBO } from './regras.mjs';
 
 const semAcento = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -15,6 +15,19 @@ export function analisarEntrada(texto = '') {
     risco_a_vida: RISCO_A_VIDA.test(texto),
     parada: PEDIDO_DE_PARADA.test(texto),
   };
+}
+
+/**
+ * A conversa parece ser com outra automação? `textos` = as mensagens da pessoa, da mais antiga para a mais nova
+ * (regra em `OUTRO_ROBO`). Mensagem curta de uma palavra ("ok", "sim", "1") repetida não conta: gente faz isso.
+ */
+export function pareceOutroRobo(textos = []) {
+  const ult = textos.map((t) => String(t || '').trim()).filter(Boolean).slice(-OUTRO_ROBO.janela);
+  if (ult.length < OUTRO_ROBO.janela) return false;
+  const norm = (t) => semAcento(t).toLowerCase().replace(/\s+/g, ' ').trim();
+  const iguais = ult.filter((t) => norm(t) === norm(ult.at(-1))).length;
+  if (iguais >= OUTRO_ROBO.repeticoes && norm(ult.at(-1)).split(' ').length >= 3) return true;
+  return ult.filter((t) => OUTRO_ROBO.marca.test(t)).length >= OUTRO_ROBO.marcas;
 }
 
 /**

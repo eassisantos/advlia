@@ -129,6 +129,18 @@
     const bt = botao('Pedir à Lia', { variante: 'primario', icone: 'sparkles', on: { click: () => { abrirLia(); setTimeout(() => { if (!LIA.caixa) return; LIA.caixa.value = pergunta; LIA.caixa.dispatchEvent(new Event('input')); LIA.caixa.focus(); }, 50); } } });
     return el('div', { slot: 'acao-recomendada' }, el('span', { class: 'linha', style: 'gap:6px' }, bt, selo('Recomendado', 'novo', 'sparkles')), manual || null);
   }
+  /**
+   * Lista vazia com a forma (item 276, como no LíderHub): o cabeçalho fica, três linhas esmaecidas mostram como os
+   * itens vão aparecer e o texto diz de onde eles vêm. As linhas são só desenho (`aria-hidden`).
+   */
+  function vazioComPrevia(colunas, texto, acao, explica) {
+    const fantasma = () => el('tr', { 'data-fantasma': '', 'aria-hidden': 'true' }, colunas.map((_, i) => el('td', {}, el('span', { slot: 'fantasma-barra', style: `width:${[70, 45, 85, 55, 35, 60][i % 6]}%` }))));
+    return el('div', { slot: 'vazio-previa' },
+      el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' },
+        el('thead', {}, el('tr', {}, colunas.map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
+        el('tbody', {}, fantasma(), fantasma(), fantasma()))),
+      vazio(texto, acao, explica));
+  }
   function vazio(texto, acao, explica) {
     return el('div', { slot: 'empty-state' },
       el('span', { slot: 'empty-icone', 'aria-hidden': 'true' }, icone('inbox')),

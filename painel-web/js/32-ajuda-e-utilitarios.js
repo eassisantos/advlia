@@ -1,12 +1,154 @@
   // ---------- Ajuda (item 21: o [Docs] do LíderHub vira uma explicação curta de cada tela e a referência do adv) ----------
   function botaoAjuda(r) {
     const a = AJUDA[r[0]];
-    if (!a) return null;
-    return el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Ajuda desta tela', title: 'Ajuda desta tela', 'aria-haspopup': 'dialog', on: { click: (e) => popoverEm(e.currentTarget, 'ajuda', 'Ajuda', () => [
-      el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Ajuda' })),
-      el('p', { class: 'peq', style: 'padding:4px 8px', text: a[0] }),
-      el('p', { class: 'peq suave', style: 'padding:0 8px 6px' }, 'No plugin: ', el('code', { text: a[1] })),
+    return el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Ajuda', title: 'Ajuda', 'aria-haspopup': 'dialog', on: { click: (e) => popoverEm(e.currentTarget, 'ajuda', 'Ajuda', (_r, fechar) => [
+      el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: a ? 'Esta tela' : 'Ajuda' })),
+      a ? el('p', { class: 'peq', style: 'padding:4px 8px', text: a[0] }) : null,
+      a ? el('p', { class: 'peq suave', style: 'padding:0 8px 6px' }, 'No plugin: ', el('code', { text: a[1] })) : null,
+      el('div', { slot: 'menu-separador' }),
+      ...itensDeAjuda(fechar),
     ], 300) } }, icone('circle-question-mark'));
+  }
+
+  /**
+   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?], no menu da conta e na Início › Hoje.
+   * `comLia`: põe "Pergunte à Lia" no começo (na Início).
+   */
+  function itensDeAjuda(fechar, { comLia = false } = {}) {
+    const vai = (href, ic, t) => el('a', { slot: 'menu-item', href, on: { click: fechar } }, icone(ic), t);
+    const faz = (ic, t, fn) => el('button', { type: 'button', slot: 'menu-item', on: { click: (e) => { fechar?.(); fn(e); } } }, icone(ic), t);
+    return [
+      comLia ? faz('sparkles', 'Pergunte à Lia', () => abrirLia()) : null,
+      vai('#/escritorio/como-funciona', 'workflow', 'Como funciona'),
+      vai('#/escritorio/como-funciona?ver=glossario', 'book-open', 'Glossário'),
+      faz('keyboard', 'Atalhos de teclado', () => abrirAtalhos()),
+      faz('compass', 'Fazer o tour', () => abrirTour()),
+      vai('#/escritorio/primeiros-passos', 'milestone', 'Primeiros passos'),
+      faz('bug', 'Relatar um problema', () => relatarProblema()),
+    ].filter(Boolean);
+  }
+
+  // ---------- Relatar um problema (item 285): diagnóstico copiado, nada sai do computador ----------
+  // Guarda só a mensagem e o lugar dos últimos erros do painel (nunca o conteúdo da tela nem dado de caso).
+  const ERROS_DO_PAINEL = [];
+  const guardarErro = (msg, onde) => { ERROS_DO_PAINEL.push(`${new Date().toISOString().slice(11, 19)} ${String(msg).slice(0, 160)}${onde ? ` (${onde})` : ''}`); if (ERROS_DO_PAINEL.length > 10) ERROS_DO_PAINEL.shift(); };
+  addEventListener('error', (e) => guardarErro(e.message, e.filename ? `${e.filename.split('/').pop()}:${e.lineno}` : ''));
+  addEventListener('unhandledrejection', (e) => guardarErro(e.reason?.message || e.reason || 'promessa recusada'));
+  /** A tela sem o que identifica caso ou contato: só a seção e a subpágina conhecida. */
+  function telaSemDado() {
+    const r = rota();
+    const sec = secoes().find((x) => x.id === r[0]);
+    const sub = sec?.grupos.some((g) => g.itens.some((i) => i.id === r[1])) ? r[1] : r[1] ? '(item)' : '';
+    return ['#', r[0], sub, r.length > 2 ? '…' : ''].filter(Boolean).join('/').replace('#/', '#/');
+  }
+  function diagnostico() {
+    return [
+      'Diagnóstico do painel do ADV (sem dado de cliente nem conteúdo de caso)',
+      `Versão: ${VERSAO || (MODO_API ? 'desconhecida' : 'protótipo')}`,
+      `Modo: ${MODO_API ? 'servidor' : 'protótipo'}${MODO_API ? ` · papel ${SESSAO?.papel || '—'}` : ''}`,
+      `Tela: ${telaSemDado()}`,
+      `Janela: ${innerWidth} × ${innerHeight} · escala ${devicePixelRatio} · tema ${document.documentElement.dataset.tema || 'sistema'}`,
+      `Navegador: ${navigator.userAgent}`,
+      `Quando: ${new Date().toISOString()}`,
+      `Erros do painel: ${ERROS_DO_PAINEL.length ? '' : 'nenhum'}`,
+      ...ERROS_DO_PAINEL.map((x) => `  ${x}`),
+    ].join('\n');
+  }
+  function relatarProblema() {
+    const texto = diagnostico();
+    const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Relatar um problema' }),
+        el('p', { class: 'peq suave', text: 'Copie o diagnóstico e mande a quem cuida do painel, junto com o que você fazia. Nada sai do computador por aqui; o texto não leva nome, caso nem conversa.' }),
+        el('pre', { slot: 'diagnostico', tabindex: '0', text: texto })),
+      el('div', { slot: 'dialog-pe' },
+        el('button', { slot: 'button', 'data-variante': 'contorno', type: 'submit' }, 'Fechar'),
+        el('button', { slot: 'button', 'data-variante': 'primario', type: 'button', on: { click: () => copiar(texto, 'Diagnóstico copiado.') } }, icone('copy'), 'Copiar o diagnóstico'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
+
+  // ---------- Tour do painel (itens 259 a 263): 5 paradas no trilho, só no navegador, sem abrir nada ----------
+  const TOUR = [
+    ['atendimento', 'Conversas', 'Quem escreve no WhatsApp do escritório aparece aqui. A assistente atende e passa para uma pessoa quando precisa; o número no ícone é quem espera alguém da equipe.'],
+    ['casos', 'Casos', 'Cada cliente vira um caso, que anda pelas etapas do funil até o fim. No Kanban você vê onde cada um está e o que falta.'],
+    ['prazos', 'Prazos', 'Prazos dos processos, a agenda do escritório e as intimações do DJEN que a vigia leu. O vermelho vence logo.'],
+    ['aprovacoes', 'Aprovações', 'Nada sai sem a advogada: peças, contratos e propostas esperam aqui a decisão, com o texto que foi lido.'],
+    ['lia', 'Lia', 'A Lia é a assistente do painel: pergunte sobre um caso, um prazo ou como fazer algo. Atalho: Ctrl + I.'],
+  ];
+  const CHAVE_TOUR = 'adv-tour-visto';
+  const tourVisto = () => { try { return Boolean(localStorage.getItem(CHAVE_TOUR)); } catch { return true; } };
+  function alvoDoTour(id) {
+    if (id === 'lia') return document.querySelector('[data-slot="lia-botao"]');
+    return [...document.querySelectorAll('[data-slot="app-rail"] [data-slot="rail-item"]')].find((a) => a.getAttribute('href')?.startsWith(`#/${id}`) && a.offsetParent)
+      || document.querySelector(`[data-slot="app-rail"] [data-secao="${id}"]`);
+  }
+  function abrirTour() {
+    document.querySelector('[data-slot="tour"]')?.remove();
+    const volta = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const hashAntes = location.hash;
+    let i = 0;
+    const holofote = el('div', { slot: 'tour-holofote', 'aria-hidden': 'true' });
+    const texto = el('p', { 'aria-live': 'polite' });
+    const titulo = el('h2', { id: 'tour-t' });
+    const passo = el('span', { class: 'peq suave' });
+    const bAnt = el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', on: { click: () => mostrar(i - 1) } }, 'Voltar');
+    const bProx = el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', 'data-tamanho': 'm', on: { click: () => (i < TOUR.length - 1 ? mostrar(i + 1) : fechar()) } });
+    const cartao = el('div', { slot: 'tour-cartao', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tour-t' },
+      el('div', { class: 'linha', style: 'justify-content:space-between' }, passo, el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Sair do tour', title: 'Sair do tour', on: { click: () => fechar() } }, icone('x'))),
+      titulo, texto,
+      el('div', { class: 'linha', style: 'justify-content:flex-end;gap:8px' }, bAnt, bProx));
+    const raiz = el('div', { slot: 'tour' }, holofote, cartao);
+    function mostrar(n) {
+      i = Math.max(0, Math.min(TOUR.length - 1, n));
+      const [id, t, d] = TOUR[i];
+      titulo.textContent = t; texto.textContent = d; passo.textContent = `${i + 1} de ${TOUR.length}`;
+      bAnt.disabled = i === 0; bProx.textContent = i === TOUR.length - 1 ? 'Concluir' : 'Próximo';
+      const alvo = alvoDoTour(id);
+      const r = alvo?.getBoundingClientRect();
+      if (r && r.width) {
+        Object.assign(holofote.style, { display: '', left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
+        const larg = Math.min(352, innerWidth - 16);
+        const esq = r.right + 12 + larg < innerWidth ? r.right + 12 : Math.max(8, Math.min(innerWidth - larg - 8, r.left));
+        const emCima = r.right + 12 + larg >= innerWidth && r.top > innerHeight / 2;
+        Object.assign(cartao.style, { left: `${esq}px`, width: `${larg}px`, top: emCima ? 'auto' : `${Math.max(8, Math.min(innerHeight - 220, r.right + 12 + larg < innerWidth ? r.top : r.bottom + 12))}px`, bottom: emCima ? `${innerHeight - r.top + 12}px` : 'auto' });
+      } else {
+        holofote.style.display = 'none';
+        Object.assign(cartao.style, { left: '50%', top: '30%', bottom: 'auto', width: `${Math.min(352, innerWidth - 16)}px`, transform: 'translateX(-50%)' });
+      }
+      if (r && r.width) cartao.style.transform = '';
+      bProx.focus();
+    }
+    function fechar() {
+      raiz.remove();
+      removeEventListener('keydown', tecla, true);
+      try { localStorage.setItem(CHAVE_TOUR, new Date().toISOString()); } catch { /* sem armazenamento */ }
+      document.querySelector('[data-slot="tour-convite"]')?.remove();
+      // Volta para a tela e o botão de onde saiu (item 262): o tour não navega, mas a pessoa pode ter clicado num link.
+      if (location.hash !== hashAntes) location.hash = hashAntes;
+      (volta?.isConnected ? volta : document.querySelector('[data-slot="header-acoes"] [aria-label="Ajuda"]'))?.focus();
+    }
+    // Foco preso no cartão (item 260); Esc sai; setas andam.
+    function tecla(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+      if (e.key === 'ArrowRight' && !e.target.closest('input,textarea')) { e.preventDefault(); if (i < TOUR.length - 1) mostrar(i + 1); return; }
+      if (e.key === 'ArrowLeft' && !e.target.closest('input,textarea')) { e.preventDefault(); mostrar(i - 1); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...cartao.querySelectorAll('button:not([disabled])')];
+      const k = f.indexOf(document.activeElement);
+      if (k < 0 || (e.shiftKey && k === 0) || (!e.shiftKey && k === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }
+    }
+    addEventListener('keydown', tecla, true);
+    document.body.append(raiz);
+    mostrar(0);
+  }
+  /** Convite discreto na primeira entrada da pessoa (item 263): nunca abre o tour sozinho. */
+  function conviteTour() {
+    if (tourVisto()) return null;
+    const c = el('div', { slot: 'tour-convite', role: 'status' }, icone('compass'),
+      el('span', { text: 'Primeira vez por aqui? Um tour de 5 passos mostra onde fica cada coisa.' }),
+      el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', 'data-tamanho': 'm', on: { click: () => abrirTour() } }, 'Fazer o tour'),
+      el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-tamanho': 'm', on: { click: () => { try { localStorage.setItem(CHAVE_TOUR, 'dispensado'); } catch { /* */ } c.remove(); } } }, 'Agora não'));
+    return c;
   }
 
   // ---------- Avisos do painel (item 32: chip com popover, como "Você está offline") ----------
@@ -151,14 +293,14 @@
     if (e.key === 'g') { prefixoG = Date.now(); return; }
     if (e.key === '[' && innerWidth >= 768 && document.querySelector('[data-slot="section-column"]')?.offsetParent) { e.preventDefault(); alternarColuna(); return; }
     if (e.key === '/') { const c = document.querySelector('[data-slot="conversation-search-trigger"] input'); if (c && c.offsetParent) { e.preventDefault(); c.focus(); return; } const b = document.querySelector('[data-slot="header-busca"] input'); if (b && b.offsetParent) { e.preventDefault(); b.focus(); } return; }
-    if (e.key === '?') {
-      e.preventDefault();
-      const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
-        el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Atalhos de teclado' }),
-          el('dl', { slot: 'atalhos' }, ATALHOS.flatMap(([k, t]) => [el('dt', {}, ...k.split(' ').map((x) => el('kbd', { text: x }))), el('dd', { text: t })]))),
-        el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit' }, 'Fechar'))));
-      d.addEventListener('close', () => d.remove());
-      document.body.append(d); d.showModal();
-    }
+    if (e.key === '?') { e.preventDefault(); abrirAtalhos(); }
   });
+  function abrirAtalhos() {
+    const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Atalhos de teclado' }),
+        el('dl', { slot: 'atalhos' }, ATALHOS.flatMap(([k, t]) => [el('dt', {}, ...k.split(' ').map((x) => el('kbd', { text: x }))), el('dd', { text: t })]))),
+      el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit' }, 'Fechar'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
 

@@ -87,7 +87,7 @@
           sel ? null : el('span', { slot: 'platform-badge', role: 'img', 'aria-label': 'WhatsApp' }, icone('message-circle'))),
         el('span', { slot: 'conversation-item-nome' }, fixada(c) ? el('span', { class: 'ic-fixa', title: 'Fixada por você' }, icone('pin'), el('span', { class: 'sr', text: 'Fixada. ' })) : null, ...fict(c.nome)),
         el('span', { slot: 'conversation-item-meta', text: c.ultima || '' }),
-        el('span', { slot: 'conversation-item-previa', text: E.lgpdMascarar ? mascararDadosSensiveis(c.previa) : c.previa }),
+        el('span', { slot: 'conversation-item-previa', text: previaLegivel(E.lgpdMascarar ? mascararDadosSensiveis(c.previa) : c.previa) }),
         nl ? el('span', { slot: 'conversation-item-badge', 'data-estado': est, 'data-ponto': c.nao_lidas ? null : '', 'aria-label': 'Não lida', text: c.nao_lidas ? String(c.nao_lidas) : '' }) : el('span'),
         el('span', { slot: 'conversation-item-selos' }, selo(N.FASES_WA[c.fase] || c.fase),
           c.motivo && c.estado !== 'ia' ? selo(N.MOTIVOS[c.motivo] || c.motivo, est, c.urgente ? 'triangle-exclamation-point' : (c.estado === 'equipe' ? 'user-check' : 'hand')) : null,

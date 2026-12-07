@@ -39,6 +39,19 @@
           else { E.painelWAOculto = !E.painelWAOculto; try { E.painelWAOculto ? localStorage.setItem('adv-inbox-painel-oculto', '1') : localStorage.removeItem('adv-inbox-painel-oculto'); } catch {} }
           conteudo(rota());
         } } }, icone('panel-right')));
+    // Celular (item 289): o cabeçalho fica numa linha (voltar, avatar, nome, fase); a situação, o caso, a etapa, a busca,
+    // as ações e os painéis vão para o [⋯], que aciona os mesmos botões.
+    const doMenu = [situacao, ...cab.querySelectorAll(':scope > [data-slot="button"]:not([data-alternar-lista-wa])')].filter(Boolean);
+    doMenu.forEach((x) => x.setAttribute('data-menu-celular', ''));
+    cab.append(el('button', { slot: 'button', type: 'button', class: 'so-celular', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Mais ações da conversa', title: 'Mais ações', 'aria-haspopup': 'menu',
+      on: { click: (e) => popoverEm(e.currentTarget, 'conversa-celular', 'Mais ações da conversa', (_r, fechar) => [
+        el('div', { slot: 'menu-cabecalho' }, situacao.cloneNode(true)),
+        ...doMenu.filter((x) => x !== situacao && x.matches('a, button')).map((x) => {
+          const rot = x.getAttribute('aria-label') || x.title || x.textContent.trim();
+          const ic = x.querySelector('.ic, svg')?.cloneNode(true);
+          return el('button', { type: 'button', slot: 'menu-item', disabled: x.disabled || null, 'aria-pressed': x.getAttribute('aria-pressed'), on: { click: () => { fechar(); x.click(); } } }, ic, rot.replace(/^Abrir caso: /, 'Abrir o caso: '));
+        }),
+      ], 260) } }, icone('ellipsis')));
     if (!c.mensagens) carregar(`conversa:${c.id}`, urlConversa(c.id), (r) => { c.mensagens = r.mensagens; });
     const msgs = el('div', { slot: 'conversation-thread-messages', role: 'log', 'aria-label': 'Mensagens', 'aria-busy': c.mensagens ? null : 'true' },
       c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map((m, i, l) => mensagem(m, c, posicaoNoGrupo(l, i))) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));

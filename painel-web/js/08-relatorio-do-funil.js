@@ -156,7 +156,25 @@
     const media = (e) => { const l = coorte.filter((c) => c.etapa === e && e !== 'encerrado'); return l.length ? Math.round(l.reduce((t, c) => t + (c.parado_dias || 0), 0) / l.length) : null; };
     return el('div', { slot: 'report-card' },
       el('div', { slot: 'report-card-cabecalho' }, el('h3', { text: 'Funil do período' }), el('span', { class: 'peq suave', text: `${coorte.length} caso${coorte.length > 1 ? 's' : ''} que entraram · pelas passagens de etapa · clique numa etapa para ver os casos` })),
-      desenhoDoFunil(etapas, chegou, pulou, media, coorte.length));
+      funilComCauda(etapas, chegou, pulou, media, coorte.length));
+  }
+  /**
+   * Item 284: as etapas seguidas com 0 no fim viram uma coluna "+N etapas sem casos", que abre ao clicar (antes empurravam
+   * o fim do funil para fora da tela). Só corta com 2 ou mais etapas vazias no fim.
+   */
+  function funilComCauda(etapas, chegou, pulou, media, total) {
+    let ult = chegou.length - 1;
+    while (ult > 0 && !chegou[ult]) ult--;
+    const vazias = etapas.length - 1 - ult;
+    if (vazias < 2 || E.funilTudo) {
+      const f = desenhoDoFunil(etapas, chegou, pulou, media, total);
+      return vazias < 2 ? f : el('div', { slot: 'report-funnel-com-cauda' }, f, botao(`Recolher as ${vazias} etapas sem casos`, { variante: 'fantasma', compacto: true, icone: 'chevrons-left', on: { click: () => { E.funilTudo = false; conteudo(rota()); } } }));
+    }
+    const corte = ult + 1;
+    return el('div', { slot: 'report-funnel-com-cauda' },
+      desenhoDoFunil(etapas.slice(0, corte), chegou.slice(0, corte), pulou.slice(0, corte), media, total),
+      el('button', { type: 'button', slot: 'report-funnel-mais', title: etapas.slice(corte).map(nomeEtapa).join(', '), 'aria-label': `Mostrar mais ${vazias} etapas sem casos: ${etapas.slice(corte).map(nomeEtapa).join(', ')}`, on: { click: () => { E.funilTudo = true; conteudo(rota()); } } },
+        el('strong', { text: `+${vazias}` }), el('span', { text: 'etapas sem casos' }), icone('chevrons-right')));
   }
   /**
    * Item 192, desenho (LíderHub, referencia-ui/20: "O gráfico de funil, por dentro"): uma coluna de 139 por etapa com

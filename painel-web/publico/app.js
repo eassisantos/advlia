@@ -13,7 +13,7 @@
   /** Executor da equipe no servidor (claude -p): { ligado, orcamento_usd, tempo_maximo_min, rodando, fila } ou null. */
   let EXECUTOR = null;
   const raiz = document.getElementById('app');
-  const { NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO } = AdvUtil;
+  const { previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO } = AdvUtil;
 
   /** Nó da bolha. Com a máscara ligada o servidor já manda o texto mascarado; se houver marca de máscara, "Mostrar dados"
    *  pede a conversa inteira sem máscara (um clique, só nesta tela; some ao atualizar o painel). */
@@ -519,7 +519,10 @@
         p ? el('p', { class: 'peq linha', 'data-estado': 'pendente' }, icone('circle-dashed'), `Falta: ${p}`) : el('p', { class: 'peq linha', 'data-estado': 'assinado' }, icone('circle-check'), roda ? 'Pronto' : 'Pronto para copiar'));
     };
     const avisoV = roda && rodar.aviso !== undefined ? rodar.aviso : aviso;
-    const principal = [...campos.filter(Boolean), el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: roda ? 'O que o painel roda' : 'Comando' }), cmd), avisoV ? el('p', { class: 'peq suave', text: avisoV }) : null, roda ? saida : null];
+    const principal = [...campos.filter(Boolean), (roda
+      // Celular (item 296): o comando que o painel roda fica recolhido em "Ver o comando"; na tela larga, aberto.
+      ? el('details', { slot: 'dialog-comando', open: innerWidth >= 768 || null }, el('summary', {}, el('span', { slot: 'dialog-comando-largo', text: 'O que o painel roda' }), el('span', { slot: 'dialog-comando-curto', text: 'Ver o comando' })), cmd)
+      : el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Comando' }), cmd)), avisoV ? el('p', { class: 'peq suave', text: avisoV }) : null, roda ? saida : null];
     const corpo = el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: titulo }), descricao ? el('p', { class: 'suave', text: descricao }) : null,
       resumo ? el('div', { slot: 'dialog-com-resumo' }, el('div', { slot: 'dialog-campos' }, principal), lado) : principal);
     corpo.addEventListener('input', atualizarCmd); corpo.addEventListener('change', atualizarCmd); corpo.addEventListener('click', () => setTimeout(atualizarCmd));
@@ -749,6 +752,8 @@
     if (/^#\/config\/(rotinas|execucoes|lixeira|automacoes)\b/.test(location.hash)) history.replaceState(null, '', location.hash.replace('#/config/', '#/operacoes/'));
     // Equipe de IA (decisão do dono, 04/12/2026): especialistas, execuções e automações saíram de Gestão.
     if (/^#\/operacoes\/(especialistas|execucoes|automacoes)\b/.test(location.hash)) history.replaceState(null, '', location.hash.replace('#/operacoes/', '#/equipe/'));
+    // A seção se chama Início no trilho (item 257): #/inicio leva à Início › Hoje, como #/escritorio.
+    if (/^#\/inicio(?=$|[/?])/.test(location.hash)) history.replaceState(null, '', location.hash.replace(/^#\/inicio/, '#/escritorio'));
     const v = /^#\/casos\/(documentos|contratos|modelos)(?=$|[/?])/.exec(location.hash);
     if (v) history.replaceState(null, '', location.hash.replace(`#/casos/${v[1]}`, v[1] === 'documentos' ? '#/documentos/faltando' : `#/documentos/${v[1]}`));
     return rota0();
@@ -767,7 +772,7 @@
       { id: 'escritorio', nome: 'Início', icone: 'layout-dashboard', grupos: [{ itens: [
         { id: 'hoje', nome: 'Hoje', icone: 'sun' },
         { id: 'como-funciona', nome: 'Como funciona', icone: 'workflow' },
-        ...(passosPendentes().length ? [{ id: 'primeiros-passos', nome: 'Primeiros passos', icone: 'milestone', n: passosPendentes().length, estado: 'novo', linha: `${passos().length - passosPendentes().length} de ${passos().length} feitos` }] : []),
+        ...(passosPendentes().length ? [{ id: 'primeiros-passos', nome: 'Primeiros passos', icone: 'milestone', n: passosPendentes().length, estado: 'novo', linha: linhaPassos() }] : []),
       ] }] },
       { id: 'atendimento', nome: 'Conversas', curto: 'Conversas', /* 04/12/2026: um nome só (o cabeçalho dizia Atendimento; o trilho e a página, Conversas) */ icone: 'message-circle', n: naFila.length, estado: naFila.some((c) => c.urgente) ? 'urgente' : (naFila.length ? 'pendente' : null), grupos: [{ itens: [
         { id: 'todas', nome: 'Caixa de conversas', icone: 'inbox' },
@@ -875,6 +880,7 @@
     const ic = btnEl?.querySelector('.ic');
     if (ic) ic.replaceWith(icone(recolher ? 'chevron-right' : 'chevron-down'));
   }
+  const FIXAS_CELULAR = ['escritorio', 'atendimento', 'casos', 'prazos', 'aprovacoes'];
   function casca(r) {
     const S = secoes();
     // Gestão (04/12/2026): o item diz onde mora (`rota`); os endereços antigos continuam valendo.
@@ -883,7 +889,8 @@
     const [achada, achado] = S.flatMap((sc) => sc.grupos.flatMap((g) => g.itens).map((i) => [sc, i]))
       .filter(([sc, i]) => endereco === rotaDe(sc, i) || endereco.startsWith(`${rotaDe(sc, i)}/`))
       .sort((x, y) => rotaDe(...y).length - rotaDe(...x).length)[0] || [];
-    const sec = achada || S.find((s) => s.id === r[0]) || S[0];
+    // Notificações (item 295) não é de nenhuma seção: título próprio, sem a coluna nem as abas da Início.
+    const sec = achada || S.find((s) => s.id === r[0]) || (r[0] === 'notificacoes' ? { id: 'notificacoes', nome: 'Notificações', icone: 'bell', grupos: [], semColuna: true } : S[0]);
     // Uma conversa aberta (atendimento/<escopo>/<contato>) continua sendo a caixa.
     const item = achado || (sec.id === 'atendimento' ? sec.grupos[0].itens[0] : undefined);
     const rolTrilho = document.querySelector('[data-slot="app-rail"]')?.scrollTop || 0;
@@ -899,10 +906,18 @@
 
     const trilho = el('nav', { slot: 'app-rail', 'aria-label': 'Seções' },
       el('div', { slot: 'rail-marca', title: 'Marca provisória (a identidade virá do EDM)' }, 'ADV'),
-      S.map((s) => el('a', { slot: 'rail-item', href: destinoTrilho(s), title: s.nome, 'aria-current': s.id === sec.id ? 'page' : null, 'data-so-largo': s.soLargo || null },
+      // Celular (item 287): 5 seções fixas na barra de baixo e [Mais] com o resto (antes 8 rolavam e cortavam os nomes).
+      S.map((s) => el('a', { slot: 'rail-item', href: destinoTrilho(s), title: s.nome, 'aria-current': s.id === sec.id ? 'page' : null, 'data-so-largo': s.soLargo || null, 'data-no-mais': FIXAS_CELULAR.includes(s.id) ? null : '' },
         icone(s.icone), s.curto || s.nome,
         s.curto && s.curto !== s.nome ? el('span', { class: 'sr', text: ` (${s.nome})` }) : null,
         s.n ? [el('span', { class: 'sr', text: ', ' }), contagem(s.n, s.estado)] : null)),
+      (() => {
+        const resto = S.filter((s) => !FIXAS_CELULAR.includes(s.id));
+        const n = resto.reduce((t, s) => t + (s.n || 0), 0);
+        return el('button', { type: 'button', slot: 'rail-item', 'data-mais': '', 'aria-haspopup': 'menu', 'aria-current': resto.some((s) => s.id === sec.id) ? 'page' : null, title: 'Mais seções',
+          on: { click: (e) => popoverEm(e.currentTarget, 'mais', 'Mais seções', (_r, fechar) => resto.map((s) => el('a', { slot: 'menu-item', href: destinoTrilho(s), 'aria-current': s.id === sec.id ? 'page' : null, on: { click: fechar } }, icone(s.icone), s.nome, s.n ? contagem(s.n, s.estado) : null)), 240) } },
+          icone('ellipsis'), 'Mais', n ? [el('span', { class: 'sr', text: ', ' }), contagem(n, resto.some((s) => s.estado === 'urgente') ? 'urgente' : resto.find((s) => s.n)?.estado)] : null);
+      })(),
       el('div', { slot: 'rail-footer' },
         el('button', { type: 'button', slot: 'conta-botao', 'aria-haspopup': 'menu', 'aria-label': `${iniciais(D.usuario.nome)} — Conta: ${semFict(D.usuario.nome)}`, title: `${semFict(D.usuario.nome)} · ${D.usuario.papel}`, on: { click: (e) => abrirConta(e.currentTarget) } }, avatar(D.usuario.nome))));
 
@@ -1034,7 +1049,8 @@
         el('a', { slot: 'menu-item', href: '#/config/alertas', on: { click: fechar } }, icone('volume-2'), 'Alertas e sons'),
         el('a', { slot: 'menu-item', href: '#/operacoes', on: { click: fechar } }, icone('activity'), 'Gestão'),
         el('a', { slot: 'menu-item', href: '#/config/escritorio', on: { click: fechar } }, icone('settings'), 'Ajustes'),
-        el('a', { slot: 'menu-item', href: '#/escritorio/primeiros-passos', on: { click: fechar } }, icone('milestone'), 'Primeiros passos'),
+        el('div', { slot: 'menu-separador' }),
+        el('div', { slot: 'menu-grupo', role: 'group', 'aria-label': 'Ajuda' }, el('div', { slot: 'menu-rotulo', 'aria-hidden': 'true', text: 'Ajuda' }), ...itensDeAjuda(fechar)),
         el('div', { slot: 'menu-separador' }),
         el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Tema' }, [['escuro', 'Escuro', 'moon'], ['claro', 'Claro', 'sun'], ['sistema', 'Sistema', 'monitor']].map(([v, n, ic]) =>
           el('button', { type: 'button', 'aria-pressed': String(t === v), 'aria-label': n, title: n, on: { click: () => { trocarTema(v); redesenhar(); } } }, icone(ic)))),
@@ -1059,6 +1075,29 @@
     if (n.tipo === 'automacao') return ['Automação pausada', n.motivo || 'teto de gasto atingido', '#/equipe/automacoes'];
     return ['Documento novo', k ? semFict(k.apelido) : '', n.caso ? `#/casos/${encodeURIComponent(n.caso)}/documentos` : '#/escritorio/hoje'];
   }
+  /** Grupos por dia (Hoje, Ontem, dia da semana), os mesmos no sino e na página (item 268). */
+  function gruposNotif(l) {
+    const grupos = [];
+    for (const n of l) {
+      const d = n.em.slice(0, 10);
+      const nome = d === HOJE ? 'Hoje' : d === somaDias(HOJE, -1) ? 'Ontem' : `${SEMANA[new Date(`${d}T12:00:00Z`).getUTCDay()]}, ${curta(d)}`;
+      (grupos.find((g) => g.nome === nome) || grupos[grupos.push({ nome, l: [] }) - 1]).l.push(n);
+    }
+    return grupos;
+  }
+  /**
+   * Uma notificação (itens 269 e 270): o tempo relativo à direita, com a data e a hora completas na dica, e o
+   * `aria-label` com a frase inteira e se está lida.
+   */
+  function itemNotif(n, marcar, fechar) {
+    const [t, sub, href] = textoNotif(n);
+    const frase = [t, sub, haQuantoTempo(n.em), n.lida ? 'lida' : 'não lida'].filter(Boolean).join(', ');
+    return el('div', { slot: 'notif-item', 'data-lida': n.lida || null },
+      el('span', { slot: 'report-stat-icone' }, icone(ICONE_NOTIF[n.tipo] || 'bell')),
+      el('a', { href, 'aria-label': frase, on: { click: () => { marcar((x) => x.id === n.id); fechar?.(); } } }, el('div', { text: t }), sub ? el('div', { class: 'peq suave', text: sub }) : null),
+      el('time', { slot: 'notif-quando', datetime: n.em, title: dataHoraCompleta(n.em), text: haQuantoTempo(n.em) }),
+      n.lida ? el('span', { slot: 'notif-acao-vazia' }) : el('button', { type: 'button', 'aria-label': `Marcar como lida: ${t}`, title: 'Marcar como lida', on: { click: () => marcar((x) => x.id === n.id) } }, icone('check')));
+  }
   function botaoNotificacoes() {
     const nl = lerNotif().filter((x) => !x.lida).length;
     const av = avisosDoPainel().length;
@@ -1071,25 +1110,14 @@
   function abrirNotificacoes(ancora) {
     popoverEm(ancora, 'notificacoes', 'Notificações', (redesenhar, fechar) => {
       const l = lerNotif();
-      const grupos = [];
-      for (const n of l) {
-        const d = n.em.slice(0, 10);
-        const nome = d === HOJE ? 'Hoje' : d === somaDias(HOJE, -1) ? 'Ontem' : `${SEMANA[new Date(`${d}T12:00:00Z`).getUTCDay()]}, ${curta(d)}`;
-        (grupos.find((g) => g.nome === nome) || grupos[grupos.push({ nome, l: [] }) - 1]).l.push(n);
-      }
+      const grupos = gruposNotif(l);
       const marcar = (fn) => { gravarNotif(lerNotif().map((x) => (fn(x) ? { ...x, lida: true } : x))); redesenhar(); desenharSino(); };
       return [
         ...secaoAvisosNoSino(fechar),
         el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Notificações' }),
           l.some((x) => !x.lida) ? el('button', { type: 'button', slot: 'menu-acao', on: { click: () => marcar(() => true) } }, icone('check-check'), 'Marcar todas como lidas') : null),
         l.length ? el('div', { slot: 'notif-lista' }, grupos.map((g) => el('section', { 'aria-label': g.nome }, el('h3', { slot: 'notif-grupo', text: g.nome }),
-          g.l.map((n) => {
-            const [t, sub, href] = textoNotif(n);
-            return el('div', { slot: 'notif-item', 'data-lida': n.lida || null },
-              el('span', { slot: 'report-stat-icone' }, icone(ICONE_NOTIF[n.tipo] || 'bell')),
-              el('a', { href, on: { click: () => { marcar((x) => x.id === n.id); fechar(); } } }, el('div', { text: t }), el('div', { class: 'peq suave', text: [sub, new Date(n.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ') })),
-              n.lida ? null : el('button', { type: 'button', 'aria-label': 'Marcar como lida', title: 'Marcar como lida', on: { click: () => marcar((x) => x.id === n.id) } }, icone('check')));
-          }))))
+          g.l.map((n) => itemNotif(n, marcar, fechar)))))
           : el('p', { class: 'peq suave', style: 'padding:16px 12px', text: 'Nada por aqui. O painel anota cada evento novo que aparece ao reler o escritório (a cada 30 s), mesmo com os sons desligados.' }),
         el('div', { slot: 'menu-separador' }),
         el('a', { slot: 'menu-item', href: '#/notificacoes', on: { click: fechar } }, icone('list'), 'Ver todas as notificações'),
@@ -1106,7 +1134,7 @@
       l.length ? el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Precisa de atenção' })) : null,
       ...l.map((a) => itemAviso(a, fechar)),
       pend.length ? el('a', { slot: 'menu-item', href: '#/escritorio/primeiros-passos', on: { click: fechar } }, icone('milestone'),
-        `Primeiros passos: ${passos().length - pend.length} de ${passos().length} · próximo: ${pend[0].nome}`) : null,
+        `Primeiros passos: ${linhaPassos()} · próximo: ${pend[0].nome}`) : null,
       el('div', { slot: 'menu-separador' }),
     ].filter(Boolean);
   }
@@ -1116,6 +1144,12 @@
   const casoDaRota = (r) => (r[0] === 'casos' && r[1] ? caso(r[1]) : null);
   /** A tela que fica atrás do caso aberto: a última rota que não era caso (padrão: o funil). */
   const fundo = () => E.fundo || ['escritorio', 'funil'];
+  /**
+   * Faixas que rolam de lado (item 293): sem barra de rolagem à vista; o esmaecido na borda (data-rola-*) diz que tem
+   * mais. A régua das etapas, as abas da ficha e do Marketing, as visões salvas e as abas dos especialistas.
+   */
+  const FAIXAS_LATERAIS = '[data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"]';
+  const marcarFaixas = (raiz) => raiz.querySelectorAll(FAIXAS_LATERAIS).forEach((f) => { if (!f._faixa) { f._faixa = true; marcarRolagem(f); } });
   function conteudo(r) {
     const main = document.getElementById('conteudo');
     const k = casoDaRota(r);
@@ -1144,6 +1178,7 @@
     if (rolagemAjuste) { const pag = main.querySelector('[data-slot="settings-page"]'); if (pag) pag.scrollTop = rolagemAjuste; }
     if (rolagemLista) { const q = main.querySelector('[data-slot="record-table-frame"]:has(> table[data-lista-casos])'); if (q) [q.scrollLeft, q.scrollTop] = rolagemLista; }
     rotularCartoes(main);
+    marcarFaixas(main);
     ajustarColunas(main, tela);
     main.inert = Boolean(k);
     if (!k) gravarNaUrl(r);
@@ -1153,6 +1188,7 @@
     if (rolagem == null) folha.dataset.entrando = '';
     document.body.append(folha);
     ajustarColunas(folha, `caso:${r[2] || 'resumo'}`);
+    marcarFaixas(folha);
     colapsavelNaGaveta(folha);
     folha.showModal();
     if (aviso) folha.append(aviso);
@@ -1649,6 +1685,18 @@
     const bt = botao('Pedir à Lia', { variante: 'primario', icone: 'sparkles', on: { click: () => { abrirLia(); setTimeout(() => { if (!LIA.caixa) return; LIA.caixa.value = pergunta; LIA.caixa.dispatchEvent(new Event('input')); LIA.caixa.focus(); }, 50); } } });
     return el('div', { slot: 'acao-recomendada' }, el('span', { class: 'linha', style: 'gap:6px' }, bt, selo('Recomendado', 'novo', 'sparkles')), manual || null);
   }
+  /**
+   * Lista vazia com a forma (item 276, como no LíderHub): o cabeçalho fica, três linhas esmaecidas mostram como os
+   * itens vão aparecer e o texto diz de onde eles vêm. As linhas são só desenho (`aria-hidden`).
+   */
+  function vazioComPrevia(colunas, texto, acao, explica) {
+    const fantasma = () => el('tr', { 'data-fantasma': '', 'aria-hidden': 'true' }, colunas.map((_, i) => el('td', {}, el('span', { slot: 'fantasma-barra', style: `width:${[70, 45, 85, 55, 35, 60][i % 6]}%` }))));
+    return el('div', { slot: 'vazio-previa' },
+      el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table' },
+        el('thead', {}, el('tr', {}, colunas.map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
+        el('tbody', {}, fantasma(), fantasma(), fantasma()))),
+      vazio(texto, acao, explica));
+  }
   function vazio(texto, acao, explica) {
     return el('div', { slot: 'empty-state' },
       el('span', { slot: 'empty-icone', 'aria-hidden': 'true' }, icone('inbox')),
@@ -1692,6 +1740,8 @@
       el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Visão' },
         [['kanban', 'Kanban', 'square-kanban'], ['lista', 'Lista', 'list'], ['relatorio', 'Relatório', 'chart-column']].map(([v, t, ic]) =>
           el('button', { type: 'button', 'aria-pressed': String(visao === v), 'aria-label': t, title: t, on: { click: () => { E.visao = v; E.visaoDe = chaveVisao; conteudo(rota()); } } }, icone(ic), el('span', { class: 'rotulo-largo' }, t)))),
+      // Celular (item 288): título, visões e [+] na primeira linha; filtros, período e o resto numa faixa abaixo, que rola.
+      el('div', { slot: 'toolbar-extra' },
       barraDeFiltros(),
       visao !== 'relatorio' ? (() => {
         const p = PF();
@@ -1704,7 +1754,7 @@
       visao === 'kanban' ? botao(E.recolhidos?.size >= N.BLOCOS.length ? 'Expandir todos' : 'Recolher todos', { variante: 'fantasma', compacto: true, icone: E.recolhidos?.size >= N.BLOCOS.length ? 'chevron-down' : 'chevron-right', on: { click: () => { E.recolhidos = E.recolhidos?.size >= N.BLOCOS.length ? new Set() : new Set(N.BLOCOS.map((b) => b.id)); conteudo(rota()); } } }) : null,
       visao === 'lista' ? botao('Exportar', { variante: 'fantasma', soIcone: true, icone: 'download', on: { click: () => exportarCsv(lista, 'casos') } }) : null,
       visao === 'lista' ? botao('Colunas', { variante: 'fantasma', soIcone: true, icone: 'table', on: { click: (e) => abrirColunas(e.currentTarget) } }) : null,
-      lerVisoes().length ? null : botao('Salvar visão', { variante: 'fantasma', soIcone: true, icone: 'bookmark-plus', on: { click: novaVisao } }),
+      lerVisoes().length ? null : botao('Salvar visão', { variante: 'fantasma', soIcone: true, icone: 'bookmark-plus', on: { click: novaVisao } })),
       botao('Novo caso', { variante: 'primario', icone: 'plus', compacto: true, on: { click: () => novoCaso() } }));
     const corpo = !lista.length
       ? vazio('Nenhum caso com esses filtros.', botao('Limpar filtros', { on: { click: () => { Object.assign(E, { filtros: {}, busca: '' }); desenhar(); } } }), 'os casos da pasta casos/ do escritório, pelos filtros acima, pela busca do topo e pelo período. Caso novo entra pelo comando adv caso novo.')
@@ -1939,7 +1989,9 @@
         contagem(0), portao ? icone('stamp') : null, el('span', { class: 'vertical', text: nomeEtapa(etapa) }));
     }
     return el('section', { slot: 'kanban-column', 'data-portao': portao ? true : null, 'data-etapa': etapa, 'aria-label': `${nomeEtapa(etapa)}: ${casos.length} casos`, on: alvoDeArraste(etapa) },
-      el('header', { slot: 'kanban-column-cabecalho' }, el('h2', { text: nomeEtapa(etapa) }), contagem(casos.length),
+      // "N · X%" (item 282): a parte dos casos ativos que está nesta etapa.
+      el('header', { slot: 'kanban-column-cabecalho' }, el('h2', { text: nomeEtapa(etapa) }),
+        el('span', { slot: 'kanban-coluna-conta', title: `${casos.length} de ${ativos().length} casos ativos` }, contagem(casos.length), etapa !== 'encerrado' && ativos().length ? el('span', { class: 'peq suave', text: pct(casos.length, ativos().length) }) : null),
         etapa !== 'encerrado' ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Novo caso em ${nomeEtapa(etapa)}`, title: `Novo caso em ${nomeEtapa(etapa)}`, on: { click: () => novoCaso(etapa) } }, icone('plus')) : null,
         el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Ações da etapa ${nomeEtapa(etapa)}`, title: 'Ações da etapa', 'aria-haspopup': 'menu', on: { click: (e) => menuEtapa(e.currentTarget, etapa) } }, icone('ellipsis'))),
       portao ? el('div', { slot: 'kanban-column-portao' }, seloCurto(portao.nome, `${portao.nome}: ${portao.o_que}`, null, 'stamp'), dica(`${portao.nome}: ${portao.o_que}. O caso só segue depois da decisão, que fica em Aprovações.`)) : null,
@@ -2018,11 +2070,12 @@
           el('div', { slot: 'menu-separador' }),
           el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(c.id); } } }, icone('copy'), 'Copiar o ID do caso'),
         ], 288); } } }, icone('ellipsis'))),
-      el('div', { class: 'peq suave', text: `${nomeBeneficio(c.beneficio)} · ${c.fase}` }),
+      // Cartão de altura igual (item 280): cada linha numa linha só, truncada, com o texto inteiro na dica.
+      el('div', { slot: 'case-card-meta', class: 'peq suave', title: `${nomeBeneficio(c.beneficio)} · ${c.fase}`, text: `${nomeBeneficio(c.beneficio)} · ${c.fase}` }),
       c.etapa === 'encerrado' ? null : el('div', { slot: 'case-card-acao', 'data-estado': acaoEst, title: pa.descricao ? `${pa.descricao} · ${quando(pa.data)}` : null }, icone(acaoVencida(c) ? 'triangle-exclamation-point' : 'clock'),
         el('span', { slot: 'case-card-acao-texto', text: pa.descricao || 'Sem próxima ação' }),
         pa.descricao && pa.data ? el('span', { slot: 'case-card-acao-data', text: quando(pa.data) }) : null),
-      selos.length ? el('div', { slot: 'case-card-selos' }, selos) : null,
+      el('div', { slot: 'case-card-selos' }, selos),
       // Cartão enxuto (redesenho de 03/12/2026): a coluna já diz a etapa; prontidão e régua ficam no caso aberto.
       c.etapa === 'encerrado' ? null : el('div', { slot: 'case-card-pe' },
         c.parado_dias ? el('span', { class: 'linha', 'data-estado': parado ? 'pendente' : null, title: c.meta != null ? `meta da etapa: ${c.meta} dias` : null }, icone('hourglass'), `${c.parado_dias} dia${c.parado_dias > 1 ? 's' : ''} na etapa${parado ? ' (acima da meta)' : ''}`) : el('span', { text: 'entrou hoje na etapa' }),
@@ -2381,7 +2434,25 @@
     const media = (e) => { const l = coorte.filter((c) => c.etapa === e && e !== 'encerrado'); return l.length ? Math.round(l.reduce((t, c) => t + (c.parado_dias || 0), 0) / l.length) : null; };
     return el('div', { slot: 'report-card' },
       el('div', { slot: 'report-card-cabecalho' }, el('h3', { text: 'Funil do período' }), el('span', { class: 'peq suave', text: `${coorte.length} caso${coorte.length > 1 ? 's' : ''} que entraram · pelas passagens de etapa · clique numa etapa para ver os casos` })),
-      desenhoDoFunil(etapas, chegou, pulou, media, coorte.length));
+      funilComCauda(etapas, chegou, pulou, media, coorte.length));
+  }
+  /**
+   * Item 284: as etapas seguidas com 0 no fim viram uma coluna "+N etapas sem casos", que abre ao clicar (antes empurravam
+   * o fim do funil para fora da tela). Só corta com 2 ou mais etapas vazias no fim.
+   */
+  function funilComCauda(etapas, chegou, pulou, media, total) {
+    let ult = chegou.length - 1;
+    while (ult > 0 && !chegou[ult]) ult--;
+    const vazias = etapas.length - 1 - ult;
+    if (vazias < 2 || E.funilTudo) {
+      const f = desenhoDoFunil(etapas, chegou, pulou, media, total);
+      return vazias < 2 ? f : el('div', { slot: 'report-funnel-com-cauda' }, f, botao(`Recolher as ${vazias} etapas sem casos`, { variante: 'fantasma', compacto: true, icone: 'chevrons-left', on: { click: () => { E.funilTudo = false; conteudo(rota()); } } }));
+    }
+    const corte = ult + 1;
+    return el('div', { slot: 'report-funnel-com-cauda' },
+      desenhoDoFunil(etapas.slice(0, corte), chegou.slice(0, corte), pulou.slice(0, corte), media, total),
+      el('button', { type: 'button', slot: 'report-funnel-mais', title: etapas.slice(corte).map(nomeEtapa).join(', '), 'aria-label': `Mostrar mais ${vazias} etapas sem casos: ${etapas.slice(corte).map(nomeEtapa).join(', ')}`, on: { click: () => { E.funilTudo = true; conteudo(rota()); } } },
+        el('strong', { text: `+${vazias}` }), el('span', { text: 'etapas sem casos' }), icone('chevrons-right')));
   }
   /**
    * Item 192, desenho (LíderHub, referencia-ui/20: "O gráfico de funil, por dentro"): uma coluna de 139 por etapa com
@@ -3071,7 +3142,7 @@
           sel ? null : el('span', { slot: 'platform-badge', role: 'img', 'aria-label': 'WhatsApp' }, icone('message-circle'))),
         el('span', { slot: 'conversation-item-nome' }, fixada(c) ? el('span', { class: 'ic-fixa', title: 'Fixada por você' }, icone('pin'), el('span', { class: 'sr', text: 'Fixada. ' })) : null, ...fict(c.nome)),
         el('span', { slot: 'conversation-item-meta', text: c.ultima || '' }),
-        el('span', { slot: 'conversation-item-previa', text: E.lgpdMascarar ? mascararDadosSensiveis(c.previa) : c.previa }),
+        el('span', { slot: 'conversation-item-previa', text: previaLegivel(E.lgpdMascarar ? mascararDadosSensiveis(c.previa) : c.previa) }),
         nl ? el('span', { slot: 'conversation-item-badge', 'data-estado': est, 'data-ponto': c.nao_lidas ? null : '', 'aria-label': 'Não lida', text: c.nao_lidas ? String(c.nao_lidas) : '' }) : el('span'),
         el('span', { slot: 'conversation-item-selos' }, selo(N.FASES_WA[c.fase] || c.fase),
           c.motivo && c.estado !== 'ia' ? selo(N.MOTIVOS[c.motivo] || c.motivo, est, c.urgente ? 'triangle-exclamation-point' : (c.estado === 'equipe' ? 'user-check' : 'hand')) : null,
@@ -3206,6 +3277,19 @@
           else { E.painelWAOculto = !E.painelWAOculto; try { E.painelWAOculto ? localStorage.setItem('adv-inbox-painel-oculto', '1') : localStorage.removeItem('adv-inbox-painel-oculto'); } catch {} }
           conteudo(rota());
         } } }, icone('panel-right')));
+    // Celular (item 289): o cabeçalho fica numa linha (voltar, avatar, nome, fase); a situação, o caso, a etapa, a busca,
+    // as ações e os painéis vão para o [⋯], que aciona os mesmos botões.
+    const doMenu = [situacao, ...cab.querySelectorAll(':scope > [data-slot="button"]:not([data-alternar-lista-wa])')].filter(Boolean);
+    doMenu.forEach((x) => x.setAttribute('data-menu-celular', ''));
+    cab.append(el('button', { slot: 'button', type: 'button', class: 'so-celular', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Mais ações da conversa', title: 'Mais ações', 'aria-haspopup': 'menu',
+      on: { click: (e) => popoverEm(e.currentTarget, 'conversa-celular', 'Mais ações da conversa', (_r, fechar) => [
+        el('div', { slot: 'menu-cabecalho' }, situacao.cloneNode(true)),
+        ...doMenu.filter((x) => x !== situacao && x.matches('a, button')).map((x) => {
+          const rot = x.getAttribute('aria-label') || x.title || x.textContent.trim();
+          const ic = x.querySelector('.ic, svg')?.cloneNode(true);
+          return el('button', { type: 'button', slot: 'menu-item', disabled: x.disabled || null, 'aria-pressed': x.getAttribute('aria-pressed'), on: { click: () => { fechar(); x.click(); } } }, ic, rot.replace(/^Abrir caso: /, 'Abrir o caso: '));
+        }),
+      ], 260) } }, icone('ellipsis')));
     if (!c.mensagens) carregar(`conversa:${c.id}`, urlConversa(c.id), (r) => { c.mensagens = r.mensagens; });
     const msgs = el('div', { slot: 'conversation-thread-messages', role: 'log', 'aria-label': 'Mensagens', 'aria-busy': c.mensagens ? null : 'true' },
       c.mensagens ? (c.mensagens.length || c.notas?.length ? comNotas(c.mensagens, c.notas).map((m, i, l) => mensagem(m, c, posicaoNoGrupo(l, i))) : el('div', { slot: 'message-log', text: 'Sem mensagens registradas.' })) : esqueleto('Lendo a conversa…', 5));
@@ -4357,7 +4441,9 @@
     const origem = ct ? 'veio pelo WhatsApp' : x?.dados?.cliente?.origem && !/^preenchido$|^•/.test(x.dados.cliente.origem) ? `veio de ${x.dados.cliente.origem}` : '';
     const partes = [nomeBeneficio(k.beneficio), k.criado_em ? `aberto há ${emDias(Math.max(0, -diasAte(k.criado_em.slice(0, 10))))}` : '',
       ultima ? (ultima === HOJE ? 'movimentado hoje' : `última movimentação há ${emDias(-diasAte(ultima))}`) : '', origem].filter(Boolean);
-    return el('div', { slot: 'sheet-meta', class: 'peq suave', title: [k.criado_em ? `Aberto em ${dataBR(k.criado_em)}` : '', ultima ? `Última movimentação em ${dataBR(ultima)} (anotação, etapa ou edição)` : '', `Fase ${k.fase === 'judicial' ? 'judicial' : 'administrativa'}`].filter(Boolean).join(' · '), text: partes.join(' · ') });
+    return el('div', { slot: 'sheet-meta', class: 'peq suave', title: [partes.slice(2).join(' · '), k.criado_em ? `Aberto em ${dataBR(k.criado_em)}` : '', ultima ? `Última movimentação em ${dataBR(ultima)} (anotação, etapa ou edição)` : '', `Fase ${k.fase === 'judicial' ? 'judicial' : 'administrativa'}`].filter(Boolean).join(' · ') },
+      // Celular (item 294): a primeira linha basta (benefício · há N dias); o resto fica na dica e na tela larga.
+      el('span', { slot: 'meta-curta', text: partes.slice(0, 2).join(' · ') }), partes.length > 2 ? el('span', { slot: 'meta-resto', text: ` · ${partes.slice(2).join(' · ')}` }) : null);
   }
   /** Item 206 (LíderHub: Destaques 2×2): quatro cartões, cada um leva à aba dele. */
   function destaquesDoCaso(k) {
@@ -5100,6 +5186,7 @@
           el('p', { class: 'suave linha' }, `${dia.extenso || curta(HOJE)}${dia.dia_util === false ? ` · não é dia útil${dia.motivo_nao_util ? ` (${dia.motivo_nao_util})` : ''}` : ''}`, sobreTela('hoje'))),
         el('div', { slot: 'toggle-group', role: 'group', 'aria-label': 'Mostrar' }, [[false, 'Escritório'], [true, 'Só as minhas']].map(([v, t]) =>
           el('button', { type: 'button', 'aria-pressed': String(so === v), on: { click: () => { E.soMinhas = v; conteudo(rota()); } } }, icone(v ? 'user' : 'users'), t)))),
+      conviteTour(),
       el('nav', { slot: 'hoje-numeros', 'aria-label': 'Resumo' },
         numero(urgentes.length, 'prazos urgentes', '#/prazos/urgentes', 'urgente'),
         numero(vencidas.length, 'ações vencidas', '#/casos/urgentes', 'urgente'),
@@ -5122,7 +5209,11 @@
           bloco('WhatsApp', 'message-circle', fila.slice(0, 4).map((c) => item({ ic: 'message-circle', est: c.urgente ? 'urgente' : null, t: semFict(c.nome), sub: N.MOTIVOS[c.motivo] || c.previa || '', href: `#/atendimento/pessoa/${c.id}`, direita: c.ultima })), { href: '#/atendimento/pessoa', n: fila.length, noAgora: naFila.length - fila.length, vazioTexto: 'Ninguém mais esperando.' }),
           bloco(advogada ? 'Aguardam você' : 'Aguardam a advogada', 'stamp', aprovRest.slice(0, 4).map((a) => item({ ic: 'stamp', est: null, t: a.portao ? `Portão ${a.portao}: ${a.titulo}` : a.titulo, sub: semFict(a.quem), href: `#/aprovacoes/pendentes/${encodeURIComponent(a.id)}`, direita: a.desde })), { href: '#/aprovacoes/pendentes', n: aprovRest.length, noAgora: aprov.length - aprovRest.length, vazioTexto: advogada && aprov.length ? 'As decisões estão em "Faça agora".' : 'Nada esperando.' }),
           (D.pedidos || []).length ? bloco('Pedidos à equipe', 'sparkles', D.pedidos.slice(0, 4).map((p) => item({ ic: 'sparkles', est: null, t: `${nomePedido(p).replace(/^Especialista: /, '')}${p.texto ? `: ${p.texto}` : ''}`, sub: `${semFict(p.apelido)} · pedido por ${semFict(p.por)}`, href: `#/casos/${encodeURIComponent(p.caso)}/equipe`, direita: new Date(p.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) })), { n: D.pedidos.length }) : null,
-          vigiaNaDireita ? blocoVigia : null)),
+          vigiaNaDireita ? blocoVigia : null,
+          // Ajuda (item 258): o mesmo grupo do menu da conta, com a Lia no começo.
+          el('section', { slot: 'hoje-bloco', 'data-ajuda': '', 'aria-label': 'Ajuda' },
+            el('header', {}, icone('life-buoy'), el('h2', { text: 'Ajuda' })),
+            el('div', { slot: 'hoje-ajuda' }, itensDeAjuda(null, { comLia: true }))))),
       rotina ? el('details', { slot: 'hoje-rotina' }, el('summary', {}, icone('list'), `Rotina: ${acima.length} acima da meta da etapa · ${semAcao.length} sem próxima ação`),
         el('div', { slot: 'hoje-colunas' },
           bloco('Acima da meta da etapa', 'hourglass', acima.slice(0, 6).map((c) => item({ ic: 'hourglass', est: 'pendente', t: semFict(c.apelido), sub: `${nomeEtapa(c.etapa)} · meta ${emDias(c.meta ?? '—')}`, href: `#/casos/${encodeURIComponent(c.id)}`, direita: `${emDias(c.parado_dias)}` })), { href: '#/casos/parados', n: acima.length }),
@@ -5170,7 +5261,7 @@
     const tituloGrupo = (k) => ({ vencidos: 'Vencidos', hoje: 'Hoje', amanha: 'Amanhã', semana: 'Esta semana', depois: 'Depois', acoes: 'Ações da equipe' })[k];
     const chip = (v, t) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(so === v), title: v === 'tudo' ? 'Prazos, compromissos e próximas ações dos próximos 14 dias' : `Só ${t.toLowerCase()} dos próximos 14 dias`, on: { click: () => { E.filtroAgenda = v; conteudo(rota()); } } }, t, ' ', contagem(contaTipo(v)));
     const ligados = (so !== 'tudo' ? 1 : 0) + (tipoAg ? 1 : 0) + (pessoa ? 1 : 0);
-    const barra = el('div', { slot: 'toolbar' }, el('h1', { text: filtro === 'agenda' ? 'Agenda' : f.titulo }),
+    const barra = el('div', { slot: 'toolbar', 'data-agenda': '' }, el('h1', { text: filtro === 'agenda' ? 'Agenda' : f.titulo }),
       filtro !== 'agenda' ? el('div', { slot: 'filter-pills' }, el('a', { slot: 'filter-pill', href: '#/prazos/agenda', title: 'Limpar filtro e ver toda a agenda (14 dias)' }, icone('arrow-left'), 'Toda a agenda')) : null,
       filtro === 'agenda' ? el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Mostrar' }, chip('tudo', 'Tudo'), chip('prazo', 'Prazos'), chip('compromisso', 'Compromissos'), chip('acao', 'Ações')) : null,
       so === 'compromisso' ? el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Tipo de compromisso', on: { change: (e) => { E.tipoAgenda = e.target.value; conteudo(rota()); } } },
@@ -5561,6 +5652,8 @@
       icone('info'), slot ? el('span', { text: 'Sobre' }) : null);
   }
   function telaComoFunciona() {
+    // Ajuda › Glossário (item 258) chega por ?ver=glossario: rola até ele depois de desenhar.
+    if (/[?&]ver=glossario\b/.test(location.hash)) setTimeout(() => { const g = document.getElementById('glossario'); g?.scrollIntoView({ block: 'start' }); g?.focus({ preventScroll: true }); }, 0);
     const quem = (q) => el('span', { class: 'linha peq', style: 'gap:4px' }, ...q.flatMap((x) => [icone(QUEM_AGE[x][0]), el('span', { text: QUEM_AGE[x][1] })]));
     return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Como funciona o escritório' }), el('span', { class: 'peq suave', text: 'Do anúncio ao acompanhamento' })),
       el('div', { slot: 'settings-page' },
@@ -5574,7 +5667,7 @@
               el('a', { href: p.tela[1] }, `Tela: ${p.tela[0]}`),
               el('span', { text: `Fase da conversa: ${p.fase}` }),
               el('span', { text: `Etapa do caso: ${p.etapa}` }))))),
-        el('h2', { text: 'Glossário', style: 'margin-top:16px' }),
+        el('h2', { id: 'glossario', tabindex: '-1', text: 'Glossário', style: 'margin-top:16px' }),
         el('dl', { slot: 'settings-section-content', style: 'padding:12px 16px;display:grid;gap:8px' }, GLOSSARIO.flatMap(([t, d]) => [el('dt', { style: 'font-weight:600', text: t }), el('dd', { class: 'peq suave', style: 'margin:0 0 4px', text: d })])))];
   }
   /**
@@ -6940,9 +7033,9 @@
         // fora da tela. Agora a lista vem inteira, um documento por linha, e as duas formas de pedir ficam juntas.
         el('tbody', {}, l.map((c) => el('tr', { tabindex: '0', on: { click: (e) => { if (!e.target.closest('a,button')) ir(`casos/${encodeURIComponent(c.id)}/documentos`); } } },
           el('td', {}, el('strong', {}, ...fict(c.apelido)), el('div', { class: 'peq suave', text: `${nomeBeneficio(c.beneficio)} · ${nomeEtapa(c.etapa)}` })),
-          el('td', { 'data-quebra': '', style: 'min-width:260px' }, el('ul', { slot: 'docs-faltando' }, c.documentos_pendentes.map((d) => el('li', { text: d })))),
+          el('td', { 'data-quebra-texto': '', style: 'min-width:260px' }, el('ul', { slot: 'docs-faltando' }, c.documentos_pendentes.map((d) => el('li', { text: d })))),
           // O painel não envia ao cliente: abre a conversa (quem assumiu responde) ou copia o pedido para mandar por fora.
-          el('td', { 'data-quebra': '' }, el('div', { slot: 'docs-faltando-acoes' },
+          el('td', { 'data-quebra-texto': '' }, el('div', { slot: 'docs-faltando-acoes' },
             botao('Copiar o pedido', { variante: c.contato ? 'contorno' : 'primario', icone: 'copy', on: { click: (e) => { e.stopPropagation(); copiar(texto(c), c.contato ? 'Pedido copiado: cole na conversa com o cliente.' : 'Pedido copiado: mande ao cliente por onde ele fala com o escritório.'); } } }),
             c.contato ? el('a', { slot: 'button', 'data-variante': 'primario', href: `#/atendimento/todas/${c.contato}` }, icone('message-circle'), 'Abrir a conversa') : el('span', { class: 'peq suave', text: 'Sem conversa no WhatsApp: copie e mande por outro meio.' }),
             abrirDocsDoCaso(c))))))))
@@ -6971,7 +7064,8 @@
           el('td', {}, ...fict(d.apelido)), el('td', { text: d.titular || '—' }), el('td', { text: d.data ? dataBR(d.data) : '—' }),
           el('td', {}, origemDoc(d.origem), d.em ? el('div', { class: 'peq suave', text: dataBR(d.em) }) : null), el('td', {}, situacao(d)),
           el('td', { slot: 'abrir-celula' }, el('a', { href: `#/casos/${encodeURIComponent(d.caso)}/documentos`, tabindex: '-1', 'aria-label': `Abrir no caso ${semFict(d.apelido)}` }, icone('maximize-2'))))))))
-        : vazio(todos.length ? 'Nenhum documento com esse filtro.' : 'Nenhum documento nas pastas dos casos ainda.', todos.length ? botao('Limpar os filtros', { on: { click: () => { E.buscaDocs = ''; E.tipoDocs = ''; E.sitDocs = ''; conteudo(rota()); } } }) : null)];
+        : todos.length ? vazio('Nenhum documento com esse filtro.', botao('Limpar os filtros', { on: { click: () => { E.buscaDocs = ''; E.tipoDocs = ''; E.sitDocs = ''; conteudo(rota()); } } }))
+          : vazioComPrevia(['Documento', 'Caso', 'Titular', 'Data', 'De onde', 'Situação', ''], 'Nenhum documento nas pastas dos casos ainda.', null, 'os arquivos que chegam pelo WhatsApp, pelo painel ou direto na pasta do caso, com tipo, titular, data e situação.')];
   }
   function telaConfigExecucoes() {
     if (!MODO_API) return paginaAjuste('Execuções', 'O que a equipe e as rotinas rodaram.', secaoAjuste('Na demonstração', null, vazio('A demonstração estática não roda a equipe.', null, 'no servidor ligado com --executor, cada pedido rodado, com o estado, o custo e o passo a passo; e quando cada rotina (vigia, backup) rodou.')));
@@ -7160,12 +7254,8 @@
       el('span', { class: 'espaco' }),
       todas.some((n) => !n.lida) ? botao('Marcar todas como lidas', { variante: 'fantasma', icone: 'check-check', on: { click: () => marcar(() => true) } }) : null,
       todas.length ? botao('Limpar lidas', { variante: 'fantasma', icone: 'x', on: { click: () => { const antes = lerNotif(); gravarNotif(antes.filter((x) => !x.lida)); desenhar(); avisar('Notificações lidas removidas.', null, ['Desfazer', () => { gravarNotif(antes); desenhar(); }]); } } }) : null),
-    el('div', { slot: 'report-corpo' }, l.length ? el('section', { slot: 'report-chart-card' }, l.map((n) => {
-      const [t, sub, href] = textoNotif(n);
-      return el('div', { slot: 'notif-item', 'data-lida': n.lida || null }, el('span', { slot: 'report-stat-icone' }, icone(ICONE_NOTIF[n.tipo] || 'bell')),
-        el('a', { href, on: { click: () => marcar((x) => x.id === n.id) } }, el('div', { text: t }), el('div', { class: 'peq suave', text: [sub, `${dataBR(n.em)} ${new Date(n.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`].filter(Boolean).join(' · ') })),
-        n.lida ? null : el('button', { type: 'button', 'aria-label': 'Marcar como lida', title: 'Marcar como lida', on: { click: () => marcar((x) => x.id === n.id) } }, icone('check')));
-    }), el('p', { class: 'peq suave', style: 'text-align:center;padding:8px', text: 'Você chegou ao fim. O painel guarda as 60 mais recentes, só neste navegador.' }))
+    el('div', { slot: 'report-corpo', 'data-notif-pagina': '' }, l.length ? el('div', { slot: 'notif-lista', 'data-pagina': '' }, gruposNotif(l).map((g) => el('section', { slot: 'report-chart-card', 'aria-label': g.nome }, el('h2', { slot: 'notif-grupo', text: g.nome }),
+      g.l.map((n) => itemNotif(n, marcar)))), el('p', { class: 'peq suave', style: 'text-align:center;padding:8px', text: 'Você chegou ao fim. O painel guarda as 60 mais recentes, só neste navegador.' }))
       : vazio(aba === 'tudo' ? 'Nenhuma notificação ainda.' : 'Nenhuma não lida.'))];
   }
 
@@ -7197,57 +7287,72 @@
     return [
       { id: 'claude', nome: 'Chave do Claude (API da Anthropic)', desc: 'Liga o atendente do WhatsApp, a Lia do painel e a equipe de IA. Sem ela, o resto do painel funciona.', feito: tem('ANTHROPIC_API_KEY'), acao: 'Abrir Integrações', cmd: MODO_API ? null : 'adv chaves --definir ANTHROPIC_API_KEY', href: '#/config/integracoes' },
       { id: 'wa-atendimento', nome: 'WhatsApp de atendimento', desc: 'O número que conversa com quem procura o escritório. No não oficial (Evolution), pareie pelo QR Code em Integrações; no oficial, confira as chaves da Meta.', feito: ch ? canais.some((c) => c.funcao === 'atendimento' && credOk(c)) : null, acao: 'Conectar em Integrações', cmd: MODO_API ? null : 'adv whatsapp canal --id atendimento --provedor evolution --funcao atendimento --instancia <nome>', href: '#/config/integracoes' },
-      { id: 'wa-oficial', nome: 'WhatsApp oficial dos anúncios (opcional)', desc: 'Só se o escritório anuncia com o botão do WhatsApp: o número da API oficial da Meta, com a função marketing.', feito: ch ? canais.some((c) => c.funcao === 'marketing' && c.provedor === 'meta' && credOk(c)) : null, acao: 'Ver canais', cmd: MODO_API ? null : 'adv whatsapp canal --id marketing --provedor meta --funcao marketing --phone-number-id <id>', href: '#/config/integracoes' },
+      { id: 'wa-oficial', opcional: true, nome: 'WhatsApp oficial dos anúncios', desc: 'Só se o escritório anuncia com o botão do WhatsApp: o número da API oficial da Meta, com a função marketing.', feito: ch ? canais.some((c) => c.funcao === 'marketing' && c.provedor === 'meta' && credOk(c)) : null, acao: 'Ver canais', cmd: MODO_API ? null : 'adv whatsapp canal --id marketing --provedor meta --funcao marketing --phone-number-id <id>', href: '#/config/integracoes' },
       { id: 'roteiros', nome: 'Atendimento e roteiros', desc: 'Horários, consultas e os assuntos que a assistente atende (roteiros ligados).', feito: Boolean(D.atendimento), acao: 'Ajustar o atendimento', cmd: MODO_API ? null : 'adv whatsapp config', href: '#/config/atendimento' },
       ...(advogada ? [{ id: 'proposta', nome: 'Proposta padrão aprovada', desc: 'O texto de honorários que a assistente pode apresentar sem esperar caso a caso. Só a advogada escreve e aprova.', feito: MODO_API && E.propostasPadrao ? E.propostasPadrao.some((p) => p.estado === 'aprovada') : null, acao: 'Escrever a proposta', cmd: MODO_API ? null : 'adv whatsapp proposta-padrao --roteiro <id> --modelo --por "<nome>"', href: '#/config/atendimento' }] : []),
-      { id: 'zapsign', nome: 'ZapSign no sandbox', desc: 'Assinatura do pacote aprovado. Comece no sandbox (nada vale juridicamente) e troque para produção depois do teste.', feito: tem('ZAPSIGN_API_TOKEN'), acao: 'Configurar o ZapSign', cmd: MODO_API ? null : 'adv chaves --definir ZAPSIGN_API_TOKEN', href: '#/config/integracoes' },
+      { id: 'zapsign', opcional: true, nome: 'ZapSign no sandbox', desc: 'Assinatura do pacote aprovado. Comece no sandbox (nada vale juridicamente) e troque para produção depois do teste.', feito: tem('ZAPSIGN_API_TOKEN'), acao: 'Configurar o ZapSign', cmd: MODO_API ? null : 'adv chaves --definir ZAPSIGN_API_TOKEN', href: '#/config/integracoes' },
       { id: 'executor', nome: 'Equipe de IA ligada (executor)', desc: 'Roda os pedidos da equipe de IA e as automações, um por vez, com teto de gasto. Liga com o painel pelo /adv.', feito: MODO_API && EXECUTOR ? Boolean(EXECUTOR.ligado) : null, acao: 'Ver a equipe de IA', cmd: MODO_API ? null : 'adv config --painel-executor sim', href: '#/equipe/execucoes' },
     ];
   }
-  const passosPendentes = () => (D.config ? passos().filter((p) => p.feito === false) : []);
+  /**
+   * Contagem única de Primeiros passos (item 252): o trilho, o sino e a página contam igual. Só os obrigatórios entram
+   * na conta (item 256); `feito: null` é "a conferir", nunca feito nem pendente.
+   */
+  function contagemPassos() {
+    const l = D.config ? passos() : [];
+    const obrig = l.filter((p) => !p.opcional);
+    const feitos = obrig.filter((p) => p.feito === true).length;
+    const falta = obrig.filter((p) => p.feito === false);
+    return { l, obrig, feitos, falta, conferir: obrig.filter((p) => p.feito === null).length, total: obrig.length, pct: obrig.length ? Math.round((feitos / obrig.length) * 100) : 0 };
+  }
+  const passosPendentes = () => contagemPassos().falta;
+  const linhaPassos = () => { const c = contagemPassos(); return `${c.feitos} de ${c.total} feitos`; };
 
   function telaPrimeirosPassos() {
     // As leituras à parte que dizem se os passos dos canais estão feitos (Lote 5).
-    if (MODO_API && !E.chaves) carregar('chaves', '/api/chaves', (r) => { E.chaves = r; });
-    if (MODO_API && SESSAO?.papel === 'advogada' && E.propostasPadrao === undefined) carregar('propostas-padrao', '/api/propostas-padrao', (r) => { E.propostasPadrao = r.propostas; });
+    // Item 252: ao chegar, redesenha também a coluna e o sino, para contarem igual à página.
+    if (MODO_API && !E.chaves) carregar('chaves', '/api/chaves', (r) => { E.chaves = r; }, { tudo: true });
+    if (MODO_API && SESSAO?.papel === 'advogada' && E.propostasPadrao === undefined) carregar('propostas-padrao', '/api/propostas-padrao', (r) => { E.propostasPadrao = r.propostas; }, { tudo: true });
     if (MODO_API && !EXECUTOR) carregarExecucoes();
-    const l = passos();
-    const feitos = l.filter((p) => p.feito).length;
-    const pctFeito = l.length ? Math.round((feitos / l.length) * 100) : 0;
-    const prox = l.find((p) => !p.feito) || null;
-    const resumo = el('div', { slot: 'passos-resumo' },
-      el('div', { slot: 'passos-progresso' },
+    const c = contagemPassos();
+    // O que falta salta à vista (item 254): primeiro o que falta, depois o que é para conferir, os feitos e os opcionais.
+    const ordem = (p) => (p.opcional ? 3 : p.feito === false ? 0 : p.feito === null ? 1 : 2);
+    const l = [...c.l].sort((a, b) => ordem(a) - ordem(b));
+    const prox = c.falta[0] || null;
+    const estado = (p) => (p.feito ? ['Feito', 'assinado'] : p.feito === null ? [MODO_API ? 'A conferir' : 'No servidor', null] : [p.opcional ? 'Não usado' : 'Falta', p.opcional ? null : 'pendente']);
+    const acao = (p) => {
+      if (p.feito) return null;
+      if (MODO_API && p.rodar) return botaoRodarRotina(p.rodar);
+      if (p.cmd) return el('div', { slot: 'settings-row-comando', 'data-sempre': '' }, el('code', { text: p.cmd }), el('button', { type: 'button', 'aria-label': `Copiar o comando: ${p.cmd}`, title: 'Copiar o comando', on: { click: () => copiar(p.cmd, CMD_COPIADO) } }, icone('copy')));
+      return el('a', { slot: 'button', 'data-variante': p === prox ? 'primario' : 'contorno', 'data-tamanho': 'm', href: p.href }, p.acao, p === prox ? icone('arrow-right') : null);
+    };
+    // Tudo pronto (item 255): uma faixa no lugar do cartão de progresso; a página segue no menu de ajuda.
+    const topo = c.falta.length || c.conferir
+      ? el('div', { slot: 'passos-progresso' },
         el('div', { class: 'linha', style: 'justify-content:space-between;width:100%' },
-          el('strong', { text: `${pctFeito}% concluído` }),
-          el('span', { class: 'peq suave', text: `${feitos} de ${l.length} etapas prontas` })),
-        el('div', { slot: 'case-card-regua', style: 'height:8px', role: 'progressbar', 'aria-label': 'Progresso dos primeiros passos', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pctFeito) },
-          l.map((p) => el('i', { 'data-passo': p.feito ? 'feito' : 'futuro' }))),
-        el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap;margin-top:4px' },
-          el('a', { slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', href: '#/config/integracoes' }, icone('key-round'), 'Chaves e integrações'),
-          el('a', { slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', href: '#/config/conta' }, icone('shield-check'), 'Minha conta e 2FA'))),
-      prox ? el('div', { slot: 'passos-proximo' },
-        el('span', { class: 'peq suave', text: 'Próximo passo recomendado' }),
-        el('strong', { text: prox.nome }),
-        el('p', { class: 'peq suave', text: prox.desc }),
-        el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap;margin-top:auto' },
-          MODO_API && prox.rodar ? botaoRodarRotina(prox.rodar) : null,
-          el('a', { slot: 'button', 'data-variante': 'primario', href: prox.href }, prox.acao, icone('arrow-right'))))
-        : el('div', { slot: 'passos-proximo' },
-          el('strong', { text: 'Escritório configurado!' }),
-          el('p', { class: 'peq suave', text: 'Todos os passos iniciais estão concluídos. Confira também Integrações para WhatsApp e ZapSign.' }),
-          el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/escritorio/hoje' }, 'Ir para Hoje', icone('arrow-right'))));
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Primeiros passos' }), el('span', { class: 'peq suave', text: `${feitos} de ${l.length} feitos · ${pctFeito}%` })),
+          el('strong', { text: c.falta.length ? `Falta${c.falta.length > 1 ? 'm' : ''} ${c.falta.length} passo${c.falta.length > 1 ? 's' : ''}` : 'Nada falta: confira os marcados "a conferir"' }),
+          el('span', { class: 'peq suave', text: `${c.feitos} de ${c.total} feitos · ${c.pct}%` })),
+        el('div', { slot: 'case-card-regua', style: 'height:8px', role: 'progressbar', 'aria-label': 'Progresso dos primeiros passos', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(c.pct) },
+          c.obrig.map((p) => el('i', { 'data-passo': p.feito ? 'feito' : 'futuro' }))))
+      : el('div', { slot: 'passos-pronto', role: 'status' }, icone('circle-check'),
+        el('div', {}, el('strong', { text: 'Escritório pronto' }), el('div', { class: 'peq suave', text: 'Todos os passos obrigatórios estão feitos. Esta página continua no menu da conta, em Ajuda.' })),
+        el('a', { slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', href: '#/escritorio/hoje' }, 'Ir para Hoje'));
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Primeiros passos' }), el('span', { class: 'peq suave', text: `${linhaPassos()} · ${c.pct}%` })),
       el('div', { slot: 'settings-page' },
-        resumo,
-        el('div', { slot: 'settings-section-content' }, l.map((p) => el('div', { slot: 'settings-row' },
-          el('div', { slot: 'settings-row-rotulo' }, icone(p.feito ? 'circle-check' : 'circle-dashed'),
-            el('div', {}, el('a', { href: p.href, text: p.nome }), el('div', { class: 'peq suave', style: 'font-weight:400', text: p.desc }))),
-          el('div', { slot: 'settings-row-valor' }, selo(p.feito ? 'Feito' : p.feito === null ? (MODO_API ? 'Conferindo…' : 'No servidor') : 'Falta', p.feito ? 'assinado' : p.feito === null ? null : 'pendente')),
-          MODO_API && p.rodar && !p.feito ? botaoRodarRotina(p.rodar)
-            : p.cmd && !p.feito ? el('div', { slot: 'settings-row-comando', 'data-sempre': '' }, el('code', { text: p.cmd }), el('button', { type: 'button', 'aria-label': `Copiar o comando: ${p.cmd}`, title: 'Copiar o comando', on: { click: () => copiar(p.cmd, CMD_COPIADO) } }, icone('copy')))
-              : !p.feito ? el('a', { slot: 'button', 'data-variante': 'contorno', href: p.href }, p.acao) : el('span')))),
-        el('p', { class: 'peq suave', text: MODO_API ? 'Some da coluna quando tudo estiver feito. Tudo pode ser configurado pelo próprio painel (incluindo chaves e WhatsApp em Ajustes › Integrações).' : 'Some da coluna quando tudo estiver feito. No protótipo, os botões levam às telas de configuração.' }))];
+        topo,
+        el('div', { slot: 'passos-lista' }, l.map((p) => {
+          const [rot, est] = estado(p);
+          return el('div', { slot: 'passo-linha', 'data-estado': p.feito ? 'feito' : p.feito === null ? 'conferir' : 'falta', 'data-proximo': p === prox ? '' : null, 'data-opcional': p.opcional ? '' : null },
+            icone(p.feito ? 'circle-check' : p.feito === null ? 'circle-question-mark' : 'circle-dashed'),
+            el('div', { slot: 'passo-texto' },
+              el('div', { class: 'linha', style: 'gap:6px;flex-wrap:wrap' }, el('a', { href: p.href, text: p.nome }), p.opcional ? selo('Opcional', null) : null, p === prox ? el('span', { class: 'peq', style: 'color:var(--primaria)', text: 'próximo' }) : null),
+              el('div', { class: 'peq suave', text: p.desc })),
+            selo(rot, est),
+            el('div', { slot: 'passo-acao' }, acao(p)));
+        })),
+        el('p', { class: 'peq suave', text: MODO_API ? 'Os opcionais não entram na conta. Tudo pode ser configurado pelo próprio painel (incluindo chaves e WhatsApp em Ajustes › Integrações).' : 'Os opcionais não entram na conta. No protótipo, os botões levam às telas de configuração.' }))];
   }
+
 
   // ---------- Modelos de peças (item 18: lista do adv peca modelos, com o comando para usar num caso) ----------
   const detalheModelo = (m) => (D.modelos_detalhe || []).find((x) => x.id === m) || { id: m, grupo: m.split('/')[0], origem: 'plugin', etiquetas: [], arquivado: false, do_pacote: false };
@@ -8314,6 +8419,38 @@
         })))) : vazio('Nenhum contrato com esse filtro.')];
   }
   /** Contatos do WhatsApp (item 37): lista só de leitura, com fase, situação, caso e última mensagem. */
+  /**
+   * Colunas de Contatos (itens 297 a 299, LíderHub: Canal, Conversas, Criado em e [Colunas visíveis]). "Contato" não sai;
+   * Atendimentos e Primeiro contato ficam escondidas por padrão.
+   */
+  const COLUNAS_CONTATOS = [
+    { id: 'canal', nome: 'Canal' },
+    { id: 'fase', nome: 'Fase' },
+    { id: 'situacao', nome: 'Situação' },
+    { id: 'caso', nome: 'Caso' },
+    { id: 'ultima', nome: 'Última mensagem' },
+    { id: 'nao_lidas', nome: 'Não lidas' },
+    { id: 'atendimentos', nome: 'Atendimentos', padrao: false },
+    { id: 'primeiro', nome: 'Primeiro contato', padrao: false },
+  ];
+  const chaveColContatos = () => `adv-colunas-contatos:${D.usuario?.login || 'demo'}`;
+  function colunasContatos() {
+    try { const v = JSON.parse(localStorage.getItem(chaveColContatos()) || 'null'); if (Array.isArray(v)) return COLUNAS_CONTATOS.map((k) => k.id).filter((id) => v.includes(id)); } catch { /* padrão */ }
+    return COLUNAS_CONTATOS.filter((k) => k.padrao !== false).map((k) => k.id);
+  }
+  function abrirColunasContatos(ancora) {
+    popoverEm(ancora, 'colunas', 'Colunas visíveis', (redesenhar) => {
+      const vis = colunasContatos();
+      const salvar = (l) => { try { localStorage.setItem(chaveColContatos(), JSON.stringify(l)); } catch { /* só nesta aba */ } conteudo(rota()); redesenhar(); };
+      return [el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Colunas visíveis' })),
+        el('div', { slot: 'menu-item', 'aria-disabled': 'true', class: 'suave' }, icone('lock'), 'Contato (sempre)'),
+        COLUNAS_CONTATOS.map((k) => el('label', { slot: 'menu-item' }, el('input', { type: 'checkbox', checked: vis.includes(k.id), on: { change: (e) => salvar(e.target.checked ? [...vis, k.id] : vis.filter((id) => id !== k.id)) } }), k.nome)),
+        el('div', { slot: 'menu-separador' }),
+        el('button', { type: 'button', slot: 'menu-item', on: { click: () => { try { localStorage.removeItem(chaveColContatos()); } catch { /* nada */ } conteudo(rota()); redesenhar(); } } }, icone('rotate-ccw'), 'Restaurar padrão')];
+    }, 240);
+  }
+  /** Quantos atendimentos a pessoa teve: os resolvidos e o aberto, se a última mensagem veio depois da última resolução. */
+  const atendimentosDe = (c) => { const r = c.resolucoes || []; const ult = r.at(-1)?.em || ''; return r.length + (!ult || (c.ultima_entrada || '') > ult ? 1 : 0); };
   function telaContatos() {
     const q = (E.buscaContatos || '').toLowerCase();
     const fase = E.faseContatos || '';
@@ -8321,20 +8458,40 @@
     const lista = D.contatos.filter((c) => (!fase || c.fase === fase) && (!q || semFict(c.nome).toLowerCase().includes(q)))
       .sort((a, b) => (ordC === 'nome' ? semFict(a.nome).localeCompare(semFict(b.nome), 'pt-BR') : ordC === 'fase' ? Object.keys(N.FASES_WA).indexOf(a.fase) - Object.keys(N.FASES_WA).indexOf(b.fase) : (b.ultima_em || "").localeCompare(a.ultima_em || "")));
     const sit = (c) => (c.estado === 'ia' ? ['Com a assistente', null] : c.estado === 'equipe' ? [`Com ${semFict(c.com)}`, null] : ['Esperando uma pessoa', c.urgente ? 'urgente' : 'pendente']);
+    const ultima = (c) => [c.ultima, previaLegivel(c.previa)].filter(Boolean).join(' · ');
+    const canal = (c) => (c.canal ? nomeDoCanal(c.canal).replace(/^número /, '') : '—');
+    const vis = colunasContatos();
+    const cols = COLUNAS_CONTATOS.filter((k) => vis.includes(k.id));
+    const celula = {
+      canal: (c) => el('td', { class: 'suave', text: canal(c) }),
+      fase: (c) => el('td', { text: N.FASES_WA[c.fase] || c.fase }),
+      situacao: (c) => { const [t, est] = sit(c); return el('td', {}, selo(t, est)); },
+      caso: (c) => { const k = c.caso ? caso(c.caso) : null; return el('td', {}, k ? el('a', { href: `#/casos/${encodeURIComponent(k.id)}`, class: 'link-caso' }, ...fict(k.apelido)) : el('span', { class: 'suave', text: 'sem caso' })); },
+      ultima: (c) => el('td', { class: 'suave', 'data-trunca': '', title: ultima(c) || null, text: ultima(c) || '—' }),
+      nao_lidas: (c) => el('td', {}, c.nao_lidas ? contagem(c.nao_lidas, 'novo') : '—'),
+      atendimentos: (c) => el('td', { text: String(atendimentosDe(c)) }),
+      primeiro: (c) => el('td', { class: 'suave', title: c.criado_em ? dataHoraCompleta(c.criado_em) : null, text: c.criado_em ? dataBR(c.criado_em) : '—' }),
+    };
+    const titulos = ['Contato', ...cols.map((k) => k.nome), ''];
+    const ver = (c) => ({ Contato: semFict(c.nome), Canal: canal(c), Fase: N.FASES_WA[c.fase] || c.fase, 'Situação': sit(c)[0], Caso: c.caso ? semFict(caso(c.caso)?.apelido || c.caso) : '', 'Última mensagem': ultima(c), 'Não lidas': c.nao_lidas || 0, Atendimentos: atendimentosDe(c), 'Primeiro contato': c.criado_em ? dataBR(c.criado_em) : '' });
     return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Contatos' }), el('span', { class: 'peq suave', text: `${D.contatos.length} contatos` }),
       el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Fase', on: { change: (e) => { E.faseContatos = e.target.value; conteudo(rota()); } } }, [['', 'Todas as fases'], ...Object.entries(N.FASES_WA)].map(([v, t]) => el('option', { value: v, text: t, selected: fase === v }))),
       el('select', { slot: 'select', 'data-tamanho': 'm', 'data-largura': 'auto', 'aria-label': 'Ordenar', on: { change: (e) => { E.ordemContatos = e.target.value; conteudo(rota()); } } }, [['recente', 'Última mensagem'], ['nome', 'Nome (A → Z)'], ['fase', 'Fase']].map(([v, t]) => el('option', { value: v, text: `Ordenar: ${t}`, selected: ordC === v }))),
-      botao('Exportar planilha', { variante: 'fantasma', icone: 'download', on: { click: () => baixarCsv('contatos', ['Contato', 'Fase', 'Situação', 'Caso', 'Última mensagem', 'Não lidas'], lista.map((c) => [semFict(c.nome), N.FASES_WA[c.fase] || c.fase, sit(c)[0], c.caso ? semFict(caso(c.caso)?.apelido || c.caso) : '', c.ultima, c.nao_lidas || 0])) } }),
-      el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:200px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar pelo nome', 'aria-label': 'Buscar contato pelo nome', value: E.buscaContatos || '', on: { input: (e) => { E.buscaContatos = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const x = document.querySelector('[aria-label="Buscar contato pelo nome"]'); x?.focus(); x?.setSelectionRange(pos, pos); } } }))),
-      lista.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
-        el('thead', {}, el('tr', {}, ['Contato', 'Fase', 'Situação', 'Caso', 'Última mensagem', 'Não lidas', ''].map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Abrir' }))))),
-        el('tbody', {}, lista.map((c) => { const [t, est] = sit(c); const k = c.caso ? caso(c.caso) : null; const abrir = () => ir(`atendimento/todas/${encodeURIComponent(c.id)}`);
-          return el('tr', { tabindex: '0', 'data-estado': est, on: { click: (e) => { if (!e.target.closest('a')) abrir(); }, keydown: (e) => { if (e.key === 'Enter') abrir(); } } },
-            el('td', {}, el('span', { class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))), el('td', { text: N.FASES_WA[c.fase] || c.fase }), el('td', {}, selo(t, est)),
-            el('td', {}, k ? el('a', { href: `#/casos/${encodeURIComponent(k.id)}`, class: 'link-caso' }, ...fict(k.apelido)) : el('span', { class: 'suave', text: 'sem caso' })),
-            el('td', { class: 'suave' }, `${c.ultima} · `, el('span', { text: c.previa })), el('td', {}, c.nao_lidas ? contagem(c.nao_lidas, 'novo') : '—'),
-            el('td', { slot: 'abrir-celula' }, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, tabindex: '-1', 'aria-label': `Abrir a conversa de ${semFict(c.nome)}` }, icone('maximize-2'))));
-        })))) : vazio('Nenhum contato com esse filtro.')];
+      el('label', { slot: 'conversation-busca', style: 'margin:0;min-width:200px' }, icone('search'), el('input', { type: 'search', placeholder: 'Buscar pelo nome', 'aria-label': 'Buscar contato pelo nome', value: E.buscaContatos || '', on: { input: (e) => { E.buscaContatos = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const i = document.querySelector('[aria-label="Buscar contato pelo nome"]'); i?.focus(); i?.setSelectionRange(pos, pos); } } })),
+      el('span', { class: 'espaco' }),
+      botao('Exportar planilha', { variante: 'fantasma', icone: 'download', on: { click: () => baixarCsv('contatos', titulos.slice(0, -1), lista.map((c) => titulos.slice(0, -1).map((t) => ver(c)[t]))) } }),
+      botao('Colunas visíveis', { variante: 'fantasma', soIcone: true, icone: 'columns-3', on: { click: (e) => abrirColunasContatos(e.currentTarget) } })),
+      lista.length ? el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '', 'data-tabela': 'contatos' },
+        el('thead', {}, el('tr', {}, titulos.map((t) => el('th', { scope: 'col', 'data-abrir': t ? null : '' }, t || el('span', { class: 'sr', text: 'Abrir' }))))),
+        el('tbody', {}, lista.map((c) => { const est = sit(c)[1]; const abrir = () => ir(`atendimento/todas/${encodeURIComponent(c.id)}`);
+          // Linha que abre (item 302): cursor de clique, Enter abre; o nome é o link.
+          return el('tr', { tabindex: '0', 'data-abre': '', 'data-estado': est, on: { click: (e) => { if (!e.target.closest('a')) abrir(); }, keydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) abrir(); } } },
+            el('td', {}, el('span', { class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))),
+            ...cols.map((k) => celula[k.id](c)),
+            el('td', { slot: 'abrir-celula', 'data-abrir': '' }, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, tabindex: '-1', 'aria-label': `Abrir a conversa de ${semFict(c.nome)}` }, icone('maximize-2'))));
+        }))))
+        : D.contatos.length ? vazio('Nenhum contato com esse filtro.')
+          : vazioComPrevia(titulos, 'Nenhum contato ainda.', null, 'cada pessoa que escreve no WhatsApp do escritório vira um contato (um por telefone). O caso nasce em Casos › Novo caso.')];
   }
   function telaMensagens() {
     const l = D.mensagens || [];
@@ -8360,27 +8517,51 @@
    * saíram, de todas as conversas, com cancelar (a mesma ação da conversa). Quem envia é o serviço do WhatsApp.
    */
   function telaAgendadas() {
-    const lista = D.contatos.flatMap((c) => (c.envios || []).filter((x) => x.agendada).map((x) => ({ c, x }))).sort((a, b) => (a.x.liberar_em || '').localeCompare(b.x.liberar_em || ''));
+    const eu = semFict(D.usuario?.nome || '');
+    const q = new URLSearchParams(location.hash.split('?')[1] || '');
+    const vista = q.get('vista') === 'desempenho' ? 'desempenho' : 'fila';
+    const soMinhas = Boolean(E.agendadasMinhas);
+    const canalF = E.agendadasCanal || '';
+    const todas = D.contatos.flatMap((c) => (c.envios || []).filter((x) => x.agendada).map((x) => ({ c, x }))).sort((a, b) => (a.x.liberar_em || '').localeCompare(b.x.liberar_em || ''));
+    const lista = todas.filter(({ c, x }) => (!soMinhas || semFict(x.por) === eu) && (!canalF || (c.canal || 'principal') === canalF));
+    const canais = [...new Set(todas.map(({ c }) => c.canal || 'principal'))];
+    const ligados = [soMinhas, canalF].filter(Boolean).length;
     const saidas = D.contatos.flatMap((c) => c.agendadas_enviadas || []);
     const periodo = Number(E.periodoAgendadas || 30);
     const noPeriodo = saidas.filter((iso) => Date.now() - Date.parse(iso) <= periodo * DIA_MS).length;
     const quando = (iso) => new Date(iso).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Mensagens agendadas' }),
-      el('span', { class: 'peq suave', text: `${lista.length} na fila` })),
-      el('div', { slot: 'report-corpo' },
-        el('section', { 'aria-label': 'Desempenho' }, el('div', { slot: 'report-section-head' }, el('h2', { text: 'Desempenho' }), dica('Quantas mensagens agendadas o serviço do WhatsApp já enviou no período. Agendada fora da janela de 24 h espera a pessoa escrever de novo.')),
-          el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Período' }, [7, 30, 90].map((n) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(periodo === n), on: { click: () => { E.periodoAgendadas = n; conteudo(rota()); } } }, `${n} dias`))),
-          el('div', { slot: 'report-numeros' },
-            cartaoNumero({ ic: 'send', rotulo: 'Enviadas', valor: noPeriodo, apoio: `nos últimos ${periodo} dias`, texto: 'Contadas pelo dia em que o serviço enviou.' }),
-            cartaoNumero({ ic: 'calendar-clock', rotulo: 'Na fila', valor: lista.length, apoio: 'esperando a hora', texto: 'É o estado de agora: não muda com o período.' }))),
-        el('section', { 'aria-label': 'Na fila' }, el('h2', { slot: 'report-section-head', text: 'Na fila' }),
-          lista.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
-            el('thead', {}, el('tr', {}, ['Contato', 'Sai em', 'Mensagem', 'Quem agendou', ''].map((t) => el('th', { scope: 'col', text: t })))),
-            el('tbody', {}, lista.map(({ c, x }) => el('tr', {},
-              el('td', {}, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))),
-              el('td', { text: x.liberar_em ? quando(x.liberar_em) : '—' }), el('td', { class: 'peq', text: x.texto.length > 120 ? `${x.texto.slice(0, 120)}…` : x.texto }), el('td', { text: semFict(x.por) }),
-              el('td', {}, botao('Cancelar', { variante: 'fantasma', escrita: true, compacto: true, icone: 'x', on: { click: () => cancelarEnvio(c, x.id, x.texto) } })))))))
-            : vazio('Nada agendado.', el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/atendimento/equipe' }, icone('message-square'), 'Ir às conversas com a equipe'), 'as respostas agendadas pela conversa: assuma, escreva e, em Enviar…, escolha Agendar.')))];
+    const mudarVista = (v) => { location.hash = `#/atendimento/agendadas${v === 'fila' ? '' : `?vista=${v}`}`; };
+    // Fila e Desempenho em abas (item 272), com a vista no endereço; a fila tem os filtros (274) e o canal de saída (275).
+    const abas = el('div', { slot: 'tabs', role: 'tablist', 'aria-label': 'Mensagens agendadas', style: 'border:0;padding:0;background:none;position:static' },
+      [['fila', 'Fila', todas.length], ['desempenho', 'Desempenho', null]].map(([v, t, n]) =>
+        el('button', { type: 'button', role: 'tab', 'aria-selected': String(vista === v), on: { click: () => mudarVista(v) } }, t, n != null ? [' ', contagem(n)] : null)));
+    const colunas = ['Contato', 'Sai em', 'Sai pelo', 'Mensagem', 'Quem agendou', ''];
+    const fila = [
+      el('div', { slot: 'filter-pills', role: 'group', 'aria-label': `Filtros${ligados ? ` (${ligados} ligado${ligados > 1 ? 's' : ''})` : ''}`, style: 'padding:0 16px' },
+        el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(soMinhas), on: { click: () => { E.agendadasMinhas = !soMinhas; conteudo(rota()); } } }, icone('user'), 'Só as minhas'),
+        canais.length > 1 || canalF ? el('select', { slot: 'select', 'data-tamanho': 'm', 'data-largura': 'auto', 'aria-label': 'Canal', on: { change: (e) => { E.agendadasCanal = e.target.value; conteudo(rota()); } } },
+          [['', 'Todos os canais'], ...canais.map((k) => [k, nomeDoCanal(k).replace(/^número /, '')])].map(([v, t]) => el('option', { value: v, text: v ? `Canal: ${t}` : t, selected: canalF === v }))) : null,
+        ligados ? botao(`Limpar filtros (${ligados})`, { variante: 'fantasma', compacto: true, icone: 'x', on: { click: () => { E.agendadasMinhas = false; E.agendadasCanal = ''; conteudo(rota()); } } }) : null),
+      lista.length ? el('div', { slot: 'record-table-frame', 'data-cabe': '' }, el('table', { slot: 'record-table', 'data-cartoes': '' },
+        el('thead', {}, el('tr', {}, colunas.map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
+        el('tbody', {}, lista.map(({ c, x }) => el('tr', {},
+          el('td', {}, el('a', { href: `#/atendimento/todas/${encodeURIComponent(c.id)}`, class: 'linha' }, avatar(c.nome, { p: true }), el('strong', {}, ...fict(c.nome)))),
+          el('td', { style: 'white-space:nowrap', text: x.liberar_em ? quando(x.liberar_em) : '—' }),
+          el('td', { class: 'suave', text: nomeDoCanal(c.canal || 'principal').replace(/^número /, '') }),
+          el('td', { class: 'peq', 'data-trunca': '', title: x.texto, text: x.texto }), el('td', { text: semFict(x.por) }),
+          el('td', {}, botao('Cancelar', { variante: 'fantasma', escrita: true, compacto: true, icone: 'x', on: { click: () => cancelarEnvio(c, x.id, x.texto) } })))))))
+        : todas.length ? vazio('Nenhuma agendada com esses filtros.')
+          : vazioComPrevia(colunas, 'Nada agendado.', el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/atendimento/equipe' }, icone('message-square'), 'Ir às conversas com a equipe'), 'as respostas agendadas pela conversa: assuma, escreva e, em Enviar…, escolha Agendar.')];
+    const desempenho = [el('section', { 'aria-label': 'Desempenho' }, el('div', { slot: 'report-section-head' }, el('h2', { text: 'Desempenho' }), dica('Quantas mensagens agendadas o serviço do WhatsApp já enviou no período. Agendada fora da janela de 24 h espera a pessoa escrever de novo.')),
+      el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Período' }, [7, 30, 90].map((n) => el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(periodo === n), on: { click: () => { E.periodoAgendadas = n; conteudo(rota()); } } }, `${n} dias`))),
+      // O que o período cobre (item 273).
+      el('p', { class: 'peq suave', text: `Enviadas: as que saíram nos últimos ${periodo} dias. Na fila: as de agora, que não mudam com o período.` }),
+      el('div', { slot: 'report-numeros' },
+        cartaoNumero({ ic: 'send', rotulo: 'Enviadas', valor: noPeriodo, apoio: `nos últimos ${periodo} dias`, texto: 'Contadas pelo dia em que o serviço enviou.' }),
+        cartaoNumero({ ic: 'calendar-clock', rotulo: 'Na fila', valor: todas.length, apoio: 'agora', texto: 'É o estado de agora: não muda com o período.' })))];
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'Mensagens agendadas' }), abas,
+      el('span', { class: 'peq suave', text: vista === 'fila' ? `${lista.length}${ligados ? ` de ${todas.length}` : ''} na fila` : '' })),
+      el('div', { slot: 'report-corpo' }, vista === 'fila' ? fila : desempenho)];
   }
   function previaMensagem(m) {
     const contatoSel = el('select', { slot: 'select', 'aria-label': 'Contato para preencher a prévia' }, el('option', { value: '', text: 'Sem contato (mostra os campos)' }), D.contatos.map((c) => el('option', { value: c.id, text: semFict(c.nome) })));
@@ -8434,12 +8615,154 @@
   // ---------- Ajuda (item 21: o [Docs] do LíderHub vira uma explicação curta de cada tela e a referência do adv) ----------
   function botaoAjuda(r) {
     const a = AJUDA[r[0]];
-    if (!a) return null;
-    return el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Ajuda desta tela', title: 'Ajuda desta tela', 'aria-haspopup': 'dialog', on: { click: (e) => popoverEm(e.currentTarget, 'ajuda', 'Ajuda', () => [
-      el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: 'Ajuda' })),
-      el('p', { class: 'peq', style: 'padding:4px 8px', text: a[0] }),
-      el('p', { class: 'peq suave', style: 'padding:0 8px 6px' }, 'No plugin: ', el('code', { text: a[1] })),
+    return el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Ajuda', title: 'Ajuda', 'aria-haspopup': 'dialog', on: { click: (e) => popoverEm(e.currentTarget, 'ajuda', 'Ajuda', (_r, fechar) => [
+      el('div', { slot: 'menu-cabecalho', 'data-titulo': true }, el('strong', { text: a ? 'Esta tela' : 'Ajuda' })),
+      a ? el('p', { class: 'peq', style: 'padding:4px 8px', text: a[0] }) : null,
+      a ? el('p', { class: 'peq suave', style: 'padding:0 8px 6px' }, 'No plugin: ', el('code', { text: a[1] })) : null,
+      el('div', { slot: 'menu-separador' }),
+      ...itensDeAjuda(fechar),
     ], 300) } }, icone('circle-question-mark'));
+  }
+
+  /**
+   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?], no menu da conta e na Início › Hoje.
+   * `comLia`: põe "Pergunte à Lia" no começo (na Início).
+   */
+  function itensDeAjuda(fechar, { comLia = false } = {}) {
+    const vai = (href, ic, t) => el('a', { slot: 'menu-item', href, on: { click: fechar } }, icone(ic), t);
+    const faz = (ic, t, fn) => el('button', { type: 'button', slot: 'menu-item', on: { click: (e) => { fechar?.(); fn(e); } } }, icone(ic), t);
+    return [
+      comLia ? faz('sparkles', 'Pergunte à Lia', () => abrirLia()) : null,
+      vai('#/escritorio/como-funciona', 'workflow', 'Como funciona'),
+      vai('#/escritorio/como-funciona?ver=glossario', 'book-open', 'Glossário'),
+      faz('keyboard', 'Atalhos de teclado', () => abrirAtalhos()),
+      faz('compass', 'Fazer o tour', () => abrirTour()),
+      vai('#/escritorio/primeiros-passos', 'milestone', 'Primeiros passos'),
+      faz('bug', 'Relatar um problema', () => relatarProblema()),
+    ].filter(Boolean);
+  }
+
+  // ---------- Relatar um problema (item 285): diagnóstico copiado, nada sai do computador ----------
+  // Guarda só a mensagem e o lugar dos últimos erros do painel (nunca o conteúdo da tela nem dado de caso).
+  const ERROS_DO_PAINEL = [];
+  const guardarErro = (msg, onde) => { ERROS_DO_PAINEL.push(`${new Date().toISOString().slice(11, 19)} ${String(msg).slice(0, 160)}${onde ? ` (${onde})` : ''}`); if (ERROS_DO_PAINEL.length > 10) ERROS_DO_PAINEL.shift(); };
+  addEventListener('error', (e) => guardarErro(e.message, e.filename ? `${e.filename.split('/').pop()}:${e.lineno}` : ''));
+  addEventListener('unhandledrejection', (e) => guardarErro(e.reason?.message || e.reason || 'promessa recusada'));
+  /** A tela sem o que identifica caso ou contato: só a seção e a subpágina conhecida. */
+  function telaSemDado() {
+    const r = rota();
+    const sec = secoes().find((x) => x.id === r[0]);
+    const sub = sec?.grupos.some((g) => g.itens.some((i) => i.id === r[1])) ? r[1] : r[1] ? '(item)' : '';
+    return ['#', r[0], sub, r.length > 2 ? '…' : ''].filter(Boolean).join('/').replace('#/', '#/');
+  }
+  function diagnostico() {
+    return [
+      'Diagnóstico do painel do ADV (sem dado de cliente nem conteúdo de caso)',
+      `Versão: ${VERSAO || (MODO_API ? 'desconhecida' : 'protótipo')}`,
+      `Modo: ${MODO_API ? 'servidor' : 'protótipo'}${MODO_API ? ` · papel ${SESSAO?.papel || '—'}` : ''}`,
+      `Tela: ${telaSemDado()}`,
+      `Janela: ${innerWidth} × ${innerHeight} · escala ${devicePixelRatio} · tema ${document.documentElement.dataset.tema || 'sistema'}`,
+      `Navegador: ${navigator.userAgent}`,
+      `Quando: ${new Date().toISOString()}`,
+      `Erros do painel: ${ERROS_DO_PAINEL.length ? '' : 'nenhum'}`,
+      ...ERROS_DO_PAINEL.map((x) => `  ${x}`),
+    ].join('\n');
+  }
+  function relatarProblema() {
+    const texto = diagnostico();
+    const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Relatar um problema' }),
+        el('p', { class: 'peq suave', text: 'Copie o diagnóstico e mande a quem cuida do painel, junto com o que você fazia. Nada sai do computador por aqui; o texto não leva nome, caso nem conversa.' }),
+        el('pre', { slot: 'diagnostico', tabindex: '0', text: texto })),
+      el('div', { slot: 'dialog-pe' },
+        el('button', { slot: 'button', 'data-variante': 'contorno', type: 'submit' }, 'Fechar'),
+        el('button', { slot: 'button', 'data-variante': 'primario', type: 'button', on: { click: () => copiar(texto, 'Diagnóstico copiado.') } }, icone('copy'), 'Copiar o diagnóstico'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
+
+  // ---------- Tour do painel (itens 259 a 263): 5 paradas no trilho, só no navegador, sem abrir nada ----------
+  const TOUR = [
+    ['atendimento', 'Conversas', 'Quem escreve no WhatsApp do escritório aparece aqui. A assistente atende e passa para uma pessoa quando precisa; o número no ícone é quem espera alguém da equipe.'],
+    ['casos', 'Casos', 'Cada cliente vira um caso, que anda pelas etapas do funil até o fim. No Kanban você vê onde cada um está e o que falta.'],
+    ['prazos', 'Prazos', 'Prazos dos processos, a agenda do escritório e as intimações do DJEN que a vigia leu. O vermelho vence logo.'],
+    ['aprovacoes', 'Aprovações', 'Nada sai sem a advogada: peças, contratos e propostas esperam aqui a decisão, com o texto que foi lido.'],
+    ['lia', 'Lia', 'A Lia é a assistente do painel: pergunte sobre um caso, um prazo ou como fazer algo. Atalho: Ctrl + I.'],
+  ];
+  const CHAVE_TOUR = 'adv-tour-visto';
+  const tourVisto = () => { try { return Boolean(localStorage.getItem(CHAVE_TOUR)); } catch { return true; } };
+  function alvoDoTour(id) {
+    if (id === 'lia') return document.querySelector('[data-slot="lia-botao"]');
+    return [...document.querySelectorAll('[data-slot="app-rail"] [data-slot="rail-item"]')].find((a) => a.getAttribute('href')?.startsWith(`#/${id}`) && a.offsetParent)
+      || document.querySelector(`[data-slot="app-rail"] [data-secao="${id}"]`);
+  }
+  function abrirTour() {
+    document.querySelector('[data-slot="tour"]')?.remove();
+    const volta = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const hashAntes = location.hash;
+    let i = 0;
+    const holofote = el('div', { slot: 'tour-holofote', 'aria-hidden': 'true' });
+    const texto = el('p', { 'aria-live': 'polite' });
+    const titulo = el('h2', { id: 'tour-t' });
+    const passo = el('span', { class: 'peq suave' });
+    const bAnt = el('button', { type: 'button', slot: 'button', 'data-variante': 'contorno', 'data-tamanho': 'm', on: { click: () => mostrar(i - 1) } }, 'Voltar');
+    const bProx = el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', 'data-tamanho': 'm', on: { click: () => (i < TOUR.length - 1 ? mostrar(i + 1) : fechar()) } });
+    const cartao = el('div', { slot: 'tour-cartao', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tour-t' },
+      el('div', { class: 'linha', style: 'justify-content:space-between' }, passo, el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-label': 'Sair do tour', title: 'Sair do tour', on: { click: () => fechar() } }, icone('x'))),
+      titulo, texto,
+      el('div', { class: 'linha', style: 'justify-content:flex-end;gap:8px' }, bAnt, bProx));
+    const raiz = el('div', { slot: 'tour' }, holofote, cartao);
+    function mostrar(n) {
+      i = Math.max(0, Math.min(TOUR.length - 1, n));
+      const [id, t, d] = TOUR[i];
+      titulo.textContent = t; texto.textContent = d; passo.textContent = `${i + 1} de ${TOUR.length}`;
+      bAnt.disabled = i === 0; bProx.textContent = i === TOUR.length - 1 ? 'Concluir' : 'Próximo';
+      const alvo = alvoDoTour(id);
+      const r = alvo?.getBoundingClientRect();
+      if (r && r.width) {
+        Object.assign(holofote.style, { display: '', left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
+        const larg = Math.min(352, innerWidth - 16);
+        const esq = r.right + 12 + larg < innerWidth ? r.right + 12 : Math.max(8, Math.min(innerWidth - larg - 8, r.left));
+        const emCima = r.right + 12 + larg >= innerWidth && r.top > innerHeight / 2;
+        Object.assign(cartao.style, { left: `${esq}px`, width: `${larg}px`, top: emCima ? 'auto' : `${Math.max(8, Math.min(innerHeight - 220, r.right + 12 + larg < innerWidth ? r.top : r.bottom + 12))}px`, bottom: emCima ? `${innerHeight - r.top + 12}px` : 'auto' });
+      } else {
+        holofote.style.display = 'none';
+        Object.assign(cartao.style, { left: '50%', top: '30%', bottom: 'auto', width: `${Math.min(352, innerWidth - 16)}px`, transform: 'translateX(-50%)' });
+      }
+      if (r && r.width) cartao.style.transform = '';
+      bProx.focus();
+    }
+    function fechar() {
+      raiz.remove();
+      removeEventListener('keydown', tecla, true);
+      try { localStorage.setItem(CHAVE_TOUR, new Date().toISOString()); } catch { /* sem armazenamento */ }
+      document.querySelector('[data-slot="tour-convite"]')?.remove();
+      // Volta para a tela e o botão de onde saiu (item 262): o tour não navega, mas a pessoa pode ter clicado num link.
+      if (location.hash !== hashAntes) location.hash = hashAntes;
+      (volta?.isConnected ? volta : document.querySelector('[data-slot="header-acoes"] [aria-label="Ajuda"]'))?.focus();
+    }
+    // Foco preso no cartão (item 260); Esc sai; setas andam.
+    function tecla(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+      if (e.key === 'ArrowRight' && !e.target.closest('input,textarea')) { e.preventDefault(); if (i < TOUR.length - 1) mostrar(i + 1); return; }
+      if (e.key === 'ArrowLeft' && !e.target.closest('input,textarea')) { e.preventDefault(); mostrar(i - 1); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...cartao.querySelectorAll('button:not([disabled])')];
+      const k = f.indexOf(document.activeElement);
+      if (k < 0 || (e.shiftKey && k === 0) || (!e.shiftKey && k === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }
+    }
+    addEventListener('keydown', tecla, true);
+    document.body.append(raiz);
+    mostrar(0);
+  }
+  /** Convite discreto na primeira entrada da pessoa (item 263): nunca abre o tour sozinho. */
+  function conviteTour() {
+    if (tourVisto()) return null;
+    const c = el('div', { slot: 'tour-convite', role: 'status' }, icone('compass'),
+      el('span', { text: 'Primeira vez por aqui? Um tour de 5 passos mostra onde fica cada coisa.' }),
+      el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', 'data-tamanho': 'm', on: { click: () => abrirTour() } }, 'Fazer o tour'),
+      el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-tamanho': 'm', on: { click: () => { try { localStorage.setItem(CHAVE_TOUR, 'dispensado'); } catch { /* */ } c.remove(); } } }, 'Agora não'));
+    return c;
   }
 
   // ---------- Avisos do painel (item 32: chip com popover, como "Você está offline") ----------
@@ -8584,16 +8907,16 @@
     if (e.key === 'g') { prefixoG = Date.now(); return; }
     if (e.key === '[' && innerWidth >= 768 && document.querySelector('[data-slot="section-column"]')?.offsetParent) { e.preventDefault(); alternarColuna(); return; }
     if (e.key === '/') { const c = document.querySelector('[data-slot="conversation-search-trigger"] input'); if (c && c.offsetParent) { e.preventDefault(); c.focus(); return; } const b = document.querySelector('[data-slot="header-busca"] input'); if (b && b.offsetParent) { e.preventDefault(); b.focus(); } return; }
-    if (e.key === '?') {
-      e.preventDefault();
-      const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
-        el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Atalhos de teclado' }),
-          el('dl', { slot: 'atalhos' }, ATALHOS.flatMap(([k, t]) => [el('dt', {}, ...k.split(' ').map((x) => el('kbd', { text: x }))), el('dd', { text: t })]))),
-        el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit' }, 'Fechar'))));
-      d.addEventListener('close', () => d.remove());
-      document.body.append(d); d.showModal();
-    }
+    if (e.key === '?') { e.preventDefault(); abrirAtalhos(); }
   });
+  function abrirAtalhos() {
+    const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'dlg-t' }, el('form', { method: 'dialog' },
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: 'Atalhos de teclado' }),
+        el('dl', { slot: 'atalhos' }, ATALHOS.flatMap(([k, t]) => [el('dt', {}, ...k.split(' ').map((x) => el('kbd', { text: x }))), el('dd', { text: t })]))),
+      el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', 'data-variante': 'primario', type: 'submit' }, 'Fechar'))));
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
 
   // ---------- Lia, a assistente do painel (referencias/lia.md) ----------
   // Padrão do assistente do LíderHub (conhecendomike/referencia-ui/15-assistente-mike.md): doca à direita em qualquer
@@ -10031,10 +10354,11 @@
   }
   /** Busca uma parte (conversa, ficha) uma vez e redesenha o conteúdo quando chega. */
   const emLeitura = new Set();
-  function carregar(chave, caminho, guardar) {
+  /** `tudo`: redesenha também a casca (o trilho e a coluna contam com o que chegou, como os primeiros passos). */
+  function carregar(chave, caminho, guardar, { tudo = false } = {}) {
     if (emLeitura.has(chave)) return;
     emLeitura.add(chave);
-    api(caminho).then((r) => { guardar(r); redesenharNoLugar('conteudo'); }).catch((e) => avisar(`Não consegui ler: ${e.message}`)).finally(() => emLeitura.delete(chave));
+    api(caminho).then((r) => { guardar(r); redesenharNoLugar(tudo ? 'tudo' : 'conteudo'); }).catch((e) => avisar(`Não consegui ler: ${e.message}`)).finally(() => emLeitura.delete(chave));
   }
   function caminhoDe(no) {
     const p = [];

@@ -19,7 +19,9 @@
         contagem(0), portao ? icone('stamp') : null, el('span', { class: 'vertical', text: nomeEtapa(etapa) }));
     }
     return el('section', { slot: 'kanban-column', 'data-portao': portao ? true : null, 'data-etapa': etapa, 'aria-label': `${nomeEtapa(etapa)}: ${casos.length} casos`, on: alvoDeArraste(etapa) },
-      el('header', { slot: 'kanban-column-cabecalho' }, el('h2', { text: nomeEtapa(etapa) }), contagem(casos.length),
+      // "N · X%" (item 282): a parte dos casos ativos que está nesta etapa.
+      el('header', { slot: 'kanban-column-cabecalho' }, el('h2', { text: nomeEtapa(etapa) }),
+        el('span', { slot: 'kanban-coluna-conta', title: `${casos.length} de ${ativos().length} casos ativos` }, contagem(casos.length), etapa !== 'encerrado' && ativos().length ? el('span', { class: 'peq suave', text: pct(casos.length, ativos().length) }) : null),
         etapa !== 'encerrado' ? el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Novo caso em ${nomeEtapa(etapa)}`, title: `Novo caso em ${nomeEtapa(etapa)}`, on: { click: () => novoCaso(etapa) } }, icone('plus')) : null,
         el('button', { type: 'button', slot: 'coluna-menu', 'aria-label': `Ações da etapa ${nomeEtapa(etapa)}`, title: 'Ações da etapa', 'aria-haspopup': 'menu', on: { click: (e) => menuEtapa(e.currentTarget, etapa) } }, icone('ellipsis'))),
       portao ? el('div', { slot: 'kanban-column-portao' }, seloCurto(portao.nome, `${portao.nome}: ${portao.o_que}`, null, 'stamp'), dica(`${portao.nome}: ${portao.o_que}. O caso só segue depois da decisão, que fica em Aprovações.`)) : null,
@@ -98,11 +100,12 @@
           el('div', { slot: 'menu-separador' }),
           el('button', { type: 'button', slot: 'menu-item', on: { click: () => { fechar(); copiar(c.id); } } }, icone('copy'), 'Copiar o ID do caso'),
         ], 288); } } }, icone('ellipsis'))),
-      el('div', { class: 'peq suave', text: `${nomeBeneficio(c.beneficio)} · ${c.fase}` }),
+      // Cartão de altura igual (item 280): cada linha numa linha só, truncada, com o texto inteiro na dica.
+      el('div', { slot: 'case-card-meta', class: 'peq suave', title: `${nomeBeneficio(c.beneficio)} · ${c.fase}`, text: `${nomeBeneficio(c.beneficio)} · ${c.fase}` }),
       c.etapa === 'encerrado' ? null : el('div', { slot: 'case-card-acao', 'data-estado': acaoEst, title: pa.descricao ? `${pa.descricao} · ${quando(pa.data)}` : null }, icone(acaoVencida(c) ? 'triangle-exclamation-point' : 'clock'),
         el('span', { slot: 'case-card-acao-texto', text: pa.descricao || 'Sem próxima ação' }),
         pa.descricao && pa.data ? el('span', { slot: 'case-card-acao-data', text: quando(pa.data) }) : null),
-      selos.length ? el('div', { slot: 'case-card-selos' }, selos) : null,
+      el('div', { slot: 'case-card-selos' }, selos),
       // Cartão enxuto (redesenho de 03/12/2026): a coluna já diz a etapa; prontidão e régua ficam no caso aberto.
       c.etapa === 'encerrado' ? null : el('div', { slot: 'case-card-pe' },
         c.parado_dias ? el('span', { class: 'linha', 'data-estado': parado ? 'pendente' : null, title: c.meta != null ? `meta da etapa: ${c.meta} dias` : null }, icone('hourglass'), `${c.parado_dias} dia${c.parado_dias > 1 ? 's' : ''} na etapa${parado ? ' (acima da meta)' : ''}`) : el('span', { text: 'entrou hoje na etapa' }),

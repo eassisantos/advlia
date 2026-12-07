@@ -596,7 +596,7 @@ tr[data-clicavel] { cursor: pointer; }
 [data-slot="folha-editor"] h3, [data-slot="folha-editor"] h4 { font-size: 15px; margin: 18px 0 8px; }
 [data-slot="folha-editor"] p { margin: 0 0 12px; }
 /* Quebra de página: linha tracejada na tela, página nova no Imprimir. */
-[data-quebra] { position: relative; height: 0; margin: 22px 0; border-top: 1.5px dashed var(--borda-forte); }
+div[data-quebra]:not([data-slot]) { position: relative; height: 0; margin: 22px 0; border-top: 1.5px dashed var(--borda-forte); }
 [data-quebra] > span { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); padding: 0 8px; background: var(--casca); color: var(--texto-suave); font: 11px/18px var(--fonte); }
 [data-slot="lia-md"] [data-quebra] { margin: 14px 0; }
 /* Lugar da assinatura (LíderHub `lidsign-paper-signature`): linha e quem assina, centralizados; arrasta para mudar de lugar. */

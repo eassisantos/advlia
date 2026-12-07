@@ -406,7 +406,9 @@
     const origem = ct ? 'veio pelo WhatsApp' : x?.dados?.cliente?.origem && !/^preenchido$|^•/.test(x.dados.cliente.origem) ? `veio de ${x.dados.cliente.origem}` : '';
     const partes = [nomeBeneficio(k.beneficio), k.criado_em ? `aberto há ${emDias(Math.max(0, -diasAte(k.criado_em.slice(0, 10))))}` : '',
       ultima ? (ultima === HOJE ? 'movimentado hoje' : `última movimentação há ${emDias(-diasAte(ultima))}`) : '', origem].filter(Boolean);
-    return el('div', { slot: 'sheet-meta', class: 'peq suave', title: [k.criado_em ? `Aberto em ${dataBR(k.criado_em)}` : '', ultima ? `Última movimentação em ${dataBR(ultima)} (anotação, etapa ou edição)` : '', `Fase ${k.fase === 'judicial' ? 'judicial' : 'administrativa'}`].filter(Boolean).join(' · '), text: partes.join(' · ') });
+    return el('div', { slot: 'sheet-meta', class: 'peq suave', title: [partes.slice(2).join(' · '), k.criado_em ? `Aberto em ${dataBR(k.criado_em)}` : '', ultima ? `Última movimentação em ${dataBR(ultima)} (anotação, etapa ou edição)` : '', `Fase ${k.fase === 'judicial' ? 'judicial' : 'administrativa'}`].filter(Boolean).join(' · ') },
+      // Celular (item 294): a primeira linha basta (benefício · há N dias); o resto fica na dica e na tela larga.
+      el('span', { slot: 'meta-curta', text: partes.slice(0, 2).join(' · ') }), partes.length > 2 ? el('span', { slot: 'meta-resto', text: ` · ${partes.slice(2).join(' · ')}` }) : null);
   }
   /** Item 206 (LíderHub: Destaques 2×2): quatro cartões, cada um leva à aba dele. */
   function destaquesDoCaso(k) {
