@@ -414,7 +414,7 @@
 
   /** O que cada tela é, em uma frase (botão ⓘ "Sobre esta tela"); o detalhe fica em Início › Como funciona. */
   const DESCRICOES_TELA = {
-    hoje: ['Hoje', 'O que tem consequência hoje, na ordem: prazos urgentes, clientes esperando, decisões da advogada, ações vencidas e datas a confirmar. Nada aqui é gravado sozinho.'],
+    hoje: ['Hoje', 'O que pede alguém hoje, uma linha por cliente: prazos, clientes esperando, decisões da advogada, ações do dia e vencidas, alertas da vigia e datas a confirmar. Nada aqui é gravado sozinho.'],
     funil: ['Funil dos casos', 'Cada caso numa etapa, do contato ao encerramento. A equipe de IA trabalha as etapas e para nos portões; mover de etapa grava no caso e fica no histórico.'],
     conversas: ['Conversas', 'As conversas do WhatsApp. O atendente do WhatsApp (IA) responde até onde pode e chama uma pessoa; quem assume responde pelo painel, e o serviço envia. A fase da conversa não é a etapa do caso.'],
     modelos: ['Modelos de peças', 'Os modelos que a equipe usa para montar as peças e o pacote de contratação. Uma cópia do escritório vale no lugar do original do plugin; o original nunca muda. Só a advogada edita.'],

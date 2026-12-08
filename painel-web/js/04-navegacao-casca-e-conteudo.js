@@ -22,7 +22,7 @@
     const semConf = ag.prazos.filter((p) => !p.conferido).length;
     const pendAgenda = ag.agenda.filter((e) => e.a_confirmar || avisoDevido(e)).length;
     return [
-      { id: 'escritorio', nome: 'Início', icone: 'layout-dashboard', grupos: [{ itens: [
+      { id: 'escritorio', nome: 'Início', icone: 'layout-dashboard', semColuna: !passosPendentes().length, grupos: [{ itens: [
         { id: 'hoje', nome: 'Hoje', icone: 'sun' },
         { id: 'como-funciona', nome: 'Como funciona', icone: 'workflow' },
         ...(passosPendentes().length ? [{ id: 'primeiros-passos', nome: 'Primeiros passos', icone: 'milestone', n: passosPendentes().length, estado: 'novo', linha: linhaPassos() }] : []),
@@ -241,8 +241,8 @@
       }), botaoRecolherColuna());
     const abas = el('nav', { slot: 'tabs-secao', 'aria-label': `${sec.nome} (atalhos)` },
       sec.grupos.flatMap((g) => g.itens).map((i) => el('a', { href: `#/${rotaDe(sec, i)}`, 'aria-current': item?.id === i.id ? 'page' : null }, i.nome, i.n ? contagem(i.n, i.estado) : null)));
-    const frame = el('div', { slot: 'app-frame', 'data-sem-coluna': sec.semColuna || null, 'data-coluna-recolhida': colunaRecolhida() || null, 'data-conversa': sec.id === 'atendimento' && item?.id === 'todas' && r[2] ? true : null, 'data-tem-abas': sec.grupos.length && r[0] !== 'casos' ? true : null },
-      trilho, cab, coluna, sec.grupos.length ? abas : null, el('main', { slot: 'conteudo', id: 'conteudo', tabindex: '-1' }));
+    const frame = el('div', { slot: 'app-frame', 'data-sem-coluna': sec.semColuna || null, 'data-coluna-recolhida': colunaRecolhida() || null, 'data-conversa': sec.id === 'atendimento' && item?.id === 'todas' && r[2] ? true : null, 'data-tem-abas': sec.grupos.length && !sec.semColuna && r[0] !== 'casos' ? true : null },
+      trilho, cab, coluna, sec.grupos.length && !sec.semColuna ? abas : null, el('main', { slot: 'conteudo', id: 'conteudo', tabindex: '-1' }));
     // Auditoria de UX (04/12/2026): quem usa o teclado pula o trilho e a coluna (aparece só com o foco).
     const pular = el('a', { slot: 'pular-conteudo', href: '#conteudo', on: { click: (e) => { e.preventDefault(); document.getElementById('conteudo')?.focus(); } } }, 'Pular para o conteúdo');
     raiz.replaceChildren(pular, frame);
