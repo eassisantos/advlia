@@ -105,6 +105,14 @@ export function criarAcoesDeUsuarios(escritorio, acesso) {
         return { mensagem: 'Verificação em duas etapas desligada. O login volta a pedir só a senha.', resultado: { login: s.login } };
       },
     },
+    /** Códigos para o "Esqueci minha senha" (0.148.0): pede a senha atual; os códigos voltam uma vez só. */
+    conta_codigos_senha: {
+      async executar(c, s) {
+        let r;
+        try { r = await acesso.codigosDeSenha(s.login, String(c.senha || '')); } catch (e) { throw recusa(e.code === 'bloqueado' ? 429 : 400, e.code || 'senha_atual', e.message); }
+        return { mensagem: 'Códigos de recuperação da senha gerados. Os anteriores deixaram de valer.', resultado: { codigos: r.codigos } };
+      },
+    },
     /** Item 328: desconectar um aparelho (outra sessão da própria pessoa). Esta sessão sai pelo [Sair] do menu da conta. */
     conta_desconectar: {
       async executar(c, s) {

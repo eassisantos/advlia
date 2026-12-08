@@ -6,3 +6,11 @@
 .entrar-cartao [data-slot="button"] { min-height: 40px; }
 .entrar-marca { margin: 0 0 4px; }
 .aviso-entrar { padding: 10px 12px; border-radius: var(--raio); background: var(--urgente-soft); border: 1px solid var(--urgente-line); color: var(--urgente-ink); font-weight: 500; }
+.entrar-cartao .entrar-mostrar { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: var(--t-pequeno); }
+.entrar-cartao .entrar-mostrar input { min-height: 0; width: 16px; height: 16px; }
+.entrar-caps { font-size: var(--t-pequeno); color: var(--pendente-ink); font-weight: 500; }
+.entrar-link { text-align: center; font-size: var(--t-pequeno); }
+.entrar-ajuda { font-size: var(--t-pequeno); }
+.entrar-ajuda summary { cursor: pointer; font-weight: 500; }
+.entrar-ajuda p { margin-top: 8px; color: var(--texto-suave); }
+.aviso-entrar[data-tom="ok"] { background: var(--assinado-soft); border-color: var(--assinado-line); color: var(--assinado-ink); }

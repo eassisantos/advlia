@@ -53,6 +53,16 @@ Por que A: o `adv painel --web --json` devolve em ~0,1 s (16 KB no escritório d
   também em segundo plano); "Offline" some da lista dos outros; Sair tira na hora. Vai à tela só nome, papel e status:
   nada de login, aparelho ou endereço.
 
+- **Esqueci minha senha** (0.148.0; sem e-mail nem SMS, o ADV não envia mensagem): na tela de entrada, `/esqueci` pede
+  o login, um **código de recuperação da senha** e a senha nova. A pessoa gera 8 códigos em Minha conta › Recuperar a
+  senha, com a senha atual; aparecem uma vez, ficam só como hash e valem uma vez cada. Erro não diz se o login existe e
+  conta nas mesmas tentativas do login (5 em 15 minutos). Recuperar derruba as sessões e **não** desliga as duas etapas.
+  São códigos diferentes dos do celular. Quando outra pessoa define a senha (advogada ou terminal), os códigos caem.
+- **Sem código:** a equipe pede à advogada (Ajustes › Pessoas › redefinir a senha). A advogada sem outra advogada
+  redefine pelo terminal do computador do escritório, repetindo o nome (o comando pede a senha duas vezes):
+  `node painel-web/servidor.mjs usuario novo <login> --papel advogada --nome "Nome" --escritorio <pasta>`
+  No Docker: `docker exec -it adv-painel node /app/painel-web/servidor.mjs usuario novo <login> --papel advogada --nome "Nome" --escritorio /dados/escritorio`
+
 ## 5. Alerta sonoro
 
 - **Limites do navegador:** o som só toca depois de um gesto do usuário na página (autoplay bloqueado); aba em segundo plano tem temporizadores atrasados (1 por segundo ou pior) e no celular o navegador pode suspender a página com a tela apagada; som com a aba fechada exige Web Push (precisa de HTTPS e serviço de push do navegador, que passa por terceiros: só metadados, sem texto de cliente).

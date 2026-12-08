@@ -127,7 +127,7 @@ export async function rotasDeLeitura(ctx, req, res, url, sessao, caminho) {
     // Segurança da própria conta: duas etapas (só a situação, nunca o segredo) e os aparelhos conectados.
     if (caminho === '/api/conta/seguranca') {
       const u = lerUsuarios(escritorio).find((x) => x.login === sessao.login);
-      return responder(res, 200, { duas_etapas: situacaoDuasEtapas(u), aparelhos: acesso.sessoesDe(sessao.login, sessao.token) });
+      return responder(res, 200, { duas_etapas: situacaoDuasEtapas(u), codigos_senha: (u?.recuperacao_senha || []).length, aparelhos: acesso.sessoesDe(sessao.login, sessao.token) });
     }
     if (caminho === '/api/lixeira') {
       const r = await leitor.lixeira();

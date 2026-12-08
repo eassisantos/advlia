@@ -157,6 +157,9 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   `docs/painel-web-stack.md`, seção 4): `painel-web/servidor/duas-etapas.mjs` (TOTP sem dependência), `acesso.mjs`
   (passo pendente no login, `usarCodigo`, `sessoesDe`), ações `conta_*` e `usuario_duas_etapas_desligar` em
   `servidor/usuarios.mjs`, rota `/api/conta/seguranca` (nunca o segredo). Teste `duas-etapas`.
+  "Esqueci minha senha" (0.148.0; regras em `docs/painel-web-stack.md`, seção 4): `/esqueci` com código de recuperação
+  da senha (ação `conta_codigos_senha`, `criarAcesso().recuperar`), sem e-mail nem SMS; não desliga as duas etapas.
+  Teste `recuperar-senha`.
   Lote C feito (0.85.0): portões com aprovar, devolver (para a IA ou para uma pessoa, com motivo) e assumir
   (`lib/escritorio/portoes.mjs`; `DECISOES_VIABILIDADE`/`DECISOES_PORTAO`/`AGENTE_QUE_REFAZ` = `referencias/escritorio.md`,
   teste `aprovacoes`); automações `GATILHOS`/`LIMITES_AUTOMACAO`/`ETAPAS_DA_IA`/`CORRECOES_AUTOMATICAS`

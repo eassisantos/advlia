@@ -42,6 +42,7 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
   const paginaEntrar = readFileSync(join(PUBLICO, 'entrar.html'), 'utf8');
   const paginaSenha = readFileSync(join(PUBLICO, 'trocar-senha.html'), 'utf8');
   const paginaCodigo = readFileSync(join(PUBLICO, 'codigo.html'), 'utf8');
+  const paginaEsqueci = readFileSync(join(PUBLICO, 'esqueci.html'), 'utf8');
   const cookieSessao = (token, maxAge) => `adv_sessao=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${https ? '; Secure' : ''}`;
 
   function responder(res, status, corpo, tipo = 'application/json; charset=utf-8', extra = {}) {
@@ -59,7 +60,9 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
   /** Segundo passo do login (duas etapas ligadas): o `pendente` vale 5 minutos, só deste endereço, uma vez. */
   const codigoPagina = (res, status, pendente, aviso = '') => responder(res, status, paginaCodigo.replace('<!--PENDENTE-->', esc(pendente))
     .replace('<!--AVISO-->', aviso ? `<p class="aviso-entrar" role="alert">${esc(aviso)}</p>` : ''), TIPOS['.html']);
-  const entrarPagina = (res, status, aviso = '') => responder(res, status, paginaEntrar.replace('<!--AVISO-->', aviso ? `<p class="aviso-entrar" role="alert">${esc(aviso)}</p>` : ''), TIPOS['.html']);
+  const entrarPagina = (res, status, aviso = '', tom = '') => responder(res, status, paginaEntrar.replace('<!--AVISO-->', aviso ? `<p class="aviso-entrar"${tom ? ` data-tom="${tom}"` : ''} role="alert">${esc(aviso)}</p>` : ''), TIPOS['.html']);
+  const esqueciPagina = (res, status, aviso = '', login = '') => responder(res, status, paginaEsqueci.replace('<!--LOGIN-->', () => esc(login))
+    .replace('<!--AVISO-->', () => (aviso ? `<p class="aviso-entrar" role="alert">${esc(aviso)}</p>` : '')), TIPOS['.html']);
 
   /** Pedido vindo do próprio painel (form e fetch): barra CSRF de outro site. Origin quando há; senão Sec-Fetch-Site. */
   function mesmaOrigem(req) {
@@ -86,7 +89,25 @@ export function criarServidor({ escritorio, https = false, log = console.log, le
   const ctx = { escritorio, https, leitor, executor, acesso, presenca, acoes, emFila, feitas, paginaApp, responder, erro, mesmaOrigem, lerCorpo, lerBytes };
   async function rotear(req, res, url, sessao) {
     const caminho = url.pathname;
-    if (req.method === 'GET' && caminho === '/entrar') return sessao ? responder(res, 303, '', 'text/plain', { Location: '/' }) : entrarPagina(res, 200);
+    if (req.method === 'GET' && caminho === '/entrar') {
+      if (sessao) return responder(res, 303, '', 'text/plain', { Location: '/' });
+      return url.searchParams.get('senha') === 'nova' ? entrarPagina(res, 200, 'Senha nova gravada. Entre com ela.', 'ok') : entrarPagina(res, 200);
+    }
+    if (req.method === 'GET' && caminho === '/esqueci') return sessao ? responder(res, 303, '', 'text/plain', { Location: '/trocar-senha' }) : esqueciPagina(res, 200);
+    if (req.method === 'POST' && caminho === '/esqueci') {
+      if (!mesmaOrigem(req)) return esqueciPagina(res, 403, 'Pedido recusado: abra o painel pelo endereço dele e tente de novo.');
+      const f = new URLSearchParams(await lerCorpo(req));
+      const login = String(f.get('usuario') || '').trim().slice(0, 32);
+      const nova = String(f.get('nova') || '');
+      // A senha nova é conferida antes do código: um erro de digitação não gasta o código.
+      if (nova.length < 10 || nova.length > 200) return esqueciPagina(res, 400, 'A nova senha precisa de 10 caracteres ou mais.', login);
+      if (nova !== String(f.get('repetir') || '')) return esqueciPagina(res, 400, 'As duas novas senhas não conferem.', login);
+      const r = await acesso.recuperar(login, String(f.get('codigo') || ''), nova, req.socket.remoteAddress || '');
+      if (r.erro === 'bloqueado') return esqueciPagina(res, 429, 'Muitas tentativas erradas. Espere 15 minutos.', login);
+      if (r.erro) return esqueciPagina(res, 401, 'Usuário ou código não conferem. Cada código vale uma vez.', login);
+      log(`painel: senha recuperada por código (${r.login})`);
+      return responder(res, 303, '', 'text/plain', { Location: '/entrar?senha=nova' });
+    }
     if (req.method === 'POST' && caminho === '/entrar') {
       if (!mesmaOrigem(req)) return entrarPagina(res, 403, 'Pedido recusado: abra o painel pelo endereço dele e tente de novo.');
       const f = new URLSearchParams(await lerCorpo(req));

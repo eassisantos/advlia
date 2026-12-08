@@ -126,7 +126,32 @@
     meta.setAttribute('data-com-acao', '');
     meta.replaceChildren(el('div', {}, ...meta.childNodes), botao('Sair dos outros aparelhos', { icone: 'log-out', variante: 'contorno', disabled: outros === 0,
       on: { click: () => acaoConta({ acao: 'conta_sair_outros' }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } }));
-    return [duas, aparelhos];
+    const n = sg.codigos_senha || 0;
+    const senha = secaoAjuste('Recuperar a senha', 'Se esquecer a senha, um código de recuperação troca por uma nova na tela de entrada ("Esqueci minha senha"). O painel não envia e-mail nem SMS. Não desliga a verificação em duas etapas.',
+      linhaValor('key-round', 'Códigos guardados', n ? el('span', {}, selo(`${n} código(s)`, n <= 2 ? 'pendente' : 'assinado', 'key-round')) : selo('Nenhum', 'pendente', 'triangle-exclamation-point'),
+        botao(n ? 'Gerar novos…' : 'Gerar códigos…', { icone: 'key-round', variante: n ? 'contorno' : 'primario', on: { click: () => gerarCodigosDeSenha(acaoConta, reler) } })),
+      n ? null : el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: 'Sem códigos, só outra advogada ou o terminal do computador do escritório redefinem a sua senha.' }));
+    return [senha, duas, aparelhos];
+  }
+  /** Códigos para recuperar a senha: pede a senha atual e mostra os códigos uma vez. */
+  function gerarCodigosDeSenha(acaoConta, reler) {
+    const atual = el('input', { type: 'password', autocomplete: 'current-password', maxlength: '200', required: true });
+    const erroEl = el('p', { class: 'peq', 'data-estado': 'urgente', role: 'alert', hidden: true });
+    const gerar = el('button', { slot: 'button', type: 'submit', 'data-variante': 'primario' }, icone('key-round'), 'Gerar códigos');
+    const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'cs-t' });
+    const form = el('form', { on: { submit: async (e) => {
+      e.preventDefault(); gerar.disabled = true; erroEl.hidden = true;
+      try {
+        const r = await acaoConta({ acao: 'conta_codigos_senha', senha: atual.value });
+        d.close(); mostrarCodigosDeRecuperacao(r.codigos || [], reler, 'senha');
+      } catch (x) { erroEl.textContent = x.message; erroEl.hidden = false; gerar.disabled = false; atual.select(); }
+    } } },
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'cs-t', text: 'Gerar códigos de recuperação da senha' }),
+        el('p', { text: 'São 8 códigos de uso único. Os que você tinha deixam de valer.' }), campo('Sua senha atual', atual), erroEl),
+      el('div', { slot: 'dialog-pe' }, el('button', { slot: 'button', type: 'button', 'data-variante': 'contorno', on: { click: () => d.close() } }, 'Cancelar'), gerar));
+    d.append(form);
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal(); atual.focus();
   }
   /** Ligar: 1) chave para o aplicativo; 2) o primeiro código confirma; 3) os códigos de recuperação, uma vez. */
   async function ligarDuasEtapas(acaoConta, reler) {
@@ -154,19 +179,20 @@
     d.addEventListener('close', () => { d.remove(); reler(); });
     document.body.append(d); d.showModal(); codigo.focus();
   }
-  function mostrarCodigosDeRecuperacao(codigos, reler) {
-    const texto = `ADV · códigos de recuperação de ${SESSAO?.login || ''} (${dataBR(new Date().toISOString())})\nCada código vale uma vez, se você estiver sem o celular.\n\n${codigos.join('\n')}\n`;
+  function mostrarCodigosDeRecuperacao(codigos, reler, tipo = 'celular') {
+    const daSenha = tipo === 'senha';
+    const texto = `ADV · códigos de recuperação ${daSenha ? 'da SENHA' : 'do CELULAR (duas etapas)'} de ${SESSAO?.login || ''} (${dataBR(new Date().toISOString())})\nCada código vale uma vez, ${daSenha ? 'se você esquecer a senha' : 'se você estiver sem o celular'}.\n\n${codigos.join('\n')}\n`;
     const guardei = el('input', { type: 'checkbox' });
     const avisoMarcar = el('span', { slot: 'pendencia', 'aria-live': 'polite', text: 'Marque “Guardei os códigos” para concluir.' });
     const pronto = el('button', { slot: 'button', type: 'button', 'data-variante': 'primario', disabled: true, on: { click: () => d.close() } }, icone('check'), 'Pronto');
     guardei.addEventListener('change', () => { pronto.disabled = !guardei.checked; avisoMarcar.textContent = guardei.checked ? '' : 'Marque “Guardei os códigos” para concluir.'; });
     const d = el('dialog', { slot: 'dialog', 'aria-labelledby': 'rec-t' },
-      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'rec-t', text: 'Guarde os códigos de recuperação' }),
-        el('p', { text: 'Se perder o celular, cada código abre o painel uma vez. Eles não aparecem de novo: guarde num lugar seguro, fora do computador do escritório.' }),
+      el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'rec-t', text: daSenha ? 'Guarde os códigos de recuperação da senha' : 'Guarde os códigos de recuperação' }),
+        el('p', { text: `${daSenha ? 'Se esquecer a senha, cada código serve uma vez em "Esqueci minha senha".' : 'Se perder o celular, cada código abre o painel uma vez.'} Eles não aparecem de novo: guarde num lugar seguro, fora do computador do escritório.` }),
         el('pre', { style: 'font-size:1.1em;line-height:1.7;padding:10px 14px;border:1px solid var(--borda);border-radius:var(--raio-p);user-select:all', text: codigos.join('\n') }),
         el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' },
           botao('Copiar', { icone: 'copy', variante: 'fantasma', on: { click: () => copiar(texto, 'Códigos copiados.') } }),
-          botao('Baixar .txt', { icone: 'download', variante: 'fantasma', on: { click: () => { const a = el('a', { href: URL.createObjectURL(new Blob([texto], { type: 'text/plain' })), download: 'adv-codigos-de-recuperacao.txt' }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); } } })),
+          botao('Baixar .txt', { icone: 'download', variante: 'fantasma', on: { click: () => { const a = el('a', { href: URL.createObjectURL(new Blob([texto], { type: 'text/plain' })), download: daSenha ? 'adv-codigos-da-senha.txt' : 'adv-codigos-de-recuperacao.txt' }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); } } })),
         el('label', { slot: 'checkbox-rotulo' }, guardei, 'Guardei os códigos')),
       el('div', { slot: 'dialog-pe' }, avisoMarcar, pronto));
     // Sem fechar por fora nem pelo Esc antes de marcar "Guardei": os códigos não voltam.

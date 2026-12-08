@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Recuperar a senha · ADV</title>
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/entrar.css">
+<script src="/entrar.js" defer></script>
+</head>
+<body>
+<main class="entrar">
+  <form method="post" action="/esqueci" class="entrar-cartao" data-slot="card">
+    <div class="entrar-marca" data-slot="rail-marca" aria-hidden="true">ADV</div>
+    <h1>Recuperar a senha</h1>
+    <p class="suave peq">Use um dos códigos de recuperação que você guardou. Cada código vale uma vez.</p>
+    <!--AVISO-->
+    <label>Usuário <input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32" value="<!--LOGIN-->"></label>
+    <label>Código de recuperação <input name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="20" placeholder="XXXXX-XXXXX"></label>
+    <label>Nova senha <input name="nova" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+    <label>Repita a nova senha <input name="repetir" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+    <button data-slot="button" data-variante="primario" type="submit">Gravar a senha nova</button>
+    <details class="entrar-ajuda">
+      <summary>Não tenho código</summary>
+      <p><strong>Equipe:</strong> peça à advogada responsável. Ela redefine em Ajustes › Pessoas e passa uma senha provisória; no primeiro acesso você cria a sua.</p>
+      <p><strong>Advogada:</strong> se houver outra advogada, ela redefine do mesmo jeito. Se não, quem cuida do computador do escritório redefine pelo terminal (comando <code>servidor.mjs usuario novo</code>, em docs/painel-web-stack.md).</p>
+    </details>
+    <p class="entrar-link"><a href="/entrar">Voltar para a entrada</a></p>
+  </form>
+</main>
+</body>
+</html>

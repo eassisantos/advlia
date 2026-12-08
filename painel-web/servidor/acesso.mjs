@@ -30,7 +30,7 @@ function gravarUsuarios(escritorio, lista) {
 }
 
 /** Cria ou troca a senha de um usuário. Senha com pelo menos 10 caracteres. `trocar`: a pessoa cria a dela no primeiro acesso. */
-export async function gravarUsuario(escritorio, { login, nome, papel, senha, trocar = false, por = '' }) {
+export async function gravarUsuario(escritorio, { login, nome, papel, senha, trocar = false, por = '', manterCodigos = false }) {
   if (!LOGIN.test(String(login))) throw new Error('Login: letras minúsculas, números, ponto, hífen ou sublinhado (2 a 32), começando por letra');
   if (!PAPEIS.includes(papel)) throw new Error(`Papel: ${PAPEIS.join(' ou ')}`);
   if (String(senha || '').length < 10) throw new Error('A senha precisa de pelo menos 10 caracteres');
@@ -42,6 +42,9 @@ export async function gravarUsuario(escritorio, { login, nome, papel, senha, tro
     ...(por || antes?.criado_por ? { criado_por: antes?.criado_por || String(por).slice(0, 80) } : {}), ...(trocar ? { trocar_senha: true } : {}), senha_em: new Date().toISOString(),
     // Trocar a senha não desliga a verificação em duas etapas (senão ela sumiria sem ninguém ver).
     ...(antes?.duas_etapas ? { duas_etapas: antes.duas_etapas } : {}),
+    // Códigos de recuperação da senha: ficam quando a própria pessoa troca; caem quando outra define a senha (a advogada
+    // ou o terminal), para um código gerado por quem invadiu a conta não continuar valendo.
+    ...(manterCodigos && antes?.recuperacao_senha ? { recuperacao_senha: antes.recuperacao_senha } : {}),
     ...(antes?.desativado_em ? { desativado_em: antes.desativado_em } : {}), ...(antes?.ultimo_acesso ? { ultimo_acesso: antes.ultimo_acesso } : {}) });
   gravarUsuarios(escritorio, lista);
   return { login, papel };
@@ -67,7 +70,7 @@ export async function trocarSenha(escritorio, login, atual, nova) {
   if (!u) throw new Error('Usuário não encontrado');
   if (!timingSafeEqual(await derivar(String(atual || ''), u.sal), Buffer.from(u.hash, 'hex'))) throw Object.assign(new Error('A senha atual não confere.'), { code: 'senha_atual' });
   if (String(nova || '') === String(atual || '')) throw Object.assign(new Error('A nova senha precisa ser diferente da atual.'), { code: 'senha_igual' });
-  await gravarUsuario(escritorio, { login, nome: u.nome, papel: u.papel, senha: nova });
+  await gravarUsuario(escritorio, { login, nome: u.nome, papel: u.papel, senha: nova, manterCodigos: true });
 }
 export function removerUsuario(escritorio, login) {
   const antes = lerUsuarios(escritorio);
@@ -208,6 +211,44 @@ export function criarAcesso(escritorio, { agora = () => Date.now() } = {}) {
       if (!u || u.desativado_em) return { erro: 'invalido' };
       marcarAcesso(u.login);
       return { sessao: novaSessao(u, { ip: p.ip, ua: p.ua }), recuperacao: r.recuperacao, restantes: r.restantes };
+    },
+    /**
+     * Códigos de recuperação da senha (0.148.0): a própria pessoa gera em Minha conta, com a senha atual (uma sessão
+     * esquecida aberta não basta). Substituem os anteriores e aparecem uma vez só; ficam guardados como hash.
+     */
+    async codigosDeSenha(login, senhaAtual) {
+      const chave = `login:${login}`;
+      if (bloqueado(chave)) throw Object.assign(new Error('Muitas tentativas erradas. Espere 15 minutos.'), { code: 'bloqueado' });
+      const u = lerUsuarios(escritorio).find((x) => x.login === login);
+      const k = await derivar(String(senhaAtual || ''), (u || falso).sal);
+      if (!u || !timingSafeEqual(k, Buffer.from(u.hash, 'hex'))) { errar(chave); throw Object.assign(new Error('A senha atual não confere.'), { code: 'senha_atual' }); }
+      const { codigos, guardados } = novosCodigosDeRecuperacao();
+      comUsuario(escritorio, login, (x) => { x.recuperacao_senha = guardados; });
+      return { codigos };
+    },
+    /**
+     * "Esqueci minha senha": login + um código de recuperação (uso único) + a senha nova, já conferida pela rota. Sem
+     * e-mail nem SMS (o ADV não envia mensagem). A resposta de erro não diz se o login existe, e as tentativas contam
+     * junto com as do login. A verificação em duas etapas continua: o próximo login ainda pede o código do celular.
+     */
+    async recuperar(login, codigo, nova, ip) {
+      const nome = String(login || '').toLowerCase();
+      const chaves = [`ip:${ip}`, `login:${nome}`];
+      if (chaves.some(bloqueado)) return { erro: 'bloqueado' };
+      const u = lerUsuarios(escritorio).find((x) => x.login === nome && !x.desativado_em);
+      // Conferir e gastar o código no mesmo passo síncrono: dois pedidos juntos não usam o mesmo.
+      const gasto = u ? comUsuario(escritorio, u.login, (x) => {
+        const i = conferirRecuperacao(x.recuperacao_senha, codigo);
+        if (i < 0) return false;
+        x.recuperacao_senha.splice(i, 1);
+        return true;
+      }) : false;
+      if (!gasto) { chaves.forEach(errar); return { erro: 'invalido' }; }
+      await gravarUsuario(escritorio, { login: u.login, nome: u.nome, papel: u.papel, senha: nova, manterCodigos: true });
+      for (const [t, s] of sessoes) if (s.login === u.login) sessoes.delete(t);
+      for (const [t, p] of pendentes) if (p.login === u.login) pendentes.delete(t);
+      chaves.forEach((c) => erros.delete(c));
+      return { login: u.login };
     },
     /** As sessões abertas de uma pessoa, para "Aparelhos conectados" (sem o token; `id` é só um apelido). */
     sessoesDe(login, atual = '') {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.148.0 — 07/12/2026
+
+**"Esqueci minha senha" na tela de entrada** (pedido do dono).
+- **Recuperar:** link na entrada para `/esqueci`: usuário, um código de recuperação e a senha nova. Depois, a pessoa
+  entra com ela (recuperar não entra sozinho) e as sessões abertas caem. Sem e-mail nem SMS: o ADV não envia mensagem.
+- **Códigos:** Ajustes › Minha conta › Recuperar a senha gera 8 códigos de uso único, com a senha atual; aparecem uma
+  vez, ficam só como hash. Quando a advogada ou o terminal definem a senha, os códigos anteriores caem.
+- **Segurança:** erro igual para login que não existe; tentativas contam com as do login; a senha nova é conferida antes
+  de gastar o código; a verificação em duas etapas continua valendo.
+- **Sem código:** a tela explica o caminho da equipe (a advogada redefine) e o da advogada (terminal).
+- **Entrada:** "Mostrar senha" e aviso de Caps Lock nas telas de entrar, recuperar e trocar a senha.
+
 ## 0.147.1 — 07/12/2026
 
 **Sem faixa grossa à esquerda: o fundo do bloco inteiro leva a cor** (pedido do dono).
