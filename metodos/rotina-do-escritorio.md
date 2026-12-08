@@ -13,7 +13,7 @@ contas e rascunhos; nenhum ato é praticado.
 3. **Agenda:** `adv agenda --dias 7` — atos da semana, compromissos A CONFIRMAR (confira a publicação e `adv agenda
    confirmar`) e avisos de 7 e 1 dia pendentes. Os de cliente com WhatsApp saem sozinhos; rascunho pelo
    `adv:relacionamento` só para quem não tem canal automático.
-4. **Próximas ações vencidas:** casos com `proxima_acao.data` ≤ hoje; para cada um, o que fazer e quem.
+4. **Próximas ações:** vencidas (`proxima_acao.data` antes de hoje) e para hoje, em blocos separados (`adv dia`: `acoes_vencidas` e `acoes_hoje`); para cada uma, o que fazer e quem. A de hoje não é vencida.
 5. **Linha de produção:** `adv producao` — casos acima da meta da etapa, fila acima do limite e o gargalo; para o
    gargalo, proponha o lote do dia (método `lote`). Regras: `adv referencia producao --secao "Como agir"`.
 6. **Documentos pendentes** há mais de 15 dias: rascunho de cobrança ao cliente.

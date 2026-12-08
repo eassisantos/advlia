@@ -824,7 +824,7 @@
 
   const semFict = (nome) => (nome || '').replace(/\s*\((?:fictício|teste)\)$/, '');
 
-  const iniciais = (nome) => { const p = semFict(nome).split(/\s+/).filter(Boolean); return (p.length > 1 ? p[0][0] + p[1][0] : (p[0] || '?').slice(0, 2)).toUpperCase(); };
+  const iniciais = (nome) => { const p = semFict(nome).replace(/\([^)]*\)?/g, ' ').split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean); return (p.length > 1 ? p[0][0] + p[1][0] : (p[0] || '?').slice(0, 2)).toUpperCase(); };
 
   /** Máscara de digitação e regra de formato para CPF, telefone e e-mail (espelha ferramentas/lib/nucleo/validar.mjs;
    *  o servidor confere de novo e recusa). Item 1 da validação dos campos, 06/12/2026. */
@@ -981,6 +981,14 @@
       ['Prazos da semana', 'hourglass', 'Quais prazos vencem nos próximos 7 dias e em que pé está cada caso?'], ['Linha de produção', 'gauge', 'Como está a linha de produção da equipe esta semana?']],
     caso: [['Resumo do caso', 'file-text', 'Faça um resumo deste caso: onde está, o que falta e qual o próximo passo.'], ['O que falta', 'list-todo', 'O que falta neste caso para passar de etapa?'],
       ['Documentos', 'files', 'Quais documentos faltam, venceram ou estão ilegíveis neste caso?'], ['Quem resolve', 'users', 'Qual especialista ou método da equipe resolve o próximo passo deste caso?']],
+    casos: [['Casos parados', 'calendar-clock', 'Quais casos estão parados há mais tempo na etapa, e por quê?'], ['Sem próxima ação', 'list-todo', 'Quais casos estão sem próxima ação definida?'],
+      ['Ações vencidas', 'clock', 'Quais ações dos casos venceram e quais são para hoje?'], ['Por etapa', 'gauge', 'Quantos casos temos em cada etapa e onde está o gargalo?']],
+    documentos: [['A organizar', 'files', 'Quais casos têm documentos recebidos para organizar?'], ['O que falta', 'list-todo', 'Quais documentos faltam nos casos em andamento?'],
+      ['Ilegíveis', 'file-text', 'Há documentos ilegíveis ou vencidos que precisam ser pedidos de novo?'], ['Como pedir', 'message-circle', 'Como peço ao cliente um documento que falta?']],
+    operacoes: [['Linha de produção', 'gauge', 'Como está a linha de produção da equipe este mês? Onde está o gargalo?'], ['Retrabalho', 'shield', 'Quantos casos voltaram na revisão e por quê?'],
+      ['Pendências', 'list-todo', 'Quais pendências da equipe aparecem no relatório do dia?'], ['Metas', 'target', 'Quais etapas estão acima da meta de dias?']],
+    equipe: [['Quem resolve', 'users', 'Qual especialista da equipe de IA resolve cada tipo de pedido?'], ['O que pode', 'settings', 'O que a equipe de IA pode e não pode fazer sozinha?'],
+      ['Portões', 'stamp', 'Em que pontos a equipe de IA para e espera a advogada?'], ['Como pedir', 'message-circle', 'Como faço um pedido a um especialista?']],
     prazos: [['Urgentes', 'hourglass', 'Quais prazos estão vencidos ou urgentes e o que fazer em cada um?'], ['Intimações', 'scale', 'Há intimações no DJEN que ainda não viraram prazo conferido?'],
       ['Agenda da semana', 'calendar', 'Quais perícias e audiências temos nos próximos 7 dias e quem ainda precisa ser avisado?'], ['Conferir prazo', 'calendar-clock', 'Como confiro um prazo estimado pelo adv antes de contar com ele?']],
     atendimento: [['Fila de hoje', 'message-circle', 'Como está a fila do WhatsApp hoje? Quem espera há mais tempo?'], ['Sem resposta', 'clock', 'Quais conversas esperam resposta da equipe há mais tempo?'],

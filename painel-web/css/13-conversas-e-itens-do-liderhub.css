@@ -64,6 +64,7 @@ tr[data-clicavel] { cursor: pointer; }
 [data-slot="lia-chip-mencao"][data-tipo="contato"] { background: color-mix(in srgb, #25a35a 16%, var(--painel)); color: color-mix(in srgb, #25a35a 70%, var(--texto)); }
 [data-slot="lia-chip-mencao"] button { display: inline-flex; align-items: center; gap: 4px; }
 [data-slot="lia-chip-mencao"] .ic { width: 13px; height: 13px; }
+[data-slot="lia-chip-mencao"][data-enviada] { gap: 4px; padding: 0 8px; vertical-align: baseline; white-space: nowrap; }
 /* Item 182: aviso de integração que não bloqueia. */
 [data-slot="aviso-conectar"] { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; margin: 8px 0; border-radius: var(--raio); border: 1px solid color-mix(in srgb, var(--pendente-ink) 35%, var(--borda)); background: color-mix(in srgb, var(--pendente-ink) 8%, var(--painel)); }
 [data-slot="aviso-conectar"] > div { flex: 1 1 240px; }

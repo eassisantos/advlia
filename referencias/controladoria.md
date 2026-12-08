@@ -19,7 +19,7 @@ Todo prazo tem duas datas no `caso.json`:
 2. Para cada publicação ligada a um caso: ato, prazo, fundamento, `adv prazo`, `adv caso prazo` com a origem.
 3. **Dupla conferência:** outra pessoa refaz a conta e registra `adv caso conferir --descricao "<prazo>" --por "<nome>"`.
 4. Agenda: perícias, avaliações sociais, entrevistas rurais e audiências (`adv agenda`) e avisos de 7 e 1 dia.
-5. Próximas ações vencidas de cada caso (`caso.json → proxima_acao`).
+5. Próximas ações vencidas (antes de hoje) e para hoje de cada caso (`caso.json → proxima_acao`).
 6. Relatório do dia (`adv dia --gravar`): vencidos, internos vencendo, sem conferência, agenda da semana, ações vencidas; o escritório inteiro fica no painel web (`/adv`).
 
 ## Regras

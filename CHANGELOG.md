@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.147.0 — 07/12/2026
+
+**Os 11 achados do roteiro da Lia na conta `claude`** (`docs/resultado-conta-claude-2026-12-07.md`).
+- **O que a Lia diz:**
+  - as regras trazem a forma dos comandos de caso (`--caso casos/<id>`; `caso exigencias` também `--para`): ela chamava
+    `caso resumo <caso>` e o `adv` respondia "Informe --caso", contado como execução com problema;
+  - o que o `adv` devolve é material, não a resposta: nada de colar o relatório, comando, opção, `caso.json`, pasta ou id
+    de contato; ela diz a tela do painel onde a pessoa encontra;
+  - proposta só quando a pessoa pede algo para ser feito; sem pedido, no máximo uma frase oferecendo;
+  - ação com data de hoje é "para hoje", não vencida.
+- **`adv dia`:** "Ações vencidas" passa a ter só as de antes de hoje, como o painel (eram as de hoje também; o painel
+  contava 2 e o relatório 5). As de hoje vão em "Ações para hoje" (`acoes_hoje`). Método `rotina-do-escritorio` e
+  `controladoria.md` atualizados.
+- **Sugestões da Lia** próprias em Casos, Documentos, Gestão e Equipe de IA (caíam nas do escritório).
+- **Tela:** rótulos do Hoje em maiúsculas pequenas; resposta com linha de 21 px (14 px × 1,5; com 1,6 dava 22,4); a
+  menção vira chip também no balão enviado (caso ou contato, com ícone e cor), não só na caixa.
+- **Histórico:** a busca acha também pelo texto das respostas ("laudo").
+- **Uso de IA:** apagar uma conversa da Lia tira a pergunta, a resposta e os passos, mas guarda o gasto (`lia_apagada`),
+  e a soma não cai.
+- **Agora, Uso de IA, Execuções e a ficha do especialista** releem as execuções no laço do painel (a cada 30 s, quando a
+  lista tem mais de 20 s); antes ficavam com os números da primeira leitura até recarregar.
+- **Iniciais:** "Equipe (teste, fictício)" vira "EQ" (era "E(": o parêntese entrava).
+- Conferido num painel de demonstração com um `claude` falso (sem gasto): chip no balão, 14/21 px, busca por "laudo",
+  soma igual depois de apagar e Gestão › Agora de 4 para 5 execuções sem recarregar.
+
 ## 0.146.1 — 07/12/2026
 
 **O pacote volta a se instalar como plugin do Claude Code** (retorno da conta `claude`, 07/12/2026).

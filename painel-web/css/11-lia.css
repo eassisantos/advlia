@@ -42,7 +42,7 @@
 [data-slot="lia-widgets"] > [data-slot="lia-widget"]:last-child:nth-child(odd) { grid-column: 1 / -1; }
 [data-slot="lia-widget"] { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--raio-dialogo); background: color-mix(in srgb, var(--elevado) 85%, transparent); color: inherit; text-decoration: none; min-width: 0; }
 [data-slot="lia-widget"]:hover { background: var(--selecionado); }
-[data-slot="lia-widget-rotulo"] { font-size: 11px; font-weight: 500; color: var(--texto-suave); }
+[data-slot="lia-widget-rotulo"] { font-size: 11px; font-weight: 500; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; }
 [data-slot="lia-widget-numero"] { font-size: 19px; line-height: 1.3; font-weight: 600; }
 [data-slot="lia-widget-linha"] { font-size: 11px; color: var(--texto-suave); display: inline-flex; align-items: center; gap: 4px; }
 [data-slot="lia-widget-linha"][data-estado="urgente"] { color: var(--urgente-ink); font-weight: 500; }
@@ -84,7 +84,7 @@
 [data-slot="lia-md"] > * { margin: 0 0 8px; }
 [data-slot="lia-md"] > :last-child { margin-bottom: 0; }
 /* Resposta com altura de linha 1,625 (21 px em 13 px), a medida do assistente (referencia-ui/26). */
-[data-slot="lia-resposta"] [data-slot="lia-md"] { font-size: var(--t-texto); line-height: 1.6; }
+[data-slot="lia-resposta"] [data-slot="lia-md"] { font-size: var(--t-texto); line-height: 1.5; } /* 21 px com 14 px (referência da Lia) */
 [data-slot="lia-md"] a { color: var(--primaria); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 [data-slot="lia-md"] ul, [data-slot="lia-md"] ol { padding-left: 20px; }
 [data-slot="lia-md"] ul { list-style: disc; }

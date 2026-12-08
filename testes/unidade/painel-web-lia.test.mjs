@@ -73,6 +73,15 @@ test('Lia: argumentos — dontAsk, sonnet, só consulta pelo adv, gravar/registr
   for (const f of ['Write', 'Edit', 'WebFetch', 'WebSearch']) assert.ok(negadas.includes(f), f);
   assert.match(regrasDaLia(RAIZ_PLUGIN), /não grava nada/);
   assert.match(regrasDaLia(RAIZ_PLUGIN), /```proposta/);
+  // 07/12/2026 (roteiro da conta claude): a Lia chamava caso resumo sem --caso, colava o relatório do dia com comandos,
+  // chamava de vencida a ação de hoje e terminava com propostas que ninguém pediu.
+  const r07 = regrasDaLia(RAIZ_PLUGIN);
+  for (const c of ['caso resumo', 'caso status', 'documentos listar', 'documentos conferir']) assert.ok(r07.includes(`${c} --caso casos/<id>`), c);
+  assert.ok(r07.includes('caso exigencias --caso casos/<id> --para <etapa>'));
+  assert.match(r07, /nunca cole o relatório/);
+  assert.match(r07, /nada de comando, opção, nome de arquivo/);
+  assert.match(r07, /"para hoje", não vencida/);
+  assert.match(r07, /Sem pedido, não termine com proposta/);
   const b = argumentosDaLia({ prompt: 'p', sessao: 's', continua: true, orcamento: 2, raiz: RAIZ_PLUGIN });
   assert.equal(b[b.indexOf('--resume') + 1], 's');
 });
@@ -152,9 +161,18 @@ test('Lia: conversa — só a advogada, continua a sessão, propostas com prazo,
   const lista = ex2.conversasDaLia(ADVOGADA, 'amanhã');
   assert.deepEqual(lista.map((x) => [x.id, x.perguntas]), [[c.id, 2]], 'a busca acha pelo texto das perguntas');
   assert.equal(ex2.conversasDaLia(ADVOGADA, 'nada disso').length, 0);
+  assert.deepEqual(ex2.conversasDaLia(ADVOGADA, '2 prazos').map((x) => x.id), [c.id], 'a busca acha pelo texto das respostas');
   assert.deepEqual(ex2.apagarLia({ conversa: c.id }, ADVOGADA), { apagada: c.id });
   assert.ok(!existsSync(join(ESC, '.painel-web', 'conversas', `${c.id}.json`)));
-  assert.ok(!existsSync(arq), 'o andamento das respostas sai junto');
+  // o andamento sai (pergunta, resposta, passos); fica só o gasto, para o Uso de IA (07/12/2026)
+  const sobra = JSON.parse(readFileSync(arq, 'utf8'));
+  assert.equal(sobra.lia_apagada, true);
+  assert.deepEqual(sobra.eventos, []);
+  for (const k of ['resumo', 'conversa', 'erro', 'tarefa', 'caso']) assert.ok(!(k in sobra), k);
+  assert.ok(!JSON.stringify(sobra).includes('prazos'), 'nada do texto fica');
+  const noUso = ex2.historico(ADVOGADA).filter((x) => x.tipo === 'lia');
+  assert.equal(noUso.length, 2);
+  assert.ok(noUso.every((x) => (x.resumo ?? '') === '' && x.custo_usd != null));
   assert.equal(novo().conversasDaLia(ADVOGADA).length, 0);
 });
 

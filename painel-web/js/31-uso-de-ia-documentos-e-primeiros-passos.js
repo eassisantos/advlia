@@ -14,7 +14,7 @@
     const periodos = el('div', { slot: 'filter-pills', role: 'group', 'aria-label': 'Período' }, [7, 30, 90].map((n) =>
       el('button', { type: 'button', slot: 'filter-pill', 'aria-pressed': String(p === n), on: { click: () => { location.hash = `#/escritorio/ia${n === 30 ? '' : `?periodo=${n}`}`; } } }, `${n} dias`)));
     const barra = el('div', { slot: 'toolbar' }, el('h1', { text: 'Uso de IA' }), el('span', { class: 'espaco' }), periodos);
-    if (MODO_API && E.execTodas === undefined) carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; });
+    carregarExecucoes();
     const regs = (ia?.registros || []).filter(([em]) => em >= desdeP);
     const porModelo = ia?.registros ? regs.reduce((o, [, m]) => ({ ...o, [m]: (o[m] || 0) + 1 }), {}) : (ia?.por_modelo || {});
     const total = ia?.registros ? regs.length : (ia?.total || 0);
@@ -113,7 +113,8 @@
   }
   function telaConfigExecucoes() {
     if (!MODO_API) return paginaAjuste('Execuções', 'O que a equipe e as rotinas rodaram.', secaoAjuste('Na demonstração', null, vazio('A demonstração estática não roda a equipe.', null, 'no servidor ligado com --executor, cada pedido rodado, com o estado, o custo e o passo a passo; e quando cada rotina (vigia, backup) rodou.')));
-    if (E.execTodas === undefined) { carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; }); return esqueleto('Lendo as execuções…', 6); }
+    carregarExecucoes();
+    if (E.execTodas === undefined) return esqueleto('Lendo as execuções…', 6);
     const lista = E.execTodas || [];
     const f = FILTROS_EXEC.find(([v]) => v === E.filtroExec) || FILTROS_EXEC[0];
     const vis = lista.filter(f[3]);
@@ -169,7 +170,7 @@
   /** Gestão › Agora: servidor, equipe de IA, automações, rotinas e backup, cada um com o atalho para a tela dele. */
   function telaOperacoes() {
     if (!MODO_API) return paginaAjuste('Agora', 'O estado do servidor do escritório, da equipe de IA e das rotinas.', secaoAjuste('Na demonstração', null, vazio('A demonstração estática não tem servidor nem rotinas.', null, 'no servidor do escritório, o que está no ar, a equipe de IA, as automações, as rotinas e o backup.')));
-    if (E.execTodas === undefined) carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; });
+    carregarExecucoes();
     const c = D.config || {}; const sv = c.servidor || {}; const a = c.automacoes || {}; const r = D.rotinas || {};
     const probs = problemasDeOperacao();
     const hora = (iso) => (iso ? `${dataBR(iso)} ${new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : '');

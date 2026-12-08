@@ -34,6 +34,12 @@ test('dia: urgências, decisões, intimações e pendências', () => {
     assert.equal(r.agenda_hoje.length, 1);
     assert.equal(r.decisoes[0].caso, 'Bia (fictício)');
     assert.equal(r.acoes_vencidas[0].apelido, 'Ana (fictício)');
+    // vencida é só a de antes de hoje (como o painel); a de hoje fica em acoes_hoje
+    const hoje = relatorioDoDia(raiz, { data: '2026-12-01', config: {}, intimacoes: [], desde: '2026-11-29', hora: 8 });
+    assert.deepEqual(hoje.acoes_vencidas, []);
+    assert.equal(hoje.acoes_hoje[0].apelido, 'Ana (fictício)');
+    assert.match(relatorioEmMarkdown(hoje), /\*\*Ações para hoje:\*\*\n- Ana \(fictício\): cobrar CNIS/);
+    assert.doesNotMatch(relatorioEmMarkdown(hoje), /Ações vencidas/);
     assert.equal(r.intimacoes.sem_caso, 1);
     assert.deepEqual(r.casos.map((c) => [c.id, c.apelido, c.beneficio]).sort(), [['2026-901-a', 'Ana (fictício)', 'aposentadoria_rural'], ['2026-902-b', 'Bia (fictício)', 'bpc_loas']]);
     assert.ok(r.avisos_pendentes.some((e) => e.aviso === '1 dia') && r.avisos_pendentes.some((e) => e.aviso === '7 dias'));

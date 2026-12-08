@@ -276,7 +276,16 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
   }
   /** Apaga uma conversa da Lia, o andamento das respostas e os anexos. */
   function apagarConversaLia(c) {
-    for (const t of c.turnos) { execucoes.delete(t.execucao); rmSync(join(pasta, `${t.execucao}.json`), { force: true }); }
+    // A pergunta, a resposta e os passos saem; fica só o gasto, para o Uso de IA não perder o que já foi pago (roteiro
+    // na conta claude, 07/12/2026: apagar a conversa tirava o custo da soma).
+    for (const t of c.turnos) {
+      const x = execucoes.get(t.execucao);
+      if (!x) { rmSync(join(pasta, `${t.execucao}.json`), { force: true }); continue; }
+      const so = { id: x.id, agente: x.agente, por: x.por, criada_em: x.criada_em, inicio: x.inicio, fim: x.fim, estado: x.estado, ok: x.ok,
+        custo_usd: x.custo_usd ?? null, lia_apagada: true, eventos: [] };
+      execucoes.set(x.id, so);
+      gravar(so);
+    }
     conversas.delete(c.id);
     rmSync(join(pastaConversas, `${c.id}.json`), { force: true });
     anexos.apagarConversa(c.id);
@@ -534,7 +543,9 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     conversasDaLia(sessao, busca = '') {
       const b = String(busca || '').toLocaleLowerCase('pt-BR').slice(0, 80);
       return [...conversas.values()].filter((c) => c.agente === 'lia' && (!c.login || c.login === sessao.login))
-        .filter((c) => !b || c.titulo.toLocaleLowerCase('pt-BR').includes(b) || c.turnos.some((t) => t.pergunta.toLocaleLowerCase('pt-BR').includes(b)))
+        // A busca olha título, pergunta e resposta (roteiro na conta claude, 07/12/2026: "laudo" só estava nas respostas).
+        .filter((c) => !b || c.titulo.toLocaleLowerCase('pt-BR').includes(b) || c.turnos.some((t) => t.pergunta.toLocaleLowerCase('pt-BR').includes(b)
+          || extrairPropostas(String(execucoes.get(t.execucao)?.resumo || '')).texto.toLocaleLowerCase('pt-BR').includes(b)))
         .map((c) => ({ id: c.id, titulo: c.titulo, criada_em: c.criada_em, ultima_em: c.turnos.at(-1)?.em || c.criada_em, perguntas: c.turnos.length,
           custo_usd: c.turnos.reduce((t, x) => t + (execucoes.get(x.execucao)?.custo_usd || 0), 0) }))
         .sort((a, b2) => b2.ultima_em.localeCompare(a.ultima_em)).slice(0, 100);
@@ -616,12 +627,12 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
      * de quem está logado), as 100 últimas, com o resumo do trilho por grupo. Sem a resposta: ela fica no andamento.
      */
     historico(sessao) {
-      const daPessoa = (x) => { if (!x.conversa) return true; const c = conversas.get(x.conversa); return !c || c.agente !== 'lia' || !c.login || c.login === sessao.login; };
+      const daPessoa = (x) => { if (x.lia_apagada) return true; if (!x.conversa) return true; const c = conversas.get(x.conversa); return !c || c.agente !== 'lia' || !c.login || c.login === sessao.login; };
       return [...execucoes.values()].filter(daPessoa).sort((a, b) => b.criada_em.localeCompare(a.criada_em)).slice(0, 100).map((x) => {
         const ev = x.eventos || [];
         const ferr = ev.filter((e) => e.tipo === 'ferramenta');
         const leu = ferr.filter((e) => ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'].includes(e.nome)).length;
-        const tipo = x.campanha ? 'marketing' : x.conversa ? (conversas.get(x.conversa)?.agente === 'lia' ? 'lia' : 'conversa') : 'pedido';
+        const tipo = x.lia_apagada ? 'lia' : x.campanha ? 'marketing' : x.conversa ? (conversas.get(x.conversa)?.agente === 'lia' ? 'lia' : 'conversa') : 'pedido';
         const { eventos, resumo, ...resto } = publico(x, ev.length);
         return { ...resto, tipo, trilho: { leu, fez: ferr.length - leu, recusas: ev.filter((e) => e.tipo === 'recusa').length, terminou: ev.some((e) => e.tipo === 'fim') } };
       });

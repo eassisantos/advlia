@@ -113,6 +113,9 @@
         if (cab && D.atualizado_em) { E.falhaLeitura = null; cab.replaceWith(dataDoCabecalho()); }
       }
       revalidarAbertos();
+      // Agora, Uso de IA, Execuções e a ficha do especialista: a lista de execuções vem de outra rota e não muda com o
+      // painel; relê junto (carregarExecucoes só busca se tiver mais de 20 s).
+      if (E.execTodas !== undefined && /^#\/(operacoes|escritorio\/ia|equipe|config\/execucoes)/.test(location.hash)) carregarExecucoes();
       if (!E.recolhidos) E.recolhidos = new Set(N.BLOCOS.filter((b) => b.recolhido).map((b) => b.id));
       E.falhaLeitura = null;
     } catch (e) {

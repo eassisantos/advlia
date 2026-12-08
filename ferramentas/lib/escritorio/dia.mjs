@@ -66,7 +66,10 @@ export function relatorioDoDia(escritorio, { data, config = {}, intimacoes = nul
     ...(e.faltam <= 1 && !e.avisado_1d ? [{ ...e, aviso: '1 dia' }] : []),
   ]);
   const ativos = p.casos.filter((c) => c.etapa !== 'encerrado');
-  const acoesVencidas = ativos.filter((c) => c.proxima_acao?.data && paraDia(c.proxima_acao.data) <= paraDia(p.data));
+  // Vencida é só a de antes de hoje, como no painel (acaoVencida); a de hoje vai em acoes_hoje (07/12/2026: a Lia
+  // repetia o relatório e chamava de vencida a tarefa do dia).
+  const acoesVencidas = ativos.filter((c) => c.proxima_acao?.data && paraDia(c.proxima_acao.data) < paraDia(p.data));
+  const acoesHoje = ativos.filter((c) => c.proxima_acao?.data && paraDia(c.proxima_acao.data) === paraDia(p.data));
   const semAcao = ativos.filter((c) => !c.proxima_acao?.descricao);
   const decisoes = [
     ...ativos.filter((c) => c.etapa === 'viabilidade' && !c.decisao).map((c) => ({ caso: c.apelido, decisao: 'aceitar, recusar ou planejar (viabilidade)' })),
@@ -100,7 +103,7 @@ export function relatorioDoDia(escritorio, { data, config = {}, intimacoes = nul
     erro_intimacoes: erroIntimacoes,
     whatsapp,
     vigia,
-    decisoes, acoes_vencidas: acoesVencidas, sem_acao: semAcao, parados, com_erro: comErro,
+    decisoes, acoes_vencidas: acoesVencidas, acoes_hoje: acoesHoje, sem_acao: semAcao, parados, com_erro: comErro,
     producao: resumoDaLinha(escritorio, p.data, config),
   };
 }
@@ -126,7 +129,7 @@ export function relatorioEmMarkdown(r) {
   if (!r.dia_util) l.push('', `> Hoje não é dia útil para prazos (${r.motivo_nao_util}).`);
 
   const waUrg = (r.whatsapp || []).filter((f) => f.urgente);
-  const nada = !r.urgentes.length && !r.agenda_hoje.length && !r.decisoes.length && !r.acoes_vencidas.length && !waUrg.length && !(r.vigia || []).length;
+  const nada = !r.urgentes.length && !r.agenda_hoje.length && !r.decisoes.length && !r.acoes_vencidas.length && !(r.acoes_hoje || []).length && !waUrg.length && !(r.vigia || []).length;
   l.push('', '## 1. Urgente');
   if (nada) l.push('', 'Nada urgente hoje.');
   if (r.urgentes.length) {
@@ -148,6 +151,10 @@ export function relatorioEmMarkdown(r) {
   if (r.acoes_vencidas.length) {
     l.push('', '**Ações vencidas:**');
     for (const c of r.acoes_vencidas) l.push(`- ${c.apelido}: ${c.proxima_acao.descricao} (desde ${br(c.proxima_acao.data)}${c.proxima_acao.responsavel ? `, ${c.proxima_acao.responsavel}` : ''})`);
+  }
+  if ((r.acoes_hoje || []).length) {
+    l.push('', '**Ações para hoje:**');
+    for (const c of r.acoes_hoje) l.push(`- ${c.apelido}: ${c.proxima_acao.descricao}${c.proxima_acao.responsavel ? ` (${c.proxima_acao.responsavel})` : ''}`);
   }
 
   if ((r.vigia || []).length) {

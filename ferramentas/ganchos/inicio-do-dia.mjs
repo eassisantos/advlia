@@ -66,7 +66,7 @@ async function principal() {
     }
     if (lerUltimo().data === hoje) sair();
     const { r, md, arquivo } = await gerarRelatorio({ config, gravar: true, rede: { tentativas: 0, tempoMs: 8000 } });
-    const urg = r.urgentes.length + r.agenda_hoje.length + r.decisoes.length + r.acoes_vencidas.length;
+    const urg = r.urgentes.length + r.agenda_hoje.length + r.decisoes.length + r.acoes_vencidas.length + (r.acoes_hoje || []).length;
     const resumo = `ADV — relatório do dia: ${urg ? `${urg} item(ns) urgente(s)` : 'nada urgente'}`
       + `${r.intimacoes ? `, ${r.intimacoes.itens.length} intimação(ões) no DJEN` : ''}. Salvo em ${arquivo}.`;
     sair(injetar([

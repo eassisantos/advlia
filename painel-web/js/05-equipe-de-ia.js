@@ -11,7 +11,14 @@
     ? vazio('Não consegui ler a equipe.', botao('Tentar de novo', { icone: 'rotate-ccw', on: { click: () => { E.equipe = undefined; E.equipeErro = ''; conteudo(rota()); } } }),
       /404|n[ãa]o encontrad/i.test(E.equipeErro) ? 'o servidor do painel foi iniciado antes desta tela existir: reinicie o painel (pare e rode de novo o mesmo comando) e recarregue a página.' : E.equipeErro)
     : esqueleto('Lendo a equipe…', 6));
-  const carregarExecucoes = () => { if (MODO_API && E.execTodas === undefined) carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; if (r.executor) EXECUTOR = r.executor; }); };
+  /**
+   * Execuções do escritório para Agora, Uso de IA, Execuções e a ficha do especialista. Relê quando a lista tem mais de
+   * 20 s (roteiro na conta claude, 07/12/2026: as telas mostravam números antigos até recarregar a página).
+   */
+  const carregarExecucoes = () => {
+    if (!MODO_API || (E.execTodas !== undefined && Date.now() - (E.execTodasEm || 0) < 20_000)) return;
+    carregar('execucoes:todas', '/api/execucoes/todas', (r) => { E.execTodas = r.execucoes; E.execTodasEm = Date.now(); if (r.executor) EXECUTOR = r.executor; });
+  };
   const fichaDe = (id) => EQUIPE()?.fichas.find((f) => f.id === id) || null;
   function dadosEspecialista(id) {
     const execs = (E.execTodas || []).filter((x) => semPrefixo(x.agente) === id);

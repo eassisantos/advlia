@@ -70,7 +70,32 @@
     }
     return el('div', { slot: 'lia-turno' }, el('div', { slot: 'lia-pergunta' },
       (t.anexos || []).length ? el('ul', { slot: 'lia-anexos-enviados', 'aria-label': 'Anexos' }, t.anexos.map((a) => el('li', { slot: 'lia-anexo', title: `${a.nome} · ${tamanhoLia(a.bytes)}` }, icone(iconeAnexo(a.tipo)), el('span', { text: a.nome })))) : null,
-      el('p', { text: t.pergunta })), resp);
+      el('p', {}, textoComMencoesLia(t.pergunta))), resp);
+  }
+  /**
+   * Menções no balão enviado (roteiro da conta claude, 07/12/2026: o chip só aparecia na caixa; no balão ficava "@Cícero").
+   * Reconhece o rótulo pelos casos e contatos que a tela conhece (o mesmo do menu do @) e pelas menções desta sessão;
+   * o resto do texto fica como está.
+   */
+  function textoComMencoesLia(texto) {
+    const base = (t) => semFict(t || '').trim().replace(/\s+/g, '-');
+    const tipos = new Map();
+    for (const k of ativos()) if (k.apelido) tipos.set(base(k.apelido), 'caso');
+    for (const x of D.contatos || []) if (x.nome && !tipos.has(base(x.nome))) tipos.set(base(x.nome), 'contato');
+    for (const [r, id] of LIA.mencoes) tipos.set(r, ID_CONTATO_LIA.test(id) ? 'contato' : 'caso');
+    const rotulos = [...tipos.keys()].filter(Boolean).sort((a, b) => b.length - a.length);
+    if (!rotulos.length || !String(texto || '').includes('@')) return [texto || ''];
+    const esc = (r) => r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`@(${rotulos.map(esc).join('|')})(?![\\p{L}\\p{N}-])`, 'gu');
+    const partes = []; let ult = 0;
+    for (const m of String(texto).matchAll(re)) {
+      if (m.index > ult) partes.push(texto.slice(ult, m.index));
+      const tipo = tipos.get(m[1]);
+      partes.push(el('span', { slot: 'lia-chip-mencao', 'data-tipo': tipo, 'data-enviada': '' }, icone(tipo === 'contato' ? 'message-circle' : 'briefcase'), el('span', { text: m[1].replace(/-/g, ' ') })));
+      ult = m.index + m[0].length;
+    }
+    if (ult < texto.length) partes.push(texto.slice(ult));
+    return partes;
   }
   /** Pergunta da Lia em cartão (LíderHub: "Perguntas do Mike", chip do assunto, recolhível); a pessoa responde no chat. */
   function perguntaLia(q, chave) {

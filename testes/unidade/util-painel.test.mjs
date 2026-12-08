@@ -76,3 +76,16 @@ test('lote 5: nomes e campos (semFict, iniciais, loginDoNome, nomeCampo, cpfVali
   assert.equal(U.nomeArq('adv/peticao.md'), 'peticao.md');
   assert.equal(typeof U.nomeCampo('cliente.nome'), 'string');
 });
+
+test('iniciais ignoram o parêntese e a pontuação; toda seção do trilho tem sugestões próprias da Lia (07/12/2026)', () => {
+  assert.equal(U.iniciais('Equipe (teste, fictício)'), 'EQ');
+  assert.equal(U.iniciais('Maria Souza (fictício)'), 'MS');
+  assert.equal(U.iniciais('Ana'), 'AN');
+  assert.equal(U.iniciais(''), '?');
+  for (const s of ['escritorio', 'caso', 'casos', 'documentos', 'prazos', 'atendimento', 'aprovacoes', 'operacoes', 'equipe', 'marketing', 'config']) {
+    const l = U.SUGESTOES_LIA[s];
+    assert.equal(l?.length, 4, s);
+    for (const [rotulo, icone, pergunta] of l) assert.ok(rotulo && icone && pergunta.endsWith('?') || pergunta.endsWith('.'), `${s}: ${rotulo}`);
+  }
+  assert.notDeepEqual(U.SUGESTOES_LIA.casos, U.SUGESTOES_LIA.escritorio);
+});
