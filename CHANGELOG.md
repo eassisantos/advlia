@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Mais contraste nos dois temas: fundo mais escuro que os cartões, bordas e texto de apoio mais fortes, menu lateral
+  escuro no tema claro, sombra em cartões e botões e a opção marcada preenchida.
 - Hoje mais limpa: uma lista "Para fazer", com uma linha por cliente (o resto dele em "+N"), a agenda dos próximos 7 dias
   e uma linha de atalhos. Saíram a faixa de números, os blocos de WhatsApp, aprovações, vigia, pedidos e rotina e o
   convite do tour. A Ajuda fica no fim em links simples, sem cartão nem efeito de botão. Cor só em prazo urgente.

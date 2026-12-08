@@ -16,27 +16,27 @@
    misturadas sobre --painel (cor opaca, não depende do fundo de quem as contém). Contraste conferido pelo teste
    painel-web-prototipo (ink sobre tint e soft ≥ 4,5:1 nos dois temas). */
 :root {
-  --fundo: #f9fafc; --casca: #ffffff; --painel: #ffffff; --elevado: #f3f6f8; --selecionado: #dbeafe;
-  --texto: #060809; --texto-suave: #616466; --borda: #dcdee0; --borda-forte: #8a8e92;
-  --primaria: #2563eb; --primaria-hover: #1d4ed8; --sobre-primaria: #ffffff; --foco: #2563eb;
-  --coluna-fundo: #f3f6f8; --quadro: #eef1f4; --cabeca-tabela: #e2e5e7;
-  --trilho-fundo: #f9fafc; --trilho-texto: #616466; --trilho-hover: #e2e5e7; --trilho-ativo: #e2e5e7; --trilho-texto-ativo: #060809;
+  --fundo: #edf0f5; --casca: #ffffff; --painel: #ffffff; --elevado: #e4e9f0; --selecionado: #dbeafe;
+  --texto: #060809; --texto-suave: #4a5058; --borda: #c6ccd6; --borda-forte: #6c737d;
+  --primaria: #1d4ed8; --primaria-hover: #1e3a8a; --sobre-primaria: #ffffff; --foco: #1d4ed8;
+  --coluna-fundo: #e4e9f0; --quadro: #dfe4ec; --cabeca-tabela: #d6dde7;
+  --trilho-fundo: #111c2e; --trilho-texto: #b4c0d3; --trilho-hover: #1f3050; --trilho-ativo: #1d4ed8; --trilho-texto-ativo: #ffffff;
   --urgente-ink: #b42318; --pendente-ink: #8a5a00; --assinado-ink: #1f6b45; --novo-ink: #2257a0;
   /* 07/12/2026 (referencia-ui/25): sombra curta nos flutuantes; a borda de 1 px que eles já têm faz o anel. */
   --sombra-flutuante: 0 4px 12px rgb(16 24 40 / .08), 0 2px 4px rgb(16 24 40 / .05);
-  --sombra-cartao: 0 1px 2px rgb(16 24 40 / .08), 0 1px 3px rgb(16 24 40 / .06);
+  --sombra-cartao: 0 1px 3px rgb(16 24 40 / .14), 0 2px 8px rgb(16 24 40 / .08);
   --veu: rgb(16 24 40 / .10); /* 07/12/2026 (referencia-ui/25): véu leve; o desfoque de 4 px separa o diálogo do fundo */
   color-scheme: light;
 }
 :root[data-tema="escuro"] {
-  --fundo: #0f1317; --casca: #161b21; --painel: #1b2128; --elevado: #232a32; --selecionado: #233a4d;
-  --texto: #eef1f4; --texto-suave: #aab4bf; --borda: #2c343d; --borda-forte: #7d8793;
+  --fundo: #0a0d11; --casca: #141a21; --painel: #1d242e; --elevado: #2a333f; --selecionado: #233a4d;
+  --texto: #eef1f4; --texto-suave: #b9c3ce; --borda: #3a4552; --borda-forte: #8d98a6;
   --primaria: #8cc6ef; --primaria-hover: #b5dbf6; --sobre-primaria: #0b1620; --foco: #8cc6ef;
-  --coluna-fundo: #13181d; --quadro: #151a20; --cabeca-tabela: #20272f;
-  --trilho-fundo: #090c0f; --trilho-texto: #96a1ad; --trilho-hover: #161d24; --trilho-ativo: #1f3447; --trilho-texto-ativo: #ffffff;
+  --coluna-fundo: #10151b; --quadro: #12171e; --cabeca-tabela: #262f3a;
+  --trilho-fundo: #05070a; --trilho-texto: #96a1ad; --trilho-hover: #161d24; --trilho-ativo: #1f3447; --trilho-texto-ativo: #ffffff;
   --urgente-ink: #ff8a7a; --pendente-ink: #f0c062; --assinado-ink: #7fd1a2; --novo-ink: #8db8f2;
   --sombra-flutuante: 0 4px 12px rgb(0 0 0 / .45), 0 2px 4px rgb(0 0 0 / .3);
-  --sombra-cartao: 0 1px 2px rgb(0 0 0 / .35);
+  --sombra-cartao: 0 1px 3px rgb(0 0 0 / .55), 0 2px 8px rgb(0 0 0 / .35);
   --veu: rgb(0 0 0 / .35);
   color-scheme: dark;
 }
@@ -1112,10 +1112,12 @@ dialog[data-gaveta] [data-slot="timeline-item"] .linha .ic { width: 14px; height
 [data-slot="hoje-agora"] > header, [data-slot="hoje-agenda"] > header { display: flex; align-items: baseline; gap: 8px; }
 [data-slot="hoje-agora"] h2, [data-slot="hoje-agenda"] h2 { font-size: 15px; }
 [data-slot="hoje-agenda"] > header a { margin-left: auto; }
-[data-slot="hoje-lista"] { border-top: 1px solid var(--borda); }
-[data-slot="hoje-lista"] > li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; border-bottom: 1px solid var(--borda); }
+[data-slot="hoje-agenda"] > p { padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); box-shadow: var(--sombra-cartao); }
+[data-slot="hoje-lista"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra-cartao); overflow: hidden; }
+[data-slot="hoje-lista"] > li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; }
+[data-slot="hoje-lista"] > li + li { border-top: 1px solid var(--borda); }
 [data-slot="hoje-lista"][data-agenda] > li { grid-template-columns: minmax(0, 1fr); }
-[data-slot="hoje-lista"] a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 4px; }
+[data-slot="hoje-lista"] a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 12px 14px; }
 [data-slot="hoje-lista"] a:hover { background: var(--elevado); }
 [data-slot="hoje-lista"] ul { grid-column: 1 / -1; }
 [data-slot="hoje-lista"] ul a { margin-right: 40px; padding-block: 6px; color: var(--texto-suave); }
@@ -1488,7 +1490,12 @@ dialog[data-slot="sheet"] { width: min(100vw, max(880px, 64vw)); max-width: 1280
 [data-slot="esp-historico"] ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
 [data-slot="esp-historico"] button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 8px; border: 0; background: none; border-radius: var(--raio); cursor: pointer; color: inherit; }
 [data-slot="esp-historico"] button:hover { background: var(--elevado); }
-
+/* Mais contraste (pedido do dono, 08/12/2026): cartões soltos do fundo, botões com corpo e escolha marcada cheia. */
+:is([data-slot="card"], [data-slot="card-recolhivel"], [data-slot="case-card"], [data-slot="agent-card"], [data-slot="integracao-cartao"], [data-slot="galeria-cartao"], [data-slot="modelo-cartao"], [data-slot="mensagem-cartao"], [data-slot="approval-file"], [data-slot="caso-destaque"], [data-slot="equipe-frente"], .kpi) { box-shadow: var(--sombra-cartao); }
+[data-slot="button"][data-variante="primario"], [data-slot="button"][data-variante="contorno"], [data-slot="button"][data-variante="perigo"] { box-shadow: var(--sombra-cartao); }
+[data-slot="button"]:disabled { box-shadow: none; }
+[data-slot="toggle-group"] { border: 1px solid var(--borda); }
+[data-slot="toggle-group"] button[aria-pressed="true"], [data-slot="toggle-group"] button[aria-checked="true"] { background: var(--primaria); color: var(--sobre-primaria); box-shadow: var(--sombra-cartao); }
 /* ---------- Marketing › Anúncios (LíderHub: referencia-ui/12-gravacao-marketing.md) ---------- */
 [data-slot="toolbar"][data-secundaria] { border-bottom: 0; min-height: 0; padding-top: 4px; padding-bottom: 4px; }
 [data-slot="ads-row-detail"] { margin-top: 2px; }

@@ -8,10 +8,12 @@
 [data-slot="hoje-agora"] > header, [data-slot="hoje-agenda"] > header { display: flex; align-items: baseline; gap: 8px; }
 [data-slot="hoje-agora"] h2, [data-slot="hoje-agenda"] h2 { font-size: 15px; }
 [data-slot="hoje-agenda"] > header a { margin-left: auto; }
-[data-slot="hoje-lista"] { border-top: 1px solid var(--borda); }
-[data-slot="hoje-lista"] > li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; border-bottom: 1px solid var(--borda); }
+[data-slot="hoje-agenda"] > p { padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); box-shadow: var(--sombra-cartao); }
+[data-slot="hoje-lista"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra-cartao); overflow: hidden; }
+[data-slot="hoje-lista"] > li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; }
+[data-slot="hoje-lista"] > li + li { border-top: 1px solid var(--borda); }
 [data-slot="hoje-lista"][data-agenda] > li { grid-template-columns: minmax(0, 1fr); }
-[data-slot="hoje-lista"] a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 4px; }
+[data-slot="hoje-lista"] a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 12px 14px; }
 [data-slot="hoje-lista"] a:hover { background: var(--elevado); }
 [data-slot="hoje-lista"] ul { grid-column: 1 / -1; }
 [data-slot="hoje-lista"] ul a { margin-right: 40px; padding-block: 6px; color: var(--texto-suave); }

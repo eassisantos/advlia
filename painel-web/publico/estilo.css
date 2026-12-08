@@ -1046,10 +1046,12 @@ dialog[data-gaveta] [data-slot="timeline-item"] .linha .ic { width: 14px; height
 [data-slot="hoje-agora"] > header, [data-slot="hoje-agenda"] > header { display: flex; align-items: baseline; gap: 8px; }
 [data-slot="hoje-agora"] h2, [data-slot="hoje-agenda"] h2 { font-size: 15px; }
 [data-slot="hoje-agenda"] > header a { margin-left: auto; }
-[data-slot="hoje-lista"] { border-top: 1px solid var(--borda); }
-[data-slot="hoje-lista"] > li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; border-bottom: 1px solid var(--borda); }
+[data-slot="hoje-agenda"] > p { padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); box-shadow: var(--sombra-cartao); }
+[data-slot="hoje-lista"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra-cartao); overflow: hidden; }
+[data-slot="hoje-lista"] > li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; }
+[data-slot="hoje-lista"] > li + li { border-top: 1px solid var(--borda); }
 [data-slot="hoje-lista"][data-agenda] > li { grid-template-columns: minmax(0, 1fr); }
-[data-slot="hoje-lista"] a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 4px; }
+[data-slot="hoje-lista"] a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 12px 14px; }
 [data-slot="hoje-lista"] a:hover { background: var(--elevado); }
 [data-slot="hoje-lista"] ul { grid-column: 1 / -1; }
 [data-slot="hoje-lista"] ul a { margin-right: 40px; padding-block: 6px; color: var(--texto-suave); }
@@ -1422,7 +1424,12 @@ dialog[data-slot="sheet"] { width: min(100vw, max(880px, 64vw)); max-width: 1280
 [data-slot="esp-historico"] ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
 [data-slot="esp-historico"] button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 8px; border: 0; background: none; border-radius: var(--raio); cursor: pointer; color: inherit; }
 [data-slot="esp-historico"] button:hover { background: var(--elevado); }
-
+/* Mais contraste (pedido do dono, 08/12/2026): cartões soltos do fundo, botões com corpo e escolha marcada cheia. */
+:is([data-slot="card"], [data-slot="card-recolhivel"], [data-slot="case-card"], [data-slot="agent-card"], [data-slot="integracao-cartao"], [data-slot="galeria-cartao"], [data-slot="modelo-cartao"], [data-slot="mensagem-cartao"], [data-slot="approval-file"], [data-slot="caso-destaque"], [data-slot="equipe-frente"], .kpi) { box-shadow: var(--sombra-cartao); }
+[data-slot="button"][data-variante="primario"], [data-slot="button"][data-variante="contorno"], [data-slot="button"][data-variante="perigo"] { box-shadow: var(--sombra-cartao); }
+[data-slot="button"]:disabled { box-shadow: none; }
+[data-slot="toggle-group"] { border: 1px solid var(--borda); }
+[data-slot="toggle-group"] button[aria-pressed="true"], [data-slot="toggle-group"] button[aria-checked="true"] { background: var(--primaria); color: var(--sobre-primaria); box-shadow: var(--sombra-cartao); }
 /* ---------- Marketing › Anúncios (LíderHub: referencia-ui/12-gravacao-marketing.md) ---------- */
 [data-slot="toolbar"][data-secundaria] { border-bottom: 0; min-height: 0; padding-top: 4px; padding-bottom: 4px; }
 [data-slot="ads-row-detail"] { margin-top: 2px; }
