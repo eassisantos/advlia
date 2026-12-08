@@ -65,6 +65,8 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
 - Chaves: só no arquivo das chaves (`lib/atendimento/chaves.mjs`, 600, fora do backup). O painel web mostra só se cada uma
   está preenchida; colar uma chave só a advogada e só no próprio computador (localhost, sem proxy), com o valor pela
   entrada padrão do `adv chaves --definir` (nunca em argumento, resposta ou log). Teste `envio` e `painel-web-acoes`.
+- Login do Claude pelo painel (pedido do dono, 07/12/2026; `painel-web/servidor/login-claude.mjs`, regras em
+  `docs/painel-web-stack.md`, seção 4): só a advogada e só em localhost; o painel nunca vê a senha nem guarda o código.
 - Portais com login (Meu INSS, PJe, eproc, e-SAJ) só pelo navegador, no método `consultar-portais` (regras em
   `referencias/portais.md`): só leitura, só o caso pedido, o login é sempre da pessoa (a automação para e pede; nunca
   digita senha, código, PIN ou captcha), nunca abre intimação pendente (ciência), nada fica em Downloads. Só na conta `claude`.

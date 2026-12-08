@@ -37,6 +37,8 @@
   }
   function abrirLia({ cheia = false, focar = true } = {}) {
     if (!LIA.no) montarLia();
+    // Primeira vez no chat sem o Claude conectado: o convite aparece na própria Lia.
+    if (podeFalarLia()) lerClaude();
     const ja = liaAberta() && LIA.cheia === cheia;
     raizDoc.setAttribute('data-lia-aberta', '');
     if (!cheia && !colunaRecolhida() && matchMedia('(min-width: 48rem) and (max-width: 1279.98px)').matches) { colunaPelaLia = true; alternarColuna(true, { gravar: false }); }
@@ -242,6 +244,7 @@
       return el('div', { slot: 'lia-inicio', 'data-cheia': '' },
         el('div', { slot: 'lia-saudacao' }, avatarLia(72), el('h3', { slot: 'lia-titulo-brilho', text: `Como a Lia pode ajudar${nome ? `, ${nome}` : ''}?` })),
         avisoDesligada,
+        desligada ? null : avisoClaude(),
         desligada ? null : LIA.composer,
         desligada ? null : el('div', { slot: 'lia-pilulas', role: 'group', 'aria-label': 'Sugestões para esta tela' }, sugestoesDaTela().slice(0, 3).map(([rotulo, ic, pergunta]) =>
           el('button', { type: 'button', slot: 'lia-pilula', title: pergunta, on: { click: () => enviarSugestao(pergunta) } }, icone(ic), el('span', { text: rotulo })))));
@@ -249,6 +252,7 @@
     return el('div', { slot: 'lia-inicio' },
       el('div', { slot: 'lia-saudacao' }, avatarLia(LIA.cheia ? 72 : 44), el('h3', { text: LIA.cheia ? `Como a Lia pode ajudar${nome ? `, ${nome}` : ''}?` : saudacao })),
       avisoDesligada,
+      desligada ? null : avisoClaude(),
       el('section', { slot: 'lia-hoje', 'aria-label': 'Hoje' }, el('h3', { slot: 'lia-rotulo', text: 'Hoje' }),
         widget('#/prazos/urgentes', 'Prazos', el('span', { slot: 'lia-widget-linha', 'data-estado': urgentes ? 'urgente' : null, text: urgentes ? `${plural(urgentes, 'urgente')}` : 'nenhum urgente' }),
           el('strong', { slot: 'lia-widget-numero', text: `${semana} nos próximos 7 dias` }),

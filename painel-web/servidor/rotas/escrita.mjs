@@ -197,6 +197,23 @@ export async function rotasDeEscrita(ctx, req, res, url, sessao, caminho) {
         return erro(res, e.status || 500, e.code || 'erro', e.status && e.status < 500 ? e.message : 'Não consegui gravar. Nada foi alterado pelo painel; confira no adv.');
       }
     }
+    // Login do Claude CLI (0.150.0): só a advogada e só no próprio computador, como a colagem de chaves. O código vem no
+    // corpo, vai para a entrada do `claude` e não é guardado.
+    const ROTAS_CLAUDE = { '/api/claude/entrar': () => executor.claude.entrar(), '/api/claude/codigo': (c) => executor.claude.concluir(c.codigo),
+      '/api/claude/cancelar': () => { executor.claude.cancelar(); return {}; },
+      // Fora do Docker o login é o do próprio computador: sair derrubaria o Claude Code da pessoa.
+      '/api/claude/sair': () => { if (process.env.ADV_DOCKER !== '1') throw Object.assign(new Error('Neste computador, saia pelo terminal: claude auth logout.'), { status: 409, code: 'fora_do_docker' }); return executor.claude.sair(); } };
+    if (req.method === 'POST' && Object.hasOwn(ROTAS_CLAUDE, caminho)) {
+      if (!mesmaOrigem(req) || req.headers['x-csrf'] !== sessao.csrf) return erro(res, 403, 'csrf', 'Pedido recusado. Recarregue a página.');
+      if (sessao.papel !== 'advogada') return erro(res, 403, 'papel', 'Só a advogada conecta o Claude.');
+      if (!pedidoLocal(req, { https: false })) return erro(res, 403, 'local', 'Só no próprio computador do escritório: abra em http://localhost.');
+      if (!executor.ligado) return erro(res, 409, 'executor_desligado', 'O painel foi ligado sem a equipe de IA.');
+      let corpo;
+      try { corpo = JSON.parse(await lerCorpo(req) || '{}'); } catch (e) { return erro(res, e.status || 400, 'corpo', 'Pedido inválido.'); }
+      try {
+        return responder(res, 200, { ok: true, ...await ROTAS_CLAUDE[caminho](corpo) });
+      } catch (e) { return erro(res, e.status || 500, e.code || 'erro', e.status ? e.message : 'Não consegui falar com o Claude CLI.'); }
+    }
     const ROTAS_LIA = { '/api/lia/perguntar': (c, q) => executor.perguntar({ ...c, lia: true }, q), '/api/lia/avaliar': (c, q) => ({ conversa: executor.avaliarLia(c, q) }),
       '/api/lia/proposta': (c, q) => { if (String(c.situacao || '') !== 'descartada') throw Object.assign(new Error('Para confirmar, use o botão Confirmar da proposta.'), { status: 400, code: 'situacao' }); return { conversa: executor.marcarProposta(c, q) }; },
       '/api/lia/apagar': (c, q) => executor.apagarLia(c, q) };

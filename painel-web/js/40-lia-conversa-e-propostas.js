@@ -63,6 +63,7 @@
         el('span', { text: t.estado === 'na_fila' ? 'Na fila…' : `Pensando…${t.consultas ? ` · ${plural(t.consultas, 'consulta')}` : ''}` })));
     } else {
       resp.append(raciocinioLia(t), t.resposta ? markdownLia(t.resposta) : el('p', { 'data-estado': 'urgente', text: t.erro || 'Sem resposta.' }));
+      if (!t.resposta && /não está logado/.test(t.erro || '') && E.claude?.pode) resp.append(botao('Conectar o Claude', { icone: 'plug-zap', compacto: true, on: { click: conectarClaude } }));
       (t.perguntas || []).forEach((q, i) => resp.append(perguntaLia(q, `${t.execucao}:${i}`)));
       for (const p of t.propostas || []) resp.append(propostaLia(t, p));
       if (t.propostas_invalidas) resp.append(el('p', { class: 'peq suave', text: `${plural(t.propostas_invalidas, 'proposta')} fora do que o painel aceita ${t.propostas_invalidas === 1 ? 'ficou' : 'ficaram'} de fora.` }));

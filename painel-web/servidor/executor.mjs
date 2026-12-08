@@ -12,6 +12,7 @@ import { textoDoPedido, AGENTES_DA_EQUIPE } from '../../ferramentas/lib/escritor
 import { ID_CASO, ID_CAMPANHA } from './adv.mjs';
 import { TAREFAS_EQUIPE, CODIGO_ANUNCIO, PASTA_MARKETING, CLIENTE_EMA, PASTA_EQUIPE } from '../../ferramentas/lib/escritorio/marketing.mjs';
 import { argumentosDaLia, contextoDaPergunta, textoDaPergunta, extrairPropostas, passoHumano, PROPOSTA_MINUTOS, LEITURAS_RESERVADAS } from './lia.mjs';
+import { criarLoginClaude } from './login-claude.mjs';
 import { criarAnexos } from './anexos.mjs';
 import { caminhoDaRegra, advNoComando, regrasDoAdv, resolverClaude } from './plataforma.mjs';
 import { executarViaApi, claudeCliDisponivel, temChaveAnthropic } from './agente-api.mjs';
@@ -357,7 +358,7 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
 
   const temReserva = () => temChaveAnthropic(esc, ambiente);
   const noDocker = ambiente.ADV_DOCKER === '1';
-  const comoLogar = noDocker ? 'No computador do painel: docker exec -it adv-painel claude auth login' : 'No terminal deste computador: claude auth login';
+  const comoLogar = `Conecte em Ajustes › Integrações e chaves (ou no terminal: ${noDocker ? 'docker exec -it adv-painel claude auth login' : 'claude auth login'})`;
   const gravarChave = 'grave a chave da API em Ajustes › Integrações e chaves';
 
   /** O que a pessoa precisa fazer quando o Claude CLI falha e não há reserva. */
@@ -484,6 +485,8 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
       if (logado === false) return reserva ? `pela API: o Claude CLI está sem login. ${comoLogar}` : `ATENÇÃO: ${oQueFalta.sem_login}`;
       return `Claude CLI primeiro${reserva ? ', API como reserva' : ' (sem chave da API de reserva)'}`;
     },
+    /** Login do Claude CLI pelo painel (rotas /api/claude). */
+    claude: criarLoginClaude({ bin, binArgs, ambiente, disponivel: () => claudeCliDisponivel(bin, ambiente) }),
     estado: () => ({ reserva_api: temReserva(), ligado, modo: claudeCliDisponivel(bin, ambiente) ? 'claude-cli' : temChaveAnthropic(esc, ambiente) ? 'anthropic-api' : 'indisponivel',
       orcamento_usd: orcamento, tempo_maximo_min: tempoMaximoMin, rodando: atual ? atual.id : null, fila: fila.length, automatica: automaticaEmCurso(), modelos }),
     async rodar(corpo, sessao) {

@@ -4,7 +4,7 @@
     if (r.status === 401) { location.href = '/entrar'; throw new Error('sessão encerrada'); }
     if (r.status === 204) return null;
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.message || `erro ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(j.message || `erro ${r.status}`), { code: j.code });
     return j;
   }
   /** Busca uma parte (conversa, ficha) uma vez e redesenha o conteúdo quando chega. */

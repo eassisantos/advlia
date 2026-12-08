@@ -53,6 +53,11 @@ Por que A: o `adv painel --web --json` devolve em ~0,1 s (16 KB no escritório d
   também em segundo plano); "Offline" some da lista dos outros; Sair tira na hora. Vai à tela só nome, papel e status:
   nada de login, aparelho ou endereço.
 
+- **Conectar o Claude** (0.150.0; `servidor/login-claude.mjs`, rotas `/api/claude*`, teste `painel-web-login-claude`): o
+  painel roda `claude auth login`, mostra o endereço e entrega ao CLI o código colado. A senha é digitada só no site do
+  Claude; o código vale só para a tentativa em andamento (10 min) e não é gravado nem registrado. Só a advogada e só no
+  próprio computador (localhost, sem proxy), como a colagem de chaves. Desconectar só no Docker (fora dele, o login é o
+  do Claude Code da pessoa).
 - **Esqueci minha senha** (0.148.0; sem e-mail nem SMS, o ADV não envia mensagem): na tela de entrada, `/esqueci` pede
   o login, um **código de recuperação da senha** e a senha nova. A pessoa gera 8 códigos em Minha conta › Recuperar a
   senha, com a senha atual; aparecem uma vez, ficam só como hash e valem uma vez cada. Erro não diz se o login existe e

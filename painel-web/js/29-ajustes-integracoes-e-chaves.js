@@ -87,6 +87,78 @@
    * passo, o que é cada chave e os links oficiais (abrem em outra aba). Vêm do /api/chaves (lib guias-de-apis.mjs); só
    * texto e endereços públicos, nunca um valor de chave.
    */
+  // ---------- Conectar o Claude (0.150.0): o mesmo diálogo em Ajustes e na Lia ----------
+  const postarClaude = (rota, corpo = {}) => api(`/api/claude/${rota}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': SESSAO?.csrf || '' }, body: JSON.stringify(corpo) });
+  /** Lê o estado e redesenha a tela e a Lia (só no servidor). */
+  function lerClaude() {
+    if (!MODO_API || emLeitura.has('claude')) return;
+    emLeitura.add('claude');
+    api('/api/claude').then((r) => { E.claude = r; redesenharNoLugar('conteudo'); desenharLia(); }).catch(() => { E.claude = null; }).finally(() => emLeitura.delete('claude'));
+  }
+  function conectarClaude() {
+    const passo = el('div', {}, esqueleto('Pedindo o endereço de login…', 2));
+    const falha = el('p', { class: 'peq', role: 'alert', 'data-estado': 'urgente' });
+    let pronto = false;
+    const gerar = () => {
+      falha.textContent = '';
+      postarClaude('entrar').then(({ endereco }) => {
+        const inp = el('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', maxlength: 2000, placeholder: 'Cole aqui o código' });
+        const concluir = botao('Concluir', { icone: 'check', on: { click: () => {
+          if (!inp.value.trim()) { inp.focus(); return; }
+          falha.textContent = ''; concluir.disabled = true;
+          postarClaude('codigo', { codigo: inp.value }).then(() => {
+            pronto = true; inp.value = ''; falha.closest('dialog')?.close(); avisar('Claude conectado. A Lia e a equipe já respondem por ele.'); E.claude = null; lerClaude();
+          }).catch((e) => {
+            falha.textContent = e.message;
+            if (e.code === 'incompleto') { concluir.disabled = false; inp.select(); return; }
+            passo.replaceChildren(botao('Gerar endereço novo', { icone: 'rotate-ccw', variante: 'contorno', on: { click: () => { passo.replaceChildren(esqueleto('Pedindo o endereço de login…', 2)); gerar(); } } })); });
+        } } });
+        inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); concluir.click(); } });
+        passo.replaceChildren(
+          el('ol', { slot: 'guia-passos' },
+            el('li', {}, el('a', { href: endereco, target: '_blank', rel: 'noopener noreferrer' }, icone('link'), ' Abrir a página do Claude'), el('span', { text: ' e entrar na sua conta.' })),
+            el('li', { text: 'Autorizar e copiar o código que a página mostrar.' }),
+            el('li', {}, el('span', { text: 'Colar o código aqui:' }), campo('Código', inp), el('div', { style: 'margin-top:8px' }, concluir))));
+        inp.focus();
+      }).catch((e) => { passo.replaceChildren(); falha.textContent = e.message; });
+    };
+    janelaGuia('Conectar o Claude',
+      el('p', { text: 'Com a conta conectada, a Lia e a equipe usam a sua assinatura do Claude. A senha é digitada só no site do Claude; o painel não a vê.' }),
+      passo, falha);
+    const d = document.querySelector('dialog[data-guia-api]');
+    d?.addEventListener('close', () => { if (!pronto) postarClaude('cancelar').catch(() => {}); });
+    gerar();
+  }
+  function desconectarClaude() {
+    const sim = botao('Desconectar agora', { variante: 'contorno', on: { click: () => { postarClaude('sair').then(() => { E.claude = null; lerClaude(); avisar('Claude desconectado.'); }).catch((e) => avisar(e.message)); sim.closest('dialog')?.close(); } } });
+    janelaGuia('Desconectar o Claude?', el('p', { text: 'A Lia e a equipe param de usar a assinatura. Com a chave da API gravada, passam a responder por ela, que gasta crédito.' }), sim);
+  }
+  /** Aviso com o botão, para a Lia: só quando há o que fazer. */
+  function avisoClaude() {
+    const c = E.claude;
+    if (!c?.ligado || !c.instalado || c.logado !== false) return null;
+    return el('div', { slot: 'lia-desligada', role: 'status' }, icone('plug-zap'), el('div', {},
+      el('strong', { text: 'Conecte o Claude' }),
+      el('p', { class: 'peq', text: c.reserva_api ? 'Sem o login, a Lia responde pela API, que gasta crédito.' : 'Sem o login, a Lia não responde.' }),
+      c.pode ? botao('Conectar', { icone: 'plug-zap', compacto: true, on: { click: conectarClaude } })
+        : el('p', { class: 'peq suave', text: c.local ? 'Quem conecta é a advogada.' : 'Conecte no próprio computador do escritório (http://localhost).' })));
+  }
+  function secaoClaude() {
+    const titulo = 'Claude (assinatura)';
+    const sobre = 'O primeiro caminho da Lia e da equipe. A chave da API, nas Chaves, é a reserva.';
+    if (!E.claude) { lerClaude(); return secaoAjuste(titulo, sobre, esqueleto('Perguntando ao Claude CLI…', 2)); }
+    const c = E.claude;
+    const motivo = SESSAO?.papel !== 'advogada' ? 'Só a advogada conecta o Claude.' : !c.ligado ? 'O painel foi ligado sem a equipe de IA.'
+      : !c.instalado ? 'Este computador não tem o Claude CLI.' : !c.local ? 'Para conectar, abra o painel no próprio computador do escritório (http://localhost).' : '';
+    const situacao = c.logado === true ? selo('conectado', 'assinado') : c.logado === false ? selo('sem login', 'pendente') : selo('não conferido', null);
+    return secaoAjuste(titulo, sobre,
+      motivo ? el('p', { slot: 'settings-nota' }, icone('lock'), motivo) : null,
+      SESSAO?.papel === 'advogada' && c.ligado && c.instalado ? el('div', { slot: 'settings-row' },
+        el('div', { slot: 'settings-row-rotulo' }, icone('plug-zap'), 'Conta do Claude'),
+        el('div', { slot: 'settings-row-valor' }, situacao, c.conta ? el('span', { class: 'peq suave', text: ` ${c.conta}` }) : null),
+        el('div', { slot: 'settings-row-acao' }, !c.pode ? null : c.logado !== true ? botao('Conectar', { icone: 'plug-zap', on: { click: conectarClaude } })
+          : c.docker ? botao('Desconectar', { variante: 'contorno', on: { click: desconectarClaude } }) : null)) : null);
+  }
   function janelaGuia(titulo, ...corpo) {
     const d = el('dialog', { slot: 'dialog', 'data-largo': true, 'data-guia-api': true, 'aria-labelledby': 'guia-t' }, el('form', { method: 'dialog' },
       el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'guia-t', text: titulo }), ...corpo),
@@ -230,6 +302,7 @@
       on: { input: (e) => { E.buscaIntegracao = e.target.value; const pos = e.target.selectionStart; conteudo(rota()); const n = document.querySelector('[aria-label="Buscar serviço"]'); n?.focus(); n?.setSelectionRange(pos, pos); } } }));
     const grupos = [...new Set(achados.map((x) => x.grupo))];
     const conteudoAba = aba === 'chaves' ? [secaoChaves()] : [
+      ...(MODO_API ? [secaoClaude()] : []),
       el('div', { slot: 'settings-filtros' }, busca, E.chaves?.canais_whatsapp ? el('span', { style: 'margin-left:auto' }, botao('WhatsApp: oficial ou não oficial?', { variante: 'fantasma', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } })) : null),
       ...(grupos.length ? grupos.map((g) => secaoAjuste(g, null, el('div', { slot: 'integracoes-grade' }, ...achados.filter((x) => x.grupo === g).map(cartao))))
         : [vazio('Nenhum serviço com esse nome.', botao('Limpar a busca', { on: { click: () => { E.buscaIntegracao = ''; conteudo(rota()); } } }))])];

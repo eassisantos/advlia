@@ -31,6 +31,13 @@ export async function rotasDeLeitura(ctx, req, res, url, sessao, caminho) {
       const texto = lerReferencia(RAIZ_PLUGIN, url.searchParams.get('arquivo'));
       return texto == null ? erro(res, 404, 'referencia', 'Referência não encontrada.') : responder(res, 200, { texto });
     }
+    // Claude CLI: instalado e logado. A conta (e-mail) só para a advogada.
+    if (caminho === '/api/claude') {
+      const advogada = sessao.papel === 'advogada';
+      const local = pedidoLocal(req, { https: false });
+      const e = advogada && executor.ligado ? await executor.claude.estado() : { instalado: false, logado: null, conta: '' };
+      return responder(res, 200, { ligado: executor.ligado, pode: advogada && local && executor.ligado, local, docker: process.env.ADV_DOCKER === '1', reserva_api: advogada ? executor.estado().reserva_api : null, ...e });
+    }
     if (caminho === '/api/execucoes/todas') return responder(res, 200, { executor: executor.estado(), execucoes: executor.historico(quem) });
     if (caminho === '/api/lia/avaliacoes') {
       if (sessao.papel !== 'advogada') return erro(res, 403, 'papel', 'Só a advogada vê as avaliações da Lia.');

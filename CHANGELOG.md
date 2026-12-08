@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.150.0 — 07/12/2026
+
+**Conectar o Claude pelo painel** (pedido do dono), sem terminal.
+- Ajustes › Integrações e chaves mostra se o Claude está conectado, com **Conectar** e, no Docker, **Desconectar**.
+- A Lia mostra o mesmo botão enquanto falta o login.
+- Só a advogada, no próprio computador. A senha fica no site do Claude; o código não é gravado.
+
 ## 0.149.0 — 07/12/2026
 
 **Claude CLI primeiro, API depois, também no Docker** (pedido do dono pela conta `claude`).

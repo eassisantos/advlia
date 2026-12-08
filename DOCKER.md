@@ -94,7 +94,10 @@ Para subir o `adv` junto com a **Evolution API v2** (PostgreSQL + Redis + Evolut
    - Execuções, Uso de IA e a Lia mostram quem respondeu. **A API gasta crédito.** Pela API não há equipe de
      subagentes nem pesquisa na web: um pedido de método sai mais simples que pelo CLI.
    - Limite por pedido: `ADV_ORCAMENTO_USD` (padrão 5), somando as duas tentativas.
-   - **Login do CLI**, uma vez, feito pela própria pessoa no computador do painel:
+   - **Login do CLI**, uma vez, pela própria pessoa. **No painel:** Ajustes › Integrações e chaves › Claude (assinatura) ›
+     Conectar (a Lia mostra o mesmo botão enquanto falta o login). Abra o endereço, entre na sua conta e cole o código
+     inteiro, com o `#`. Só a advogada, e só abrindo o painel por `http://127.0.0.1` ou `localhost` no próprio computador.
+     **Ou pelo terminal:**
      ```bash
      docker exec -it adv-painel claude auth login     # abre um endereço; cole o código no terminal
      docker exec adv-painel claude auth status        # "loggedIn": true
