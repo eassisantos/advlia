@@ -166,7 +166,7 @@
   /**
    * `rodar` (decisão do dono, 03/12/2026: "copiar comando" vira "rodar"): no servidor, o botão principal roda a ação da
    * lista fechada ({ rotulo, icone, pedido, aviso, mostrar(r) → nós para mostrar o resultado no diálogo, depois(r) }).
-   * O comando continua à vista ("O que o painel roda"). Sem `rodar`, ou no protótipo, fica o Copiar.
+   * O comando que o painel roda fica em "Detalhes técnicos", recolhido. Sem `rodar`, ou no protótipo, fica o Copiar.
    */
   function dialogoComando({ titulo, descricao, campos, montar, aviso, resumo, pendencia, rodar }) {
     const roda = Boolean(rodar && MODO_API);
@@ -197,8 +197,8 @@
     };
     const avisoV = roda && rodar.aviso !== undefined ? rodar.aviso : aviso;
     const principal = [...campos.filter(Boolean), (roda
-      // Celular (item 296): o comando que o painel roda fica recolhido em "Ver o comando"; na tela larga, aberto.
-      ? el('details', { slot: 'dialog-comando', open: innerWidth >= 768 || null }, el('summary', {}, el('span', { slot: 'dialog-comando-largo', text: 'O que o painel roda' }), el('span', { slot: 'dialog-comando-curto', text: 'Ver o comando' })), cmd)
+      // Quem usa o painel decide pelo formulário; o comando fica para quem quiser conferir.
+      ? el('details', { slot: 'dialog-comando' }, el('summary', { text: 'Detalhes técnicos' }), cmd)
       : el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Comando' }), cmd)), avisoV ? el('p', { class: 'peq suave', text: avisoV }) : null, roda ? saida : null];
     const corpo = el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: titulo }), descricao ? el('p', { class: 'suave', text: descricao }) : null,
       resumo ? el('div', { slot: 'dialog-com-resumo' }, el('div', { slot: 'dialog-campos' }, principal), lado) : principal);

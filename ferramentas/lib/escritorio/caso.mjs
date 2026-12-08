@@ -413,13 +413,13 @@ export function pastaPadrao(escritorio, { nome, beneficio = 'outro', detalhe = '
   return join(escritorio, 'casos', [ano, num, curto, NOMES_PASTA_BENEFICIO[beneficio], slugPasta(detalhe).slice(0, 30)].filter(Boolean).join('-'));
 }
 
-/** Acrescenta um evento à agenda do caso. */
+/** Acrescenta um evento à agenda do caso. Repetir tipo, data e hora (ou completar a hora que faltava) atualiza; outra hora é outro. */
 export function agendar(pasta, evento) {
   if (!TIPOS_AGENDA.includes(evento.tipo)) throw new ErroAdv(`Tipo de agenda "${evento.tipo}" desconhecido`, { tipos: TIPOS_AGENDA });
   if (evento.hora && !/^\d{2}:\d{2}$/.test(evento.hora)) throw new ErroAdv('Hora no formato HH:MM');
   const e = { avisado_7d: false, avisado_1d: false, realizado: false, local: '', descricao: '', hora: '', ...evento, data: iso(evento.data) };
   return alterarCaso(pasta, (c) => {
-    c.agenda = [...(c.agenda || []).filter((x) => !(x.data === e.data && x.tipo === e.tipo)), e].sort((a, b) => `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`));
+    c.agenda = [...(c.agenda || []).filter((x) => !(x.data === e.data && x.tipo === e.tipo && (!x.hora || x.hora === e.hora))), e].sort((a, b) => `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`));
     return c.agenda;
   });
 }

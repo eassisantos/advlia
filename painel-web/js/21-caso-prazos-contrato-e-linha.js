@@ -48,7 +48,7 @@
     const pasta = `casos/${k.id}`;
     const hist = [
       ct.pacote_aprovado_em ? { d: ct.pacote_aprovado_em, t: `Pacote aprovado por ${semFict(ct.pacote_aprovado_por)}`, sub: ct.pacote_hash ? 'versão exata registrada' : '', ic: 'stamp' } : null,
-      ...[...new Set(envios.map((a) => a.criado_em))].filter(Boolean).map((d) => ({ d, t: `Enviado ao ZapSign${envios.some((a) => a.sandbox) ? ' (modo de teste, sem validade jurídica)' : ''}`, sub: `${envios.filter((a) => a.criado_em === d).length} documento(s)`, ic: 'send' })),
+      ...[...new Set(envios.map((a) => a.criado_em))].filter(Boolean).map((d) => ({ d, t: `Enviado ao ZapSign${envios.some((a) => a.sandbox) ? ' (modo de teste, sem validade jurídica)' : ''}`, sub: plural(envios.filter((a) => a.criado_em === d).length, 'documento'), ic: 'send' })),
       ct.assinado_em && ct.assinado_em !== 'sim' ? { d: ct.assinado_em, t: 'Assinado', sub: ct.meio_assinatura || '', ic: 'signature' } : null,
     ].filter(Boolean).sort((a, b) => b.d.localeCompare(a.d));
     const folha = el('section', { slot: 'contrato-folha', 'aria-label': 'Texto do contrato' },

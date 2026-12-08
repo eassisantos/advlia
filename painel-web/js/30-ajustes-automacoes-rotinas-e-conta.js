@@ -107,10 +107,10 @@
     const reler = () => { E.seguranca = undefined; conteudo(rota()); };
     const acaoConta = async (pedido) => { const r = await postarAcao(pedido); avisar(r.mensagem || 'Feito.'); return r.resultado || {}; };
     const duas = secaoAjuste('Verificação em duas etapas', 'Depois da senha, o painel pede um código de 6 dígitos do aplicativo autenticador do seu celular (Google Authenticator, Microsoft Authenticator, Authy). Opcional.',
-      linhaValor(d.ativa ? 'shield-check' : 'shield', 'Situação', d.ativa ? el('span', {}, selo('Ligada', 'assinado', 'shield-check'), el('span', { class: 'peq suave', text: ` desde ${dataBR(d.desde)} · ${d.recuperacao_restantes} código(s) de recuperação` }))
+      linhaValor(d.ativa ? 'shield-check' : 'shield', 'Situação', d.ativa ? el('span', {}, selo('Ligada', 'assinado', 'shield-check'), el('span', { class: 'peq suave', text: ` desde ${dataBR(d.desde)} · ${plural(d.recuperacao_restantes, 'código')} de recuperação` }))
         : selo('Desligada', null, 'shield'),
       d.ativa ? botao('Desligar…', { icone: 'shield', variante: 'fantasma', on: { click: () => desligarDuasEtapas() } }) : botao('Ligar…', { icone: 'shield-check', variante: 'primario', on: { click: () => ligarDuasEtapas(acaoConta, reler) } })),
-      d.ativa && d.recuperacao_restantes <= 2 ? el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: `Restam ${d.recuperacao_restantes} código(s) de recuperação. Para gerar novos, desligue e ligue de novo (o aplicativo ganha uma chave nova).` }) : null);
+      d.ativa && d.recuperacao_restantes <= 2 ? el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: `${d.recuperacao_restantes === 1 ? 'Resta' : 'Restam'} ${plural(d.recuperacao_restantes, 'código')} de recuperação. Para gerar novos, desligue e ligue de novo (o aplicativo ganha uma chave nova).` }) : null);
     const aps = sg.aparelhos || [];
     // Itens 327 e 328 (LíderHub: "Último acesso: ontem · IP", [Desconectar] por linha e [Sair dos outros aparelhos] no
     // cabeçalho da seção): o aparelho atual só com o selo; os outros com [Desconectar].
@@ -128,7 +128,7 @@
       on: { click: () => acaoConta({ acao: 'conta_sair_outros' }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } }));
     const n = sg.codigos_senha || 0;
     const senha = secaoAjuste('Recuperar a senha', 'Se esquecer a senha, um código de recuperação troca por uma nova na tela de entrada ("Esqueci minha senha"). O painel não envia e-mail nem SMS. Não desliga a verificação em duas etapas.',
-      linhaValor('key-round', 'Códigos guardados', n ? el('span', {}, selo(`${n} código(s)`, n <= 2 ? 'pendente' : 'assinado', 'key-round')) : selo('Nenhum', 'pendente', 'triangle-exclamation-point'),
+      linhaValor('key-round', 'Códigos guardados', n ? el('span', {}, selo(plural(n, 'código'), n <= 2 ? 'pendente' : 'assinado', 'key-round')) : selo('Nenhum', 'pendente', 'triangle-exclamation-point'),
         botao(n ? 'Gerar novos…' : 'Gerar códigos…', { icone: 'key-round', variante: n ? 'contorno' : 'primario', on: { click: () => gerarCodigosDeSenha(acaoConta, reler) } })),
       n ? null : el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: 'Sem códigos, só outra advogada ou o terminal do computador do escritório redefinem a sua senha.' }));
     return [senha, duas, aparelhos];

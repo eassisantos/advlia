@@ -205,7 +205,7 @@
         el('button', { type: 'button', on: { click: () => { E.agendaRef = HOJE; conteudo(rota()); } } }, 'Hoje'),
         el('button', { type: 'button', 'aria-label': visao === 'semana' ? 'Próxima semana' : 'Próximo mês', on: { click: mover(1) } }, icone('chevron-right'))),
       el('h2', { text: titulo }),
-      el('span', { class: 'peq suave', text: `O painel lê ${curta(HOJE)} a ${curta(limiteDados)} (janela do adv painel); dias fora dela ficam esmaecidos.` }));
+      el('span', { class: 'peq suave', text: `Mostra de ${curta(HOJE)} a ${curta(limiteDados)}. Antes de hoje, só o que continua em aberto.` }));
     const dias = Array.from({ length: nDias }, (_, k) => somaDias(inicio, k));
     const grade = el('div', { slot: 'agenda-grade', 'data-visao': visao, role: 'grid', 'aria-label': titulo },
       el('div', { slot: 'agenda-grade-semana', role: 'row' }, ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((d) => el('div', { role: 'columnheader', text: d }))),
@@ -227,8 +227,11 @@
    * destacado e a linha do agora. Clicar abre o painel do item.
    */
   function semanaComHoras(itens, inicio, titulo, mover, limiteDados, porDia) {
-    const H0 = 7, H1 = 21, ALT = 44; // horas visíveis e altura de uma hora (px)
+    const ALT = 44; // altura de uma hora (px)
     const dias = Array.from({ length: 7 }, (_, k) => somaDias(inicio, k));
+    // Das 7h às 21h; compromisso antes ou depois estica a grade, para aparecer na hora certa.
+    const marcadas = dias.flatMap((d) => porDia.get(d) || []).filter((i) => i.tipo === 'compromisso' && /^\d{2}:\d{2}$/.test(i.e.hora || '')).map((i) => Number(i.e.hora.slice(0, 2)));
+    const H0 = Math.min(7, ...marcadas), H1 = Math.max(21, ...marcadas.map((h) => h + 1));
     const NOMES_DIA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
     const agora = new Date();
     const minAgora = agora.getHours() * 60 + agora.getMinutes();
@@ -246,22 +249,28 @@
         el('button', { type: 'button', title: 'Voltar para a semana de hoje', on: { click: () => { E.agendaRef = HOJE; conteudo(rota()); } } }, 'Hoje'),
         el('button', { type: 'button', 'aria-label': 'Próxima semana', title: 'Próxima semana', on: { click: mover(1) } }, icone('chevron-right'))),
       el('h2', { text: titulo }),
-      el('span', { class: 'peq suave', text: `O painel lê ${curta(HOJE)} a ${curta(limiteDados)} (janela do adv painel); dias fora dela ficam esmaecidos.` }));
-    const colunaCab = dias.map((d, k) => el('div', { slot: 'semana-dia', role: 'columnheader', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'aria-label': dataInteira(d) },
+      el('span', { class: 'peq suave', text: `Mostra de ${curta(HOJE)} a ${curta(limiteDados)}. Antes de hoje, só o que continua em aberto.` }));
+    const colunaCab = dias.map((d, k) => el('div', { slot: 'semana-dia', role: 'columnheader', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'data-passado': d < HOJE || null, 'aria-label': dataInteira(d) },
       el('span', { text: NOMES_DIA[k] }), el('strong', { text: String(Number(d.slice(8, 10))) }),
       d >= HOJE ? el('button', { type: 'button', slot: 'agenda-mais-dia', 'aria-label': `Novo compromisso em ${dataInteira(d)}`, title: 'Novo compromisso neste dia', on: { click: () => novoCompromisso(d) } }, icone('plus')) : null));
     const faixa = dias.map((d) => el('div', { slot: 'semana-inteiro', role: 'gridcell', 'data-hoje': d === HOJE || null, 'aria-label': `${dataInteira(d)}, dia inteiro` }, (porDia.get(d) || []).filter((i) => !comHora(i)).map((i) => bloco(i))));
     const horas = Array.from({ length: H1 - H0 }, (_, h) => el('div', { slot: 'semana-hora', text: `${String(H0 + h).padStart(2, '0')}:00` }));
     const colunas = dias.map((d) => {
       const doDia = (porDia.get(d) || []).filter(comHora).sort((a, b) => a.e.hora.localeCompare(b.e.hora));
-      const col = el('div', { slot: 'semana-coluna', role: 'gridcell', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'aria-label': `${dataInteira(d)}: ${doDia.length} com hora` });
-      for (const [n, i] of doDia.entries()) {
-        const [hh, mm] = i.e.hora.split(':').map(Number);
-        const min = Math.min(Math.max(hh * 60 + mm, H0 * 60), (H1 * 60) - 30);
-        const mesmo = doDia.filter((x) => x.e.hora === i.e.hora);
-        const pos = mesmo.indexOf(i);
-        col.append(bloco(i, { style: `top:${((min - H0 * 60) / 60) * ALT}px;height:${ALT - 4}px;left:${(pos / mesmo.length) * 100}%;width:calc(${100 / mesmo.length}% - 4px)`, 'data-n': n }));
+      const col = el('div', { slot: 'semana-coluna', role: 'gridcell', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'data-passado': d < HOJE || null, 'aria-label': `${dataInteira(d)}: ${doDia.length} com hora` });
+      // Cada bloco ocupa uma hora: quem se cruza no tempo fica lado a lado, nunca por cima.
+      const minutos = (i) => Number(i.e.hora.slice(0, 2)) * 60 + Number(i.e.hora.slice(3));
+      const grupos = [];
+      for (const i of doDia) {
+        const m = minutos(i), g = grupos.at(-1);
+        const grupo = g && m < g.fim ? g : (grupos.push({ fim: 0, raias: [], itens: [] }), grupos.at(-1));
+        let raia = grupo.raias.findIndex((livre) => livre <= m);
+        if (raia < 0) raia = grupo.raias.length;
+        grupo.raias[raia] = m + 60; grupo.fim = Math.max(grupo.fim, m + 60); grupo.itens.push({ i, m, raia });
       }
+      grupos.flatMap((g) => g.itens.map((x) => ({ ...x, n: g.raias.length }))).forEach(({ i, m, raia, n }, ordem) => {
+        col.append(bloco(i, { style: `top:${((m - H0 * 60) / 60) * ALT}px;height:${ALT - 4}px;left:${(raia / n) * 100}%;width:calc(${100 / n}% - 4px)`, 'data-n': ordem }));
+      });
       if (d === HOJE && minAgora >= H0 * 60 && minAgora <= H1 * 60) col.append(el('div', { slot: 'semana-agora', style: `top:${((minAgora - H0 * 60) / 60) * ALT}px`, 'aria-hidden': 'true' }, el('span', { text: `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}` })));
       return col;
     });
@@ -269,7 +278,6 @@
       el('div', { slot: 'semana-canto' }), ...colunaCab,
       el('div', { slot: 'semana-canto', class: 'peq suave', text: 'dia inteiro' }), ...faixa,
       el('div', { slot: 'semana-horas' }, horas), ...colunas);
-    requestAnimationFrame(() => { const alvo = grade.closest('[data-slot="agenda-frame"]'); const h = Math.max(H0, Math.min(agora.getHours() - 1, H1 - 6)); if (alvo && dias.includes(HOJE)) alvo.scrollTop = (h - H0) * ALT; });
     return el('div', { slot: 'agenda-frame', 'data-visao': 'semana' }, cabecalho, grade);
   }
   const linkCaso = (id, apelido) => el('a', { href: `#/casos/${encodeURIComponent(id)}`, class: 'link-caso' }, ...fict(apelido));
@@ -333,7 +341,7 @@
       g.plano.length ? el('ul', { slot: 'lista-linhas' }, g.plano.map((x) => el('li', {}, selo(x.acao === 'criar' ? 'Criar' : 'Atualizar', 'novo'), el('div', { text: `${curta(x.data)}${x.hora ? ` ${x.hora}` : ''} · ${x.titulo}` })))) : el('p', { class: 'suave', text: 'Nada a enviar: já está igual.' }),
       el('p', { class: 'peq suave', text: 'Vai para o Google só o tipo, o apelido e o local, em evento privado. Nada é apagado lá.' }),
       g.plano.length && !g.confirmado ? botao('Enviar ao Google Agenda', { escrita: true, advogada: true, variante: 'primario', icone: 'check', on: { click: () => dialogo({
-        titulo: 'Enviar ao Google Agenda', descricao: `${g.plano.length} compromisso(s) da prévia. Só tipo, apelido e local; nada é apagado.`, campos: [], confirmar: 'Enviar',
+        titulo: 'Enviar ao Google Agenda', descricao: `${plural(g.plano.length, 'compromisso')} da prévia. Só tipo, apelido e local; nada é apagado.`, campos: [], confirmar: 'Enviar',
         comando: () => 'adv agenda google enviar --confirmar', pedido: () => ({ acao: 'google', sub: 'enviar' }) }) } }) : null);
   }
 

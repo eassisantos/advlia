@@ -130,7 +130,7 @@
       return el('td', { title: pa?.descricao || null }, c.etapa === 'encerrado' ? valor : celulaEditavel(`Editar a próxima ação de ${semFict(c.apelido)}${pa?.descricao ? `: ${pa.descricao}, ${quando(pa.data)}` : ''}`, valor, (b) => editarAcaoNaCelula(c, b)));
     } },
     { id: 'prontidao', nome: 'Prontidão', padrao: false, td: (c) => el('td', {}, chipProntidao(c, true, true) || el('span', { class: 'suave', text: '—' })) },
-    { id: 'prazo', nome: 'Prazo', td: (c) => el('td', { title: c.prazo ? `${c.prazo.descricao}${c.prazo.conferido ? '' : ' (estimado: confira)'}` : null }, c.prazo ? el('span', { 'data-estado': c.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(c.prazo.data)}${c.prazo.conferido ? '' : ' ~'}` }) : el('span', { class: 'suave', text: '—' })) },
+    { id: 'prazo', nome: 'Prazo', td: (c) => el('td', { title: c.prazo ? `${c.prazo.descricao}${c.prazo.conferido ? '' : ' (estimado: confira)'}` : null }, c.prazo ? el('span', { 'data-estado': c.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quandoPrazo(c.prazo.data)}${c.prazo.conferido ? '' : ' (estimado)'}` }) : el('span', { class: 'suave', text: '—' })) },
     { id: 'dias', nome: 'Dias / meta', padrao: false, td: (c) => el('td', { class: acimaDaMeta(c) ? '' : 'suave', style: acimaDaMeta(c) ? 'color:var(--pendente-ink);font-weight:600' : null, text: `${emDias(c.parado_dias)}${c.meta != null ? ` / ${c.meta}` : ''}` }) },
     { id: 'responsavel', nome: 'Responsável', td: (c) => {
       const valor = c.responsavel ? el('span', { class: 'linha' }, avatar(c.responsavel, { p: true }), semFict(c.responsavel).split(' ')[0]) : el('span', { class: 'suave', text: '—' });

@@ -14,7 +14,7 @@
   /** Executor da equipe no servidor (claude -p): { ligado, orcamento_usd, tempo_maximo_min, rodando, fila } ou null. */
   let EXECUTOR = null;
   const raiz = document.getElementById('app');
-  const { previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, nomeCaminho, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, ROTULO_CHAVE, nomeChave, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, quandoSemComando, partesDaPrevia, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO } = AdvUtil;
+  const { emTermosSimples, nomeDeArquivo, previaLegivel, haQuantoTempo, dataHoraCompleta, NAO_NO_PAINEL, SO_ADVOGADA, SEMANA, SVG, curta, curtoHash, emDias, abrirPergunta, rotuloDoCampo, minuscula, comFalta, aspas, NOMES_CAMPOS, CAMPOS_DATA_TELA, CAMPOS_SIM_NAO, BEN_INFO, hhmm, STATUS_CONTA, semPrefixo, NOME_MODELO, NOME_ESFORCO, FERRAMENTAS, quandoFoi, DICA_VERSAO, tamanhoTexto, URL_ESTADO, codFiltros, decFiltros, SUBPAGINAS_CASOS, LARGURA_MIN, LARGURA_MAX, textoDoValor, operadorDoFiltro, valorDoFiltro, fraseDosFiltros, ICONES_VISAO, NOMES_ICONE, copiaFiltros, mesmosFiltros, AGREGADOS, reaisCurto, arrastarParaRolar, ABAS_RELATORIO, ATALHOS_PERIODO, somaDias, pct, reais, semNumero, CORES_PESSOA, FILTROS_WA, DIA_MS, desde, ICONE_PILULA, ABAS_REL_WA, NOTAS, quandoCurtoWA, MEDIDAS_TEMPO, TIPOS_EVENTO, LOTE_WA, isoLocal, comNotas, desdeDe, VARIAVEIS, EMOJIS, DEGRAUS_ASSISTENTE, MOTIVOS_HANDOFF, NOME_AGENTE_ARQ, quandoArq, tamanhoArq, iconeArq, rotuloJson, ABAS_CASO, METODOS_EQUIPE, NOMES_AGENTE, nomeAgente, AGENTES_EQUIPE, NOMES_METODO, NOMES_ESPECIALISTA, ORIGEM_PEDIDO, PEDIDO_CANCELADO, PEDIDO_FEITO, EST_EXEC, DICA_EXEC, DICA_HASH, usd, nomeCaminho, dataBR, ORIGEM_DOC, NOME_ITEM, STATUS_ZAPSIGN, TIPOS_LINHA, resumoValor, avisoDevido, FILTROS_PRAZO, DESCRICOES_TELA, PASSOS_DO_ESCRITORIO, QUEM_AGE, GLOSSARIO, CMD_COPIADO, comandoEscritorio, comandoAtendimento, DIAS_SEMANA, CAMPOS_CONTRATADO, CAMPOS_DADOS_ESC, PODE_PAPEL, SONS, diasSemana, AREAS_ROTEIRO, CHAVES_WHATSAPP, CHAVES_EVOLUTION, ROTULO_CHAVE, nomeChave, PAPEL_CANAL, PEDIDOS_MCP, ORIGEM_CURTA, FILTROS_EXEC, ORIGEM_MODELO, GRUPOS_MODELO, PALAVRAS_MODELO, nomeGrupoModelo, nomeModelo, PALAVRA_CAMPO, capitalizar, ASSINANTES, segsDoNo, mdDoNo, itensDaLista, blocosDaFolha, MARGENS_TIMBRADO, MARGEM_TIMBRADO_MAX, ROTULO_MARGEM, DICA_MARGEM, POSICOES_TIMBRADO, TAMANHOS_TIMBRADO, urlTimbrado, posicaoTimbrado, larguraTimbrado, folhaParaImprimir, DOCS_PACOTE, NOME_CAMPO_CONTRATO, GRUPOS_MSG, grupoMsg, nomeMsg, ONDE_ENTRA_MSG, AJUDA, ATALHOS, DESTINOS_G, LIA_DITADO_MAX_S, ID_CONTATO_LIA, tamanhoLia, iconeAnexo, LIA_MIN, LIA_MAX, LIA_PADRAO, segLia, plural, diaLocal, horaLia, grupoLia, PASSOS_MKT, SITUACOES_MKT, ICONES_TEMAS, reaisC, nAnuncio, urlMidia, resumoMkt, camposEd, novoEd, mudancasEd, sujoEd, ariaErro, ACEITA_MIDIA, FIM_EXECUCAO, ICONE_TAREFA, atualizarEquipe, ultimaDaTarefa, trecho, foraDaJanela, janelaModal, mascararDadosSensiveis, semFict, iniciais, MASCARAS_CAMPO, cpfValidoTela, erroCampoTela, ICONE_NOTIF, semComandos, quandoSemComando, partesDaPrevia, CAMPOS_INT, CAMPOS_APROV, comQuem, nomeArq, nomePedido, ACAO_HISTORICO, ORIGEM_CAMPO, origemCampo, TIPO_LIXEIRA, loginDoNome, EVENTOS_ALERTA, TIPO_EXEC, ROTINAS, GRUPO_CAMPO, nomeCampo, rotuloLacuna, comTimbrado, CAMPOS_SENSIVEIS, mascararDado, LIA_ANEXOS, SUGESTOES_LIA, NOMES_ACAO_LIA, posicaoNoGrupo, LIMITES_RESPOSTA, ICONE_TIPO_ACAO } = AdvUtil;
 
   /** Nó da bolha. Com a máscara ligada o servidor já manda o texto mascarado; se houver marca de máscara, "Mostrar dados"
    *  pede a conversa inteira sem máscara (um clique, só nesta tela; some ao atualizar o painel). */
@@ -127,6 +127,8 @@
     if (d < 7) return `${SEMANA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${curta(iso)}`;
     return curta(iso);
   }
+  /** Prazo mostra sempre a data, além do "hoje", "amanhã" ou "venceu" (padrão jurídico: ninguém conta prazo de cabeça). */
+  const quandoPrazo = (iso) => { const t = quando(iso); return !iso || /\d\d\/\d\d/.test(t) ? t : `${t} · ${curta(iso)}`; };
   const caso = (id) => D.casos.find((c) => c.id === id);
   const contato = (id) => D.contatos.find((c) => c.id === id);
   const aprovacao = (id) => D.aprovacoes.find((a) => a.id === id);
@@ -555,7 +557,7 @@
   /**
    * `rodar` (decisão do dono, 03/12/2026: "copiar comando" vira "rodar"): no servidor, o botão principal roda a ação da
    * lista fechada ({ rotulo, icone, pedido, aviso, mostrar(r) → nós para mostrar o resultado no diálogo, depois(r) }).
-   * O comando continua à vista ("O que o painel roda"). Sem `rodar`, ou no protótipo, fica o Copiar.
+   * O comando que o painel roda fica em "Detalhes técnicos", recolhido. Sem `rodar`, ou no protótipo, fica o Copiar.
    */
   function dialogoComando({ titulo, descricao, campos, montar, aviso, resumo, pendencia, rodar }) {
     const roda = Boolean(rodar && MODO_API);
@@ -586,8 +588,8 @@
     };
     const avisoV = roda && rodar.aviso !== undefined ? rodar.aviso : aviso;
     const principal = [...campos.filter(Boolean), (roda
-      // Celular (item 296): o comando que o painel roda fica recolhido em "Ver o comando"; na tela larga, aberto.
-      ? el('details', { slot: 'dialog-comando', open: innerWidth >= 768 || null }, el('summary', {}, el('span', { slot: 'dialog-comando-largo', text: 'O que o painel roda' }), el('span', { slot: 'dialog-comando-curto', text: 'Ver o comando' })), cmd)
+      // Quem usa o painel decide pelo formulário; o comando fica para quem quiser conferir.
+      ? el('details', { slot: 'dialog-comando' }, el('summary', { text: 'Detalhes técnicos' }), cmd)
       : el('div', { style: 'display:grid;gap:6px' }, el('span', { style: 'font-weight:500', text: 'Comando' }), cmd)), avisoV ? el('p', { class: 'peq suave', text: avisoV }) : null, roda ? saida : null];
     const corpo = el('div', { slot: 'dialog-corpo' }, el('h2', { id: 'dlg-t', text: titulo }), descricao ? el('p', { class: 'suave', text: descricao }) : null,
       resumo ? el('div', { slot: 'dialog-com-resumo' }, el('div', { slot: 'dialog-campos' }, principal), lado) : principal);
@@ -866,7 +868,7 @@
       // organizar; Modelos de peças e Contratos vieram de Casos.
       { id: 'documentos', nome: 'Documentos', icone: 'files', n: docsAOrganizar() || null, estado: docsAOrganizar() ? 'novo' : null, grupos: [
         { itens: [
-          { id: 'organizar', nome: 'A organizar', icone: 'inbox', n: docsAOrganizar() || null, estado: docsAOrganizar() ? 'novo' : null, linha: docsAOrganizar() ? `${ativos().filter((c) => c.documento_novo).length} caso(s)` : 'nada chegou' },
+          { id: 'organizar', nome: 'A organizar', icone: 'inbox', n: docsAOrganizar() || null, estado: docsAOrganizar() ? 'novo' : null, linha: docsAOrganizar() ? plural(ativos().filter((c) => c.documento_novo).length, 'caso') : 'nada chegou' },
           { id: 'faltando', nome: 'Faltando', icone: 'file-exclamation-point', n: ativos().filter((c) => c.documentos_pendentes?.length).length || null, linha: 'o que pedir ao cliente' },
           { id: 'todos', nome: 'Todos os documentos', icone: 'search' },
         ] },
@@ -2256,7 +2258,7 @@
       return el('td', { title: pa?.descricao || null }, c.etapa === 'encerrado' ? valor : celulaEditavel(`Editar a próxima ação de ${semFict(c.apelido)}${pa?.descricao ? `: ${pa.descricao}, ${quando(pa.data)}` : ''}`, valor, (b) => editarAcaoNaCelula(c, b)));
     } },
     { id: 'prontidao', nome: 'Prontidão', padrao: false, td: (c) => el('td', {}, chipProntidao(c, true, true) || el('span', { class: 'suave', text: '—' })) },
-    { id: 'prazo', nome: 'Prazo', td: (c) => el('td', { title: c.prazo ? `${c.prazo.descricao}${c.prazo.conferido ? '' : ' (estimado: confira)'}` : null }, c.prazo ? el('span', { 'data-estado': c.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(c.prazo.data)}${c.prazo.conferido ? '' : ' ~'}` }) : el('span', { class: 'suave', text: '—' })) },
+    { id: 'prazo', nome: 'Prazo', td: (c) => el('td', { title: c.prazo ? `${c.prazo.descricao}${c.prazo.conferido ? '' : ' (estimado: confira)'}` : null }, c.prazo ? el('span', { 'data-estado': c.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quandoPrazo(c.prazo.data)}${c.prazo.conferido ? '' : ' (estimado)'}` }) : el('span', { class: 'suave', text: '—' })) },
     { id: 'dias', nome: 'Dias / meta', padrao: false, td: (c) => el('td', { class: acimaDaMeta(c) ? '' : 'suave', style: acimaDaMeta(c) ? 'color:var(--pendente-ink);font-weight:600' : null, text: `${emDias(c.parado_dias)}${c.meta != null ? ` / ${c.meta}` : ''}` }) },
     { id: 'responsavel', nome: 'Responsável', td: (c) => {
       const valor = c.responsavel ? el('span', { class: 'linha' }, avatar(c.responsavel, { p: true }), semFict(c.responsavel).split(' ')[0]) : el('span', { class: 'suave', text: '—' });
@@ -2653,7 +2655,7 @@
       })),
       el('div', { slot: 'report-funnel-desenho' }, svg,
         etapas.slice(1).map((e, j) => { const i = j + 1;
-          return el('span', { slot: 'report-funnel-passagem', 'data-pulou': pulou[i] ? '' : null, style: `left:${i * L}px`, 'aria-hidden': 'true', title: pulou[i] ? `${pulou[i]} caso(s) pularam ${nomeEtapa(e)}` : `De ${nomeEtapa(etapas[i - 1])} para ${nomeEtapa(e)}` },
+          return el('span', { slot: 'report-funnel-passagem', 'data-pulou': pulou[i] ? '' : null, style: `left:${i * L}px`, 'aria-hidden': 'true', title: pulou[i] ? `${plural(pulou[i], 'caso')} ${pulou[i] === 1 ? 'pulou' : 'pularam'} ${nomeEtapa(e)}` : `De ${nomeEtapa(etapas[i - 1])} para ${nomeEtapa(e)}` },
             pulou[i] ? `↑ ${pulou[i]} pulou` : pct(chegou[i], chegou[i - 1])); })));
   }
   function tabelaPorBeneficio(lista) {
@@ -4104,7 +4106,7 @@
   }
   /** Erro ou aviso do adv ("rótulo: a; b; c") vira tópico com o rótulo e, ao abrir, um item por parte. */
   function topicoConferencia(texto, erro, caso) {
-    const t = String(texto || '');
+    const t = emTermosSimples(texto);
     // O rótulo vai até o primeiro ":" fora de parênteses: "(atual: adv 0.144.0)" cortava o título no meio (auditoria visual, 07/12/2026).
     let i = -1; for (let j = 0, nivel = 0; j < t.length; j++) { if (t[j] === '(') nivel++; else if (t[j] === ')') nivel = Math.max(0, nivel - 1); else if (t[j] === ':' && !nivel) { i = j; break; } }
     const rotulo = i > 0 && i < 60 ? t.slice(0, i) : null;
@@ -4256,10 +4258,10 @@
     };
     // Item 220: cada contagem diz o que conta (a soma das partes, na dica).
     const dicaN = {
-      documentos: x ? `${x.documentos.faltam.length} faltando + ${x.documentos.a_organizar.length} a organizar` : `${k.documentos_pendentes?.length || 0} faltando + ${k.documento_novo || 0} novo(s)`,
-      prazos: x ? `${x.prazos.filter((p) => !p.cumprido).length} prazo(s) aberto(s) + ${x.agenda.filter((e) => !e.realizado).length} compromisso(s) por vir` : 'prazo e compromisso abertos',
+      documentos: x ? `${x.documentos.faltam.length} faltando + ${x.documentos.a_organizar.length} a organizar` : `${k.documentos_pendentes?.length || 0} faltando + ${plural(k.documento_novo || 0, 'novo')}`,
+      prazos: x ? `${plural(x.prazos.filter((p) => !p.cumprido).length, 'prazo aberto', 'prazos abertos')} + ${plural(x.agenda.filter((e) => !e.realizado).length, 'compromisso')} por vir` : 'prazo e compromisso abertos',
       contrato: 'pacote do contrato esperando a aprovação da advogada',
-      linha: x ? `${x.historico.length} mudança(s) de etapa + ${x.anotacoes.length} anotação(ões)` : '',
+      linha: x ? `${plural(x.historico.length, 'mudança')} de etapa + ${plural(x.anotacoes.length, 'anotação', 'anotações')}` : '',
     };
     const abaBotao = ([a, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(a === aba), id: `aba-${a}`, 'aria-controls': 'painel-aba', title: n[a] ? `${t}: ${dicaN[a]}` : null, on: { click: () => ir(`casos/${encodeURIComponent(k.id)}/${a}`) } }, t, n[a] ? el('span', {}, ' ', contagem(n[a], a === 'contrato' ? 'pendente' : null), el('span', { class: 'sr', text: ` (${dicaN[a]})` })) : null);
     // 05/12/2026 (pedido do dono): todas as abas numa faixa só, com rolagem horizontal, no lugar do menu "Mais".
@@ -4609,7 +4611,6 @@
   /** Item 206 (LíderHub: Destaques 2×2): quatro cartões, cada um leva à aba dele. */
   function destaquesDoCaso(k) {
     const ct = D.contatos.find((c) => c.caso === k.id);
-    const pa = k.proxima_acao || {};
     const x = k.detalhe;
     const faltam = x ? x.documentos.faltam.length : k.documentos_pendentes?.length || 0;
     const novos = x ? x.documentos.a_organizar.length : k.documento_novo || 0;
@@ -4617,8 +4618,6 @@
     const cartao = (href, ic, titulo, valor, sub, estado) => el('a', { slot: 'caso-destaque', href, 'data-estado': estado || null }, el('span', { slot: 'caso-destaque-titulo' }, icone(ic), titulo), el('strong', { text: valor }), el('span', { class: 'peq suave', text: sub }));
     const base = `#/casos/${encodeURIComponent(k.id)}`;
     return el('div', { slot: 'caso-destaques', role: 'list', 'aria-label': 'Destaques do caso' },
-      cartao(`${base}/prazos`, ICONE_TIPO_ACAO[pa.tipo] || 'clock', 'Próxima ação e prazo', pa.descricao ? `${pa.descricao}` : 'Sem próxima ação',
-        [pa.data ? quando(pa.data) : '', k.prazo ? `prazo ${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` : ''].filter(Boolean).join(' · ') || 'Defina o próximo passo', acaoVencida(k) || k.prazo?.nivel === 'urgente' ? 'urgente' : !pa.descricao ? 'pendente' : null),
       cartao(ct ? `#/atendimento/todas/${encodeURIComponent(ct.id)}` : `${base}/linha`, 'message-circle', 'Última conversa do WhatsApp', ct ? ct.ultima || '—' : 'Sem conversa',
         ct ? (ct.ultima_entrada && ct.ultima_entrada > (ct.ultima_saida || '') ? 'a pessoa escreveu por último' : 'o escritório respondeu por último') : 'Nenhum contato ligado ao caso', ct && ct.ultima_entrada > (ct.ultima_saida || '') ? 'pendente' : null),
       cartao(`${base}/documentos`, 'files', 'Documentos que faltam', faltam ? `${faltam} faltando` : 'Nada faltando', novos ? `${novos} novo${novos > 1 ? 's' : ''} para organizar` : 'pela lista do benefício', faltam ? 'pendente' : novos ? 'novo' : null),
@@ -4733,11 +4732,14 @@
         'Esconder vazios'),
       grupoCampos('caso', 'Caso',
         linha('briefcase', 'Benefício', nomeBeneficio(k.beneficio)),
+        ...(k.detalhe?.processos || []).map((p) => linha(p.tipo === 'judicial' ? 'scale' : 'file-text', p.tipo === 'judicial' ? 'Processo' : 'Requerimento', el('span', { class: 'linha', 'data-processo': '' },
+          el('span', { text: p.numero, title: p.tribunal ? p.tribunal.toUpperCase() : null }),
+          el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': `Copiar o número ${p.numero}`, title: 'Copiar o número', on: { click: () => copiar(p.numero, 'Número copiado.') } }, icone('copy'))))),
         linha(k.fase === 'judicial' ? 'gavel' : 'landmark', 'Fase', k.fase === 'judicial' ? 'Judicial' : 'Administrativa'),
         linha('kanban', 'Etapa', editavelNaFolha(k, `Mudar a etapa (hoje: ${nomeEtapa(k.etapa)})`, el('span', {}, nomeEtapa(k.etapa), N.PORTOES[k.etapa] ? el('span', { class: 'peq suave', text: `\u00a0· ${N.PORTOES[k.etapa].nome}` }) : null), (b) => editarEtapaNaCelula(k, b))),
         linha('user', 'Responsável', editavelNaFolha(k, `Mudar o responsável (hoje: ${semFict(k.responsavel) || 'ninguém'})`, k.responsavel ? el('span', { class: 'linha' }, avatar(k.responsavel, { p: true }), semFict(k.responsavel)) : el('span', { class: 'suave', text: 'Sem responsável' }), (b) => editarResponsavelNaCelula(k, b))),
         k.etapa === 'encerrado' ? null : linha('clock', 'Próxima ação', editavelNaFolha(k, 'Editar a próxima ação', pa.descricao ? el('span', { 'data-estado': acaoVencida(k) ? 'urgente' : null, text: `${pa.descricao} · ${quando(pa.data)}` }) : el('span', { 'data-estado': 'pendente', text: 'Sem próxima ação' }), (b) => editarAcaoNaCelula(k, b))),
-        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : nada()),
+        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quandoPrazo(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : nada()),
         k.etapa === 'encerrado' ? null : linha('calendar-clock', 'Na etapa', el('span', { 'data-estado': acimaDaMeta(k) ? 'pendente' : null, text: `${emDias(k.parado_dias || 0)}${k.meta != null ? ` · meta ${emDias(k.meta)}` : ''}` })),
         k.agenda ? linha('calendar', 'Compromisso', `${k.agenda.tipo} ${quando(k.agenda.data)}`) : null,
         linha('signature', 'Contrato', k.assinatura === 'assinado' ? 'Assinado' : k.assinatura ? String(k.assinatura) : nada()),
@@ -4801,7 +4803,8 @@
     }
     // Com decisão pendente ou caso encerrado, o prazo segue num card próprio; sem isso ele já está dentro de "Próxima ação e prazo".
     const prazoSeparado = (ap || encerrado) ? prazoCard : null;
-    return [destaquesDoCaso(k), conversasDoCaso(k), el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, ...conferenciaAviso, resumoRecolhivel(k))];
+    // A próxima ação e o prazo ficam no primeiro cartão da grade (uma vez só); o histórico das conversas vem depois.
+    return [destaquesDoCaso(k), el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, ...conferenciaAviso, resumoRecolhivel(k)), conversasDoCaso(k)];
   }
 
   /**
@@ -5134,7 +5137,7 @@
     const pasta = `casos/${k.id}`;
     const hist = [
       ct.pacote_aprovado_em ? { d: ct.pacote_aprovado_em, t: `Pacote aprovado por ${semFict(ct.pacote_aprovado_por)}`, sub: ct.pacote_hash ? 'versão exata registrada' : '', ic: 'stamp' } : null,
-      ...[...new Set(envios.map((a) => a.criado_em))].filter(Boolean).map((d) => ({ d, t: `Enviado ao ZapSign${envios.some((a) => a.sandbox) ? ' (modo de teste, sem validade jurídica)' : ''}`, sub: `${envios.filter((a) => a.criado_em === d).length} documento(s)`, ic: 'send' })),
+      ...[...new Set(envios.map((a) => a.criado_em))].filter(Boolean).map((d) => ({ d, t: `Enviado ao ZapSign${envios.some((a) => a.sandbox) ? ' (modo de teste, sem validade jurídica)' : ''}`, sub: plural(envios.filter((a) => a.criado_em === d).length, 'documento'), ic: 'send' })),
       ct.assinado_em && ct.assinado_em !== 'sim' ? { d: ct.assinado_em, t: 'Assinado', sub: ct.meio_assinatura || '', ic: 'signature' } : null,
     ].filter(Boolean).sort((a, b) => b.d.localeCompare(a.d));
     const folha = el('section', { slot: 'contrato-folha', 'aria-label': 'Texto do contrato' },
@@ -5298,7 +5301,7 @@
 
     // 1. Faça agora: o que tem consequência hoje, em ordem (prazo urgente, cliente urgente, decisão da advogada, ação vencida, data a confirmar).
     const agora = [
-      ...urgentes.map((p) => ({ chave: `p|${p.caso}|${p.descricao}`, ic: 'hourglass', est: 'urgente', t: p.descricao, sub: semFict(p.apelido), quando: quando(p.vencimento), href: `#/casos/${encodeURIComponent(p.caso)}/prazos` })),
+      ...urgentes.map((p) => ({ chave: `p|${p.caso}|${p.descricao}`, ic: 'hourglass', est: 'urgente', t: p.descricao, sub: semFict(p.apelido), quando: quandoPrazo(p.vencimento), href: `#/casos/${encodeURIComponent(p.caso)}/prazos` })),
       ...naFila.filter((c) => c.urgente).map((c) => ({ chave: `c|${c.id}`, ic: 'message-circle', est: 'urgente', t: `${semFict(c.nome)} espera uma pessoa`, sub: N.MOTIVOS[c.motivo] || c.motivo || '', quando: c.ultima, href: `#/atendimento/pessoa/${c.id}` })),
       ...(advogada ? aprov.map((a) => ({ chave: `a|${a.id}`, ic: 'stamp', est: 'pendente', t: a.portao ? `Decidir o portão ${a.portao}: ${a.titulo.toLowerCase()}` : `Decidir: ${a.titulo.toLowerCase()}`, sub: semFict(a.quem), quando: a.desde, href: `#/aprovacoes/pendentes/${encodeURIComponent(a.id)}` })) : []),
       ...vencidas.map((c) => ({ chave: `v|${c.id}`, ic: 'clock', est: 'urgente', t: c.proxima_acao.descricao, sub: semFict(c.apelido), quando: quando(c.proxima_acao.data), href: `#/casos/${encodeURIComponent(c.id)}` })),
@@ -5369,7 +5372,7 @@
           el('section', { slot: 'hoje-bloco', 'aria-label': 'Hoje, hora a hora' },
             el('header', {}, icone('calendar-clock'), el('h2', { text: 'Hoje, hora a hora' }), doDia.length ? contagem(doDia.length) : null, el('a', { href: '#/prazos/agenda', class: 'peq link-caso' }, 'agenda')),
             linhaDoDia || el('p', { class: 'peq suave', text: 'Nada marcado para hoje.' })),
-          bloco('Próximos 7 dias', 'calendar-days', proximos.slice(0, 7).map((x) => item({ ...x, direita: quando(x.d) })), { href: '#/prazos/agenda', n: proximos.length, vazioTexto: 'Nada nos próximos 7 dias.' }),
+          bloco('Próximos 7 dias', 'calendar-days', proximos.slice(0, 7).map((x) => item({ ...x, direita: quandoPrazo(x.d) })), { href: '#/prazos/agenda', n: proximos.length, vazioTexto: 'Nada nos próximos 7 dias.' }),
           vigiaNaDireita ? null : blocoVigia),
         el('div', { slot: 'hoje-coluna' },
           bloco('WhatsApp', 'message-circle', fila.slice(0, 4).map((c) => item({ ic: 'message-circle', est: c.urgente ? 'urgente' : null, t: semFict(c.nome), sub: N.MOTIVOS[c.motivo] || c.previa || '', href: `#/atendimento/pessoa/${c.id}`, direita: c.ultima })), { href: '#/atendimento/pessoa', n: fila.length, noAgora: naFila.length - fila.length, vazioTexto: 'Ninguém mais esperando.' }),
@@ -5592,7 +5595,7 @@
         el('button', { type: 'button', on: { click: () => { E.agendaRef = HOJE; conteudo(rota()); } } }, 'Hoje'),
         el('button', { type: 'button', 'aria-label': visao === 'semana' ? 'Próxima semana' : 'Próximo mês', on: { click: mover(1) } }, icone('chevron-right'))),
       el('h2', { text: titulo }),
-      el('span', { class: 'peq suave', text: `O painel lê ${curta(HOJE)} a ${curta(limiteDados)} (janela do adv painel); dias fora dela ficam esmaecidos.` }));
+      el('span', { class: 'peq suave', text: `Mostra de ${curta(HOJE)} a ${curta(limiteDados)}. Antes de hoje, só o que continua em aberto.` }));
     const dias = Array.from({ length: nDias }, (_, k) => somaDias(inicio, k));
     const grade = el('div', { slot: 'agenda-grade', 'data-visao': visao, role: 'grid', 'aria-label': titulo },
       el('div', { slot: 'agenda-grade-semana', role: 'row' }, ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((d) => el('div', { role: 'columnheader', text: d }))),
@@ -5614,8 +5617,11 @@
    * destacado e a linha do agora. Clicar abre o painel do item.
    */
   function semanaComHoras(itens, inicio, titulo, mover, limiteDados, porDia) {
-    const H0 = 7, H1 = 21, ALT = 44; // horas visíveis e altura de uma hora (px)
+    const ALT = 44; // altura de uma hora (px)
     const dias = Array.from({ length: 7 }, (_, k) => somaDias(inicio, k));
+    // Das 7h às 21h; compromisso antes ou depois estica a grade, para aparecer na hora certa.
+    const marcadas = dias.flatMap((d) => porDia.get(d) || []).filter((i) => i.tipo === 'compromisso' && /^\d{2}:\d{2}$/.test(i.e.hora || '')).map((i) => Number(i.e.hora.slice(0, 2)));
+    const H0 = Math.min(7, ...marcadas), H1 = Math.max(21, ...marcadas.map((h) => h + 1));
     const NOMES_DIA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
     const agora = new Date();
     const minAgora = agora.getHours() * 60 + agora.getMinutes();
@@ -5633,22 +5639,28 @@
         el('button', { type: 'button', title: 'Voltar para a semana de hoje', on: { click: () => { E.agendaRef = HOJE; conteudo(rota()); } } }, 'Hoje'),
         el('button', { type: 'button', 'aria-label': 'Próxima semana', title: 'Próxima semana', on: { click: mover(1) } }, icone('chevron-right'))),
       el('h2', { text: titulo }),
-      el('span', { class: 'peq suave', text: `O painel lê ${curta(HOJE)} a ${curta(limiteDados)} (janela do adv painel); dias fora dela ficam esmaecidos.` }));
-    const colunaCab = dias.map((d, k) => el('div', { slot: 'semana-dia', role: 'columnheader', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'aria-label': dataInteira(d) },
+      el('span', { class: 'peq suave', text: `Mostra de ${curta(HOJE)} a ${curta(limiteDados)}. Antes de hoje, só o que continua em aberto.` }));
+    const colunaCab = dias.map((d, k) => el('div', { slot: 'semana-dia', role: 'columnheader', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'data-passado': d < HOJE || null, 'aria-label': dataInteira(d) },
       el('span', { text: NOMES_DIA[k] }), el('strong', { text: String(Number(d.slice(8, 10))) }),
       d >= HOJE ? el('button', { type: 'button', slot: 'agenda-mais-dia', 'aria-label': `Novo compromisso em ${dataInteira(d)}`, title: 'Novo compromisso neste dia', on: { click: () => novoCompromisso(d) } }, icone('plus')) : null));
     const faixa = dias.map((d) => el('div', { slot: 'semana-inteiro', role: 'gridcell', 'data-hoje': d === HOJE || null, 'aria-label': `${dataInteira(d)}, dia inteiro` }, (porDia.get(d) || []).filter((i) => !comHora(i)).map((i) => bloco(i))));
     const horas = Array.from({ length: H1 - H0 }, (_, h) => el('div', { slot: 'semana-hora', text: `${String(H0 + h).padStart(2, '0')}:00` }));
     const colunas = dias.map((d) => {
       const doDia = (porDia.get(d) || []).filter(comHora).sort((a, b) => a.e.hora.localeCompare(b.e.hora));
-      const col = el('div', { slot: 'semana-coluna', role: 'gridcell', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'aria-label': `${dataInteira(d)}: ${doDia.length} com hora` });
-      for (const [n, i] of doDia.entries()) {
-        const [hh, mm] = i.e.hora.split(':').map(Number);
-        const min = Math.min(Math.max(hh * 60 + mm, H0 * 60), (H1 * 60) - 30);
-        const mesmo = doDia.filter((x) => x.e.hora === i.e.hora);
-        const pos = mesmo.indexOf(i);
-        col.append(bloco(i, { style: `top:${((min - H0 * 60) / 60) * ALT}px;height:${ALT - 4}px;left:${(pos / mesmo.length) * 100}%;width:calc(${100 / mesmo.length}% - 4px)`, 'data-n': n }));
+      const col = el('div', { slot: 'semana-coluna', role: 'gridcell', 'data-hoje': d === HOJE || null, 'data-fora': d > limiteDados || null, 'data-passado': d < HOJE || null, 'aria-label': `${dataInteira(d)}: ${doDia.length} com hora` });
+      // Cada bloco ocupa uma hora: quem se cruza no tempo fica lado a lado, nunca por cima.
+      const minutos = (i) => Number(i.e.hora.slice(0, 2)) * 60 + Number(i.e.hora.slice(3));
+      const grupos = [];
+      for (const i of doDia) {
+        const m = minutos(i), g = grupos.at(-1);
+        const grupo = g && m < g.fim ? g : (grupos.push({ fim: 0, raias: [], itens: [] }), grupos.at(-1));
+        let raia = grupo.raias.findIndex((livre) => livre <= m);
+        if (raia < 0) raia = grupo.raias.length;
+        grupo.raias[raia] = m + 60; grupo.fim = Math.max(grupo.fim, m + 60); grupo.itens.push({ i, m, raia });
       }
+      grupos.flatMap((g) => g.itens.map((x) => ({ ...x, n: g.raias.length }))).forEach(({ i, m, raia, n }, ordem) => {
+        col.append(bloco(i, { style: `top:${((m - H0 * 60) / 60) * ALT}px;height:${ALT - 4}px;left:${(raia / n) * 100}%;width:calc(${100 / n}% - 4px)`, 'data-n': ordem }));
+      });
       if (d === HOJE && minAgora >= H0 * 60 && minAgora <= H1 * 60) col.append(el('div', { slot: 'semana-agora', style: `top:${((minAgora - H0 * 60) / 60) * ALT}px`, 'aria-hidden': 'true' }, el('span', { text: `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}` })));
       return col;
     });
@@ -5656,7 +5668,6 @@
       el('div', { slot: 'semana-canto' }), ...colunaCab,
       el('div', { slot: 'semana-canto', class: 'peq suave', text: 'dia inteiro' }), ...faixa,
       el('div', { slot: 'semana-horas' }, horas), ...colunas);
-    requestAnimationFrame(() => { const alvo = grade.closest('[data-slot="agenda-frame"]'); const h = Math.max(H0, Math.min(agora.getHours() - 1, H1 - 6)); if (alvo && dias.includes(HOJE)) alvo.scrollTop = (h - H0) * ALT; });
     return el('div', { slot: 'agenda-frame', 'data-visao': 'semana' }, cabecalho, grade);
   }
   const linkCaso = (id, apelido) => el('a', { href: `#/casos/${encodeURIComponent(id)}`, class: 'link-caso' }, ...fict(apelido));
@@ -5720,7 +5731,7 @@
       g.plano.length ? el('ul', { slot: 'lista-linhas' }, g.plano.map((x) => el('li', {}, selo(x.acao === 'criar' ? 'Criar' : 'Atualizar', 'novo'), el('div', { text: `${curta(x.data)}${x.hora ? ` ${x.hora}` : ''} · ${x.titulo}` })))) : el('p', { class: 'suave', text: 'Nada a enviar: já está igual.' }),
       el('p', { class: 'peq suave', text: 'Vai para o Google só o tipo, o apelido e o local, em evento privado. Nada é apagado lá.' }),
       g.plano.length && !g.confirmado ? botao('Enviar ao Google Agenda', { escrita: true, advogada: true, variante: 'primario', icone: 'check', on: { click: () => dialogo({
-        titulo: 'Enviar ao Google Agenda', descricao: `${g.plano.length} compromisso(s) da prévia. Só tipo, apelido e local; nada é apagado.`, campos: [], confirmar: 'Enviar',
+        titulo: 'Enviar ao Google Agenda', descricao: `${plural(g.plano.length, 'compromisso')} da prévia. Só tipo, apelido e local; nada é apagado.`, campos: [], confirmar: 'Enviar',
         comando: () => 'adv agenda google enviar --confirmar', pedido: () => ({ acao: 'google', sub: 'enviar' }) }) } }) : null);
   }
 
@@ -5889,7 +5900,7 @@
       : a.tipo === 'proposta' ? 'Libera o envio desta proposta ao cliente pelo serviço do WhatsApp, exatamente com este texto.'
         : `${N.PORTOES[k?.etapa]?.nome || 'Portão'}: ${N.PORTOES[k?.etapa]?.o_que || ''}. Fica registrado no caso com data, nome e a versão exata do que foi lido.`;
     const arquivos = a.arquivos.map((f, i) => el('details', { slot: 'approval-file', open: i === 0 },
-      el('summary', {}, icone('chevron-right', 'chev'), icone('file-text'), el('span', { text: f.nome })),
+      el('summary', {}, icone('chevron-right', 'chev'), icone('file-text'), el('span', { text: nomeDeArquivo(f.nome), title: f.nome })),
       textoComLacunas(f.texto),
       f.cortado ? el('p', { slot: 'aviso-lacuna', style: 'padding:0 16px', text: 'Arquivo grande: a tela mostra o começo; a aprovação vale para o arquivo inteiro.' }) : null));
     const comando = `${a.comando.replace('<pacote>', a.pacote)} --por "${D.usuario.nome}"`;
@@ -6563,7 +6574,7 @@
         : lia?.no_ar ? [`No ar, porta ${lia.porta}`, 'assinado', 'circle-check']
           : fora ? ['Desligada', 'pendente', 'circle-dashed'] : ['Religando', 'pendente', 'loader-circle'];
     const oQue = !sv.ligado_alguma_vez || !sv.no_ar ? 'Ligue o servidor no computador do escritório (no Windows, basta entrar de novo).'
-      : fora ? `Motivo: ${fora.motivo}. Depois de resolver, reinicie o servidor no computador do escritório.` : lia?.religadas ? `Religada ${lia.religadas} vez(es) desde que o servidor ligou.` : '';
+      : fora ? `Motivo: ${fora.motivo}. Depois de resolver, reinicie o servidor no computador do escritório.` : lia?.religadas ? `Religada ${plural(lia.religadas, 'vez', 'vezes')} desde que o servidor ligou.` : '';
     return secaoAjuste('Atendente do WhatsApp (IA)', 'Roda no computador do escritório (adv servidor). Na API oficial, a Meta entrega as mensagens num endereço HTTPS público que abre só /webhook (Tailscale Funnel); a Evolution roda no mesmo computador e não precisa desse endereço. Como instalar: guia do Windows, parte "WhatsApp".',
       linhaValor(ic, 'Situação', selo(t, est, ic)),
       oQue ? el('p', { class: 'peq suave', style: 'padding:0 16px 8px', text: oQue }) : null);
@@ -6805,7 +6816,7 @@
       secaoEditavel('Consultas', 'O que a assistente oferece ao marcar.', editarConsultas,
         linhaValor('calendar', 'Dias e horários', a.consultas.dias.length ? `${diasSemana(a.consultas.dias)} · ${(a.consultas.horarios || []).join(', ')}` : ''),
         linhaValor('users', 'Modalidades', (a.consultas.modalidades || []).map((m) => (m === 'video' ? 'Vídeo' : 'Presencial')).join(', ')),
-        linhaValor('hourglass', 'Antecedência e janela', `${a.consultas.antecedencia_dias ?? '—'} dia(s) de antecedência · até ${a.consultas.janela_dias ?? '—'} dias`)),
+        linhaValor('hourglass', 'Antecedência e janela', `${a.consultas.antecedencia_dias == null ? '—' : plural(a.consultas.antecedencia_dias, 'dia')} de antecedência · até ${a.consultas.janela_dias ?? '—'} dias`)),
         secaoEditavel('A assistente', 'Modelo, esforço e o que ela atende.', editarAssistente,
         linhaValor('bot', 'Modelo', el('span', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, `${nomeModelo[a.modelo.id] || a.modelo.id || '—'}${a.modelo.esforco ? ` · esforço ${(nomeEsforco[a.modelo.esforco] || a.modelo.esforco).toLowerCase()}` : ''}`, a.modelo.id === 'claude-opus-5-5' ? SELO_CREDITOS() : null)),
         linhaValor('briefcase', 'Benefícios que atende', (a.beneficios || []).join(', ')),
@@ -7370,10 +7381,10 @@
     const reler = () => { E.seguranca = undefined; conteudo(rota()); };
     const acaoConta = async (pedido) => { const r = await postarAcao(pedido); avisar(r.mensagem || 'Feito.'); return r.resultado || {}; };
     const duas = secaoAjuste('Verificação em duas etapas', 'Depois da senha, o painel pede um código de 6 dígitos do aplicativo autenticador do seu celular (Google Authenticator, Microsoft Authenticator, Authy). Opcional.',
-      linhaValor(d.ativa ? 'shield-check' : 'shield', 'Situação', d.ativa ? el('span', {}, selo('Ligada', 'assinado', 'shield-check'), el('span', { class: 'peq suave', text: ` desde ${dataBR(d.desde)} · ${d.recuperacao_restantes} código(s) de recuperação` }))
+      linhaValor(d.ativa ? 'shield-check' : 'shield', 'Situação', d.ativa ? el('span', {}, selo('Ligada', 'assinado', 'shield-check'), el('span', { class: 'peq suave', text: ` desde ${dataBR(d.desde)} · ${plural(d.recuperacao_restantes, 'código')} de recuperação` }))
         : selo('Desligada', null, 'shield'),
       d.ativa ? botao('Desligar…', { icone: 'shield', variante: 'fantasma', on: { click: () => desligarDuasEtapas() } }) : botao('Ligar…', { icone: 'shield-check', variante: 'primario', on: { click: () => ligarDuasEtapas(acaoConta, reler) } })),
-      d.ativa && d.recuperacao_restantes <= 2 ? el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: `Restam ${d.recuperacao_restantes} código(s) de recuperação. Para gerar novos, desligue e ligue de novo (o aplicativo ganha uma chave nova).` }) : null);
+      d.ativa && d.recuperacao_restantes <= 2 ? el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: `${d.recuperacao_restantes === 1 ? 'Resta' : 'Restam'} ${plural(d.recuperacao_restantes, 'código')} de recuperação. Para gerar novos, desligue e ligue de novo (o aplicativo ganha uma chave nova).` }) : null);
     const aps = sg.aparelhos || [];
     // Itens 327 e 328 (LíderHub: "Último acesso: ontem · IP", [Desconectar] por linha e [Sair dos outros aparelhos] no
     // cabeçalho da seção): o aparelho atual só com o selo; os outros com [Desconectar].
@@ -7391,7 +7402,7 @@
       on: { click: () => acaoConta({ acao: 'conta_sair_outros' }).then(reler).catch((e) => avisar(`Não deu: ${e.message}`, null, null, true)) } }));
     const n = sg.codigos_senha || 0;
     const senha = secaoAjuste('Recuperar a senha', 'Se esquecer a senha, um código de recuperação troca por uma nova na tela de entrada ("Esqueci minha senha"). O painel não envia e-mail nem SMS. Não desliga a verificação em duas etapas.',
-      linhaValor('key-round', 'Códigos guardados', n ? el('span', {}, selo(`${n} código(s)`, n <= 2 ? 'pendente' : 'assinado', 'key-round')) : selo('Nenhum', 'pendente', 'triangle-exclamation-point'),
+      linhaValor('key-round', 'Códigos guardados', n ? el('span', {}, selo(plural(n, 'código'), n <= 2 ? 'pendente' : 'assinado', 'key-round')) : selo('Nenhum', 'pendente', 'triangle-exclamation-point'),
         botao(n ? 'Gerar novos…' : 'Gerar códigos…', { icone: 'key-round', variante: n ? 'contorno' : 'primario', on: { click: () => gerarCodigosDeSenha(acaoConta, reler) } })),
       n ? null : el('p', { class: 'peq', 'data-estado': 'pendente', style: 'padding:0 16px 8px', text: 'Sem códigos, só outra advogada ou o terminal do computador do escritório redefinem a sua senha.' }));
     return [senha, duas, aparelhos];
@@ -7543,7 +7554,7 @@
     const l = ativos().filter((c) => c.documento_novo).sort((a, b) => b.documento_novo - a.documento_novo);
     if (MODO_API && l.length && E.docsTodos === undefined) carregar('docs:todos', '/api/documentos/todos', (r) => { E.docsTodos = r.documentos; });
     const arquivos = (c) => (E.docsTodos || []).filter((d) => d.caso === c.id && !d.organizado);
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'A organizar' }), el('span', { class: 'peq suave', text: l.length ? `${docsAOrganizar()} arquivo(s) em ${l.length} caso(s)` : 'nada esperando' })),
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'A organizar' }), el('span', { class: 'peq suave', text: l.length ? `${plural(docsAOrganizar(), 'arquivo')} em ${plural(l.length, 'caso')}` : 'nada esperando' })),
       l.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table', 'data-cartoes': true },
         el('thead', {}, el('tr', {}, ['Caso', 'Chegaram', 'De onde', 'Etapa', ''].map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
         el('tbody', {}, l.map((c) => { const fs = arquivos(c); const origens = [...new Set(fs.map((d) => d.origem))];
@@ -7616,7 +7627,7 @@
     const trilho = (x) => el('span', { slot: 'exec-trilho' },
       seloCurto(`leu ${x.trilho?.leu || 0}`, `${x.trilho?.leu || 0} leituras (caso, referências, documentos)`, null, 'search'),
       seloCurto(`fez ${x.trilho?.fez || 0}`, `${x.trilho?.fez || 0} ações (gravar, adv, especialistas)`, null, 'pencil'),
-      x.trilho?.recusas ? seloCurto(`${x.trilho.recusas} falhou`, `${x.trilho.recusas} ação(ões) recusada(s) pelas regras da execução`, 'pendente', 'circle-x') : null);
+      x.trilho?.recusas ? seloCurto(`${x.trilho.recusas} falhou`, `${plural(x.trilho.recusas, 'ação recusada', 'ações recusadas')} pelas regras da execução`, 'pendente', 'circle-x') : null);
     const tabela = vis.length ? el('table', { slot: 'table', 'data-cartoes': true }, el('thead', {}, el('tr', {}, ['Estado', 'O quê', 'Caso', 'Quem pediu', 'Quando', 'Passo a passo', 'Custo', ''].map((t) => el('th', { text: t })))),
       el('tbody', {}, vis.map((x) => { const [tt, ti] = TIPO_EXEC[x.tipo] || TIPO_EXEC.pedido; const k = x.caso ? caso(x.caso) : null;
         return el('tr', {}, el('td', {}, seloExec(x, true)),

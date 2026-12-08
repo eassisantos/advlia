@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.153.0 — 08/12/2026
+
+- Prazo mostra sempre a data, além de "hoje", "amanhã" ou "venceu"; o estimado aparece escrito, no lugar do "~".
+- Ficha do caso: número do processo e do requerimento, com botão de copiar (só na ficha, nunca na leitura geral do
+  painel); a próxima ação e o prazo aparecem uma vez, no primeiro cartão, e as conversas vêm depois.
+- A tela fala a língua do escritório: conferência sem nome de arquivo ou de campo, aprovação com o nome do documento,
+  comando recolhido em "Detalhes técnicos" e plurais por extenso, sem "(s)".
+- Área de clique mínima de 24 px nos links e botões de texto; a coluna do caso mais larga na tela grande.
+- Agenda, vista Semana: os prazos da faixa "dia inteiro" não são mais esmagados em tela baixa; compromisso antes das 7h
+  ou depois das 21h aparece na hora certa; compromissos que se cruzam ficam lado a lado.
+- Agendar o mesmo tipo no mesmo dia em outra hora não apaga mais o compromisso anterior.
+
 ## 0.152.0 — 08/12/2026
 
 - Conversas: recolher a lista não esconde mais a conversa; a lista vira uma faixa de avatares.

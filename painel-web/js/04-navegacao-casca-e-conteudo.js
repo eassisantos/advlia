@@ -53,7 +53,7 @@
       // organizar; Modelos de peças e Contratos vieram de Casos.
       { id: 'documentos', nome: 'Documentos', icone: 'files', n: docsAOrganizar() || null, estado: docsAOrganizar() ? 'novo' : null, grupos: [
         { itens: [
-          { id: 'organizar', nome: 'A organizar', icone: 'inbox', n: docsAOrganizar() || null, estado: docsAOrganizar() ? 'novo' : null, linha: docsAOrganizar() ? `${ativos().filter((c) => c.documento_novo).length} caso(s)` : 'nada chegou' },
+          { id: 'organizar', nome: 'A organizar', icone: 'inbox', n: docsAOrganizar() || null, estado: docsAOrganizar() ? 'novo' : null, linha: docsAOrganizar() ? plural(ativos().filter((c) => c.documento_novo).length, 'caso') : 'nada chegou' },
           { id: 'faltando', nome: 'Faltando', icone: 'file-exclamation-point', n: ativos().filter((c) => c.documentos_pendentes?.length).length || null, linha: 'o que pedir ao cliente' },
           { id: 'todos', nome: 'Todos os documentos', icone: 'search' },
         ] },

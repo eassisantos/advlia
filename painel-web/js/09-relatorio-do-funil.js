@@ -217,7 +217,7 @@
       })),
       el('div', { slot: 'report-funnel-desenho' }, svg,
         etapas.slice(1).map((e, j) => { const i = j + 1;
-          return el('span', { slot: 'report-funnel-passagem', 'data-pulou': pulou[i] ? '' : null, style: `left:${i * L}px`, 'aria-hidden': 'true', title: pulou[i] ? `${pulou[i]} caso(s) pularam ${nomeEtapa(e)}` : `De ${nomeEtapa(etapas[i - 1])} para ${nomeEtapa(e)}` },
+          return el('span', { slot: 'report-funnel-passagem', 'data-pulou': pulou[i] ? '' : null, style: `left:${i * L}px`, 'aria-hidden': 'true', title: pulou[i] ? `${plural(pulou[i], 'caso')} ${pulou[i] === 1 ? 'pulou' : 'pularam'} ${nomeEtapa(e)}` : `De ${nomeEtapa(etapas[i - 1])} para ${nomeEtapa(e)}` },
             pulou[i] ? `↑ ${pulou[i]} pulou` : pct(chegou[i], chegou[i - 1])); })));
   }
   function tabelaPorBeneficio(lista) {

@@ -123,7 +123,6 @@
   /** Item 206 (LíderHub: Destaques 2×2): quatro cartões, cada um leva à aba dele. */
   function destaquesDoCaso(k) {
     const ct = D.contatos.find((c) => c.caso === k.id);
-    const pa = k.proxima_acao || {};
     const x = k.detalhe;
     const faltam = x ? x.documentos.faltam.length : k.documentos_pendentes?.length || 0;
     const novos = x ? x.documentos.a_organizar.length : k.documento_novo || 0;
@@ -131,8 +130,6 @@
     const cartao = (href, ic, titulo, valor, sub, estado) => el('a', { slot: 'caso-destaque', href, 'data-estado': estado || null }, el('span', { slot: 'caso-destaque-titulo' }, icone(ic), titulo), el('strong', { text: valor }), el('span', { class: 'peq suave', text: sub }));
     const base = `#/casos/${encodeURIComponent(k.id)}`;
     return el('div', { slot: 'caso-destaques', role: 'list', 'aria-label': 'Destaques do caso' },
-      cartao(`${base}/prazos`, ICONE_TIPO_ACAO[pa.tipo] || 'clock', 'Próxima ação e prazo', pa.descricao ? `${pa.descricao}` : 'Sem próxima ação',
-        [pa.data ? quando(pa.data) : '', k.prazo ? `prazo ${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` : ''].filter(Boolean).join(' · ') || 'Defina o próximo passo', acaoVencida(k) || k.prazo?.nivel === 'urgente' ? 'urgente' : !pa.descricao ? 'pendente' : null),
       cartao(ct ? `#/atendimento/todas/${encodeURIComponent(ct.id)}` : `${base}/linha`, 'message-circle', 'Última conversa do WhatsApp', ct ? ct.ultima || '—' : 'Sem conversa',
         ct ? (ct.ultima_entrada && ct.ultima_entrada > (ct.ultima_saida || '') ? 'a pessoa escreveu por último' : 'o escritório respondeu por último') : 'Nenhum contato ligado ao caso', ct && ct.ultima_entrada > (ct.ultima_saida || '') ? 'pendente' : null),
       cartao(`${base}/documentos`, 'files', 'Documentos que faltam', faltam ? `${faltam} faltando` : 'Nada faltando', novos ? `${novos} novo${novos > 1 ? 's' : ''} para organizar` : 'pela lista do benefício', faltam ? 'pendente' : novos ? 'novo' : null),
@@ -247,11 +244,14 @@
         'Esconder vazios'),
       grupoCampos('caso', 'Caso',
         linha('briefcase', 'Benefício', nomeBeneficio(k.beneficio)),
+        ...(k.detalhe?.processos || []).map((p) => linha(p.tipo === 'judicial' ? 'scale' : 'file-text', p.tipo === 'judicial' ? 'Processo' : 'Requerimento', el('span', { class: 'linha', 'data-processo': '' },
+          el('span', { text: p.numero, title: p.tribunal ? p.tribunal.toUpperCase() : null }),
+          el('button', { type: 'button', slot: 'copiar-pequeno', 'aria-label': `Copiar o número ${p.numero}`, title: 'Copiar o número', on: { click: () => copiar(p.numero, 'Número copiado.') } }, icone('copy'))))),
         linha(k.fase === 'judicial' ? 'gavel' : 'landmark', 'Fase', k.fase === 'judicial' ? 'Judicial' : 'Administrativa'),
         linha('kanban', 'Etapa', editavelNaFolha(k, `Mudar a etapa (hoje: ${nomeEtapa(k.etapa)})`, el('span', {}, nomeEtapa(k.etapa), N.PORTOES[k.etapa] ? el('span', { class: 'peq suave', text: `\u00a0· ${N.PORTOES[k.etapa].nome}` }) : null), (b) => editarEtapaNaCelula(k, b))),
         linha('user', 'Responsável', editavelNaFolha(k, `Mudar o responsável (hoje: ${semFict(k.responsavel) || 'ninguém'})`, k.responsavel ? el('span', { class: 'linha' }, avatar(k.responsavel, { p: true }), semFict(k.responsavel)) : el('span', { class: 'suave', text: 'Sem responsável' }), (b) => editarResponsavelNaCelula(k, b))),
         k.etapa === 'encerrado' ? null : linha('clock', 'Próxima ação', editavelNaFolha(k, 'Editar a próxima ação', pa.descricao ? el('span', { 'data-estado': acaoVencida(k) ? 'urgente' : null, text: `${pa.descricao} · ${quando(pa.data)}` }) : el('span', { 'data-estado': 'pendente', text: 'Sem próxima ação' }), (b) => editarAcaoNaCelula(k, b))),
-        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quando(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : nada()),
+        linha('hourglass', 'Prazo', k.prazo ? el('span', { 'data-estado': k.prazo.nivel === 'urgente' ? 'urgente' : null, text: `${quandoPrazo(k.prazo.data)}${k.prazo.conferido ? '' : ' (estimado)'}` }) : nada()),
         k.etapa === 'encerrado' ? null : linha('calendar-clock', 'Na etapa', el('span', { 'data-estado': acimaDaMeta(k) ? 'pendente' : null, text: `${emDias(k.parado_dias || 0)}${k.meta != null ? ` · meta ${emDias(k.meta)}` : ''}` })),
         k.agenda ? linha('calendar', 'Compromisso', `${k.agenda.tipo} ${quando(k.agenda.data)}`) : null,
         linha('signature', 'Contrato', k.assinatura === 'assinado' ? 'Assinado' : k.assinatura ? String(k.assinatura) : nada()),
@@ -315,7 +315,8 @@
     }
     // Com decisão pendente ou caso encerrado, o prazo segue num card próprio; sem isso ele já está dentro de "Próxima ação e prazo".
     const prazoSeparado = (ap || encerrado) ? prazoCard : null;
-    return [destaquesDoCaso(k), conversasDoCaso(k), el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, ...conferenciaAviso, resumoRecolhivel(k))];
+    // A próxima ação e o prazo ficam no primeiro cartão da grade (uma vez só); o histórico das conversas vem depois.
+    return [destaquesDoCaso(k), el('div', { slot: 'case-grid' }, principal, ...conferenciaErro, prazoSeparado, ...conferenciaAviso, resumoRecolhivel(k)), conversasDoCaso(k)];
   }
 
   /**

@@ -252,6 +252,8 @@ export function modeloDoCaso(status, conferir, aOrganizar, arquivos = null, { pa
   const ref = (lista, x, i) => ({ lista, indice: i, chave: chaveDoItem(x) });
   return {
     id: c.id,
+    // Número do processo (judicial) e do requerimento (INSS): só na ficha, nunca no /api/painel.
+    processos: (c.processos || []).map((p) => ({ numero: String(p.numero || ''), tipo: p.tipo || '', tribunal: String(p.tribunal || '') })),
     prazos: (c.prazos || []).map((p, i) => ({ descricao: p.descricao, vencimento: p.vencimento, interno: p.interno || '', origem: p.origem || '', justica: p.justica || '', conferido: Boolean(p.conferido_por), cumprido: Boolean(p.cumprido), item: ref('prazos', p, i) })),
     agenda: (c.agenda || []).map((e, i) => ({ tipo: NOMES.COMPROMISSOS[e.tipo] || e.tipo, tipo_id: e.tipo, data: e.data, hora: e.hora || '', local: e.local || '', descricao: e.descricao || '', realizado: Boolean(e.realizado), a_confirmar: Boolean(e.a_confirmar), item: ref('agenda', e, i) })),
     historico: (c.historico || []).map((h) => ({ data: h.data, de: h.de, para: h.para, nota: h.nota || '' })),

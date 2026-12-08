@@ -60,10 +60,10 @@
     };
     // Item 220: cada contagem diz o que conta (a soma das partes, na dica).
     const dicaN = {
-      documentos: x ? `${x.documentos.faltam.length} faltando + ${x.documentos.a_organizar.length} a organizar` : `${k.documentos_pendentes?.length || 0} faltando + ${k.documento_novo || 0} novo(s)`,
-      prazos: x ? `${x.prazos.filter((p) => !p.cumprido).length} prazo(s) aberto(s) + ${x.agenda.filter((e) => !e.realizado).length} compromisso(s) por vir` : 'prazo e compromisso abertos',
+      documentos: x ? `${x.documentos.faltam.length} faltando + ${x.documentos.a_organizar.length} a organizar` : `${k.documentos_pendentes?.length || 0} faltando + ${plural(k.documento_novo || 0, 'novo')}`,
+      prazos: x ? `${plural(x.prazos.filter((p) => !p.cumprido).length, 'prazo aberto', 'prazos abertos')} + ${plural(x.agenda.filter((e) => !e.realizado).length, 'compromisso')} por vir` : 'prazo e compromisso abertos',
       contrato: 'pacote do contrato esperando a aprovação da advogada',
-      linha: x ? `${x.historico.length} mudança(s) de etapa + ${x.anotacoes.length} anotação(ões)` : '',
+      linha: x ? `${plural(x.historico.length, 'mudança')} de etapa + ${plural(x.anotacoes.length, 'anotação', 'anotações')}` : '',
     };
     const abaBotao = ([a, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(a === aba), id: `aba-${a}`, 'aria-controls': 'painel-aba', title: n[a] ? `${t}: ${dicaN[a]}` : null, on: { click: () => ir(`casos/${encodeURIComponent(k.id)}/${a}`) } }, t, n[a] ? el('span', {}, ' ', contagem(n[a], a === 'contrato' ? 'pendente' : null), el('span', { class: 'sr', text: ` (${dicaN[a]})` })) : null);
     // 05/12/2026 (pedido do dono): todas as abas numa faixa só, com rolagem horizontal, no lugar do menu "Mais".

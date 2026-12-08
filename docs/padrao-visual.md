@@ -34,6 +34,7 @@ pedidos do dono de 08/12/2026 (mais contraste), que valem sobre ela.
 - **Escolha e filtro** (segmentado e pílula): marcado = preenchido com `--primaria`. **Abas** (trocar de vista): sublinhado.
 - **Título de página:** `--t-grande`, a 16 px da esquerda do conteúdo, no topo.
 - **Tabela:** cabeçalho sem caixa alta; a linha acende por inteiro.
+- **Área de clique:** no mínimo 24 px nos links e botões de texto (WCAG 2.2, 2.5.8).
 - Caixa alta só no rótulo de grupo (menu da seção, painel do contato, blocos do funil e dos relatórios).
 
 ## Largura

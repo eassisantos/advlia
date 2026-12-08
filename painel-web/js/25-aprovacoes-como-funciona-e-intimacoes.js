@@ -101,7 +101,7 @@
       : a.tipo === 'proposta' ? 'Libera o envio desta proposta ao cliente pelo serviço do WhatsApp, exatamente com este texto.'
         : `${N.PORTOES[k?.etapa]?.nome || 'Portão'}: ${N.PORTOES[k?.etapa]?.o_que || ''}. Fica registrado no caso com data, nome e a versão exata do que foi lido.`;
     const arquivos = a.arquivos.map((f, i) => el('details', { slot: 'approval-file', open: i === 0 },
-      el('summary', {}, icone('chevron-right', 'chev'), icone('file-text'), el('span', { text: f.nome })),
+      el('summary', {}, icone('chevron-right', 'chev'), icone('file-text'), el('span', { text: nomeDeArquivo(f.nome), title: f.nome })),
       textoComLacunas(f.texto),
       f.cortado ? el('p', { slot: 'aviso-lacuna', style: 'padding:0 16px', text: 'Arquivo grande: a tela mostra o começo; a aprovação vale para o arquivo inteiro.' }) : null));
     const comando = `${a.comando.replace('<pacote>', a.pacote)} --por "${D.usuario.nome}"`;

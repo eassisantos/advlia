@@ -8,7 +8,7 @@
 
 /* Escolha e filtro marcados: preenchidos. Abas (trocar de vista) continuam sublinhadas. */
 :root body :is([data-slot="filter-pill"][aria-pressed="true"], [data-slot="inbox-scope"][aria-pressed="true"], [data-slot="segmentos"] button:is([aria-checked="true"], [aria-pressed="true"])) { background: var(--primaria); color: var(--sobre-primaria); border-color: transparent; font-weight: 500; }
-:root body :is([data-slot="filter-pill"], [data-slot="inbox-scope"], [data-slot="segmentos"] button, [data-slot="toggle-group"] button):is([aria-pressed="true"], [aria-checked="true"]) :is([data-slot="contagem"]:not([data-estado]), [data-slot="inbox-scope-n"]) { background: color-mix(in srgb, var(--sobre-primaria) 22%, transparent); color: var(--sobre-primaria); }
+:root body :is([data-slot="filter-pill"], [data-slot="inbox-scope"], [data-slot="segmentos"] button, [data-slot="toggle-group"] button):is([aria-pressed="true"], [aria-checked="true"]) :is([data-slot="contagem"]:not([data-estado]), [data-slot="inbox-scope-n"], [data-slot="agent-view-tab-count"]) { background: color-mix(in srgb, var(--sobre-primaria) 12%, transparent); color: var(--sobre-primaria); opacity: 1; }
 
 /* Cabeçalho de página: o título no mesmo lugar e no mesmo tamanho. */
 :root body :is([data-slot="hoje-cabecalho"], [data-slot="agent-topo-nome"]) h1 { font-size: var(--t-grande); }
@@ -22,3 +22,15 @@
 
 /* Linha de tabela acesa por inteiro, inclusive a coluna fixa das ações. */
 [data-slot="record-table"] tbody tr:hover > td, [data-slot="record-table"] tbody tr:hover > td[data-abrir] { background: var(--elevado); }
+
+/* Área de clique mínima de 24 px nos links e botões de texto (WCAG 2.2, 2.5.8). */
+:is([data-slot="header-titulo"], [data-slot="hoje"], [data-slot="case-card-titulo"], [data-slot="settings-section-content"]) a:not([data-slot="button"], [data-slot="hoje-linha"], [data-slot="hoje-numero"]) { min-height: 24px; line-height: 24px; }
+[data-slot="case-card-titulo"] a, [data-slot="header-titulo"] a { display: inline-block; }
+[data-slot="record-table"] [data-slot="ordenar"], [data-slot="modelo-titulo"] { min-height: 24px; }
+
+/* Lista de casos: o nome, o aviso e o benefício cabem na tela larga. */
+@media (min-width: 80rem) { table[data-lista-casos] th:nth-child(2), table[data-lista-casos] td:nth-child(2) { width: 360px; max-width: 440px; } }
+
+/* Ficha: três destaques na mesma linha. */
+:root body [data-slot="caso-destaques"] { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+[data-processo] { gap: 6px; overflow-wrap: anywhere; }

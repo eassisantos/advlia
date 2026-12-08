@@ -83,7 +83,7 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
   table[data-ajustavel][data-larguras-fixas] td { max-width: none; }
   /* O detalhe que ficava embaixo do nome (benefício, descrição da campanha) segue na mesma linha, depois de um ·. */
   table[data-ajustavel] td div.peq { display: inline; }
-  table[data-ajustavel] td div.peq::before { content: ' · '; }
+  table[data-ajustavel] td div.peq:not([data-slot="ads-row-detail"])::before { content: ' · '; }
 }
 
 

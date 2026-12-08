@@ -100,7 +100,7 @@ const CASOS = [
   ['2026-003-manoel', 'Manoel (fictício)', 'incapacidade', 'judicial', 'acompanhamento', ADVOGADA, ['orientar o cliente sobre a perícia', 6, ATENDENTE], 5,
     { decidido: true, assinado: true, agenda: [{ tipo: 'pericia_medica', data: 6, hora: '09:30', local: 'Justiça Federal (fictício)', avisado_7d: false, avisado_1d: false }] }],
   ['2026-002-damiana', 'Damiana (fictício)', 'bpc_loas', 'judicial', 'acompanhamento', ADVOGADA, ['réplica à contestação do INSS', -1, ADVOGADA], 12,
-    { decidido: true, assinado: true, atrasados: [21890.4, 30], prazos: [{ descricao: 'réplica (intimação do DJEN)', vencimento: 1, origem: 'DJEN', conferido_por: ADVOGADA }],
+    { decidido: true, assinado: true, processo: 11, atrasados: [21890.4, 30], prazos: [{ descricao: 'réplica (intimação do DJEN)', vencimento: 1, origem: 'DJEN', conferido_por: ADVOGADA }],
       agenda: [{ tipo: 'audiencia', data: 9, hora: '10:00', local: 'JEF (fictício), sala 2', a_confirmar: true, origem: 'vigia (DJEN)', avisado_7d: false, avisado_1d: false }] }],
   ['2026-001-geraldo', 'Geraldo (fictício)', 'aposentadoria_rural', 'judicial', 'pagamento', ADVOGADA, ['acompanhar expedição da RPV', 9, ANALISTA], 9, { decidido: true, assinado: true, atrasados: [48500, 30] }],
   ['2025-031-expedito', 'Expedito (fictício)', 'auxilio_acidente', 'judicial', 'encerrado', ADVOGADA, null, 0, { decidido: true, assinado: true, desfecho: { resultado: 'procedente', valor: 18432.5 } }],
@@ -185,6 +185,7 @@ export function montarDemonstracao(destino) {
     }
     if (x.pendentes) c.documentos_pendentes = x.pendentes;
     for (const a of x.agenda || []) (c.agenda ||= []).push({ ...a, data: dia(a.data), descricao: '' });
+    if (x.processo) c.processos = [{ numero: montarNumeroCnj({ n: x.processo, a: '2026', j: '4', tr: '05', o: '8300' }), tipo: 'judicial', tribunal: 'TRF5' }];
     c.criado_em = dia(-parado - pos * 4 - 1);
     if (x.desfecho) c.desfecho = { ...x.desfecho, em: dia(-parado), nota: '', por: ADVOGADA };
     c.atualizado_em = dia(-parado);

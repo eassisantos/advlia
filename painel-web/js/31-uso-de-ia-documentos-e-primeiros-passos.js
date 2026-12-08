@@ -57,7 +57,7 @@
     const l = ativos().filter((c) => c.documento_novo).sort((a, b) => b.documento_novo - a.documento_novo);
     if (MODO_API && l.length && E.docsTodos === undefined) carregar('docs:todos', '/api/documentos/todos', (r) => { E.docsTodos = r.documentos; });
     const arquivos = (c) => (E.docsTodos || []).filter((d) => d.caso === c.id && !d.organizado);
-    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'A organizar' }), el('span', { class: 'peq suave', text: l.length ? `${docsAOrganizar()} arquivo(s) em ${l.length} caso(s)` : 'nada esperando' })),
+    return [el('div', { slot: 'toolbar' }, el('h1', { text: 'A organizar' }), el('span', { class: 'peq suave', text: l.length ? `${plural(docsAOrganizar(), 'arquivo')} em ${plural(l.length, 'caso')}` : 'nada esperando' })),
       l.length ? el('div', { slot: 'record-table-frame' }, el('table', { slot: 'record-table', 'data-cartoes': true },
         el('thead', {}, el('tr', {}, ['Caso', 'Chegaram', 'De onde', 'Etapa', ''].map((t) => el('th', { scope: 'col' }, t || el('span', { class: 'sr', text: 'Ações' }))))),
         el('tbody', {}, l.map((c) => { const fs = arquivos(c); const origens = [...new Set(fs.map((d) => d.origem))];
@@ -130,7 +130,7 @@
     const trilho = (x) => el('span', { slot: 'exec-trilho' },
       seloCurto(`leu ${x.trilho?.leu || 0}`, `${x.trilho?.leu || 0} leituras (caso, referências, documentos)`, null, 'search'),
       seloCurto(`fez ${x.trilho?.fez || 0}`, `${x.trilho?.fez || 0} ações (gravar, adv, especialistas)`, null, 'pencil'),
-      x.trilho?.recusas ? seloCurto(`${x.trilho.recusas} falhou`, `${x.trilho.recusas} ação(ões) recusada(s) pelas regras da execução`, 'pendente', 'circle-x') : null);
+      x.trilho?.recusas ? seloCurto(`${x.trilho.recusas} falhou`, `${plural(x.trilho.recusas, 'ação recusada', 'ações recusadas')} pelas regras da execução`, 'pendente', 'circle-x') : null);
     const tabela = vis.length ? el('table', { slot: 'table', 'data-cartoes': true }, el('thead', {}, el('tr', {}, ['Estado', 'O quê', 'Caso', 'Quem pediu', 'Quando', 'Passo a passo', 'Custo', ''].map((t) => el('th', { text: t })))),
       el('tbody', {}, vis.map((x) => { const [tt, ti] = TIPO_EXEC[x.tipo] || TIPO_EXEC.pedido; const k = x.caso ? caso(x.caso) : null;
         return el('tr', {}, el('td', {}, seloExec(x, true)),
