@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Padrão visual unificado (`docs/padrao-visual.md`, teste `padrao-visual`): campos e buscas com a mesma aparência, escolha
+  e filtro marcados preenchidos, título de página no mesmo lugar, números de 24 px, sombra em todos os cartões, linha de
+  tabela acesa por inteiro e a barra de título até a borda. Cores, raios e tamanhos de fonte só por token.
 - Mais contraste nos dois temas: fundo mais escuro que os cartões, bordas e texto de apoio mais fortes, menu lateral
   escuro no tema claro, sombra em cartões e botões e a opção marcada preenchida.
 - Hoje: a Ajuda fica no fim em links simples, sem cartão nem efeito de botão.

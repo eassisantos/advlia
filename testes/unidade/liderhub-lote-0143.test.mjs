@@ -49,7 +49,7 @@ test('item 311: aviso do navegador ao sair de Ajustes com mudança', () => {
 });
 
 test('itens 313 a 315 e 336: largura única, [Ajuda] em toda página e comandos só da advogada e fora do celular', () => {
-  assert.match(CSS, /\[data-slot="conteudo"\], \[data-slot="settings-page"\] \{ scrollbar-gutter: stable; \}/);
+  assert.match(CSS, /\[data-slot="settings-page"\] \{ scrollbar-gutter: stable; \}/);
   for (const p of ['conta', 'alertas', 'escritorio', 'pessoas', 'metas', 'atendimento', 'lia', 'integracoes', 'mcp', 'sobre']) assert.match(APP, new RegExp(`\\b${p}: \\['`), `ajuda de ${p}`);
   assert.match(APP, /const podeVerComandos = \(\) => !MODO_API \|\| SESSAO\?\.papel === 'advogada';/);
   assert.match(APP, /const b = botaoComandos\(\); b\.classList\.add\('so-largo'\)/);

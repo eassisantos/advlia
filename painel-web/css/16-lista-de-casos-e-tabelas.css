@@ -1,9 +1,9 @@
 /* ---------- Lista de casos: os quatro ajustes do LíderHub (referencia-ui/22, decisão do dono, 04/12/2026) ---------- */
 /* 1. Cabeçalho sem caixa alta: 12 px, peso 600, na cor do texto. */
-table[data-lista-casos] th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; color: var(--texto); }
+table[data-lista-casos] th { text-transform: none; letter-spacing: 0; font-size: var(--t-selo); font-weight: 600; color: var(--texto); }
 @media (min-width: 48rem) {
   /* 2. A sombra da coluna fixa só aparece depois de rolar para o lado (o app.js marca data-rola-esq no quadro). */
-  [data-slot="record-table-frame"][data-rola-esq] > table[data-lista-casos] :is(th, td):nth-child(2) { box-shadow: 1px 0 0 0 var(--borda), 8px 0 12px -6px rgb(16 24 40 / .18); }
+  [data-slot="record-table-frame"][data-rola-esq] > table[data-lista-casos] :is(th, td):nth-child(2) { box-shadow: 1px 0 0 0 var(--borda), 8px 0 12px -6px color-mix(in srgb, var(--tinta-sombra) 18%, transparent); }
   /* 3. Abrir fixo à direita, com largura 0: o botão flutua sobre a última coluna; ela ganha folga para não ser coberta. */
   table[data-lista-casos] :is(th, td)[data-slot="abrir-celula"] { position: sticky; right: 0; z-index: 2; width: 0; min-width: 0; max-width: 0; padding: 0; border-right: 0; }
   table[data-lista-casos] td[data-slot="abrir-celula"]:has(> [data-slot="acoes-linha"]) { position: sticky; overflow: visible; }
@@ -34,7 +34,7 @@ table[data-lista-casos] tbody tr:focus-visible > td { background-color: color-mi
 table[data-lista-casos] tbody tr:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--foco), inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco); }
 table[data-lista-casos] tbody tr:focus-visible > td:nth-last-child(2) { box-shadow: inset -2px 0 0 var(--foco), inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco); }
 @media (min-width: 48rem) {
-  [data-slot="record-table-frame"][data-rola-esq] > table[data-lista-casos] tbody tr:focus-visible > td:nth-child(2) { box-shadow: inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco), 1px 0 0 0 var(--borda), 8px 0 12px -6px rgb(16 24 40 / .18); }
+  [data-slot="record-table-frame"][data-rola-esq] > table[data-lista-casos] tbody tr:focus-visible > td:nth-child(2) { box-shadow: inset 0 2px 0 var(--foco), inset 0 -2px 0 var(--foco), 1px 0 0 0 var(--borda), 8px 0 12px -6px color-mix(in srgb, var(--tinta-sombra) 18%, transparent); }
 }
 
 /* ---------- Colunas ajustáveis em todas as tabelas (ajustarColunas, referencia-ui/22, 04/12/2026) ---------- */
@@ -105,7 +105,7 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
 [data-slot="vazio-previa"] tr[data-fantasma] td { padding-block: 12px; }
 [data-slot="vazio-previa"] tr[data-fantasma]:nth-child(2) { opacity: .6; }
 [data-slot="vazio-previa"] tr[data-fantasma]:nth-child(3) { opacity: .3; }
-[data-slot="fantasma-barra"] { display: block; height: 10px; border-radius: 5px; background: var(--elevado); }
+[data-slot="fantasma-barra"] { display: block; height: 10px; border-radius: var(--raio-etiqueta); background: var(--elevado); }
 [data-slot="vazio-previa"] > [data-slot="empty-state"] { margin-top: -8px; }
 
 /* ---------- Kanban (itens 278 a 282, 0.142.0; LíderHub: coluna de 280 e cartão de 264) ---------- */
@@ -114,7 +114,7 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
   [data-slot="kanban-column"]:not([data-vazia]):not([data-recolhida]) { width: 280px; height: calc(100dvh - var(--cabecalho) - var(--barra) - 80px); }
   [data-slot="kanban-column"]:is([data-vazia], [data-recolhida]) { height: calc(100dvh - var(--cabecalho) - var(--barra) - 80px); }
 }
-[data-slot="kanban-column-cabecalho"] h2 { font-size: 13px; font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+[data-slot="kanban-column-cabecalho"] h2 { font-size: var(--t-pequeno); font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 [data-slot="kanban-coluna-conta"] { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 [data-slot="kanban-column-cabecalho"] [data-slot="kanban-coluna-conta"] [data-slot="contagem"] { margin-left: 0; }
 /* Cartão de altura igual: cada linha numa linha só. */
@@ -137,9 +137,9 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
 [data-slot="report-funnel-com-cauda"] { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
 [data-slot="report-funnel-com-cauda"] > [data-slot="report-funnel"] { flex: 0 1 auto; }
 [data-slot="report-funnel-com-cauda"] > [data-slot="button"] { align-self: flex-start; }
-[data-slot="report-funnel-mais"] { flex: none; width: 112px; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 8px; border: 1px dashed var(--borda-forte); border-radius: var(--raio-g); background: none; color: var(--texto-suave); font: inherit; font-size: 12px; cursor: pointer; text-align: center; }
+[data-slot="report-funnel-mais"] { flex: none; width: 112px; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 8px; border: 1px dashed var(--borda-forte); border-radius: var(--raio-g); background: none; color: var(--texto-suave); font: inherit; font-size: var(--t-selo); cursor: pointer; text-align: center; }
 [data-slot="report-funnel-mais"]:hover { background: var(--elevado); color: var(--texto); }
-[data-slot="report-funnel-mais"] strong { font-size: 18px; color: var(--texto); }
+[data-slot="report-funnel-mais"] strong { font-size: var(--t-grande); color: var(--texto); }
 
 /* ---------- Lista de casos: seta das colunas escondidas (auditoria visual, 07/12/2026) ---------- */
 /* O degradê de 36 px parecia texto cortado ("amanh"): agora é mais largo e o cabeçalho ganha uma seta que rola a tabela.
@@ -147,7 +147,7 @@ table[data-lista-casos] th [data-slot="record-table-resize-handle"] { right: 0; 
 [data-slot="rolar-colunas"] { display: none; }
 @media (min-width: 48rem) {
   [data-slot="record-table-frame"][data-rola-dir] > table[data-lista-casos] :is(th, td)[data-slot="abrir-celula"]::before { width: 64px; }
-  [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]) > table[data-lista-casos] [data-slot="rolar-colunas"] { display: inline-flex; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 1; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border-radius: 999px; border: 1px solid var(--borda); background: var(--painel); color: var(--texto); cursor: pointer; box-shadow: 0 1px 2px rgb(16 24 40 / .12); }
+  [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]) > table[data-lista-casos] [data-slot="rolar-colunas"] { display: inline-flex; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 1; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border-radius: var(--raio-pilula); border: 1px solid var(--borda); background: var(--painel); color: var(--texto); cursor: pointer; box-shadow: 0 1px 2px color-mix(in srgb, var(--tinta-sombra) 12%, transparent); }
   [data-slot="record-table-frame"]:is([data-rola-dir], [data-rola-esq]) > table[data-lista-casos] [data-slot="rolar-colunas"]:hover { background: var(--elevado); }
   [data-slot="record-table-frame"]:not([data-rola-dir])[data-rola-esq] > table[data-lista-casos] [data-slot="rolar-colunas"] .ic { transform: scaleX(-1); }
 }

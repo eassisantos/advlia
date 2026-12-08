@@ -26,6 +26,7 @@ Os valores de cor, raio e medida ficam em `publico/tokens.css`.
 | 16-lista-de-casos-e-tabelas | lista de casos, colunas ajustáveis, quadros de tabela |
 | 17-auditoria-de-ux | auditoria de UX de 04/12/2026 |
 | 18-juridico-e-revisoes | Jurídico, editor de modelo e as revisões visuais de 06/12/2026 |
+| 19-padrao-visual | as peças unificadas de `docs/padrao-visual.md`; é o último de propósito |
 
 Lote 2 (feito na 0.135.1): saíram as declarações que uma regra posterior, com o mesmo seletor, já sobrescrevia (61
 declarações e 14 regras inteiras; 28 de 30 capturas de tela ficaram idênticas byte a byte e as outras 2 só variam por

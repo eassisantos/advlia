@@ -46,10 +46,13 @@
 
   --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
-  --t-texto: 14px; --t-pequeno: 13px; --t-selo: 12px; --t-titulo: 15px; --t-grande: 20px;
+  --t-micro: 10px; --t-meta: 11px; --t-selo: 12px; --t-pequeno: 13px; --t-texto: 14px; --t-titulo: 15px; --t-folha: 16px; --t-grande: 19px; --t-numero: 24px; --t-saudacao: 32px;
   --raio-p: 8px; --raio: 10px; --raio-g: 10px; --raio-dialogo: 14px; /* 06/12/2026: cartões 14 → 10 (352×72, raio 10px); 07/12/2026 (referencia-ui/25): peças pequenas 8 (item de menu, botão de ícone, chip) e diálogo 14 */
+  --raio-fio: 3px; --raio-selo: 4px; --raio-etiqueta: 6px; --raio-balao: 18px; --raio-aparelho: 22px; --raio-pilula: 999px;
   --trilho: 64px; --coluna: 224px; /* 06/12/2026: 248 → 224 e 72 → 64, medidos no LíderHub. O título mais longo ("Acima da meta da etapa") pode quebrar em duas linhas: conferido nas telas */ --cabecalho: 48px; --barra: 49px;
   --alvo: 32px;
   --dur: 120ms;
 }
+/* Cores de reprodução (WhatsApp, papel, avatares): não mudam com o tema; as telas escolhem a variante escura. */
+:root { --branco: #ffffff; --preto: #000000; --whats-fundo: #e9e2d6; --whats-fundo-escuro: #0b141a; --whats-borda-escura: #3a3f44; --whats-topo: #075e54; --whats-balao: #d9fdd3; --whats-tinta: #111b21; --whats-balao-escuro: #005c4b; --whats-tinta-escura: #e9edef; --whats-hora: #667781; --whats-verde: #25a35a; --whats-papel: #e7ddd3; --whats-papel-escuro: #1f2c33; --ia-tinta: #6941c6; --ia-tinta-escura: #b9a4f5; --papel-tinta: #121820; --papel-linha: #888888; --papel-lacuna: #fff3c4; --papel-citacao: #333333; --verde-vivo: #16a34a; --verde-vivo-claro: #4ade80; --roxo-vivo: #9333ea; --roxo-tinta: #7e22ce; --laranja-vivo: #ea580c; --laranja-tinta: #c2410c; --vermelho-vivo: #dc2626; --vermelho-tinta: #b91c1c; --ciano-vivo: #0891b2; --ciano-tinta: #0e7490; --amarelo-vivo: #ca8a04; --amarelo-tinta: #a16207; --rosa-vivo: #db2777; --rosa-tinta: #be185d; --tinta-sombra: #101828; --pessoa-roxo: #7c6fd6; --pessoa-turquesa: #2f9e9e; --pessoa-cobre: #b0743a; }
 @media (pointer: coarse), (max-width: 47.99rem) { :root { --alvo: 44px; --cabecalho: 52px; } }

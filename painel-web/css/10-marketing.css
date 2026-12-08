@@ -13,8 +13,8 @@
 [data-slot="plan-topo"] { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 12px; background: var(--painel); border-bottom: 1px solid var(--borda); }
 [data-slot="plan-topo-icone"] { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--raio-p); background: var(--elevado); }
 [data-slot="plan-topo-nome"] { max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-[data-slot="plan-progresso"] { width: 256px; height: 6px; border-radius: 3px; background: var(--elevado); overflow: hidden; }
-[data-slot="plan-progresso"] i { display: block; height: 100%; background: var(--primaria); border-radius: 3px; transition: width var(--dur); }
+[data-slot="plan-progresso"] { width: 256px; height: 6px; border-radius: var(--raio-fio); background: var(--elevado); overflow: hidden; }
+[data-slot="plan-progresso"] i { display: block; height: 100%; background: var(--primaria); border-radius: var(--raio-fio); transition: width var(--dur); }
 /* Medidas do LíderHub (07/12/2026, referencia-ui/24 §7): o passo ocupa o resto da largura, centrado em 768 px (704 +
    32 de cada lado); a prévia é um painel de 384 px colado à direita, com borda à esquerda e fundo apagado. */
 [data-slot="plan-corpo"] { overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr) 384px; grid-auto-rows: minmax(100%, auto); align-items: stretch; }
@@ -38,7 +38,7 @@
 [data-slot="campo-contado"] { position: relative; display: block; }
 [data-slot="campo-contado"] > textarea { width: 100%; padding-bottom: 24px; }
 [data-slot="campo-contado"] > input { width: 100%; padding-right: 64px; }
-[data-slot="campo-contado"] > [data-slot="contador-vivo"] { position: absolute; right: 10px; bottom: 5px; pointer-events: none; background: var(--painel); padding: 0 2px; border-radius: 4px; }
+[data-slot="campo-contado"] > [data-slot="contador-vivo"] { position: absolute; right: 10px; bottom: 5px; pointer-events: none; background: var(--painel); padding: 0 2px; border-radius: var(--raio-selo); }
 [data-slot="campo-contado"][data-linha] > [data-slot="contador-vivo"] { bottom: auto; top: 50%; transform: translateY(-50%); }
 [data-slot="plan-editor"] textarea { width: 100%; padding: 8px 10px; border-radius: var(--raio-p); border: 1px solid var(--borda-forte); background: var(--painel); color: inherit; font: inherit; resize: vertical; }
 [data-slot="plan-editor"] [aria-invalid="true"] { border-color: var(--urgente-ink); }
@@ -61,7 +61,7 @@
 [data-slot="plan-anuncios"] { display: flex; flex-wrap: wrap; gap: 8px; }
 [data-slot="plan-anuncio-chip"], [data-slot="plan-anuncio-novo"] { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 4px; border: 1px solid var(--borda-forte); border-radius: var(--raio-p); background: var(--painel); }
 [data-slot="plan-anuncio-chip"][aria-checked="true"] { border-color: var(--primaria); background: var(--selecionado); }
-[data-slot="plan-anuncio-chip"] img, [data-slot="plan-anuncio-chip"] video, [data-slot="chip-sem-midia"], [data-slot="plan-anuncio-chip"] [data-slot="midia-ficticia"] { width: 30px; height: 30px; border-radius: 4px; object-fit: cover; }
+[data-slot="plan-anuncio-chip"] img, [data-slot="plan-anuncio-chip"] video, [data-slot="chip-sem-midia"], [data-slot="plan-anuncio-chip"] [data-slot="midia-ficticia"] { width: 30px; height: 30px; border-radius: var(--raio-selo); object-fit: cover; }
 [data-slot="chip-sem-midia"] { display: inline-grid; place-items: center; background: var(--elevado); color: var(--texto-suave); }
 [data-slot="plan-anuncio-novo"] { border-style: dashed; padding-left: 12px; color: var(--texto-suave); }
 /* Imagem e texto em duas colunas (13rem + resto, 32 px entre elas) quando o passo tem 36rem ou mais; abaixo, uma só. */
@@ -72,7 +72,7 @@
 [data-slot="sem-imagem"] { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 [data-slot="sem-imagem"] .ic { width: 14px; height: 14px; color: var(--novo-ink); }
 /* Selo "Da equipe" no cabeçalho do campo (LíderHub: "Alterado pelo Mike"). */
-[data-slot="selo-equipe"] { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 18px; padding: 0 8px; border-radius: 999px;
+[data-slot="selo-equipe"] { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-selo); line-height: 18px; padding: 0 8px; border-radius: var(--raio-pilula);
   color: var(--novo-ink); background: var(--novo-tint); border: 1px solid var(--novo-line); }
 [data-slot="selo-equipe"][hidden] { display: none; }
 [data-slot="selo-equipe"] .ic { width: 12px; height: 12px; }
@@ -90,7 +90,7 @@
 [data-slot="midia-ficticia"] { display: grid; place-items: center; align-content: center; gap: 4px; width: 100%; height: 100%; min-height: var(--t, 30px); color: var(--texto-suave); background: repeating-linear-gradient(45deg, var(--elevado) 0 8px, var(--painel) 8px 16px); }
 [data-slot="alertas-oab"] { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--t-pequeno); }
 /* LíderHub (07/12/2026): cada alerta numa caixa própria sob o campo, com o que fazer. */
-[data-slot="alertas-oab"] li { display: flex; gap: 6px; align-items: flex-start; color: var(--pendente-ink); background: var(--pendente-tint); border: 1px solid var(--pendente-line); border-radius: 8px; padding: 6px 10px; }
+[data-slot="alertas-oab"] li { display: flex; gap: 6px; align-items: flex-start; color: var(--pendente-ink); background: var(--pendente-tint); border: 1px solid var(--pendente-line); border-radius: var(--raio-p); padding: 6px 10px; }
 [data-slot="callout"] [data-slot="alertas-oab"] li { background: none; border: 0; padding: 0; }
 [data-slot="alertas-oab"] .ic { flex: none; width: 14px; height: 14px; margin-top: 2px; }
 button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self: start; }
@@ -98,7 +98,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="plan-chat-preview"] { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--elevado); }
 [data-slot="chat-lado"] { display: grid; gap: 4px; width: min(440px, 85%); }
 [data-slot="chat-lado"][data-lado="pessoa"] { justify-self: end; justify-items: end; }
-[data-slot="plan-editor"] textarea[data-slot="balao"] { border-radius: 12px; background: var(--painel); }
+[data-slot="plan-editor"] textarea[data-slot="balao"] { border-radius: var(--raio); background: var(--painel); }
 [data-slot="chat-lado"][data-lado="pessoa"] textarea[data-slot="balao"] { background: var(--assinado-tint); border-color: var(--assinado-line); }
 /* Passo 5 e 6. */
 [data-slot="campo-reais"] { display: inline-flex; align-items: center; gap: 6px; }
@@ -163,7 +163,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="previa-feed-acoes"] .ic { width: 14px; height: 14px; }
 [data-slot="previa-whats-cab"] { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--borda); }
 [data-slot="previa-whats-fio"] { display: grid; gap: 8px; padding: 14px 12px; background: var(--elevado); min-height: 220px; align-content: start; }
-[data-slot="previa-balao"] { max-width: 80%; padding: 8px 10px; border-radius: 10px; font-size: var(--t-pequeno); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--painel); border: 1px solid var(--borda); }
+[data-slot="previa-balao"] { max-width: 80%; padding: 8px 10px; border-radius: var(--raio); font-size: var(--t-pequeno); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--painel); border: 1px solid var(--borda); }
 [data-slot="previa-balao"][data-lado="pessoa"] { justify-self: end; background: var(--assinado-tint); border-color: var(--assinado-line); }
 [data-slot="previa-whats"] > p { margin: 0; padding: 8px 12px; }
 @media (max-width: 1180px) {

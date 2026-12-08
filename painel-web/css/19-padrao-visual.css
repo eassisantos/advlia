@@ -1,0 +1,24 @@
+/* Padrão visual (docs/padrao-visual.md, 08/12/2026): uma aparência por peça. Este pedaço é o último de propósito. */
+
+/* Campos: mesma altura, borda, raio e fundo. O select "p" é a edição dentro de uma célula e fica sem borda. */
+:root body :is([data-slot="select"]:not([data-tamanho="p"]), [data-slot="input"], label[data-slot="conversation-busca"], [data-slot="agents-busca"], [data-slot="conversation-search-trigger"]) { height: var(--alvo); min-height: var(--alvo); border: 1px solid var(--borda-forte); border-radius: var(--raio); background-color: var(--painel); }
+:root body :is([data-slot="settings-page"], dialog) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select):not(label[data-slot="conversation-busca"] input) { border: 1px solid var(--borda-forte); border-radius: var(--raio); background-color: var(--painel); }
+:root body :is([data-slot="agents-busca"], label[data-slot="conversation-busca"], [data-slot="conversation-search-trigger"]) input:is([data-slot], input) { border: 0; height: auto; min-height: 0; background: none; box-shadow: none; }
+:root body [data-slot="inbox-scope-n"] { border-radius: var(--raio-pilula); padding-inline: 6px; }
+
+/* Escolha e filtro marcados: preenchidos. Abas (trocar de vista) continuam sublinhadas. */
+:root body :is([data-slot="filter-pill"][aria-pressed="true"], [data-slot="inbox-scope"][aria-pressed="true"], [data-slot="segmentos"] button:is([aria-checked="true"], [aria-pressed="true"])) { background: var(--primaria); color: var(--sobre-primaria); border-color: transparent; font-weight: 500; }
+:root body :is([data-slot="filter-pill"], [data-slot="inbox-scope"], [data-slot="segmentos"] button, [data-slot="toggle-group"] button):is([aria-pressed="true"], [aria-checked="true"]) :is([data-slot="contagem"]:not([data-estado]), [data-slot="inbox-scope-n"]) { background: color-mix(in srgb, var(--sobre-primaria) 22%, transparent); color: var(--sobre-primaria); }
+
+/* Cabeçalho de página: o título no mesmo lugar e no mesmo tamanho. */
+:root body :is([data-slot="hoje-cabecalho"], [data-slot="agent-topo-nome"]) h1 { font-size: var(--t-grande); }
+:root body [data-slot="hoje"] { padding: 12px 16px 56px; }
+:root body [data-slot="agents-cabeca"] { padding: 12px 16px 8px; }
+:root body [data-slot="settings-page"] { padding-top: 12px; padding-inline: 16px; grid-template-columns: minmax(0, 976px); justify-content: start; }
+@media (max-width: 47.99rem) { :root body [data-slot="hoje"] { padding: 12px 12px 96px; } }
+
+/* Cartões: a mesma sombra em todos. */
+:is([data-slot="report-stat-card"], [data-slot="report-chart-card"], [data-slot="report-card"], [data-slot="record-table-frame"], [data-slot="settings-section-content"] > ul, [data-slot="como-funciona"] > li, [data-slot="agenda-dia"], [data-slot="agent-linhas"]) { box-shadow: var(--sombra-cartao); }
+
+/* Linha de tabela acesa por inteiro, inclusive a coluna fixa das ações. */
+[data-slot="record-table"] tbody tr:hover > td, [data-slot="record-table"] tbody tr:hover > td[data-abrir] { background: var(--elevado); }

@@ -178,7 +178,7 @@
    */
   const semNumero = (v) => v == null || v === '—';
 
-  const CORES_PESSOA = ['var(--primaria)', 'var(--assinado-ink)', 'var(--novo-ink)', 'var(--pendente-ink)', 'var(--urgente-ink)', '#7c6fd6', '#2f9e9e', '#b0743a'];
+  const CORES_PESSOA = ['var(--primaria)', 'var(--assinado-ink)', 'var(--novo-ink)', 'var(--pendente-ink)', 'var(--urgente-ink)', 'var(--pessoa-roxo)', 'var(--pessoa-turquesa)', 'var(--pessoa-cobre)'];
 
   const FILTROS_WA = [
     ['pessoa', 'Precisa de pessoa', (c) => c.estado === 'pessoa'],

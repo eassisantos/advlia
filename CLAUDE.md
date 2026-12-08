@@ -86,6 +86,8 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   Code, sem estado nem tela, carregado em `modules` do `hooks/hooks.json`) só faz duas coisas: `/adv` sozinho abre o painel
   web (`ganchos/abrir-painel-web.mjs`) sem chamar o modelo, `/adv <pedido>` chama a equipe; e o ditado "a d v" vira
   "ADV,". Mudou o módulo: `claude plugin test .` (`modulo/tests/`).
+- Padrão visual (08/12/2026): `docs/padrao-visual.md`; cor, raio e tamanho de fonte só por token (`publico/tokens.css`,
+  teste `padrao-visual`). Mudou o padrão: tokens, documento e teste juntos.
 - Nomes na tela (etapas, benefícios, compromissos, fases e motivos do WhatsApp) repetem as listas da `lib/` em
   `painel-web/publico/nomes.json`: o teste `nomes` compara.
 - `painel-web/` é o painel web próprio (decisão de 01/12/2026), sem dependências: `servidor.mjs` lê só pelo `adv … --json`

@@ -37,13 +37,13 @@
 /* Resultado dentro do diálogo de "Rodar" (simulação da assistente, peça criada). */
 [data-slot="dialog-resultado"]:empty { display: none; }
 [data-slot="dialog-resultado"] { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--borda); }
-[data-slot="balao-simulado"] { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--elevado); white-space: pre-wrap; max-width: 92%; }
+[data-slot="balao-simulado"] { margin: 0; padding: 10px 12px; border-radius: var(--raio); background: var(--elevado); white-space: pre-wrap; max-width: 92%; }
 /* Operações › Agora: o que pede atenção, no topo. */
 [data-slot="operacoes-alertas"] { display: grid; gap: 6px; padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); }
 [data-slot="operacoes-alertas"] p[data-estado] { color: var(--e-ink); }
 
 /* Edição na célula da Lista: o valor é o botão; o lápis aparece ao passar o mouse ou focar. */
-:is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"] { display: flex; align-items: center; gap: 6px; width: calc(100% + 12px); min-height: 32px; margin: 0 -6px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+:is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"] { display: flex; align-items: center; gap: 6px; width: calc(100% + 12px); min-height: 32px; margin: 0 -6px; padding: 0 6px; border: 1px solid transparent; border-radius: var(--raio-etiqueta); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 :is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"] > :first-child { flex: 1; }
 :is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"] > svg:last-child { flex: none; width: 13px; height: 13px; opacity: 0; color: var(--texto-suave); }
 :is(table[data-lista-casos], [data-slot="sheet-campos"]) [data-slot="celula-editar"]:is(:hover, :focus-visible) { border-color: var(--texto-suave); }
@@ -74,13 +74,13 @@
 
 /* Online agora (pedido do dono, 07/12/2026; padrão do LíderHub): avatares sobrepostos no canto superior direito, depois do
    sino; o quadro lista cada pessoa com o ponto do status. O avatar da barra lateral é só a própria conta, com o ponto. */
-[data-slot="online-botao"] { display: inline-flex; align-items: center; padding: 2px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+[data-slot="online-botao"] { display: inline-flex; align-items: center; padding: 2px; border: 0; border-radius: var(--raio-pilula); background: transparent; cursor: pointer; }
 [data-slot="online-botao"]:hover { background: var(--elevado); }
 [data-slot="online-botao"] > [data-slot="avatar"] { box-shadow: 0 0 0 2px var(--casca, var(--fundo)); }
 [data-slot="online-botao"] > [data-slot="avatar"] + [data-slot="avatar"] { margin-left: -3px; }
-[data-slot="online-mais"] { margin-left: 4px; padding: 0 4px; font-size: 11px; font-weight: 600; color: var(--texto-suave); }
+[data-slot="online-mais"] { margin-left: 4px; padding: 0 4px; font-size: var(--t-meta); font-weight: 600; color: var(--texto-suave); }
 [data-slot="menu-popover"][data-tipo="online"] { padding: 0; overflow: hidden; }
-[data-slot="online-cab"] { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--borda); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
+[data-slot="online-cab"] { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--borda); font-size: var(--t-meta); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
 [data-slot="online-total"] { display: inline-flex; align-items: center; gap: 6px; color: var(--texto); letter-spacing: 0; }
 [data-slot="online-total"] > i { width: 8px; height: 8px; border-radius: 50%; background: var(--assinado-ink); }
 [data-slot="online-lista"] { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; max-height: 320px; overflow-y: auto; }

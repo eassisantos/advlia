@@ -401,7 +401,7 @@ test('Padrões do LíderHub (referencia-ui/23): pendência sob o nome, aba vazia
   // Auditoria da Lia (07/12/2026): a resposta em 14 px (era 13, apertado para respostas longas); a linha fica nos 21 px da
   // referência 26 (1,5 com 14 px; com 1,6 dava 22,4, apontado no roteiro da conta claude).
   assert.match(css, /\[data-slot="lia-resposta"\] \[data-slot="lia-md"\] \{ font-size: var\(--t-texto\); line-height: 1\.5; \}/);
-  assert.match(css, /\[data-slot="lia-widget-numero"\] \{ font-size: 19px;/);
+  assert.match(css, /\[data-slot="lia-widget-numero"\] \{ font-size: var\(--t-grande\);/);
   assert.match(css, /\[data-slot="lia-widgets"\] \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   assert.match(app, /slot: 'lia-barras-datas'/);
   assert.match(app, /slot: 'lia-pagina-titulo', text: 'Lia'/);
