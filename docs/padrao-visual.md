@@ -36,6 +36,14 @@ pedidos do dono de 08/12/2026 (mais contraste), que valem sobre ela.
 - **Tabela:** cabeçalho sem caixa alta; a linha acende por inteiro.
 - Caixa alta só no rótulo de grupo (menu da seção, painel do contato, blocos do funil e dos relatórios).
 
+## Largura
+Toda página usa a largura inteira do conteúdo, com 16 px de margem. Ficam estreitos: janelas e gavetas, balões de
+conversa, a folha do documento, a conversa em tela cheia com a Lia e os passos guiados (marketing e modo foco).
+
+## Recolhíveis
+Coluna recolhida vira **faixa de ícones** (menu da seção, tópicos do especialista, lista de conversas com avatares),
+com a dica do nome em cada item; nunca some inteira.
+
 ## Ainda fora do padrão (08/12/2026)
 - Botões marcados como pequenos são desenhados com 32 px (a referência usa 28).
 - Barras de gráfico: verdes no Atendimento, cinza na Produção.

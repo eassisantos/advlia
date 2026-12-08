@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-51CAkV1wruW8gRGzW1B0R1UjTl5lFNrWzVcCPevvUdA=' 'sha256-5Rg/aCnNWlmsb4hlAG2vtK28rdKqpGsHckWjg3zeAbY=' 'sha256-+rqymlHNzVYk+kxN+zQ2rdpNL3NGNQYdELWHuv28Hik=' 'sha256-Dk6hmDsUio305UG23fJ2AV9T4lriOMbxJSr/A8WPrWM=' 'sha256-kkPoG1EBYYXOtoE7ASBEyUCNugD8LoIBwjpIjlPBNys='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-51CAkV1wruW8gRGzW1B0R1UjTl5lFNrWzVcCPevvUdA=' 'sha256-5Rg/aCnNWlmsb4hlAG2vtK28rdKqpGsHckWjg3zeAbY=' 'sha256-+rqymlHNzVYk+kxN+zQ2rdpNL3NGNQYdELWHuv28Hik=' 'sha256-Dk6hmDsUio305UG23fJ2AV9T4lriOMbxJSr/A8WPrWM=' 'sha256-qny8mj+lWLkH8EKEqR4JRBDfSbohG4Y5+g6gESWwNNs='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>ADV · painel (protótipo da fase 0)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232563eb%22/%3E%3Cpath%20d%3D%22M3.5%2022%207.25%2010%2011%2022M4.9%2018h4.7M13.5%2010v12h1.2c6.4%200%206.4-12%200-12zM21%2010l3.75%2012L28.5%2010%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
@@ -296,7 +296,7 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primaria
 [data-slot="report-toolbar"] { display: flex; align-items: center; gap: 8px; padding: 0 16px 0 4px; border-bottom: 1px solid var(--borda); background: var(--painel); }
 [data-slot="report-toolbar"] [data-slot="tabs"] { border-bottom: 0; padding: 0 0 0 8px; position: static; background: none; }
 [data-slot="report-toolbar"] .espaco { flex: 1; }
-[data-slot="report-corpo"] { flex: 1; min-width: 0; width: 100%; overflow-y: auto; overflow-x: hidden; padding: 16px 16px 96px; display: grid; gap: 14px; align-content: start; grid-template-columns: minmax(0, 1240px); justify-content: center; }
+[data-slot="report-corpo"] { flex: 1; min-width: 0; width: 100%; overflow-y: auto; overflow-x: hidden; padding: 16px 16px 96px; display: grid; gap: 14px; align-content: start; grid-template-columns: minmax(0, 1fr); justify-content: center; }
 [data-slot="report-stat-row"] { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 [data-slot="report-stat-card"][data-vazio] strong, [data-slot="report-numero"][data-vazio] strong { color: var(--texto-suave); font-weight: 500; }
 [data-slot="report-stat-card"] { display: grid; gap: 6px; align-content: start; min-height: 104px; padding: 12px 14px; border-radius: var(--raio-dialogo); border: 1px solid var(--borda); background: var(--painel); }
@@ -398,7 +398,7 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-slot="report-barra"][data-valor] > span:last-child { text-align: right; }
 /* Ajustes: página padrão das Configurações do LíderHub (settings-shell-content 976, seções com título e descrição, rodapé) */
 /* Ajustes: a página rola na largura toda (a barra fica na borda direita, no lugar de sempre) e o conteúdo, até 976 px, fica no centro. */
-[data-slot="settings-page"] { flex: 1; overflow: auto; padding: 20px max(24px, calc((100% - 976px) / 2)) 96px; display: grid; gap: 22px; align-content: start; min-width: 0; }
+[data-slot="settings-page"] { flex: 1; overflow: auto; padding: 20px 24px 96px; display: grid; gap: 22px; align-content: start; min-width: 0; }
 [data-slot="settings-cabecalho"] { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--borda); }
 [data-slot="settings-cabecalho"] h1 { font-size: var(--t-grande); } /* 07/12/2026: o mesmo título de tela das listas (19 px, medido no LíderHub) */
 [data-slot="settings-section"] { display: grid; gap: 10px; }
@@ -549,7 +549,7 @@ button[data-slot="agenda-chip"]:hover { background: var(--selecionado); }
 [data-slot="notif-item"] > button:hover { background: var(--painel); color: var(--texto); }
 /* 0.142.0 (itens 267 a 269): o tempo relativo à direita; a página com largura de leitura e os grupos do sino. */
 [data-slot="notif-quando"] { font-size: var(--t-selo); color: var(--texto-suave); white-space: nowrap; padding-top: 2px; font-variant-numeric: tabular-nums; }
-[data-notif-pagina] [data-slot="notif-lista"][data-pagina] { max-width: 720px; gap: 12px; }
+[data-notif-pagina] [data-slot="notif-lista"][data-pagina] { gap: 12px; }
 [data-notif-pagina] [data-slot="notif-lista"] > section { display: grid; gap: 2px; padding: 8px; }
 [data-notif-pagina] [data-slot="notif-grupo"] { margin: 0; }
 [data-slot="header-acoes"] [aria-label^="Notificações"] { position: relative; }
@@ -728,11 +728,16 @@ tr:hover [data-slot="abrir-celula"] > *, tr:focus-within [data-slot="abrir-celul
 /* Conversas no layout do LíderHub (Caixa de entrada, 03/12/2026): faixa de escopo de 48 sobre tudo e coluna de 280. */
 [data-slot="inbox-shell"] { --lista-wa: 280px; --painel-wa: 340px; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--lista-wa) minmax(0, 1fr) var(--painel-wa); grid-template-rows: 48px minmax(0, 1fr); }
 [data-slot="inbox-scope-row"] { grid-column: 1 / -1; display: grid; grid-template-columns: var(--lista-wa) minmax(0, 1fr); align-items: center; min-width: 0; border-bottom: 1px solid var(--borda); background: var(--casca); }
+/* Lista recolhida: faixa de avatares, como os outros menus. A coluna continua na grade: sem ela a conversa caía numa
+   coluna de 0 px e sumia (08/12/2026). */
 @media (min-width: 48rem) {
-  [data-slot="inbox-shell"][data-lista-oculta] { --lista-wa: 0px; }
-  [data-slot="inbox-shell"][data-lista-oculta] > [data-slot="conversation-list-pane"],
-  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list-topbar"] { display: none; }
-  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="inbox-scope-row"] { grid-template-columns: minmax(0, 1fr); }
+  [data-slot="inbox-shell"][data-lista-oculta] { --lista-wa: 64px; }
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list-topbar"] > *,
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list-pane"] > :not([data-slot="conversation-list"]),
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list"] > :not([data-slot="conversation-item-linha"]),
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-item-menu"],
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-item"] > :not([data-slot="conversation-item-avatar"]) { display: none; }
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-item"] { display: flex; justify-content: center; width: 100%; padding-inline: 0; }
 }
 @media (min-width: 80.01rem) {
   [data-slot="inbox-shell"][data-painel-oculto] { grid-template-columns: var(--lista-wa) minmax(0, 1fr); }
@@ -872,7 +877,7 @@ tr:hover [data-slot="abrir-celula"] > *, tr:focus-within [data-slot="abrir-celul
 [data-slot="tabs"] { display: flex; gap: 2px; padding: 0 12px; background: var(--painel); border-bottom: 1px solid var(--borda); overflow-x: auto; position: sticky; top: 0; z-index: 2; }
 [data-slot="tabs"] button { min-height: 42px; padding: 0 12px; color: var(--texto-suave); font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
 [data-slot="tabs"] button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
-[data-slot="case-grid"] { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; max-width: 1200px; }
+[data-slot="case-grid"] { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
 [data-slot="card"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: 14px 16px; display: grid; gap: 10px; }
 /* Estado no cartão: fundo na cor do estado no cartão inteiro, sem faixa lateral (pedido do dono, 07/12/2026). A mistura é
    leve (--e-soft, 6%) para não virar uma massa de cor no tema escuro. */
@@ -884,7 +889,7 @@ tr:hover [data-slot="abrir-celula"] > *, tr:focus-within [data-slot="abrir-celul
 [data-slot="lista-linhas"] > li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--borda); }
 [data-slot="lista-linhas"] > li:first-child { border-top: 0; padding-top: 0; }
 [data-slot="lista-linhas"] > li > div { min-width: 0; flex: 1; }
-[data-slot="timeline"] { padding: 16px; max-width: 760px; display: grid; }
+[data-slot="timeline"] { padding: 16px; display: grid; }
 [data-slot="timeline-item"] { display: grid; grid-template-columns: 92px 16px 1fr; gap: 10px; padding-bottom: 14px; }
 [data-slot="timeline-item"] b { width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--borda-forte); justify-self: center; box-shadow: 0 0 0 3px var(--fundo); }
 
@@ -1127,7 +1132,7 @@ dialog[data-gaveta] [data-slot="timeline-item"] .linha .ic { width: 14px; height
 /* Grades com rolagem: as linhas têm a altura do conteúdo (senão um filho com overflow escondido encolhe até a borda) */
 [data-slot="settings-page"], [data-slot="report-corpo"], [data-slot="report"], [data-slot="case-grid"] { grid-auto-rows: max-content; }
 /* Hoje limpo (item 103): faixa de números, "Faça agora", duas colunas de blocos sem borda pesada, rotina recolhida */
-[data-slot="hoje"] > * { width: 100%; max-width: 1600px; justify-self: center; }
+[data-slot="hoje"] > * { width: 100%; }
 [data-slot="hoje-cabecalho"] h1 { font-size: var(--t-grande); line-height: 1.2; }
 [data-slot="hoje-numeros"] { display: flex; flex-wrap: wrap; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); overflow: hidden; }
 [data-slot="hoje-numero"] { flex: 1 1 150px; display: grid; gap: 2px; padding: 12px 16px; border-left: 1px solid var(--borda); }
@@ -2027,7 +2032,7 @@ tr:hover [data-slot="acoes-linha"] > *, tr:focus-within [data-slot="acoes-linha"
 @media (max-width: 760px) { [data-slot="record-table"][data-compacta] td { height: auto; white-space: normal; max-width: none; } }
 
 /* Agenda compacta (redesenho de 03/12/2026): uma linha por item; prazo em negrito, ação interna em texto normal. */
-[data-slot="agenda-lista"] { gap: 12px; max-width: 1080px; }
+[data-slot="agenda-lista"] { gap: 12px; }
 [data-slot="agenda-dia"] { padding: 6px 4px 4px; }
 [data-slot="agenda-dia-titulo"] { margin: 2px 12px 4px; font-size: var(--t-pequeno); font-weight: 600; }
 [data-slot="agenda-linhas"] { list-style: none; margin: 0; padding: 0; }
@@ -2262,9 +2267,6 @@ tr[data-clicavel] { cursor: pointer; }
  * conteúdo no meio (até 1080 px) e a rolagem na largura toda (barra na borda direita). Exceções: Semana e Mês (calendário
  * usa a largura toda) e a barra de ferramentas, de ponta a ponta como nas outras telas.
  */
-#conteudo[data-rota^="prazos"] [data-slot="agenda-frame"]:not(:has(> [data-slot="agenda-grade"])) > * { margin-inline: auto; max-width: 1080px; width: 100%; box-sizing: border-box; }
-#conteudo[data-rota^="prazos"]:has(> [data-slot="agenda-frame"]):not(:has([data-slot="agenda-grade"])) > [data-slot="card"] { margin-inline: auto; max-width: 1048px; width: calc(100% - 32px); }
-#conteudo[data-rota^="prazos/intimacoes"] > [data-slot="case-grid"] { margin-inline: auto; max-width: 1080px; width: 100%; box-sizing: border-box; }
 /* Resumo do caso em tópicos que abrem (pedido do dono, 03/12/2026). */
 [data-slot="topicos"] { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 [data-slot="topico"] > details > summary, [data-slot="topico-linha"] { display: grid; grid-template-columns: 16px minmax(0, 1fr) 16px; gap: 8px; align-items: start; padding: 6px 8px; border-radius: var(--raio-p); line-height: 1.4; }
@@ -3438,7 +3440,7 @@ dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left:
 
 /* ---------- Ficha do caso por dentro (itens 205 a 221, 0.141.0; LíderHub, ref 27) ---------- */
 [data-slot="sheet-meta"] { margin-top: 2px; }
-[data-slot="caso-destaques"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 16px 0; max-width: 1200px; }
+[data-slot="caso-destaques"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 16px 0; }
 [data-slot="caso-destaque"] { display: grid; gap: 4px; align-content: start; min-height: 104px; padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); color: var(--texto); }
 [data-slot="caso-destaque"]:hover { border-color: var(--borda-forte); background: color-mix(in srgb, var(--elevado) 40%, var(--painel)); }
 [data-slot="caso-destaque"] strong { font-size: var(--t-texto); font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -3450,7 +3452,7 @@ dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left:
 [data-slot="caso-destaque"][data-estado="urgente"] [data-slot="caso-destaque-titulo"] .ic { color: var(--urgente-ink); }
 [data-slot="caso-destaque"][data-estado="pendente"] [data-slot="caso-destaque-titulo"] .ic { color: var(--pendente-ink); }
 [data-slot="caso-destaque"][data-estado="novo"] { border-color: color-mix(in srgb, var(--novo-ink) 35%, var(--borda)); }
-[data-slot="conversas-do-caso"] { display: grid; gap: 10px; margin: 16px 16px 0; padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); max-width: 1168px; }
+[data-slot="conversas-do-caso"] { display: grid; gap: 10px; margin: 16px 16px 0; padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); }
 [data-slot="faixa-numeros"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }
 [data-slot="faixa-numero"] { display: grid; gap: 2px; padding: 8px 12px; border-left: 1px solid var(--borda); }
 [data-slot="faixa-numero"]:first-child { border-left: 0; }
@@ -3474,7 +3476,7 @@ details[data-slot="sheet-grupo"]:not([open]) > summary .ic, details[data-slot="s
 @media (max-width: 30rem) { [data-slot="caso-destaques"] { grid-template-columns: minmax(0, 1fr); } }
 [data-slot="campo-na-linha"] { display: flex; gap: 4px; align-items: center; min-width: 0; }
 [data-slot="campo-na-linha"] input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border-radius: var(--raio-p); border: 1px solid var(--primaria); background: var(--painel); }
-[data-slot="compositor-caso"] { display: grid; gap: 8px; margin: 16px 16px 0; padding: 10px 12px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); max-width: 1168px; }
+[data-slot="compositor-caso"] { display: grid; gap: 8px; margin: 16px 16px 0; padding: 10px 12px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); }
 [data-slot="compositor-caso-texto"] { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: var(--raio); border: 1px solid var(--borda-forte); background: var(--painel); resize: vertical; line-height: 1.5; }
 [data-slot="compositor-caso-pe"] { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 [data-slot="compositor-caso-pe"] input { height: 32px; padding: 0 8px; border-radius: var(--raio-p); border: 1px solid var(--borda-forte); background: var(--painel); }
@@ -3589,7 +3591,7 @@ dialog[data-slot="visor"]::backdrop { background: color-mix(in srgb, var(--tinta
 :root body :is([data-slot="hoje-cabecalho"], [data-slot="agent-topo-nome"]) h1 { font-size: var(--t-grande); }
 :root body [data-slot="hoje"] { padding: 12px 16px 56px; }
 :root body [data-slot="agents-cabeca"] { padding: 12px 16px 8px; }
-:root body [data-slot="settings-page"] { padding-top: 12px; padding-inline: 16px; grid-template-columns: minmax(0, 976px); justify-content: start; }
+:root body [data-slot="settings-page"] { padding-top: 12px; padding-inline: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 47.99rem) { :root body [data-slot="hoje"] { padding: 12px 12px 96px; } }
 
 /* Cartões: a mesma sombra em todos. */
@@ -8170,7 +8172,7 @@ dialog[data-slot="visor"]::backdrop { background: color-mix(in srgb, var(--tinta
       const nl = naoLida(c);
       const marcado = Boolean(sel?.has(c.id));
       const menuBt = el('button', { type: 'button', slot: 'conversation-item-menu', 'aria-label': `Ações da conversa com ${semFict(c.nome)}`, title: 'Ações da conversa (ou botão direito)', 'aria-haspopup': 'menu', on: { click: (e) => menuConversa(e.currentTarget, c) } }, icone('ellipsis'));
-      const bt = el('button', { slot: 'conversation-item', type: 'button', 'data-estado': est, 'aria-current': atual?.id === c.id ? 'true' : null, 'data-nao-lida': nl ? '' : null, 'aria-pressed': sel ? String(marcado) : null,
+      const bt = el('button', { slot: 'conversation-item', type: 'button', title: E.listaWAOculta ? semFict(c.nome) : null, 'aria-label': E.listaWAOculta ? `Conversa com ${semFict(c.nome)}` : null, 'data-estado': est, 'aria-current': atual?.id === c.id ? 'true' : null, 'data-nao-lida': nl ? '' : null, 'aria-pressed': sel ? String(marcado) : null,
         on: { click: () => (sel ? alternarSelWA(c.id) : ir(`atendimento/${E.filtroWA}/${c.id}`)), contextmenu: (e) => { if (sel) return; e.preventDefault(); menuConversa(menuBt, c); } } },
         el('span', { slot: 'conversation-item-avatar' }, sel ? el('span', { slot: 'conversation-item-check', 'aria-hidden': 'true' }, icone(marcado ? 'square-check' : 'square')) : avatar(c.nome),
           sel ? null : el('span', { slot: 'platform-badge', role: 'img', 'aria-label': 'WhatsApp' }, icone('message-circle'))),
@@ -8281,8 +8283,8 @@ dialog[data-slot="visor"]::backdrop { background: color-mix(in srgb, var(--tinta
     const cab = el('header', { slot: 'conversation-thread-header' },
       el('a', { slot: 'voltar', class: '', href: `#/atendimento/${E.filtroWA}`, 'aria-label': 'Voltar à lista', 'data-variante': 'fantasma', 'data-icone': true, style: 'min-height:var(--alvo);width:var(--alvo);align-items:center;justify-content:center' }, icone('chevron-left')),
       el('button', { slot: 'button', type: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'data-alternar-lista-wa': true,
-        'aria-label': E.listaWAOculta ? 'Mostrar lista de conversas' : 'Ocultar lista de conversas',
-        title: E.listaWAOculta ? 'Mostrar conversas' : 'Ocultar conversas',
+        'aria-label': E.listaWAOculta ? 'Expandir lista de conversas' : 'Recolher lista de conversas',
+        title: E.listaWAOculta ? 'Expandir lista' : 'Recolher lista',
         'aria-pressed': String(Boolean(E.listaWAOculta)),
         on: { click: () => { E.listaWAOculta = !E.listaWAOculta; try { E.listaWAOculta ? localStorage.setItem('adv-inbox-lista-oculta', '1') : localStorage.removeItem('adv-inbox-lista-oculta'); } catch {} conteudo(rota()); } } },
         icone(E.listaWAOculta ? 'panel-left-open' : 'panel-left-close')),

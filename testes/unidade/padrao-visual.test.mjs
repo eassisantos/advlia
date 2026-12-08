@@ -35,3 +35,12 @@ test('padrão visual: as peças unificadas continuam no último pedaço', () => 
   const css = readFileSync(join(RAIZ, 'css', '19-padrao-visual.css'), 'utf8');
   for (const peca of ['[data-slot="select"]', '[data-slot="filter-pill"][aria-pressed="true"]', '[data-slot="settings-page"]', '--sombra-cartao']) assert.ok(css.includes(peca), peca);
 });
+
+test('padrão visual: página usa a largura inteira', () => {
+  const paginas = /\[data-slot="(settings-page|hoje|report-corpo|agenda-frame|agenda-lista|case-grid)"\](\[[^\]]+\])?( > \*)? \{[^}]*(max-width:\s*\d+px|minmax\(0,\s*\d+px\))/;
+  assert.deepEqual(achados(CSS.filter(([, l]) => !/sheet|@container/.test(l)), paginas), []);
+});
+
+test('padrão visual: lista de conversas recolhida continua na grade, como faixa', () => {
+  assert.ok(CSS.some(([, l]) => /\[data-lista-oculta\] \{ --lista-wa: 64px; \}/.test(l)));
+});

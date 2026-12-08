@@ -2,11 +2,16 @@
 /* Conversas no layout do LíderHub (Caixa de entrada, 03/12/2026): faixa de escopo de 48 sobre tudo e coluna de 280. */
 [data-slot="inbox-shell"] { --lista-wa: 280px; --painel-wa: 340px; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--lista-wa) minmax(0, 1fr) var(--painel-wa); grid-template-rows: 48px minmax(0, 1fr); }
 [data-slot="inbox-scope-row"] { grid-column: 1 / -1; display: grid; grid-template-columns: var(--lista-wa) minmax(0, 1fr); align-items: center; min-width: 0; border-bottom: 1px solid var(--borda); background: var(--casca); }
+/* Lista recolhida: faixa de avatares, como os outros menus. A coluna continua na grade: sem ela a conversa caía numa
+   coluna de 0 px e sumia (08/12/2026). */
 @media (min-width: 48rem) {
-  [data-slot="inbox-shell"][data-lista-oculta] { --lista-wa: 0px; }
-  [data-slot="inbox-shell"][data-lista-oculta] > [data-slot="conversation-list-pane"],
-  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list-topbar"] { display: none; }
-  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="inbox-scope-row"] { grid-template-columns: minmax(0, 1fr); }
+  [data-slot="inbox-shell"][data-lista-oculta] { --lista-wa: 64px; }
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list-topbar"] > *,
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list-pane"] > :not([data-slot="conversation-list"]),
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-list"] > :not([data-slot="conversation-item-linha"]),
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-item-menu"],
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-item"] > :not([data-slot="conversation-item-avatar"]) { display: none; }
+  [data-slot="inbox-shell"][data-lista-oculta] [data-slot="conversation-item"] { display: flex; justify-content: center; width: 100%; padding-inline: 0; }
 }
 @media (min-width: 80.01rem) {
   [data-slot="inbox-shell"][data-painel-oculto] { grid-template-columns: var(--lista-wa) minmax(0, 1fr); }
@@ -146,7 +151,7 @@
 [data-slot="tabs"] { display: flex; gap: 2px; padding: 0 12px; background: var(--painel); border-bottom: 1px solid var(--borda); overflow-x: auto; position: sticky; top: 0; z-index: 2; }
 [data-slot="tabs"] button { min-height: 42px; padding: 0 12px; color: var(--texto-suave); font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
 [data-slot="tabs"] button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
-[data-slot="case-grid"] { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; max-width: 1200px; }
+[data-slot="case-grid"] { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
 [data-slot="card"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: 14px 16px; display: grid; gap: 10px; }
 /* Estado no cartão: fundo na cor do estado no cartão inteiro, sem faixa lateral (pedido do dono, 07/12/2026). A mistura é
    leve (--e-soft, 6%) para não virar uma massa de cor no tema escuro. */
@@ -158,7 +163,7 @@
 [data-slot="lista-linhas"] > li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--borda); }
 [data-slot="lista-linhas"] > li:first-child { border-top: 0; padding-top: 0; }
 [data-slot="lista-linhas"] > li > div { min-width: 0; flex: 1; }
-[data-slot="timeline"] { padding: 16px; max-width: 760px; display: grid; }
+[data-slot="timeline"] { padding: 16px; display: grid; }
 [data-slot="timeline-item"] { display: grid; grid-template-columns: 92px 16px 1fr; gap: 10px; padding-bottom: 14px; }
 [data-slot="timeline-item"] b { width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--borda-forte); justify-self: center; box-shadow: 0 0 0 3px var(--fundo); }
 

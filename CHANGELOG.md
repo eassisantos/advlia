@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Conversas: recolher a lista não esconde mais a conversa; a lista vira uma faixa de avatares.
+- Todas as páginas usam a largura inteira, inclusive a Semana e a Lista da agenda e os Ajustes.
 - Padrão visual unificado (`docs/padrao-visual.md`, teste `padrao-visual`): campos e buscas com a mesma aparência, escolha
   e filtro marcados preenchidos, título de página no mesmo lugar, números de 24 px, sombra em todos os cartões, linha de
   tabela acesa por inteiro e a barra de título até a borda. Cores, raios e tamanhos de fonte só por token.

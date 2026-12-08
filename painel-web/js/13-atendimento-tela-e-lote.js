@@ -81,7 +81,7 @@
       const nl = naoLida(c);
       const marcado = Boolean(sel?.has(c.id));
       const menuBt = el('button', { type: 'button', slot: 'conversation-item-menu', 'aria-label': `Ações da conversa com ${semFict(c.nome)}`, title: 'Ações da conversa (ou botão direito)', 'aria-haspopup': 'menu', on: { click: (e) => menuConversa(e.currentTarget, c) } }, icone('ellipsis'));
-      const bt = el('button', { slot: 'conversation-item', type: 'button', 'data-estado': est, 'aria-current': atual?.id === c.id ? 'true' : null, 'data-nao-lida': nl ? '' : null, 'aria-pressed': sel ? String(marcado) : null,
+      const bt = el('button', { slot: 'conversation-item', type: 'button', title: E.listaWAOculta ? semFict(c.nome) : null, 'aria-label': E.listaWAOculta ? `Conversa com ${semFict(c.nome)}` : null, 'data-estado': est, 'aria-current': atual?.id === c.id ? 'true' : null, 'data-nao-lida': nl ? '' : null, 'aria-pressed': sel ? String(marcado) : null,
         on: { click: () => (sel ? alternarSelWA(c.id) : ir(`atendimento/${E.filtroWA}/${c.id}`)), contextmenu: (e) => { if (sel) return; e.preventDefault(); menuConversa(menuBt, c); } } },
         el('span', { slot: 'conversation-item-avatar' }, sel ? el('span', { slot: 'conversation-item-check', 'aria-hidden': 'true' }, icone(marcado ? 'square-check' : 'square')) : avatar(c.nome),
           sel ? null : el('span', { slot: 'platform-badge', role: 'img', 'aria-label': 'WhatsApp' }, icone('message-circle'))),

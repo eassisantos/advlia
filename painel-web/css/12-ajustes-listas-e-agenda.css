@@ -80,7 +80,7 @@ tr:hover [data-slot="acoes-linha"] > *, tr:focus-within [data-slot="acoes-linha"
 @media (max-width: 760px) { [data-slot="record-table"][data-compacta] td { height: auto; white-space: normal; max-width: none; } }
 
 /* Agenda compacta (redesenho de 03/12/2026): uma linha por item; prazo em negrito, ação interna em texto normal. */
-[data-slot="agenda-lista"] { gap: 12px; max-width: 1080px; }
+[data-slot="agenda-lista"] { gap: 12px; }
 [data-slot="agenda-dia"] { padding: 6px 4px 4px; }
 [data-slot="agenda-dia-titulo"] { margin: 2px 12px 4px; font-size: var(--t-pequeno); font-weight: 600; }
 [data-slot="agenda-linhas"] { list-style: none; margin: 0; padding: 0; }

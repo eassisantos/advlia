@@ -98,9 +98,6 @@ tr[data-clicavel] { cursor: pointer; }
  * conteúdo no meio (até 1080 px) e a rolagem na largura toda (barra na borda direita). Exceções: Semana e Mês (calendário
  * usa a largura toda) e a barra de ferramentas, de ponta a ponta como nas outras telas.
  */
-#conteudo[data-rota^="prazos"] [data-slot="agenda-frame"]:not(:has(> [data-slot="agenda-grade"])) > * { margin-inline: auto; max-width: 1080px; width: 100%; box-sizing: border-box; }
-#conteudo[data-rota^="prazos"]:has(> [data-slot="agenda-frame"]):not(:has([data-slot="agenda-grade"])) > [data-slot="card"] { margin-inline: auto; max-width: 1048px; width: calc(100% - 32px); }
-#conteudo[data-rota^="prazos/intimacoes"] > [data-slot="case-grid"] { margin-inline: auto; max-width: 1080px; width: 100%; box-sizing: border-box; }
 /* Resumo do caso em tópicos que abrem (pedido do dono, 03/12/2026). */
 [data-slot="topicos"] { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 [data-slot="topico"] > details > summary, [data-slot="topico-linha"] { display: grid; grid-template-columns: 16px minmax(0, 1fr) 16px; gap: 8px; align-items: start; padding: 6px 8px; border-radius: var(--raio-p); line-height: 1.4; }

@@ -106,7 +106,7 @@ test('itens 268 a 270: notificações com tempo relativo e frase no aria-label',
   assert.equal(U.haQuantoTempo('2026-12-07T15:00:00', Date.parse('2026-12-07T15:00:20')), 'agora');
   assert.match(APP, /n\.lida \? 'lida' : 'não lida'/);
   assert.match(APP, /function gruposNotif\(l\)/);
-  assert.match(CSS, /\[data-notif-pagina\] \[data-slot="notif-lista"\]\[data-pagina\] \{ max-width: 720px/);
+  assert.match(CSS, /\[data-notif-pagina\] \[data-slot="notif-lista"\]\[data-pagina\] \{ gap: 12px/);
 });
 
 test('itens 272 a 276: agendadas em abas, filtros, canal de saída e lista vazia com a forma', () => {

@@ -3296,7 +3296,7 @@
       const nl = naoLida(c);
       const marcado = Boolean(sel?.has(c.id));
       const menuBt = el('button', { type: 'button', slot: 'conversation-item-menu', 'aria-label': `Ações da conversa com ${semFict(c.nome)}`, title: 'Ações da conversa (ou botão direito)', 'aria-haspopup': 'menu', on: { click: (e) => menuConversa(e.currentTarget, c) } }, icone('ellipsis'));
-      const bt = el('button', { slot: 'conversation-item', type: 'button', 'data-estado': est, 'aria-current': atual?.id === c.id ? 'true' : null, 'data-nao-lida': nl ? '' : null, 'aria-pressed': sel ? String(marcado) : null,
+      const bt = el('button', { slot: 'conversation-item', type: 'button', title: E.listaWAOculta ? semFict(c.nome) : null, 'aria-label': E.listaWAOculta ? `Conversa com ${semFict(c.nome)}` : null, 'data-estado': est, 'aria-current': atual?.id === c.id ? 'true' : null, 'data-nao-lida': nl ? '' : null, 'aria-pressed': sel ? String(marcado) : null,
         on: { click: () => (sel ? alternarSelWA(c.id) : ir(`atendimento/${E.filtroWA}/${c.id}`)), contextmenu: (e) => { if (sel) return; e.preventDefault(); menuConversa(menuBt, c); } } },
         el('span', { slot: 'conversation-item-avatar' }, sel ? el('span', { slot: 'conversation-item-check', 'aria-hidden': 'true' }, icone(marcado ? 'square-check' : 'square')) : avatar(c.nome),
           sel ? null : el('span', { slot: 'platform-badge', role: 'img', 'aria-label': 'WhatsApp' }, icone('message-circle'))),
@@ -3407,8 +3407,8 @@
     const cab = el('header', { slot: 'conversation-thread-header' },
       el('a', { slot: 'voltar', class: '', href: `#/atendimento/${E.filtroWA}`, 'aria-label': 'Voltar à lista', 'data-variante': 'fantasma', 'data-icone': true, style: 'min-height:var(--alvo);width:var(--alvo);align-items:center;justify-content:center' }, icone('chevron-left')),
       el('button', { slot: 'button', type: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'data-alternar-lista-wa': true,
-        'aria-label': E.listaWAOculta ? 'Mostrar lista de conversas' : 'Ocultar lista de conversas',
-        title: E.listaWAOculta ? 'Mostrar conversas' : 'Ocultar conversas',
+        'aria-label': E.listaWAOculta ? 'Expandir lista de conversas' : 'Recolher lista de conversas',
+        title: E.listaWAOculta ? 'Expandir lista' : 'Recolher lista',
         'aria-pressed': String(Boolean(E.listaWAOculta)),
         on: { click: () => { E.listaWAOculta = !E.listaWAOculta; try { E.listaWAOculta ? localStorage.setItem('adv-inbox-lista-oculta', '1') : localStorage.removeItem('adv-inbox-lista-oculta'); } catch {} conteudo(rota()); } } },
         icone(E.listaWAOculta ? 'panel-left-open' : 'panel-left-close')),
