@@ -148,9 +148,9 @@
 [data-slot="tabs"] button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
 [data-slot="case-grid"] { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; max-width: 1200px; }
 [data-slot="card"] { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: 14px 16px; display: grid; gap: 10px; }
-/* Estado no cartão: faixa de 3 px à esquerda e ícone do título na cor; o fundo fica neutro (auditoria visual, 07/12/2026:
-   o fundo tingido virava uma massa marrom no tema escuro e tirava a hierarquia). */
-[data-slot="card"][data-estado] { border-color: var(--e-line); box-shadow: inset 3px 0 0 var(--e-ink); }
+/* Estado no cartão: fundo na cor do estado no cartão inteiro, sem faixa lateral (pedido do dono, 07/12/2026). A mistura é
+   leve (--e-soft, 6%) para não virar uma massa de cor no tema escuro. */
+[data-slot="card"][data-estado] { border-color: var(--e-line); background: var(--e-soft); }
 [data-slot="card"][data-estado] [data-slot="card-titulo"] .ic { color: var(--e-ink); }
 [data-slot="card-titulo"] { display: flex; align-items: center; gap: 8px; }
 [data-slot="card-titulo"] h2 { font-size: var(--t-texto); }

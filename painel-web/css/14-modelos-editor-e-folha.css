@@ -54,7 +54,7 @@ div[data-quebra]:not([data-slot]) { position: relative; height: 0; margin: 22px 
 [data-slot="folha-editor"] ul, [data-slot="folha-editor"] ol { margin: 0 0 12px; padding-left: 28px; }
 [data-slot="folha-editor"] li { margin: 0 0 4px; }
 [data-slot="folha-editor"] li[data-recuo] { margin-left: 24px; }
-[data-slot="folha-editor"] blockquote { margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid var(--pendente-line); background: var(--pendente-tint); border-radius: 0 var(--raio-p) var(--raio-p) 0; font-size: 13px; color: var(--texto-suave); }
+[data-slot="folha-editor"] blockquote { margin: 0 0 16px; padding: 10px 14px; background: var(--pendente-tint); border-radius: var(--raio-p); font-size: 13px; color: var(--texto-suave); }
 [data-slot="folha-editor"] blockquote p { margin: 0 0 6px; text-align: left; }
 [data-slot="folha-editor"] blockquote p:last-child { margin: 0; }
 [data-slot="folha-editor"] table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 14px; }
@@ -63,7 +63,7 @@ div[data-quebra]:not([data-slot]) { position: relative; height: 0; margin: 22px 
 [data-slot="folha-editor"] hr { border: 0; border-top: 1px solid var(--borda-forte); margin: 20px 0; }
 [data-slot="folha-editor"] code { font: 13px var(--mono, monospace); background: var(--elevado); padding: 0 4px; border-radius: 3px; }
 [data-slot="folha-editor"] pre[data-tecnico] { font: 12px/1.5 var(--mono, monospace); background: var(--elevado); padding: 8px 10px; border-radius: var(--raio-p); white-space: pre-wrap; color: var(--texto-suave); }
-[data-slot="folha-editor"] section[data-condicional] { position: relative; margin: 0 -14px 14px; padding: 4px 14px 2px; border-left: 3px solid var(--novo-line); background: var(--novo-tint); border-radius: 0 var(--raio-p) var(--raio-p) 0; }
+[data-slot="folha-editor"] section[data-condicional] { position: relative; margin: 0 -14px 14px; padding: 4px 14px 2px; background: var(--novo-tint); border-radius: var(--raio-p); }
 [data-se-cabeca] { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; color: var(--texto-suave); user-select: none; }
 [data-se-cabeca] > .ic { width: 14px; height: 14px; }
 [data-se-condicao] { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--novo-line); background: var(--casca); color: var(--texto); cursor: pointer; }

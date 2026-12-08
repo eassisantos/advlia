@@ -139,7 +139,7 @@ mark[data-slot="campo-folha"][data-atual] { outline: 2px solid var(--primaria); 
 [data-slot="passo-linha"] > svg { color: var(--texto-suave); }
 [data-slot="passo-linha"][data-estado="feito"] > svg { color: var(--assinado-ink); }
 [data-slot="passo-linha"][data-estado="feito"] [slot="passo-texto"] a, [data-slot="passo-linha"][data-opcional] [data-slot="passo-texto"] a { color: var(--texto-suave); }
-[data-slot="passo-linha"][data-proximo] { background: var(--elevado); box-shadow: inset 3px 0 0 var(--primaria); }
+[data-slot="passo-linha"][data-proximo] { background: var(--novo-soft); }
 [data-slot="passo-texto"] { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 [data-slot="passo-texto"] a { font-weight: 550; }
 [data-slot="passo-acao"]:empty { display: none; }
@@ -260,9 +260,9 @@ dialog[data-guia-api] [data-slot="aviso-conectar"] ul { margin: 0; padding-left:
 [data-slot="caso-destaque"] strong { font-size: 14px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 [data-slot="caso-destaque-titulo"] { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--texto-suave); }
 [data-slot="caso-destaque-titulo"] .ic { width: 14px; height: 14px; }
-/* Faixa à esquerda e ícone na cor do estado, fundo neutro (auditoria visual, 07/12/2026). */
-[data-slot="caso-destaque"][data-estado="urgente"] { border-color: var(--urgente-line); box-shadow: inset 3px 0 0 var(--urgente-ink); }
-[data-slot="caso-destaque"][data-estado="pendente"] { border-color: var(--pendente-line); box-shadow: inset 3px 0 0 var(--pendente-ink); }
+/* Fundo e ícone na cor do estado, sem faixa lateral (pedido do dono, 07/12/2026). */
+[data-slot="caso-destaque"][data-estado="urgente"] { border-color: var(--urgente-line); background: var(--urgente-soft); }
+[data-slot="caso-destaque"][data-estado="pendente"] { border-color: var(--pendente-line); background: var(--pendente-soft); }
 [data-slot="caso-destaque"][data-estado="urgente"] [data-slot="caso-destaque-titulo"] .ic { color: var(--urgente-ink); }
 [data-slot="caso-destaque"][data-estado="pendente"] [data-slot="caso-destaque-titulo"] .ic { color: var(--pendente-ink); }
 [data-slot="caso-destaque"][data-estado="novo"] { border-color: color-mix(in srgb, var(--novo-ink) 35%, var(--borda)); }

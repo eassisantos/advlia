@@ -18,7 +18,7 @@ dialog[data-gaveta] [data-slot="timeline"] { padding: 14px 16px; }
 dialog[data-gaveta] [data-slot="timeline-item"][data-estado] b { background: var(--e-ink); }
 dialog[data-gaveta] [data-slot="timeline-item"] .linha .ic { width: 14px; height: 14px; color: var(--texto-suave); }
 [data-slot="sheet-principal"] { min-width: 0; overflow-y: auto; }
-[data-slot="sheet-principal"] [data-slot="tabs"] { scrollbar-width: thin; scrollbar-color: var(--borda) transparent; padding: 0 8px 4px; }
+[data-slot="sheet-principal"] [data-slot="tabs"] { padding: 0 8px; }
 [data-slot="sheet-principal"] [data-slot="tabs"] button { padding: 0 9px; }
 [data-slot="sheet-principal"] [data-slot="case-grid"] { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; }
 [data-slot="sheet-campos"] { border-left: 1px solid var(--borda); overflow-y: auto; padding: 14px 12px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; background: var(--fundo); } /* minmax: sem ele a trilha media o conteúdo (362 px numa coluna de 300) e os botões saíam da tela (auditoria de 06/12/2026) */

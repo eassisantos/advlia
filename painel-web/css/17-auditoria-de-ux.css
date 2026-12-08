@@ -50,7 +50,7 @@ td > .linha:has(> [data-slot="modelo-miniatura"][data-mini]) { display: flex; }
 @media (pointer: coarse) { [data-slot="header-busca"] [data-slot="atalho"] { display: none; } }
 
 /* Proposta padrão (roteiros, lote 2): o texto que a advogada aprova, como a pessoa vai ler. */
-[data-slot="proposta-padrao-texto"] { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--borda-forte); background: var(--elevado); border-radius: 0 var(--raio-p) var(--raio-p) 0; white-space: pre-wrap; max-height: 40vh; overflow: auto; }
+[data-slot="proposta-padrao-texto"] { margin: 10px 0; padding: 10px 12px; background: var(--elevado); border-radius: var(--raio-p); white-space: pre-wrap; max-height: 40vh; overflow: auto; }
 
 /* Conversa aberta (04/12/2026): abaixo de 1536 px a coluna e as abas dão lugar à conversa; o item do trilho volta à caixa. */
 @media (max-width: 1535px) and (min-width: 768px) {
@@ -133,7 +133,6 @@ dialog[data-slot="sheet"] [data-slot="stage-step"]:is([data-passo="atual"], [dat
 [data-slot="tabs"][data-rola][data-mais-dir] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
 [data-slot="tabs"][data-rola][data-mais-esq] { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); }
 [data-slot="tabs"][data-rola][data-mais-esq][data-mais-dir] { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
-@media (pointer: fine) { [data-slot="sheet-principal"] [data-slot="tabs"][data-rola]:hover { scrollbar-width: thin; } }
 /* Hoje: o texto da vigia pode usar três linhas antes das reticências. */
 [data-slot="hoje-item-texto"] > span:first-child { -webkit-line-clamp: 3; }
 /* Abas do drawer um pouco mais juntas: com quatro e o "Mais", cabem inteiras. */

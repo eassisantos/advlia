@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.147.1 — 07/12/2026
+
+**Sem faixa grossa à esquerda: o fundo do bloco inteiro leva a cor** (pedido do dono).
+- Cartões com estado e destaques do caso, o próximo passo, a proposta aberta da Lia e os eventos da agenda deixam a faixa
+  de 3 px e passam a ter fundo na cor do estado (nos blocos grandes, mistura leve de 6%, para não pesar no tema escuro,
+  motivo da faixa na auditoria visual; nos eventos pequenos da agenda, 15%).
+- Blocos de citação (resposta da Lia, desfecho, proposta padrão, editor de modelos): só o fundo, cantos arredondados.
+- Ficam como estavam: linhas-guia de listas e passos, contorno de foco do teclado e a impressão (fundo não imprime).
+- Conferido na demonstração, temas claro e escuro: cartões do caso e agenda da semana.
+- **Abas da gaveta sem barra de rolagem** (pedido do dono): ela aparecia com o mouse em cima. As abas continuam rolando
+  pela roda do mouse, pelo toque e pelas setas do teclado, e o esmaecido na borda mostra que há mais.
+
 ## 0.147.0 — 07/12/2026
 
 **Os 11 achados do roteiro da Lia na conta `claude`** (`docs/resultado-conta-claude-2026-12-07.md`).

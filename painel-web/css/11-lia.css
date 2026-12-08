@@ -93,14 +93,14 @@
 [data-slot="lia-md"] code { font-family: var(--mono); font-size: .92em; background: var(--elevado); padding: 1px 4px; border-radius: 4px; }
 [data-slot="lia-md"] pre { background: var(--elevado); padding: 8px 10px; border-radius: var(--raio-p); overflow-x: auto; }
 [data-slot="lia-md"] pre code { background: none; padding: 0; }
-[data-slot="lia-md"] blockquote { margin: 0; padding: 6px 12px; border-left: 3px solid var(--borda-forte); background: var(--painel); border-radius: 0 6px 6px 0; font-size: 13px; }
+[data-slot="lia-md"] blockquote { margin: 0; padding: 6px 12px; background: var(--elevado); border-radius: 6px; font-size: 13px; }
 [data-slot="lia-md"] blockquote p { margin: 4px 0; }
 [data-slot="lia-md-titulo"] { font-weight: 600; }
 [data-slot="lia-acoes"] { display: flex; align-items: center; gap: 2px; margin-left: -6px; }
 [data-slot="lia-custo"] { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 12px; color: var(--texto-suave); }
 [data-slot="lia-proposta"] { border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px; display: grid; gap: 6px; background: var(--painel); }
 /* Aberta pede atenção; feita, descartada ou vencida fica apagada (auditoria, 07/12/2026). */
-[data-slot="lia-proposta"][data-situacao="aberta"] { border-color: var(--novo-line); box-shadow: inset 3px 0 0 var(--primaria); }
+[data-slot="lia-proposta"][data-situacao="aberta"] { border-color: var(--novo-line); background: var(--novo-soft); }
 [data-slot="lia-proposta"]:is([data-situacao="confirmada"], [data-situacao="descartada"], [data-situacao="expirada"]) { background: transparent; border-style: dashed; }
 [data-slot="lia-proposta"]:is([data-situacao="confirmada"], [data-situacao="descartada"], [data-situacao="expirada"]) > :not([data-slot="lia-proposta-fim"]) { color: var(--texto-suave); }
 [data-slot="lia-proposta"][data-situacao="invalida"] { border-color: var(--urgente-line); }

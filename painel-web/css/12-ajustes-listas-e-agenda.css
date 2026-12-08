@@ -107,7 +107,7 @@ tr:hover [data-slot="acoes-linha"] > *, tr:focus-within [data-slot="acoes-linha"
 /* Caso aberto (item 193): seções com título em caixa alta, desfecho com a frase entre aspas e o estado no pé. */
 [data-slot="sheet-secao-titulo"] { margin: 4px 0 -8px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
 [data-slot="sheet-desfecho"] { display: grid; gap: 6px; justify-items: start; }
-[data-slot="sheet-desfecho"] blockquote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--borda-forte); background: var(--painel); border-radius: 0 6px 6px 0; font-size: 13px; }
+[data-slot="sheet-desfecho"] blockquote { margin: 0; padding: 8px 10px; background: var(--elevado); border-radius: 6px; font-size: 13px; }
 [data-slot="sheet-pe-estado"] { order: 99; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--borda); }
 /* Relatório vazio (item 197): prévia esmaecida por trás e a mensagem no meio. */
 [data-slot="report-vazio"] { position: relative; min-height: 320px; }
