@@ -149,6 +149,7 @@ mark[data-slot="campo-folha"][data-atual] { outline: 2px solid var(--primaria); 
 [data-slot="passos-pronto"] > div { flex: 1; }
 [data-slot="csat-previa-grade"] { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: center; padding-right: 16px; }
 [data-slot="csat-previa-controles"] { display: grid; gap: 4px; min-width: 0; }
+@container ajuste (max-width: 46rem) { [data-slot="csat-previa-grade"] { grid-template-columns: minmax(0, 1fr); padding-right: 0; } }
 [data-slot="csat-previa-grade"][data-desligado] [data-slot="celular-tela"] { opacity: .6; filter: grayscale(.35); }
 [data-slot="csat-estrelas"] { display: flex; gap: 4px; margin-top: 6px; color: var(--pendente-ink); }
 [data-slot="csat-estrelas"] .ic { width: 16px; height: 16px; }

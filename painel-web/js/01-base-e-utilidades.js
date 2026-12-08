@@ -108,7 +108,7 @@
   function botao(rotulo, opts = {}) {
     const motivo = !MODO_API || !opts.escrita ? '' : opts.naoNoPainel ? NAO_NO_PAINEL : opts.advogada && SESSAO?.papel !== 'advogada' ? (typeof opts.advogada === 'string' ? opts.advogada : SO_ADVOGADA(rotulo)) : (opts.motivo || '');
     return el('button', { slot: 'button', type: 'button', 'data-variante': opts.variante || 'contorno', 'data-icone': opts.soIcone || null, 'data-escrita': opts.escrita || null, 'aria-label': opts.soIcone || opts.compacto ? rotulo : null,
-      title: motivo || (opts.soIcone ? rotulo : null), disabled: opts.disabled || Boolean(motivo) || (opts.escrita && E.gravando), on: motivo ? null : opts.on }, opts.icone ? icone(opts.icone) : null, opts.soIcone ? null : opts.compacto ? el('span', { class: 'rotulo-largo' }, rotulo) : rotulo);
+      title: motivo || (opts.soIcone ? rotulo : null), disabled: opts.disabled || Boolean(motivo) || (opts.escrita && E.gravando), on: motivo ? null : opts.on }, opts.icone ? icone(opts.icone) : null, opts.soIcone ? null : opts.compacto && opts.icone ? el('span', { class: 'rotulo-largo' }, rotulo) : rotulo);
   }
   const selo = (texto, estado, ic) => el('span', { slot: 'badge', 'data-estado': estado || null }, ic ? icone(ic) : null, texto);
   /** Selo de texto curto com o nome inteiro na dica (title) e no leitor de tela (aria-label). */

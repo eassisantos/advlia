@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.148.1 — 07/12/2026
+
+**Erros de desenho nas páginas de Ajustes** (conferidas em 1440, 1024, 900, 768 e 390 px).
+- **Celular:** "Ver", "Editar" e "Escrever" (Roteiros e propostas) voltam a ter texto: botão compacto só esconde o
+  rótulo quando tem ícone.
+- **Tablet:** nomes das chaves e a prévia da avaliação não quebram mais letra por letra (as colunas passam a seguir a
+  largura da seção); Pessoas e papéis vira cartões, sem esconder colunas.
+- **Texto espremido:** cabeçalho de seção com botão e aviso de Alertas: o botão desce quando não cabe.
+- **Metas:** "Terceiros (INSS, Justiça)" cabe no seletor.
+- **Pessoas:** "desde" mostra a data local (de noite aparecia o dia seguinte).
+- **Miúdos:** [Ver] dos roteiros alinhado, ícone do nome na Equipe, link para Pessoas no celular, nomes em português
+  para as variáveis das chaves (os dois "Modelo da transcrição de áudio" agora se distinguem) e o título
+  "Integrações e chaves", igual ao menu.
+
 ## 0.148.0 — 07/12/2026
 
 **"Esqueci minha senha" na tela de entrada** (pedido do dono).

@@ -88,6 +88,11 @@ Para subir o `adv` junto com a **Evolution API v2** (PostgreSQL + Redis + Evolut
 ## IA no painel (Lia e Especialistas) e HTTPS em produção
 
 1. **Executor da IA sem Claude CLI:** com `ADV_EXECUTOR=1` e `ANTHROPIC_API_KEY` configurada (no arquivo de chaves ou em `Ajustes › Integrações › Chaves das APIs`), a **Lia**, as **conversas com especialistas**, o botão **Rodar agora** nos casos e os agentes de Marketing rodam diretamente pela API Messages da Anthropic.
+   - **`ADV_EXECUTOR=1` exige `ADV_HTTPS=1`:** o container sempre escuta em rede (`--rede`) e, sem o HTTPS ligado, o
+     servidor recusa subir. Com a porta só em `127.0.0.1`, o login em `http://127.0.0.1` continua funcionando
+     (conferido no Chrome); pela rede, ponha um proxy HTTPS na frente (abaixo).
+   - Com `ADV_HTTPS=1` o painel não aceita colar chave pela tela. Grave pelo arquivo de chaves ou, sem a chave aparecer:
+     `read -rs CHAVE; printf '%s' "$CHAVE" | docker compose exec -T adv adv chaves --definir ANTHROPIC_API_KEY; unset CHAVE`
 2. **Proxy reverso HTTPS + Webhooks no mesmo domínio (`--profile https`):**
    - Defina no `.env` o modo e o HTTPS; a chave vai no arquivo de chaves:
      ```env

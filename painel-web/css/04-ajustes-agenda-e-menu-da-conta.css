@@ -7,6 +7,8 @@
 [data-slot="settings-section-meta"] { display: grid; gap: 2px; }
 [data-slot="settings-section-meta"] h2 { font-size: var(--t-texto); }
 [data-slot="settings-section-content"] { display: grid; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); overflow: hidden; }
+/* 0.148.1: as linhas se arrumam pela largura da seção (no tablet a janela é larga, mas a seção não). */
+[data-slot="settings-page"] [data-slot="settings-section-content"] { container: ajuste / inline-size; }
 [data-slot="settings-row"] { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; border-top: 1px solid var(--borda); }
 [data-slot="settings-row"]:first-child { border-top: 0; }
 [data-slot="settings-row-rotulo"] { display: flex; align-items: center; gap: 8px; color: var(--texto-suave); font-weight: 500; }
@@ -20,6 +22,11 @@
 [data-slot="settings-section-content"] > [data-slot="settings-nota"] { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--borda); background: var(--elevado); }
 [data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) auto; align-items: start; padding: 12px 14px; }
 @media (max-width: 47.99rem) { [data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+/* 0.148.1: no tablet a janela é larga, mas a seção não: as três colunas espremiam o nome da chave letra por letra. */
+@container ajuste (max-width: 46rem) {
+  [data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  [data-slot="settings-row"][data-chave-linha] [data-slot="settings-row-acao"] { justify-self: start; }
+}
 [data-slot="settings-row"][data-destaque] { background: color-mix(in srgb, var(--primaria) 10%, var(--painel)); transition: background .3s; }
 [data-slot="settings-filtros"] { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
 [data-slot="settings-section-content"] > [data-slot="record-table-frame"] { padding: 0; flex: none; }

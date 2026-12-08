@@ -233,7 +233,7 @@
       el('div', { slot: 'settings-filtros' }, busca, E.chaves?.canais_whatsapp ? el('span', { style: 'margin-left:auto' }, botao('WhatsApp: oficial ou não oficial?', { variante: 'fantasma', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } })) : null),
       ...(grupos.length ? grupos.map((g) => secaoAjuste(g, null, el('div', { slot: 'integracoes-grade' }, ...achados.filter((x) => x.grupo === g).map(cartao))))
         : [vazio('Nenhum serviço com esse nome.', botao('Limpar a busca', { on: { click: () => { E.buscaIntegracao = ''; conteudo(rota()); } } }))])];
-    return paginaAjuste('Integrações', 'Conexões do ADV com serviços de fora. O painel nunca mostra o valor de uma chave: mostra se está preenchida, testa a conexão e pareia o WhatsApp.',
+    return paginaAjuste('Integrações e chaves', 'Conexões do ADV com serviços de fora. O painel nunca mostra o valor de uma chave: mostra se está preenchida, testa a conexão e pareia o WhatsApp.',
       abas, ...conteudoAba);
   }
   /**

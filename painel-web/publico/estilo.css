@@ -330,6 +330,8 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-slot="settings-section-meta"] { display: grid; gap: 2px; }
 [data-slot="settings-section-meta"] h2 { font-size: var(--t-texto); }
 [data-slot="settings-section-content"] { display: grid; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); overflow: hidden; }
+/* 0.148.1: as linhas se arrumam pela largura da seção (no tablet a janela é larga, mas a seção não). */
+[data-slot="settings-page"] [data-slot="settings-section-content"] { container: ajuste / inline-size; }
 [data-slot="settings-row"] { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; border-top: 1px solid var(--borda); }
 [data-slot="settings-row"]:first-child { border-top: 0; }
 [data-slot="settings-row-rotulo"] { display: flex; align-items: center; gap: 8px; color: var(--texto-suave); font-weight: 500; }
@@ -343,6 +345,11 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-slot="settings-section-content"] > [data-slot="settings-nota"] { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--borda); background: var(--elevado); }
 [data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) auto; align-items: start; padding: 12px 14px; }
 @media (max-width: 47.99rem) { [data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+/* 0.148.1: no tablet a janela é larga, mas a seção não: as três colunas espremiam o nome da chave letra por letra. */
+@container ajuste (max-width: 46rem) {
+  [data-slot="settings-row"][data-chave-linha] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  [data-slot="settings-row"][data-chave-linha] [data-slot="settings-row-acao"] { justify-self: start; }
+}
 [data-slot="settings-row"][data-destaque] { background: color-mix(in srgb, var(--primaria) 10%, var(--painel)); transition: background .3s; }
 [data-slot="settings-filtros"] { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
 [data-slot="settings-section-content"] > [data-slot="record-table-frame"] { padding: 0; flex: none; }
@@ -1865,7 +1872,7 @@ button[data-slot="link"][data-perigo] { color: var(--urgente-ink); justify-self:
 [data-slot="switch"]:disabled { opacity: .5; cursor: not-allowed; }
 [data-slot="switch-thumb"] { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .15s; }
 [data-slot="switch"][aria-checked="true"] [data-slot="switch-thumb"] { transform: translateX(16px); }
-[data-slot="chip-ajuste"] { display: inline-flex; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 999px; background: var(--elevado); font-size: var(--t-pequeno); }
+[data-slot="chip-ajuste"] { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 999px; background: var(--elevado); font-size: var(--t-pequeno); }
 dialog[data-slot="painel-ajuste"] { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(448px, 100vw); padding: 0; border: 0; border-left: 1px solid var(--borda); background: var(--painel); color: var(--texto); }
 dialog[data-slot="painel-ajuste"]::backdrop { background: rgb(0 0 0 / .35); }
 [data-slot="painel-ajuste-form"] { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
@@ -1880,8 +1887,8 @@ dialog[data-slot="painel-ajuste"]::backdrop { background: rgb(0 0 0 / .35); }
 [data-slot="campo-ajuste"] input, [data-slot="campo-ajuste"] textarea { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--painel); color: var(--texto); font: inherit; }
 [data-slot="campo-ajuste"] textarea { resize: vertical; }
 [data-slot="campo-ajuste-linha"] { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-[data-slot="settings-etapas-cab"] { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px 110px 200px; gap: 10px; padding: 8px 14px; font-size: 12px; font-weight: 500; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--borda); }
-[data-slot="settings-etapas"][data-editavel] li { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px 110px 200px; gap: 10px; align-items: center; }
+[data-slot="settings-etapas-cab"] { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px 110px 220px; gap: 10px; padding: 8px 14px; font-size: 12px; font-weight: 500; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--borda); }
+[data-slot="settings-etapas"][data-editavel] li { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px 110px 220px; gap: 10px; align-items: center; }
 [data-slot="settings-etapas"][data-editavel] input { width: 100%; height: 32px; padding: 4px 8px; border: 1px solid var(--borda); border-radius: var(--raio-p); background: var(--painel); color: var(--texto); font: inherit; }
 [data-slot="settings-etapas"][data-editavel] li[data-mudou] { background: color-mix(in srgb, var(--primaria) 6%, transparent); }
 /* (o rodapé dos ajustes fica na regra de cima: repetir aqui desfazia o "position: static" do celular, auditoria de 03/12/2026) */
@@ -2046,7 +2053,34 @@ tr:hover > [data-slot="abrir-celula"] > [data-slot="acoes-linha"] > *, tr:focus-
 @media (max-width: 47.99rem) {
   [data-slot="toolbar"]:has([data-slot="filter-pills"]) [data-slot="select"][data-tamanho="m"] { flex: 1 1 110px; max-width: 150px; min-width: 0; }
 }
-
+/* 0.148.1: Pessoas em cartões também no tablet (a tabela escondia Situação, Último acesso e Gerenciar). */
+@container ajuste (max-width: 57rem) {
+  [data-slot="record-table-frame"]:has(> table[data-tabela="pessoas"]) { overflow: visible; border: 0; background: transparent; box-shadow: none; mask-image: none; }
+  table[data-tabela="pessoas"][data-cartoes], table[data-tabela="pessoas"][data-cartoes] tbody { display: block; width: 100%; min-width: 0 !important; }
+  table[data-tabela="pessoas"] thead { display: none; }
+  table[data-tabela="pessoas"] tbody tr { display: grid; gap: 4px; padding: 12px; border-top: 1px solid var(--borda); }
+  table[data-tabela="pessoas"] tbody tr:first-child { border-top: 0; }
+  table[data-tabela="pessoas"] tbody tr > td { display: flex; align-items: baseline; gap: 10px; height: auto; padding: 0; border: 0; min-width: 0; white-space: normal; }
+  table[data-tabela="pessoas"] tbody tr > td[data-rotulo]::before { content: attr(data-rotulo); flex: 0 0 92px; color: var(--texto-suave); font-size: var(--t-pequeno); }
+  table[data-tabela="pessoas"] tbody tr > td[data-abrir] { position: static; width: auto; justify-content: flex-end; }
+}
+/* 0.148.1: no celular, texto e botão lado a lado deixavam o texto numa tira; o botão desce quando não cabe. */
+[data-slot="settings-section-meta"][data-com-acao] { flex-wrap: wrap; }
+[data-slot="settings-section-meta"][data-com-acao] > div:first-child { flex: 1 1 230px; min-width: 0; }
+[data-slot="settings-section-meta"][data-com-acao] > :not(:first-child) { margin-left: auto; }
+[data-slot="settings-aviso"] { flex-wrap: wrap; }
+[data-slot="settings-aviso"] > div { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 47.99rem) { [data-slot="settings-row"][data-editavel] > [data-slot="settings-row-controle"]:has(> a[data-variante="fantasma"]) { grid-column: 1 / -1; justify-content: flex-start; } }
+/* Roteiros: área e [Ver] em colunas, o botão sempre no mesmo lugar. */
+[data-slot="roteiro-valor"] { display: grid; grid-template-columns: minmax(0, 220px) auto; align-items: center; gap: 8px; }
+/* 0.148.1: seção estreita (tablet) empilha a linha, como no celular; em três colunas o fim saía pela borda. */
+@container ajuste (max-width: 36rem) {
+  [data-slot="settings-row"] { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  [data-slot="settings-row"][data-editavel] { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-slot="settings-row"][data-editavel] > [data-slot="settings-row-valor"] { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; }
+  [data-slot="settings-row"][data-editavel] > [data-slot="settings-row-controle"]:has(> a[data-variante="fantasma"]) { grid-column: 1 / -1; justify-content: flex-start; }
+}
+table[data-tabela="pessoas"] tbody tr > td[data-abrir]::before { content: none !important; }
 /* 0.81.0 — Conversas: menu do item, seleção em lote, lida/não lida, fixada, soneca, sombra, emoji (itens 153–165). */
 [data-slot="conversation-item-linha"] { position: relative; }
 [data-slot="conversation-item-menu"] { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--raio-p); background: var(--painel); border: 1px solid var(--borda); color: var(--texto-suave); opacity: 0; transition: opacity var(--dur); }
@@ -3217,6 +3251,7 @@ mark[data-slot="campo-folha"][data-atual] { outline: 2px solid var(--primaria); 
 [data-slot="passos-pronto"] > div { flex: 1; }
 [data-slot="csat-previa-grade"] { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: center; padding-right: 16px; }
 [data-slot="csat-previa-controles"] { display: grid; gap: 4px; min-width: 0; }
+@container ajuste (max-width: 46rem) { [data-slot="csat-previa-grade"] { grid-template-columns: minmax(0, 1fr); padding-right: 0; } }
 [data-slot="csat-previa-grade"][data-desligado] [data-slot="celular-tela"] { opacity: .6; filter: grayscale(.35); }
 [data-slot="csat-estrelas"] { display: flex; gap: 4px; margin-top: 6px; color: var(--pendente-ink); }
 [data-slot="csat-estrelas"] .ic { width: 16px; height: 16px; }

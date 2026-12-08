@@ -55,7 +55,7 @@
         salvar: (c) => gravar({ 'roteiros.bpc_idade_minima': c.idade, 'roteiros.bpc_condicao_unica_adulto': c.unica }) });
     };
     const linhas = roteiros.map((r) => linhaValor('message-square-text', r.nome,
-      el('span', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, el('span', { class: 'peq suave', text: `${AREAS_ROTEIRO[r.area] || r.area}${r.fixo ? ' · sempre ligado' : ''}${r.marcadas ? ` · ${r.marcadas} fora do perfil` : ''}` }),
+      el('span', { slot: 'roteiro-valor' }, el('span', { class: 'peq suave', text: `${AREAS_ROTEIRO[r.area] || r.area}${r.fixo ? ' · sempre ligado' : ''}${r.marcadas ? ` · ${r.marcadas} fora do perfil` : ''}` }),
         botao('Ver', { variante: 'fantasma', compacto: true, on: { click: () => ver(r) } })),
       r.fixo ? null : interruptor(`Roteiro ${r.nome}`, r.ligado, (v) => ligar(r, v))));
     const fora = marcadas.map((m) => linhaValor('circle-dashed', semFict(m.nome) || m.contato,

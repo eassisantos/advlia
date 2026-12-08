@@ -301,7 +301,7 @@
       comando: () => 'no painel (Pessoas e papéis)', pedido: () => ({ acao: 'usuario_desativar', login: u.login, desativar: !reativar }) });
   }
   const ultimoAcesso = (u) => (u.ultimo_acesso ? el('time', { datetime: u.ultimo_acesso, title: dataHoraCompleta(u.ultimo_acesso), text: haQuantoTempo(u.ultimo_acesso) }) : el('span', { class: 'suave', text: 'ainda não entrou' }));
-  const situacaoPessoa = (u) => (u.desativada_em ? selo('Desativada', null, 'user-x') : u.primeiro_acesso ? selo('Primeiro acesso pendente', 'pendente', 'key-round') : el('span', { class: 'peq suave', text: u.criado_em ? `desde ${dataBR(u.criado_em.slice(0, 10))}` : 'ativa' }));
+  const situacaoPessoa = (u) => (u.desativada_em ? selo('Desativada', null, 'user-x') : u.primeiro_acesso ? selo('Primeiro acesso pendente', 'pendente', 'key-round') : el('span', { class: 'peq suave', text: u.criado_em ? `desde ${dataBR(u.criado_em)}` : 'ativa' }));
   /**
    * Item 331 (LíderHub: [Gerenciar acesso] abre painel de 448 com cargo, permissões, detalhes e [Remover] no rodapé):
    * o painel da pessoa, com o que a advogada pode fazer por ela.
@@ -322,7 +322,7 @@
           ...linha('Último acesso', ultimoAcesso(u)),
           ...(u.aparelhos != null ? linha('Aparelhos abertos', el('span', { text: u.aparelhos ? `${u.aparelhos} agora` : 'nenhum agora' })) : []),
           ...linha('Verificação em duas etapas', u.duas_etapas ? selo('Ligada', 'assinado', 'shield-check') : el('span', { class: 'suave', text: 'desligada' })),
-          ...linha('No painel desde', el('span', { text: u.criado_em ? `${dataBR(u.criado_em.slice(0, 10))}${u.criado_por ? `, por ${semFict(u.criado_por)}` : ''}` : '—' }))),
+          ...linha('No painel desde', el('span', { text: u.criado_em ? `${dataBR(u.criado_em)}${u.criado_por ? `, por ${semFict(u.criado_por)}` : ''}` : '—' }))),
         proprio ? el('p', { class: 'peq suave', text: 'É você: a sua conta fica em Minha conta.' }) : el('div', { slot: 'pessoa-acoes' },
           acao('badge', 'Mudar o papel…', () => mudarPapel(u), { disabled: !advogada || (u.papel === 'advogada' && ultima) || null }),
           acao('key-round', 'Redefinir a senha…', () => redefinirSenha(u)),

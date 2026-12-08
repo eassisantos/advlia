@@ -108,7 +108,7 @@
   function botao(rotulo, opts = {}) {
     const motivo = !MODO_API || !opts.escrita ? '' : opts.naoNoPainel ? NAO_NO_PAINEL : opts.advogada && SESSAO?.papel !== 'advogada' ? (typeof opts.advogada === 'string' ? opts.advogada : SO_ADVOGADA(rotulo)) : (opts.motivo || '');
     return el('button', { slot: 'button', type: 'button', 'data-variante': opts.variante || 'contorno', 'data-icone': opts.soIcone || null, 'data-escrita': opts.escrita || null, 'aria-label': opts.soIcone || opts.compacto ? rotulo : null,
-      title: motivo || (opts.soIcone ? rotulo : null), disabled: opts.disabled || Boolean(motivo) || (opts.escrita && E.gravando), on: motivo ? null : opts.on }, opts.icone ? icone(opts.icone) : null, opts.soIcone ? null : opts.compacto ? el('span', { class: 'rotulo-largo' }, rotulo) : rotulo);
+      title: motivo || (opts.soIcone ? rotulo : null), disabled: opts.disabled || Boolean(motivo) || (opts.escrita && E.gravando), on: motivo ? null : opts.on }, opts.icone ? icone(opts.icone) : null, opts.soIcone ? null : opts.compacto && opts.icone ? el('span', { class: 'rotulo-largo' }, rotulo) : rotulo);
   }
   const selo = (texto, estado, ic) => el('span', { slot: 'badge', 'data-estado': estado || null }, ic ? icone(ic) : null, texto);
   /** Selo de texto curto com o nome inteiro na dica (title) e no leitor de tela (aria-label). */
@@ -6301,7 +6301,7 @@
       comando: () => 'no painel (Pessoas e papéis)', pedido: () => ({ acao: 'usuario_desativar', login: u.login, desativar: !reativar }) });
   }
   const ultimoAcesso = (u) => (u.ultimo_acesso ? el('time', { datetime: u.ultimo_acesso, title: dataHoraCompleta(u.ultimo_acesso), text: haQuantoTempo(u.ultimo_acesso) }) : el('span', { class: 'suave', text: 'ainda não entrou' }));
-  const situacaoPessoa = (u) => (u.desativada_em ? selo('Desativada', null, 'user-x') : u.primeiro_acesso ? selo('Primeiro acesso pendente', 'pendente', 'key-round') : el('span', { class: 'peq suave', text: u.criado_em ? `desde ${dataBR(u.criado_em.slice(0, 10))}` : 'ativa' }));
+  const situacaoPessoa = (u) => (u.desativada_em ? selo('Desativada', null, 'user-x') : u.primeiro_acesso ? selo('Primeiro acesso pendente', 'pendente', 'key-round') : el('span', { class: 'peq suave', text: u.criado_em ? `desde ${dataBR(u.criado_em)}` : 'ativa' }));
   /**
    * Item 331 (LíderHub: [Gerenciar acesso] abre painel de 448 com cargo, permissões, detalhes e [Remover] no rodapé):
    * o painel da pessoa, com o que a advogada pode fazer por ela.
@@ -6322,7 +6322,7 @@
           ...linha('Último acesso', ultimoAcesso(u)),
           ...(u.aparelhos != null ? linha('Aparelhos abertos', el('span', { text: u.aparelhos ? `${u.aparelhos} agora` : 'nenhum agora' })) : []),
           ...linha('Verificação em duas etapas', u.duas_etapas ? selo('Ligada', 'assinado', 'shield-check') : el('span', { class: 'suave', text: 'desligada' })),
-          ...linha('No painel desde', el('span', { text: u.criado_em ? `${dataBR(u.criado_em.slice(0, 10))}${u.criado_por ? `, por ${semFict(u.criado_por)}` : ''}` : '—' }))),
+          ...linha('No painel desde', el('span', { text: u.criado_em ? `${dataBR(u.criado_em)}${u.criado_por ? `, por ${semFict(u.criado_por)}` : ''}` : '—' }))),
         proprio ? el('p', { class: 'peq suave', text: 'É você: a sua conta fica em Minha conta.' }) : el('div', { slot: 'pessoa-acoes' },
           acao('badge', 'Mudar o papel…', () => mudarPapel(u), { disabled: !advogada || (u.papel === 'advogada' && ultima) || null }),
           acao('key-round', 'Redefinir a senha…', () => redefinirSenha(u)),
@@ -6597,7 +6597,7 @@
         salvar: (c) => gravar({ 'roteiros.bpc_idade_minima': c.idade, 'roteiros.bpc_condicao_unica_adulto': c.unica }) });
     };
     const linhas = roteiros.map((r) => linhaValor('message-square-text', r.nome,
-      el('span', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, el('span', { class: 'peq suave', text: `${AREAS_ROTEIRO[r.area] || r.area}${r.fixo ? ' · sempre ligado' : ''}${r.marcadas ? ` · ${r.marcadas} fora do perfil` : ''}` }),
+      el('span', { slot: 'roteiro-valor' }, el('span', { class: 'peq suave', text: `${AREAS_ROTEIRO[r.area] || r.area}${r.fixo ? ' · sempre ligado' : ''}${r.marcadas ? ` · ${r.marcadas} fora do perfil` : ''}` }),
         botao('Ver', { variante: 'fantasma', compacto: true, on: { click: () => ver(r) } })),
       r.fixo ? null : interruptor(`Roteiro ${r.nome}`, r.ligado, (v) => ligar(r, v))));
     const fora = marcadas.map((m) => linhaValor('circle-dashed', semFict(m.nome) || m.contato,
@@ -7062,7 +7062,7 @@
       el('div', { slot: 'settings-filtros' }, busca, E.chaves?.canais_whatsapp ? el('span', { style: 'margin-left:auto' }, botao('WhatsApp: oficial ou não oficial?', { variante: 'fantasma', icone: 'scale', on: { click: () => abrirCanaisWhatsApp() } })) : null),
       ...(grupos.length ? grupos.map((g) => secaoAjuste(g, null, el('div', { slot: 'integracoes-grade' }, ...achados.filter((x) => x.grupo === g).map(cartao))))
         : [vazio('Nenhum serviço com esse nome.', botao('Limpar a busca', { on: { click: () => { E.buscaIntegracao = ''; conteudo(rota()); } } }))])];
-    return paginaAjuste('Integrações', 'Conexões do ADV com serviços de fora. O painel nunca mostra o valor de uma chave: mostra se está preenchida, testa a conexão e pareia o WhatsApp.',
+    return paginaAjuste('Integrações e chaves', 'Conexões do ADV com serviços de fora. O painel nunca mostra o valor de uma chave: mostra se está preenchida, testa a conexão e pareia o WhatsApp.',
       abas, ...conteudoAba);
   }
   /**
