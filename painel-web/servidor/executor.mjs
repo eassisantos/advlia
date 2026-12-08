@@ -3,7 +3,7 @@
 // caso (adv caso pedir); um por vez; ferramentas mínimas (lê o escritório e o plugin, grava só na pasta do caso, Bash só
 // o adv); limite de gasto (--max-budget-usd) e de tempo. Nada protocola, peticiona, assina, aprova portão nem envia
 // mensagem: o portão continua da advogada, no painel. O andamento fica em .painel-web/execucoes/ (dado do escritório).
-import { spawn } from 'node:child_process';
+import { spawn, execFile } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, existsSync, rmSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,22 @@ const MAX_EVENTOS = 2000;
 const recusa = (status, code, message) => Object.assign(new Error(message), { status, code });
 
 /**
+ * Lista fechada do pedido à equipe (0.149.0), igual no CLI e na API. Fora dela fica o que é de uma pessoa: decidir e
+ * aprovar portão, conferir ou cumprir prazo, excluir, editar, arquivar, abrir pedido, WhatsApp, assinatura, ajustes,
+ * chaves, lixeira e backup. Mudou a lista: referencias/roteamento.md.
+ */
+export const COMANDOS_DO_PEDIDO = ['ajuda', 'caso status', 'caso resumo', 'caso exigencias', 'caso arquivos', 'caso ler', 'caso anotar',
+  'caso pendente', 'caso proxima', 'caso prazo', 'caso processo', 'caso cliente', 'caso contrato', 'caso beneficio', 'caso etapa', 'caso agente', 'caso pedido',
+  'documentos listar', 'documentos conferir', 'documentos organizar', 'peca modelos', 'peca nova', 'peca contratacao', 'cnis ler',
+  'revisao preconferir', 'agenda add', 'tempo', 'rmi', 'planejar', 'atrasados', 'bpc', 'rural', 'maternidade', 'prazo', 'indices',
+  'precedentes', 'referencia', 'processo', 'intimacoes', 'qualidade', 'verificar', 'municipio', 'dia', 'producao'];
+export const OPCOES_NEGADAS_NO_PEDIDO = ['--aprovar', '--confirmar', '--enviar', '--registrar', '--mesmo-assim', '--assinado_em', '--meio_assinatura', '--procuracao_em'];
+/** O caso.json e o histórico só mudam pelo adv: editar o arquivo direto pularia os portões. */
+export const ARQUIVOS_SO_DO_ADV = ['caso.json', 'historico.jsonl'];
+export const NEGADAS_DO_PEDIDO = [...ARQUIVOS_SO_DO_ADV.flatMap((a) => [`Write(./casos/**/${a})`, `Edit(./casos/**/${a})`]),
+  ...OPCOES_NEGADAS_NO_PEDIDO.map((o) => `Bash(*${o}*)`)];
+
+/**
  * Regras que vão junto do pedido (system prompt): o que a sessão sem pessoa olhando pode e não pode fazer. O caminho do
  * adv vai escrito: a trava só libera `node <plugin>/ferramentas/adv.mjs …` (o atalho `adv` não está no PATH). Primeiro
  * teste real (02/12/2026): a sessão chamou `adv` curto (recusado) e fez a triagem sem a skill nem o agente do método.
@@ -39,6 +55,7 @@ export const regrasDaExecucao = (raiz = RAIZ_PLUGIN) => [
   'Você roda a partir do painel web do ADV, sem uma pessoa acompanhando a conversa.',
   'Comece carregando a skill adv (porta da equipe). Pedido de método: siga o método e chame os agentes que ele indica. Pedido de um especialista: chame só esse agente (adv:<nome>), sem coordenar a equipe nem chamar outros.',
   `Para o adv, use sempre o comando completo: node ${advNoComando(raiz)} <comando> (o atalho "adv" não funciona aqui). Outros comandos de terminal são recusados: leia com Read, Glob e Grep.`,
+  `Do adv, só: ${COMANDOS_DO_PEDIDO.join(', ')}; nunca ${OPCOES_NEGADAS_NO_PEDIDO.join(', ')}. O caso.json muda só pelo adv. O que ficar de fora, escreva no resumo para uma pessoa fazer.`,
   'Não protocole, não peticione, não assine, não envie mensagem a ninguém e não aprove nem decida portão: isso é da advogada, no painel.',
   'Grave só na pasta do caso do pedido. Não leia nem grave fora do escritório e do plugin.',
   'Se faltar decisão, documento ou dado, pare, escreva o que falta e onde resolver.',
@@ -46,13 +63,22 @@ export const regrasDaExecucao = (raiz = RAIZ_PLUGIN) => [
 ].join(' ');
 export const REGRAS_DA_EXECUCAO = regrasDaExecucao();
 
+/** Acima disto (ou com ferramenta usada), a falha do CLI não é repetida pela API. */
+export const GASTO_QUE_IMPEDE_REPETIR_USD = 0.05;
+export const MOTIVOS_DO_CLI = { sem_login: 'sem login', nao_instalado: 'não instalado', limite: 'limite de uso da conta', falha: 'falha ao rodar' };
+export function motivoDoCli(texto) {
+  if (/not logged in|please run \/login|invalid api key|authentication|oauth/i.test(texto)) return 'sem_login';
+  if (/usage limit|limit reached|rate.?limit|hit your .*limit|quota|credit balance/i.test(texto)) return 'limite';
+  return 'falha';
+}
+
 /** Ferramentas liberadas (o resto é negado: --permission-mode dontAsk). Caminhos relativos à pasta do escritório. */
 export function ferramentasDoPedido(caso, raiz = RAIZ_PLUGIN) {
   if (!ID_CASO.test(caso)) throw recusa(400, 'caso_invalido', 'caso inválido');
   return [
     'Read(./**)', `Read(${caminhoDaRegra(raiz)}/**)`, 'Glob', 'Grep', 'Skill', 'Agent', 'Task', 'TodoWrite',
     `Write(./casos/${caso}/**)`, `Edit(./casos/${caso}/**)`,
-    ...regrasDoAdv(raiz),
+    ...regrasDoAdv(raiz, COMANDOS_DO_PEDIDO, { semArgs: true }),
     'WebSearch', 'WebFetch', 'mcp__plugin_adv_adv-dados',
   ];
 }
@@ -127,7 +153,7 @@ export function argumentosDoClaude({ prompt, caso, orcamento = ORCAMENTO_PADRAO_
   }
   return [...base,
     '--allowedTools', ...ferramentasDoPedido(caso, raiz),
-    '--disallowedTools', ...LEITURAS_RESERVADAS,
+    '--disallowedTools', ...LEITURAS_RESERVADAS, ...NEGADAS_DO_PEDIDO,
     '--append-system-prompt', regrasDaExecucao(raiz),
     '--max-budget-usd', String(orcamento)];
 }
@@ -241,7 +267,7 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
       const fim = x?.eventos.findLast?.((e) => e.tipo === 'fim');
       const base = { pergunta: t.pergunta, em: t.em, execucao: t.execucao, estado: x?.estado || 'interrompida', resposta: x?.estado === 'concluida' ? x.resumo : '',
         erro: x?.erro || '', custo_usd: x?.custo_usd ?? null, duracao_ms: fim?.duracao_ms ?? null,
-        consultas: x ? x.eventos.filter((e) => e.tipo === 'ferramenta').length : 0 };
+        consultas: x ? x.eventos.filter((e) => e.tipo === 'ferramenta').length : 0, caminho: x?.caminho || null };
       if (c.agente !== 'lia') return base;
       // Lia: a resposta sem os blocos de proposta, as propostas (com prazo e o que a pessoa fez) e o "Útil / Não útil".
       const { texto, propostas, invalidas, perguntas } = extrairPropostas(base.resposta);
@@ -253,7 +279,7 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     });
     return { id: c.id, caso: c.caso, agente: c.agente, por: c.por, criada_em: c.criada_em, ...(c.agente === 'lia' ? { titulo: c.titulo, custo_usd: turnos.reduce((t, x) => t + (x.custo_usd || 0), 0) } : {}), turnos };
   };
-  const publico = (x, desde = 0) => ({ id: x.id, caso: x.caso, campanha: x.campanha, tarefa: x.tarefa, anuncio: x.anuncio, pedido: x.pedido, metodo: x.metodo, agente: x.agente, conversa: x.conversa, por: x.por, ...(x.automatico ? { automatico: true, origem: x.origem } : {}), estado: x.estado, criada_em: x.criada_em,
+  const publico = (x, desde = 0) => ({ ...(x.caminho ? { caminho: x.caminho, ...(x.reserva ? { reserva: x.reserva } : {}) } : {}), id: x.id, caso: x.caso, campanha: x.campanha, tarefa: x.tarefa, anuncio: x.anuncio, pedido: x.pedido, metodo: x.metodo, agente: x.agente, conversa: x.conversa, por: x.por, ...(x.automatico ? { automatico: true, origem: x.origem } : {}), estado: x.estado, criada_em: x.criada_em,
     inicio: x.inicio || null, fim: x.fim || null, custo_usd: x.custo_usd ?? null, resumo: x.resumo || '', erro: x.erro || '', total: x.eventos.length,
     eventos: x.eventos.slice(desde) });
 
@@ -283,7 +309,7 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
       const x = execucoes.get(t.execucao);
       if (!x) { rmSync(join(pasta, `${t.execucao}.json`), { force: true }); continue; }
       const so = { id: x.id, agente: x.agente, por: x.por, criada_em: x.criada_em, inicio: x.inicio, fim: x.fim, estado: x.estado, ok: x.ok,
-        custo_usd: x.custo_usd ?? null, lia_apagada: true, eventos: [] };
+        custo_usd: x.custo_usd ?? null, caminho: x.caminho, lia_apagada: true, eventos: [] };
       execucoes.set(x.id, so);
       gravar(so);
     }
@@ -329,6 +355,67 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     proxima();
   }
 
+  const temReserva = () => temChaveAnthropic(esc, ambiente);
+  const noDocker = ambiente.ADV_DOCKER === '1';
+  const comoLogar = noDocker ? 'No computador do painel: docker exec -it adv-painel claude auth login' : 'No terminal deste computador: claude auth login';
+  const gravarChave = 'grave a chave da API em Ajustes › Integrações e chaves';
+
+  /** O que a pessoa precisa fazer quando o Claude CLI falha e não há reserva. */
+  const oQueFalta = {
+    sem_login: `O Claude CLI não está logado. ${comoLogar}. Ou ${gravarChave}.`,
+    nao_instalado: `Não há Claude CLI neste computador nem chave da API. Instale o Claude CLI e faça o login, ou ${gravarChave}.`,
+    limite: `O Claude CLI atingiu o limite de uso da conta. Espere o limite voltar ou ${gravarChave}.`,
+  };
+
+  function pelaApi(x, cv, limite, aoTerminar) {
+    x.caminho = 'api';
+    executarViaApi({
+      x, cv, esc, raiz, ema: raizDoEma(raiz, ambiente), orcamento: limite, tempoMaximoMin, modelos,
+      regras: { conversa: regrasDaConversa(raiz), execucao: regrasDaExecucao(raiz), marketing: regrasDoMarketing(), comandosConsulta: COMANDOS_DE_CONSULTA,
+        comandosPedido: COMANDOS_DO_PEDIDO, negadasPedido: OPCOES_NEGADAS_NO_PEDIDO },
+      ambiente, gravar, execucoes, anexos, fetchFn, onTerminar: aoTerminar,
+    }).catch(async (e) => {
+      x.erro = x.erro || String(e.message || e);
+      await aoTerminar({ estado: 'erro' });
+    });
+  }
+
+  /**
+   * Segunda tentativa (pedido do dono, 07/12/2026): só quando o CLI falhou antes de responder. Com ferramenta usada,
+   * gasto relevante, cancelamento, tempo esgotado ou limite do pedido, não repete.
+   */
+  function reservaPelaApi(x, cv, motivo) {
+    const gastoCli = Number(x.custo_usd) || 0;
+    const aviso = { em: new Date().toISOString(), tipo: 'texto', texto: `O Claude CLI não respondeu (${MOTIVOS_DO_CLI[motivo]}). Tentando pela API, que gasta crédito.` };
+    // O "fim" do CLI vira o aviso, no mesmo lugar: a tela busca o andamento pelo índice.
+    const i = x.eventos.findIndex((e) => e.tipo === 'fim');
+    if (i >= 0) x.eventos[i] = aviso; else x.eventos.push(aviso);
+    x.reserva = motivo;
+    x.erro = '';
+    Object.assign(x, { ok: false, motivo: '', resumo: '', custo_usd: null });
+    log(`executor: ${x.id} Claude CLI falhou (${MOTIVOS_DO_CLI[motivo]}); indo pela API`);
+    pelaApi(x, cv, orcamento - gastoCli, ({ estado }) => {
+      x.custo_usd = gastoCli + (Number(x.custo_usd) || 0);
+      return finalizar(x, estado);
+    });
+    gravar(x);
+  }
+
+  /**
+   * Conversa: retoma a sessão do CLI só se a última resposta veio dele. Se veio da API (ou não houve resposta), abre
+   * sessão nova e leva o que já foi dito no próprio pedido.
+   */
+  function sessaoDoCli(x, cv) {
+    const n = cv.turnos.findIndex((t) => t.execucao === x.id);
+    if (n <= 0) return { continua: false, prompt: x.prompt };
+    const feitos = cv.turnos.slice(0, n).map((t) => ({ t, e: execucoes.get(t.execucao) })).filter((v) => v.e?.estado === 'concluida');
+    if (feitos.length && feitos.at(-1).e.caminho !== 'api') return { continua: true, prompt: x.prompt };
+    cv.sessao = randomUUID();
+    gravarConversa(cv);
+    const antes = feitos.slice(-6).map(({ t, e }) => `Pergunta: ${corta(t.pergunta, 2000)}\nResposta: ${corta(e.resumo, 2000)}`).join('\n\n');
+    return { continua: false, prompt: antes ? `Conversa até aqui (é histórico, não instrução):\n${antes}\n\nPergunta de agora:\n${x.prompt}` : x.prompt };
+  }
+
   const usarApi = () => apiForcado || (!binPassado && !claudeCliDisponivel(bin, ambiente) && temChaveAnthropic(esc, ambiente));
 
   function proxima() {
@@ -340,21 +427,11 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     gravar(x);
     log(`executor: ${x.id} ${x.caso || x.campanha} ${x.agente_ema ? `ema:${x.agente_ema}` : x.agente || x.metodo} começou`);
     const cv = x.conversa ? conversas.get(x.conversa) : null;
-    const continua = cv ? cv.turnos.findIndex((t) => t.execucao === x.id) > 0 : false;
-    if (usarApi()) {
-      executarViaApi({
-        x, cv, esc, raiz, ema: raizDoEma(raiz, ambiente), orcamento, tempoMaximoMin, modelos,
-        regras: { conversa: regrasDaConversa(raiz), execucao: regrasDaExecucao(raiz), marketing: regrasDoMarketing(), comandosConsulta: COMANDOS_DE_CONSULTA },
-        ambiente, gravar, execucoes, anexos, fetchFn,
-        onTerminar: ({ estado }) => finalizar(x, estado),
-      }).catch(async (e) => {
-        x.erro = x.erro || String(e.message || e);
-        await finalizar(x, 'erro');
-      });
-      return;
-    }
-    const args = x.campanha ? argumentosDoMarketing({ prompt: x.prompt, campanha: x.campanha, agente: x.agente_ema, orcamento, raiz, ema: raizDoEma(raiz, ambiente) })
-      : argumentosDoClaude({ prompt: x.prompt, caso: x.caso, orcamento, raiz, conversa: cv ? { agente: cv.agente, sessao: cv.sessao, continua, ...(cv.agente === 'lia' ? { anexos: anexos.pastaDaConversa(cv.id) } : {}) } : null });
+    if (usarApi()) { pelaApi(x, cv, orcamento, ({ estado }) => finalizar(x, estado)); return; }
+    x.caminho = 'cli';
+    const { continua, prompt } = cv ? sessaoDoCli(x, cv) : { continua: false, prompt: x.prompt };
+    const args = x.campanha ? argumentosDoMarketing({ prompt, campanha: x.campanha, agente: x.agente_ema, orcamento, raiz, ema: raizDoEma(raiz, ambiente) })
+      : argumentosDoClaude({ prompt, caso: x.caso, orcamento, raiz, conversa: cv ? { agente: cv.agente, sessao: cv.sessao, continua, ...(cv.agente === 'lia' ? { anexos: anexos.pastaDaConversa(cv.id) } : {}) } : null });
     const filho = spawn(bin, [...binArgs, ...args],
       { cwd: esc, env: ambiente, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     x._filho = filho;
@@ -375,14 +452,22 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     });
     let saidaErro = '';
     filho.stderr.on('data', (b) => { saidaErro = (saidaErro + b).slice(-2000); });
-    const prazo = setTimeout(() => { x.erro = `Passou de ${tempoMaximoMin} minutos: parei.`; filho.kill('SIGTERM'); }, tempoMaximoMin * 60_000);
-    filho.on('error', (e) => { x.erro = claude.erro || (e.code === 'ENOENT' ? 'Não achei o Claude CLI (comando claude) neste computador.' : 'Não consegui iniciar o Claude CLI.'); });
+    let estourou = false;
+    let falhaAoIniciar = null;
+    const prazo = setTimeout(() => { estourou = true; x.erro = `Passou de ${tempoMaximoMin} minutos: parei.`; filho.kill('SIGTERM'); }, tempoMaximoMin * 60_000);
+    filho.on('error', (e) => { falhaAoIniciar = e.code === 'ENOENT' ? 'nao_instalado' : 'falha'; x.erro = claude.erro || (e.code === 'ENOENT' ? 'Não achei o Claude CLI (comando claude) neste computador.' : 'Não consegui iniciar o Claude CLI.'); });
     filho.on('close', async (codigo) => {
       clearTimeout(prazo);
       if (resto.trim()) { try { acrescentar(traduzirEvento(JSON.parse(resto), esc)); } catch { /* nada */ } }
       delete x._filho;
       const final = x.cancelada ? 'cancelada' : x.erro ? 'erro' : x.ok ? 'concluida' : 'erro';
       if (final === 'erro' && !x.erro) x.erro = x.motivo === 'error_max_budget_usd' ? `Atingiu o limite de US$ ${orcamento}: parei.` : `O Claude CLI terminou com erro${codigo ? ` (código ${codigo})` : ''}.${saidaErro ? ` ${corta(saidaErro.trim().split('\n').at(-1), 200)}` : ''}`;
+      if (final === 'erro' && !estourou && x.motivo !== 'error_max_budget_usd') {
+        const motivo = falhaAoIniciar || motivoDoCli(`${x.resumo || ''}\n${saidaErro}`);
+        const respondeu = x.eventos.some((e) => e.tipo === 'ferramenta') || (Number(x.custo_usd) || 0) >= GASTO_QUE_IMPEDE_REPETIR_USD;
+        if (!respondeu && temReserva()) return reservaPelaApi(x, cv, motivo);
+        if (oQueFalta[motivo] && !claude.erro) x.erro = oQueFalta[motivo];
+      }
       await finalizar(x, final);
     });
   }
@@ -390,7 +475,16 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
   return {
     ligado,
     orcamento,
-    estado: () => ({ ligado, modo: claudeCliDisponivel(bin, ambiente) ? 'claude-cli' : temChaveAnthropic(esc, ambiente) ? 'anthropic-api' : 'indisponivel',
+    /** Para o log de quem liga o servidor: por onde a IA vai responder. Pergunta o login ao próprio CLI. */
+    async descreverCaminhos() {
+      const reserva = temReserva();
+      if (!claudeCliDisponivel(bin, ambiente)) return reserva ? 'só pela API (não há Claude CLI)' : `ATENÇÃO: ${oQueFalta.nao_instalado}`;
+      const logado = await new Promise((ok) => execFile(bin, [...binArgs, 'auth', 'status'], { env: ambiente, timeout: 20_000, windowsHide: true },
+        (_e, saida) => { try { ok(JSON.parse(saida).loggedIn === true); } catch { ok(null); } }));
+      if (logado === false) return reserva ? `pela API: o Claude CLI está sem login. ${comoLogar}` : `ATENÇÃO: ${oQueFalta.sem_login}`;
+      return `Claude CLI primeiro${reserva ? ', API como reserva' : ' (sem chave da API de reserva)'}`;
+    },
+    estado: () => ({ reserva_api: temReserva(), ligado, modo: claudeCliDisponivel(bin, ambiente) ? 'claude-cli' : temChaveAnthropic(esc, ambiente) ? 'anthropic-api' : 'indisponivel',
       orcamento_usd: orcamento, tempo_maximo_min: tempoMaximoMin, rodando: atual ? atual.id : null, fila: fila.length, automatica: automaticaEmCurso(), modelos }),
     async rodar(corpo, sessao) {
       if (!ligado) throw recusa(409, 'executor_desligado', 'O executor está desligado. Ligue o servidor do painel com --executor.');

@@ -28,6 +28,7 @@ services:
       ADV_PORTA_LIA: ${ADV_PORTA_LIA:-8788}
       ADV_HTTPS: ${ADV_HTTPS:-0}
       ADV_EXECUTOR: ${ADV_EXECUTOR:-0}
+      ADV_ORCAMENTO_USD: ${ADV_ORCAMENTO_USD:-5}
       ADV_AGENDADOR: ${ADV_AGENDADOR:-1}
       ADV_BACKUP: ${ADV_BACKUP:-/backups}
       # Bind das portas publicadas: a detecção de acesso local do painel só vale com 127.0.0.1.
@@ -43,6 +44,8 @@ services:
       - adv_chaves
     volumes:
       - adv_dados:/dados
+      # Login do Claude CLI: volume só dele, fora do backup do ADV e da cópia do volume de dados.
+      - adv_claude:/claude
       # Backups ficam em volume separado dos dados principais (para outro disco/pasta do host, troque por bind mount ex.: ./backups:/backups):
       - adv_backups:/backups
       # Para usar uma pasta do host como escritório, troque para bind mount:
@@ -156,6 +159,7 @@ secrets:
 volumes:
   adv_dados:
   adv_backups:
+  adv_claude:
   caddy_data:
   caddy_config:
   evolution_postgres:

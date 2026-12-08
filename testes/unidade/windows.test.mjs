@@ -35,7 +35,7 @@ test('regras de Bash: só o adv, nas formas em que aparece no Windows', () => {
 test('no Linux as regras do executor seguem as mesmas (nada muda para quem já usa)', () => {
   const p = ferramentasDoPedido('2026-001-joana', '/p/adv');
   assert.ok(p.includes('Read(//p/adv/**)'));
-  assert.ok(p.includes('Bash(node /p/adv/ferramentas/adv.mjs *)'));
+  assert.ok(p.includes('Bash(node /p/adv/ferramentas/adv.mjs tempo *)') && !p.includes('Bash(node /p/adv/ferramentas/adv.mjs *)'));
   assert.ok(!p.some((x) => /^Bash\((?!node )/.test(x)), 'só o adv');
   assert.ok(ferramentasDaConversa('2026-001-joana', '/p/adv').includes('Bash(node /p/adv/ferramentas/adv.mjs tempo *)'));
 });

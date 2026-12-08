@@ -269,7 +269,7 @@ async function principal() {
   if (process.argv.includes('--executor')) {
     // Pela rede sem HTTPS, a sessão (que manda gastar com IA) viajaria aberta: o executor só liga em localhost ou com HTTPS.
     if (rede && !https) throw new Error('--executor com --rede pede --https (tailscale serve ou Caddy na frente)');
-    executor = criarExecutor({ escritorio, leitor, ligado: true, orcamento: Number(opcao('orcamento') || ORCAMENTO_PADRAO_USD), tempoMaximoMin: Number(opcao('tempo-maximo') || TEMPO_MAXIMO_MIN) });
+    executor = criarExecutor({ escritorio, leitor, ligado: true, orcamento: Number(opcao('orcamento') || process.env.ADV_ORCAMENTO_USD) || ORCAMENTO_PADRAO_USD, tempoMaximoMin: Number(opcao('tempo-maximo') || TEMPO_MAXIMO_MIN) });
   }
   // Automações (Lote C): com o executor ligado, o laço roda o passo; a advogada liga e desliga em Ajustes › Automações.
   if (executor && process.argv.includes('--automacoes')) {
@@ -280,7 +280,10 @@ async function principal() {
   servidor.listen(porta, rede ? '0.0.0.0' : '127.0.0.1', () => {
     console.log(`Painel web do ADV: http://127.0.0.1:${porta}`);
     if (senhaDemo) console.log(`Demonstração (dados fictícios): entre com advogada / ${senhaDemo}`);
-    if (executor) console.log(`Executor da equipe ligado: claude -p, um pedido por vez, até US$ ${executor.orcamento} e ${executor.estado().tempo_maximo_min} min por pedido.`);
+    if (executor) {
+      console.log(`Executor da equipe ligado: um pedido por vez, até US$ ${executor.orcamento} e ${executor.estado().tempo_maximo_min} min por pedido.`);
+      executor.descreverCaminhos().then((d) => console.log(`IA: ${d}`)).catch(() => {});
+    }
     if (rede) {
       for (const l of Object.values(os.networkInterfaces())) for (const i of l || []) if (i.family === 'IPv4' && !i.internal) console.log(`Na rede local: http://${i.address}:${porta}`);
       console.log('Atenção: sem HTTPS, a senha e os dados passam abertos na rede. Use tailscale serve ou Caddy e --https.');

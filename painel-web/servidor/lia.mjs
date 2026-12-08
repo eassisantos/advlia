@@ -57,7 +57,7 @@ export function ferramentasDaLia(raiz, anexos = '') {
 }
 /** O mesmo reservado da API (agente-api), nas regras do Claude CLI: vale para a Lia, conversas, pedidos e marketing. */
 export const LEITURAS_RESERVADAS = ['Read(./chaves/**)', 'Read(./.painel-web/usuarios.json)', 'Read(./.painel-web/conversas/**)',
-  'Read(./.painel-web/execucoes/**)', 'Read(./**/*.env)'];
+  'Read(./.painel-web/execucoes/**)', 'Read(./**/*.env)', 'Read(//claude/**)', 'Read(~/.claude/.credentials.json)'];
 /** Negadas mesmo que casem com uma permitida (ex.: `caso resumo --gravar`, `intimacoes --registrar`). */
 export const ferramentasNegadasDaLia = () => [...LEITURAS_RESERVADAS, ...OPCOES_NEGADAS.map((o) => `Bash(*${o}*)`), 'Write', 'Edit', 'NotebookEdit', 'WebFetch', 'WebSearch'];
 

@@ -30,15 +30,19 @@
       el('div', { slot: 'report-stat-row' },
         cartaoNumero({ ic: 'cpu', rotulo: 'Chamadas nos casos', valor: total, apoio: `últimos ${p} dias`, texto: 'Quantas vezes um agente da equipe do adv foi chamado num caso (cada agente registra a chamada).' }),
         cartaoNumero({ ic: 'percent', rotulo: 'No modelo maior', valor: pctOpus == null ? null : `${pctOpus}%`, apoio: 'opus (julgamento jurídico)', semDado: 'nenhuma chamada registrada', estado: pctOpus > 60 ? 'pendente' : null, texto: 'Parte das chamadas que usou o modelo maior. O roteamento reserva o opus para o julgamento jurídico.' }),
-        cartaoNumero({ ic: 'play', rotulo: 'Execuções do painel', valor: MODO_API ? execs.length : null, apoio: gasto ? `${usd(gasto)} no período` : 'sem gasto registrado', semDado: 'só no servidor', texto: 'O que o executor do painel rodou (Lia, conversas, pedidos, automações e marketing) e quanto a API cobrou.' })),
+        cartaoNumero({ ic: 'play', rotulo: 'Execuções do painel', valor: MODO_API ? execs.length : null, apoio: gasto ? `${usd(gasto)} no período` : 'sem gasto registrado', semDado: 'só no servidor', texto: 'O que o executor do painel rodou (Lia, conversas, pedidos, automações e marketing) e o custo informado.' })),
       el('div', { slot: 'report-chart-row' },
         el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('route')), el('h2', { text: 'Por onde' })),
           MODO_API ? porOrigem.map((o) => el('div', { slot: 'report-barra', title: o.usd ? `${usd(o.usd)}` : null }, el('span', { class: 'linha', style: 'gap:6px' }, icone(o.ic), o.t), el('i', { style: `width:${(o.n / maxO) * 100}%` }), el('span', { text: o.usd ? `${o.n} · ${usd(o.usd)}` : String(o.n) })))
             : el('p', { class: 'suave', text: 'No servidor do escritório, mostra o que rodou pela Lia, pelas conversas, pelos pedidos, pelas automações e pelo marketing.' }),
           el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' })),
+        MODO_API ? el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('cpu')), el('h2', { text: 'Quem respondeu' })),
+          [['cli', 'Claude CLI'], ['api', 'API (gasta crédito)']].map(([k, t]) => { const l = execs.filter((x) => x.caminho === k); const v = l.reduce((s2, x) => s2 + (Number(x.custo_usd) || 0), 0);
+            return el('div', { slot: 'report-barra' }, el('span', { text: t }), el('i', { style: `width:${(l.length / Math.max(1, execs.length)) * 100}%` }), el('span', { text: v ? `${l.length} · ${usd(v)}` : String(l.length) })); }),
+          el('p', { class: 'peq suave', text: 'Na API, o valor é cobrado do crédito. No Claude CLI com assinatura, é só uma estimativa.' })) : null,
         el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo (nos casos)' })),
           mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado no período.' }))),
-      el('p', { class: 'peq suave', text: 'As chamadas nos casos contam vezes, não dinheiro; o gasto em dólar é o que a API informou nas execuções do painel. O total da conta fica no console da Anthropic.' }))];
+      el('p', { class: 'peq suave', text: 'As chamadas nos casos contam vezes, não dinheiro; o valor em dólar é o informado nas execuções do painel. O total cobrado da API fica no console da Anthropic.' }))];
   }
   // ---------- Documentos (decisão do dono, 03/12/2026: seção própria; item 68, LíderHub: Arquivos) ----------
   const docsAOrganizar = () => ativos().reduce((t, c) => t + (c.documento_novo || 0), 0);
@@ -131,7 +135,7 @@
         return el('tr', {}, el('td', {}, seloExec(x, true)),
           el('td', {}, el('div', { class: 'linha' }, icone(ti), el('strong', { text: x.tipo === 'pedido' ? nomePedido(x) : x.agente && x.tipo === 'conversa' ? `Especialista: ${NOMES_ESPECIALISTA[x.agente] || x.agente}` : tt })), x.erro ? el('div', { class: 'peq', 'data-estado': 'urgente', text: x.erro }) : null, usaOpus(x.agente) ? SELO_CREDITOS() : null),
           el('td', {}, k ? el('a', { href: `#/casos/${encodeURIComponent(k.id)}` }, ...fict(k.apelido)) : el('span', { class: 'suave', text: x.campanha ? 'campanha' : '—' })),
-          el('td', { text: semFict(x.por || '') }), el('td', { text: dt(x.criada_em) }), el('td', {}, trilho(x)), el('td', { text: x.custo_usd != null ? usd(x.custo_usd) : '—' }),
+          el('td', { text: semFict(x.por || '') }), el('td', { text: dt(x.criada_em) }), el('td', {}, trilho(x)), el('td', { style: 'white-space:nowrap' }, el('div', { text: x.custo_usd != null ? usd(x.custo_usd) : '—' }), x.caminho ? el('div', { class: 'peq suave', text: nomeCaminho(x.caminho) }) : null),
           el('td', {}, botao('Ver passo a passo', { variante: 'fantasma', compacto: true, icone: 'list', on: { click: () => andamento(x.id) } })));
       }))) : vazio(f[0] === 'todas' ? 'Nenhuma execução ainda.' : `Nenhuma execução "${f[1].toLowerCase()}".`, f[0] === 'todas' ? el('a', { slot: 'button', 'data-variante': 'contorno', href: '#/escritorio/hoje' }, icone('play'), 'Ver os pedidos de hoje') : null, f[2]);
     const r = D.rotinas || {};
@@ -141,7 +145,7 @@
         cartaoNumero({ ic: 'list-checks', rotulo: 'Execuções', valor: lista.length, apoio: 'as 100 mais recentes', texto: 'Pedidos dos casos, conversas com especialista, equipe do marketing e as suas perguntas à Lia.' }),
         cartaoNumero({ ic: 'circle-check', rotulo: 'Concluídas', valor: lista.filter(FILTROS_EXEC[1][3]).length, apoio: 'terminaram dentro dos limites', texto: FILTROS_EXEC[1][2] }),
         cartaoNumero({ ic: 'triangle-exclamation-point', rotulo: 'Com problema', valor: lista.filter(FILTROS_EXEC[2][3]).length, apoio: 'erro, interrupção ou ação recusada', estado: lista.some(FILTROS_EXEC[2][3]) ? 'pendente' : null, texto: FILTROS_EXEC[2][2] }),
-        cartaoNumero({ ic: 'coins', rotulo: 'Gasto', valor: usd(gasto) || 'US$ 0,00', apoio: 'somado das execuções listadas', texto: 'O custo que o Claude CLI informa no fim de cada execução. O limite é de US$ 5 por pedido.' })),
+        cartaoNumero({ ic: 'coins', rotulo: 'Gasto', valor: usd(gasto) || 'US$ 0,00', apoio: 'somado das execuções listadas', texto: 'O custo informado no fim de cada execução. Cada pedido tem um limite, definido no servidor.' })),
       secaoAjuste('Equipe', f[2], chips, tabela),
       secaoAjuste('Rotinas', 'Vigia e backup, pelo estado gravado no escritório (cada rotina guarda as 60 últimas vezes).',
         rot.length ? el('ul', { slot: 'lista-simples' }, rot.map((x) => { const R = ROTINAS.find((y) => y.id === x.rotina); return el('li', { class: 'linha' }, icone(R?.ic || 'timer'), el('strong', { text: R?.nome || x.rotina }), el('span', { class: 'suave peq', text: dt(x.em) }), selo('rodou', 'assinado', 'check')); }))

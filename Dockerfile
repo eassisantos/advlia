@@ -6,6 +6,10 @@ WORKDIR /app
 COPY whatsapp/servico/package.json whatsapp/servico/package-lock.json ./whatsapp/servico/
 RUN cd whatsapp/servico && npm ci --omit=dev && npm cache clean --force
 
+# Claude CLI (primeiro caminho da IA no painel), em versão fixa. O login é do dono, depois, e fica no volume /claude.
+ARG CLAUDE_CODE_VERSION=2.1.339
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" && npm cache clean --force && claude --version
+
 # Copia o projeto completo (mantido somente leitura para o usuario de runtime `node`).
 COPY . .
 
@@ -16,13 +20,17 @@ RUN chmod +x /app/ferramentas/adv.mjs /app/docker/entrypoint.sh \
  && cp /app/docker/entrypoint.sh /usr/local/bin/adv-entrypoint \
  && chmod 0755 /usr/local/bin/adv-entrypoint \
  && chmod -R a+rX /app \
- && mkdir -p /dados/escritorio /backups \
- && chown -R node:node /dados /backups
+ && mkdir -p /dados/escritorio /backups /claude \
+ && chown -R node:node /dados /backups /claude \
+ && chmod 700 /claude
 
 ENV NODE_ENV=production \
     ADV_DOCKER=1 \
     LIA_HOST=0.0.0.0 \
     HOME=/dados \
+    CLAUDE_CONFIG_DIR=/claude \
+    DISABLE_AUTOUPDATER=1 \
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
     ADV_CONFIG=/dados/config.json \
     ADV_ESCRITORIO=/dados/escritorio \
     ADV_BACKUP=/backups \
@@ -36,7 +44,7 @@ USER node
 
 EXPOSE 8787 8788
 
-VOLUME ["/dados", "/backups"]
+VOLUME ["/dados", "/backups", "/claude"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.ADV_PORTA || 8787) + '/entrar').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"

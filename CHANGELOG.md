@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.149.0 — 07/12/2026
+
+**Claude CLI primeiro, API depois, também no Docker** (pedido do dono pela conta `claude`).
+- A imagem traz o Claude CLI 2.1.339. O login é feito uma vez, pela pessoa, e fica num volume só dele (`adv_claude`),
+  fora dos backups.
+- Se o CLI falhar antes de responder, a API responde; Execuções, Uso de IA e a Lia mostram quem respondeu.
+- Sem login e sem chave, a tela e o log dizem o que fazer.
+- `ADV_ORCAMENTO_USD` ajusta o limite por pedido.
+
+**Pedido à equipe com lista fechada**, nos dois caminhos:
+- Antes ele podia chamar qualquer comando do `adv` (aprovar portão era proibido só pela instrução) e editar o
+  `caso.json` direto. Agora decidir, aprovar, excluir, enviar e afins são recusados, e `caso.json`/`historico.jsonl`
+  mudam só pelo `adv`.
+- Marcar assinatura de contrato ou procuração e cumprir ou conferir prazo ficam com uma pessoa.
+
 ## 0.148.2 — 07/12/2026
 
 **Segurança: a IA não alcança chaves nem logins** (achado ao conferir o pedido da conta `claude`).

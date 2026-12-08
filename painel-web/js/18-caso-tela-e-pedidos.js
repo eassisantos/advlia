@@ -245,7 +245,7 @@
     return el('section', { slot: 'equipe-pedidos', 'aria-label': 'Execuções da equipe' }, el('h3', { text: 'Execuções da equipe' }),
       el('ul', {}, k.execucoes.map((x) => el('li', {}, seloExec(x, true),
         el('div', {}, el('strong', { text: nomePedido(x) }),
-          el('div', { class: 'peq suave', text: `${semFict(x.por)} · ${dt(x.criada_em)}${x.custo_usd != null ? ` · ${usd(x.custo_usd)}` : ''}${x.erro ? ` · ${x.erro}` : ''}` })),
+          el('div', { class: 'peq suave', text: `${semFict(x.por)} · ${dt(x.criada_em)}${x.custo_usd != null ? ` · ${usd(x.custo_usd)}` : ''}${x.caminho ? ` · ${nomeCaminho(x.caminho)}` : ''}${x.erro ? ` · ${x.erro}` : ''}` })),
         botao('Ver andamento', { variante: 'fantasma', icone: 'list', on: { click: () => andamento(x.id) } })))));
   }
   /** Aba Equipe do caso: por frente, quem trabalha, o que já entregou e quando, as chamadas e o veredito da revisão. */

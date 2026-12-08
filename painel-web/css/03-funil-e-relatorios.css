@@ -166,3 +166,6 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-unico] [data-slot="filter-marca"] { border-color: transparent; }
 [data-unico] [data-slot="filter-opcao"][aria-selected="true"] [data-slot="filter-marca"] { background: none; color: var(--primaria); }
 [data-unico] [data-slot="filter-opcao"][aria-selected="true"] { font-weight: 600; }
+
+/* 0.149.0: o valor em dólar não quebra em duas linhas. */
+[data-slot="report-barra"] > span:last-child { white-space: nowrap; }

@@ -1,5 +1,5 @@
 // Runner nativo pela API Messages da Anthropic (Node 22 fetch puro, sem dependências externas).
-// Usado automaticamente pelo executor quando o Claude CLI (`claude`) não está instalado (ex.: Docker) e
+// Segunda opção do executor: quando o Claude CLI (`claude`) não está instalado ou falha antes de responder e
 // `ANTHROPIC_API_KEY` está configurada em adv.env ou no ambiente. Mantém as mesmas guardas de caminho e comandos.
 import { execFile } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, statSync, realpathSync } from 'node:fs';
@@ -95,6 +95,7 @@ function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexos
   if (reservado(esc, absoluto, anexosPasta)) throw new Error('Arquivo reservado: chaves e dados de acesso do painel.');
 
   if (escrita) {
+    if (['caso.json', 'historico.jsonl'].includes(basename(caminhoReal(absoluto)).toLowerCase())) throw new Error('Este arquivo muda só pelo adv.');
     if (modo === 'lia' || modo === 'conversa') throw new Error('Modo somente leitura: escrita bloqueada.');
     if (modo === 'marketing') {
       const alvoEma = join(esc, PASTA_MARKETING, CLIENTE_EMA, campanha, PASTA_EQUIPE);
@@ -165,7 +166,7 @@ export function caminhoForaDoEscritorio(limpos, esc) {
   return null;
 }
 
-export function executarAdvSeguro({ args, esc, raiz, modo, comandosPermitidos }) {
+export function executarAdvSeguro({ args, esc, raiz, modo, comandosPermitidos, opcoesNegadas = [], caso = '' }) {
   const tokens = Array.isArray(args) ? args.map(String) : String(args || '').trim().split(/\s+/).filter(Boolean);
   // Remove prefixo eventual "node .../adv.mjs" ou "adv" caso o modelo tenha digitado
   const limpos = tokens[0] === 'node' && tokens[1]?.includes('adv.mjs') ? tokens.slice(2)
@@ -190,6 +191,12 @@ export function executarAdvSeguro({ args, esc, raiz, modo, comandosPermitidos })
   }
   if (modo === 'conversa' && limpos.some((t) => OPCOES_NEGADAS.includes(t))) {
     return Promise.reject(new Error('Modo somente consulta: opções de gravação/envio bloqueadas.'));
+  }
+  const negada = limpos.find((t) => opcoesNegadas.includes(t));
+  if (negada) return Promise.reject(new Error(`Opção ${negada} é de uma pessoa, no painel.`));
+  // Pedido e conversa: o --caso só pode ser o caso deles.
+  if (caso && limpos.some((t, i) => t === '--caso' && resolve(esc, limpos[i + 1] || '') !== join(resolve(esc), 'casos', caso))) {
+    return Promise.reject(new Error(`Só o caso ${caso} neste pedido.`));
   }
   if (comandosPermitidos) {
     const cmd2 = `${limpos[0]} ${limpos[1] || ''}`.trim();
@@ -285,7 +292,8 @@ export async function executarViaApi({
   messages.push({ role: 'user', content: x.prompt });
 
   const podeEscrever = modo === 'pedido' || modo === 'marketing';
-  const comandosPermitidos = modo === 'lia' ? COMANDOS_DA_LIA : modo === 'conversa' ? regras.comandosConsulta : null;
+  // Marketing não tem terminal (igual no CLI).
+  const comandosPermitidos = modo === 'lia' ? COMANDOS_DA_LIA : modo === 'conversa' ? regras.comandosConsulta : modo === 'pedido' ? regras.comandosPedido : [];
   const ac = new AbortController();
   x._cancelar = () => ac.abort();
   const inicio = Date.now();
@@ -374,7 +382,8 @@ export async function executarViaApi({
             saida = hits.join('\n') || 'Nenhuma ocorrência.';
           } else if (u.name === 'adv_comando') {
             if (modo === 'marketing') throw new Error('Em marketing, o agente não chama o terminal.');
-            saida = await executarAdvSeguro({ args: u.input?.args, esc, raiz, modo, comandosPermitidos });
+            saida = await executarAdvSeguro({ args: u.input?.args, esc, raiz, modo, comandosPermitidos,
+              opcoesNegadas: modo === 'pedido' ? regras.negadasPedido : [], caso: modo === 'pedido' || modo === 'conversa' ? x.caso : '' });
           } else if (u.name === 'escrever_arquivo') {
             const p = resolverCaminho({ ...ctxPath, caminho: u.input?.caminho, escrita: true });
             mkdirSync(dirname(p), { recursive: true });

@@ -57,7 +57,7 @@ texto no Claude Code, ou, com o servidor ligado com `--executor` (decisão do do
 `/adv`, que liga com ele por padrão desde a 0.108.0; `adv config --painel-executor nao` tira), a advogada clica em
 [Rodar agora] na aba Equipe e o servidor roda `claude -p` com o plugin (`painel-web/servidor/executor.mjs`): um pedido
 por vez, `--permission-mode dontAsk` com ferramentas mínimas (lê o escritório e o plugin, grava só na pasta do caso,
-Bash só o `adv`, MCP `adv-dados`, pesquisa web), `--max-budget-usd` (padrão US$ 5) e tempo máximo (30 min), regras no
+Bash só os comandos do `adv` da lista abaixo, MCP `adv-dados`, pesquisa web), `--max-budget-usd` (padrão US$ 5) e tempo máximo (30 min), regras no
 system prompt (não protocola, não envia mensagem, não aprova portão). O texto traz o método, o caso e o fechamento: ao
 terminar, a sessão roda `adv caso pedido --caso <pasta> --id <id> --feito --por "ADV"` (se não fechar e terminar bem, o
 executor fecha). Pedido que não se aplica: `--cancelar`. Métodos aceitos: `METODOS_DA_EQUIPE` em `lib/escritorio/equipe.mjs`.
@@ -94,6 +94,24 @@ sem `--agent` (não é agente da equipe), `--session-id` na primeira pergunta e 
 o `adv` com `COMANDOS_DA_LIA`; `--gravar`, `--registrar`, `--confirmar`, `--enviar`, Write, Edit e a web negados
 (`--disallowedTools`). O que precisar ser feito volta como proposta (`anotar`, `remarcar`, `pedido`), que a pessoa
 confirma na tela pela ação comum do painel, e expira em 15 minutos. Análise jurídica de fundo ela devolve à equipe.
+
+### Claude CLI primeiro, API depois
+
+Pedido do dono (07/12/2026). O executor chama o `claude`; se ele falhar **antes de responder** (sem login, limite, erro ao
+iniciar), sem ferramenta usada e com gasto abaixo de US$ 0,05, e houver chave, repete pela API com o que sobrou do limite.
+Cancelamento, tempo esgotado e limite do pedido não repetem. Sem CLI instalado, vai direto à API. Cada execução guarda o
+`caminho` (`cli` ou `api`). Numa conversa, o CLI só retoma a própria sessão se a última resposta veio dele; senão abre
+outra e leva o histórico no pedido.
+
+### O que o pedido à equipe pode
+
+Lista fechada, igual no CLI e na API (`COMANDOS_DO_PEDIDO`): `caso` status, resumo, exigencias, arquivos, ler, anotar,
+pendente, proxima, prazo, processo, cliente, contrato, beneficio, etapa, agente, pedido; `documentos` listar, conferir,
+organizar; `peca` modelos, nova, contratacao; `cnis ler`, `revisao preconferir`, `agenda add`; as calculadoras e consultas,
+`dia`, `producao` e `ajuda`. Nunca `--aprovar`, `--confirmar`, `--enviar`, `--registrar`, `--mesmo-assim`, `--assinado_em`,
+`--meio_assinatura`, `--procuracao_em`. `caso.json` e `historico.jsonl` mudam só pelo `adv`. Fica com uma pessoa: decidir e
+aprovar portão, conferir e cumprir prazo, excluir, editar, arquivar, abrir pedido, WhatsApp, assinatura, ajustes, lixeira
+e backup. Pela API, o `--caso` só pode ser o do pedido (no CLI isso é instrução, não trava).
 
 ### O que nenhum modo lê
 

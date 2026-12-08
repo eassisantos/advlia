@@ -321,6 +321,9 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 [data-unico] [data-slot="filter-marca"] { border-color: transparent; }
 [data-unico] [data-slot="filter-opcao"][aria-selected="true"] [data-slot="filter-marca"] { background: none; color: var(--primaria); }
 [data-unico] [data-slot="filter-opcao"][aria-selected="true"] { font-weight: 600; }
+
+/* 0.149.0: o valor em dólar não quebra em duas linhas. */
+[data-slot="report-barra"] > span:last-child { white-space: nowrap; }
 /* Ajustes: página padrão das Configurações do LíderHub (settings-shell-content 976, seções com título e descrição, rodapé) */
 /* Ajustes: a página rola na largura toda (a barra fica na borda direita, no lugar de sempre) e o conteúdo, até 976 px, fica no centro. */
 [data-slot="settings-page"] { flex: 1; overflow: auto; padding: 20px max(24px, calc((100% - 976px) / 2)) 96px; display: grid; gap: 22px; align-content: start; min-width: 0; }

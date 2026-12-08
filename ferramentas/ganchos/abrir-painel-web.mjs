@@ -17,7 +17,7 @@ const SERVIDOR = join(RAIZ_PLUGIN, 'painel-web', 'servidor.mjs');
 const PORTA = Number(process.env.ADV_PAINEL_PORTA || 8787);
 
 /** Só o que o servidor e os `adv` que ele lança precisam: nada de chave de API ou segredo do ambiente da sessão. */
-const AMBIENTE_PERMITIDO = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|TZ|TMPDIR|TERM|COLORTERM|CLAUDE_CONFIG_DIR|LIA_HOST|ADV_[A-Z0-9_]*|LC_[A-Z_]+|XDG_[A-Z_]+|DISPLAY|WAYLAND_DISPLAY|DBUS_SESSION_BUS_ADDRESS)$/;
+const AMBIENTE_PERMITIDO = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|TZ|TMPDIR|TERM|COLORTERM|CLAUDE_CONFIG_DIR|CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC|DISABLE_AUTOUPDATER|LIA_HOST|ADV_[A-Z0-9_]*|LC_[A-Z_]+|XDG_[A-Z_]+|DISPLAY|WAYLAND_DISPLAY|DBUS_SESSION_BUS_ADDRESS)$/;
 // Windows: sem SystemRoot o Node não abre rede; Path, TEMP, USERPROFILE e APPDATA são onde ficam programas e pastas.
 const AMBIENTE_WINDOWS = /^(Path|PATHEXT|SystemRoot|SystemDrive|windir|ComSpec|TEMP|TMP|USERPROFILE|USERNAME|USERDOMAIN|HOMEDRIVE|HOMEPATH|APPDATA|LOCALAPPDATA|ProgramData|ProgramFiles|ProgramFiles\(x86\)|ProgramW6432|CommonProgramFiles|NUMBER_OF_PROCESSORS|PROCESSOR_ARCHITECTURE|OS)$/i;
 export function ambienteMinimo(env = process.env) {

@@ -87,7 +87,23 @@ Para subir o `adv` junto com a **Evolution API v2** (PostgreSQL + Redis + Evolut
 
 ## IA no painel (Lia e Especialistas) e HTTPS em produção
 
-1. **Executor da IA sem Claude CLI:** com `ADV_EXECUTOR=1` e `ANTHROPIC_API_KEY` configurada (no arquivo de chaves ou em `Ajustes › Integrações › Chaves das APIs`), a **Lia**, as **conversas com especialistas**, o botão **Rodar agora** nos casos e os agentes de Marketing rodam diretamente pela API Messages da Anthropic.
+1. **Quem responde:** com `ADV_EXECUTOR=1`, a **Lia**, as **conversas com especialistas**, o **Rodar agora** dos casos e o
+   Marketing chamam **primeiro o Claude CLI** (já vem na imagem) e, **em segundo, a API da Anthropic**.
+   - A API só entra se o CLI falhar **antes de responder** (sem login, limite da assinatura, erro ao iniciar) e houver
+     `ANTHROPIC_API_KEY`. Se o CLI já usou alguma ferramenta ou já gastou, o pedido não é repetido.
+   - Execuções, Uso de IA e a Lia mostram quem respondeu. **A API gasta crédito.** Pela API não há equipe de
+     subagentes nem pesquisa na web: um pedido de método sai mais simples que pelo CLI.
+   - Limite por pedido: `ADV_ORCAMENTO_USD` (padrão 5), somando as duas tentativas.
+   - **Login do CLI**, uma vez, feito pela própria pessoa no computador do painel:
+     ```bash
+     docker exec -it adv-painel claude auth login     # abre um endereço; cole o código no terminal
+     docker exec adv-painel claude auth status        # "loggedIn": true
+     docker restart adv-painel                        # o log mostra "IA: Claude CLI primeiro…"
+     ```
+     Sair: `docker exec adv-painel claude auth logout`.
+   - **Onde fica a credencial:** só no volume `adv_claude` (`/claude` no container). Não passa por `.env`, imagem nem
+     pacote, não entra no backup do ADV nem na cópia do volume de dados. **Não copie esse volume** em backup; se perder,
+     faça o login de novo. Com `docker run` no lugar do compose, acrescente `-v adv-docker_adv_claude:/claude`.
    - **`ADV_EXECUTOR=1` exige `ADV_HTTPS=1`:** o container sempre escuta em rede (`--rede`) e, sem o HTTPS ligado, o
      servidor recusa subir. Com a porta só em `127.0.0.1`, o login em `http://127.0.0.1` continua funcionando
      (conferido no Chrome). **`ADV_HTTPS=1` não cria HTTPS:** só marca o cookie como seguro. Mantenha as portas em
