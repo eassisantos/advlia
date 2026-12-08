@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.151.3 — 08/12/2026
+
+- Aba do navegador com ícone (provisório, as letras "ADV", até a marca ficar pronta).
+- Celular, Hoje: o botão "Ver mais" voltou a mostrar o texto, não só a seta.
+- Ícones que passavam a ideia errada: Atualizar agora, Modelos de peças, Sem conferência e, no especialista, Respostas e
+  Execuções.
+
 ## 0.151.2 — 08/12/2026
 
 - `scripts/conectar-whatsapp.sh`: liga o WhatsApp pela Evolution no Docker (gera as senhas, grava no `.env` e no arquivo

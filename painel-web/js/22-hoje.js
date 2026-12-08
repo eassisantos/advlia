@@ -88,7 +88,7 @@
         el('header', {}, el('h2', { text: 'Faça agora' }), agora.length ? el('span', { class: 'peq suave', text: agora.length > MAX ? `${mostrados.length} de ${agora.length}, por prioridade` : 'por prioridade' }) : null),
         agora.length ? el('ol', { slot: 'hoje-itens', 'data-destaque': true }, mostrados.map((x) => item({ ...x, direita: x.quando })))
           : el('p', { slot: 'hoje-tudo-certo' }, icone('circle-check'), 'Nada urgente agora.'),
-        agora.length > MAX ? botao(E.agoraTudo ? 'Mostrar só os 5 primeiros' : `Ver mais ${agora.length - MAX}`, { variante: 'fantasma', compacto: true, icone: E.agoraTudo ? 'chevron-up' : 'chevron-down', on: { click: () => { E.agoraTudo = !E.agoraTudo; conteudo(rota()); } } }) : null),
+        agora.length > MAX ? botao(E.agoraTudo ? 'Mostrar só os 5 primeiros' : `Ver mais ${agora.length - MAX}`, { variante: 'fantasma', icone: E.agoraTudo ? 'chevron-up' : 'chevron-down', on: { click: () => { E.agoraTudo = !E.agoraTudo; conteudo(rota()); } } }) : null),
       el('div', { slot: 'hoje-colunas' },
         el('div', { slot: 'hoje-coluna' },
           el('section', { slot: 'hoje-bloco', 'aria-label': 'Hoje, hora a hora' },

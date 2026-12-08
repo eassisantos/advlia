@@ -871,13 +871,13 @@
           { id: 'todos', nome: 'Todos os documentos', icone: 'search' },
         ] },
         { nome: 'Peças e contratos', itens: [
-          { id: 'modelos', nome: 'Modelos de peças', icone: 'layout-dashboard' },
+          { id: 'modelos', nome: 'Modelos de peças', icone: 'file-text' },
           { id: 'contratos', nome: 'Contratos', icone: 'signature' },
         ] },
       ] },
       { id: 'prazos', nome: 'Prazos', icone: 'calendar-clock', n: prazosUrg, estado: prazosUrg ? 'urgente' : null, grupos: [{ itens: [
         { id: 'agenda', nome: 'Agenda (14 dias)', icone: 'calendar', n: pendAgenda || null, estado: pendAgenda ? 'pendente' : null, linha: pendAgenda ? `${pendAgenda} a confirmar ou avisar` : `${ag.agenda.length} compromisso${ag.agenda.length === 1 ? '' : 's'}, em dia` },
-        { id: 'sem-conferencia', nome: 'Sem conferência', icone: 'shield', n: semConf || null, estado: semConf ? 'pendente' : null, linha: semConf ? 'confira feriado e portaria' : 'tudo conferido' },
+        { id: 'sem-conferencia', nome: 'Sem conferência', icone: 'circle-question-mark', n: semConf || null, estado: semConf ? 'pendente' : null, linha: semConf ? 'confira feriado e portaria' : 'tudo conferido' },
         { id: 'intimacoes', nome: 'Intimações (DJEN)', icone: 'scale', n: intimacoesPendentes() || null, estado: intimacoesPendentes() ? 'urgente' : null, linha: linhaIntimacoes() },
       ] }] },
       { id: 'aprovacoes', nome: 'Aprovações', icone: 'stamp', n: pendentes().length, estado: pendentes().length ? 'pendente' : null, grupos: [{ itens: [
@@ -1027,7 +1027,7 @@
         (() => { const b = botao('Buscar caso, contato ou modelo', { variante: 'fantasma', soIcone: true, icone: 'search', on: { click: abrirBuscaCelular } }); b.classList.add('so-celular'); return b; })(),
         botaoLia(),
         dataDoCabecalho(),
-        MODO_API ? (() => { const b = botao(E.lendo ? 'Lendo…' : 'Atualizar agora', { variante: 'fantasma', soIcone: true, icone: 'rotate-ccw', disabled: E.lendo, on: { click: () => atualizar(true) } }); b.classList.add('so-largo'); return b; })() : null,
+        MODO_API ? (() => { const b = botao(E.lendo ? 'Lendo…' : 'Atualizar agora', { variante: 'fantasma', soIcone: true, icone: 'refresh-cw', disabled: E.lendo, on: { click: () => atualizar(true) } }); b.classList.add('so-largo'); return b; })() : null,
         pendentes().length ? el('a', { slot: 'button', class: 'so-celular', 'data-variante': 'contorno', href: '#/aprovacoes/pendentes', 'aria-label': `${pendentes().length} aprovações pendentes` }, icone('stamp'), el('span', { class: 'sr' }, 'Aprovações'), contagem(pendentes().length, 'pendente')) : null,
         botaoAjuda(r),
         botaoNotificacoes(),
@@ -1385,17 +1385,17 @@
     const corr = a.correcoes?.correcoes || 0;
     return [
       { grupo: 'Configurar', id: 'testar', ic: 'message-square', t: 'Testar', linha: !MODO_API ? 'só no servidor' : EXECUTOR?.ligado ? 'Converse com ele num caso' : 'Executor desligado' },
-      { grupo: 'Configurar', id: 'respostas', ic: 'audio-lines', t: 'Respostas', linha: `${(f.modelo || '—').replace(/^./, (x) => x.toUpperCase())} · esforço ${NOME_ESFORCO[f.esforco] || f.esforco || '—'}` },
+      { grupo: 'Configurar', id: 'respostas', ic: 'message-circle-reply', t: 'Respostas', linha: `${(f.modelo || '—').replace(/^./, (x) => x.toUpperCase())} · esforço ${NOME_ESFORCO[f.esforco] || f.esforco || '—'}` },
       { grupo: 'Configurar', id: 'modelos', ic: 'message-square-text', t: 'Modelos e mensagens', linha: f.modelos.length ? `${f.modelos.length} modelo${f.modelos.length > 1 ? 's' : ''} do plugin` : 'Nenhum modelo', ok: f.modelos.length > 0 },
       { grupo: 'Configurar', id: 'integracoes', ic: 'plug', t: 'Integrações', linha: FERRAMENTAS.filter(([ks]) => ks.some((k) => f.ferramentas.includes(k))).map(([, , t]) => t.split(' ')[0]).join(' · ') || 'Nenhuma' },
       { grupo: 'Acompanhar', id: 'ativacao', ic: 'circle-play', t: 'Ativação', linha: metodos || auto.length ? [metodos ? `${metodos} método${metodos > 1 ? 's' : ''}` : '', auto.length ? `${auto.length} etapa${auto.length > 1 ? 's' : ''} automática${auto.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') : 'Nenhum método chama', estado: metodos || auto.length ? null : 'urgente' },
-      { grupo: 'Acompanhar', id: 'execucoes', ic: 'rotate-ccw', t: 'Execuções e feedback', linha: a.problema.length ? `${a.problema.length} com problema` : a.execs.length || corr || a.pedidos.length ? [a.execs.length ? `${a.execs.length} execuç${a.execs.length > 1 ? 'ões' : 'ão'}` : '', a.pedidos.length ? `${a.pedidos.length} pedido${a.pedidos.length > 1 ? 's' : ''}` : '', corr ? `${corr} correç${corr > 1 ? 'ões' : 'ão'}` : ''].filter(Boolean).join(' · ') : 'Nada por tratar', estado: a.problema.length ? 'pendente' : null },
+      { grupo: 'Acompanhar', id: 'execucoes', ic: 'list-checks', t: 'Execuções e feedback', linha: a.problema.length ? `${a.problema.length} com problema` : a.execs.length || corr || a.pedidos.length ? [a.execs.length ? `${a.execs.length} execuç${a.execs.length > 1 ? 'ões' : 'ão'}` : '', a.pedidos.length ? `${a.pedidos.length} pedido${a.pedidos.length > 1 ? 's' : ''}` : '', corr ? `${corr} correç${corr > 1 ? 'ões' : 'ão'}` : ''].filter(Boolean).join(' · ') : 'Nada por tratar', estado: a.problema.length ? 'pendente' : null },
     ];
   }
   function menuDoEspecialista(ancora, f) {
     popoverEm(ancora, 'agente', `Ações de ${nomeAgente(f.id)}`, (_, fechar) => [
       itemMenu('pencil', 'Abrir', 'a ficha do especialista', `#/equipe/especialistas/${f.id}`, fechar),
-      itemMenu('rotate-ccw', 'Ver execuções', 'o que ele rodou e o que o revisor corrigiu', `#/equipe/especialistas/${f.id}/execucoes`, fechar),
+      itemMenu('list-checks', 'Ver execuções', 'o que ele rodou e o que o revisor corrigiu', `#/equipe/especialistas/${f.id}/execucoes`, fechar),
       itemMenu('sparkles', 'Pedir em um caso', 'o pedido fica na fila do caso', () => pedirNoCaso(f.id), fechar),
     ], 260);
   }
@@ -5363,7 +5363,7 @@
         el('header', {}, el('h2', { text: 'Faça agora' }), agora.length ? el('span', { class: 'peq suave', text: agora.length > MAX ? `${mostrados.length} de ${agora.length}, por prioridade` : 'por prioridade' }) : null),
         agora.length ? el('ol', { slot: 'hoje-itens', 'data-destaque': true }, mostrados.map((x) => item({ ...x, direita: x.quando })))
           : el('p', { slot: 'hoje-tudo-certo' }, icone('circle-check'), 'Nada urgente agora.'),
-        agora.length > MAX ? botao(E.agoraTudo ? 'Mostrar só os 5 primeiros' : `Ver mais ${agora.length - MAX}`, { variante: 'fantasma', compacto: true, icone: E.agoraTudo ? 'chevron-up' : 'chevron-down', on: { click: () => { E.agoraTudo = !E.agoraTudo; conteudo(rota()); } } }) : null),
+        agora.length > MAX ? botao(E.agoraTudo ? 'Mostrar só os 5 primeiros' : `Ver mais ${agora.length - MAX}`, { variante: 'fantasma', icone: E.agoraTudo ? 'chevron-up' : 'chevron-down', on: { click: () => { E.agoraTudo = !E.agoraTudo; conteudo(rota()); } } }) : null),
       el('div', { slot: 'hoje-colunas' },
         el('div', { slot: 'hoje-coluna' },
           el('section', { slot: 'hoje-bloco', 'aria-label': 'Hoje, hora a hora' },

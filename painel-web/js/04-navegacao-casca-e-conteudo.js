@@ -58,13 +58,13 @@
           { id: 'todos', nome: 'Todos os documentos', icone: 'search' },
         ] },
         { nome: 'Peças e contratos', itens: [
-          { id: 'modelos', nome: 'Modelos de peças', icone: 'layout-dashboard' },
+          { id: 'modelos', nome: 'Modelos de peças', icone: 'file-text' },
           { id: 'contratos', nome: 'Contratos', icone: 'signature' },
         ] },
       ] },
       { id: 'prazos', nome: 'Prazos', icone: 'calendar-clock', n: prazosUrg, estado: prazosUrg ? 'urgente' : null, grupos: [{ itens: [
         { id: 'agenda', nome: 'Agenda (14 dias)', icone: 'calendar', n: pendAgenda || null, estado: pendAgenda ? 'pendente' : null, linha: pendAgenda ? `${pendAgenda} a confirmar ou avisar` : `${ag.agenda.length} compromisso${ag.agenda.length === 1 ? '' : 's'}, em dia` },
-        { id: 'sem-conferencia', nome: 'Sem conferência', icone: 'shield', n: semConf || null, estado: semConf ? 'pendente' : null, linha: semConf ? 'confira feriado e portaria' : 'tudo conferido' },
+        { id: 'sem-conferencia', nome: 'Sem conferência', icone: 'circle-question-mark', n: semConf || null, estado: semConf ? 'pendente' : null, linha: semConf ? 'confira feriado e portaria' : 'tudo conferido' },
         { id: 'intimacoes', nome: 'Intimações (DJEN)', icone: 'scale', n: intimacoesPendentes() || null, estado: intimacoesPendentes() ? 'urgente' : null, linha: linhaIntimacoes() },
       ] }] },
       { id: 'aprovacoes', nome: 'Aprovações', icone: 'stamp', n: pendentes().length, estado: pendentes().length ? 'pendente' : null, grupos: [{ itens: [
@@ -214,7 +214,7 @@
         (() => { const b = botao('Buscar caso, contato ou modelo', { variante: 'fantasma', soIcone: true, icone: 'search', on: { click: abrirBuscaCelular } }); b.classList.add('so-celular'); return b; })(),
         botaoLia(),
         dataDoCabecalho(),
-        MODO_API ? (() => { const b = botao(E.lendo ? 'Lendo…' : 'Atualizar agora', { variante: 'fantasma', soIcone: true, icone: 'rotate-ccw', disabled: E.lendo, on: { click: () => atualizar(true) } }); b.classList.add('so-largo'); return b; })() : null,
+        MODO_API ? (() => { const b = botao(E.lendo ? 'Lendo…' : 'Atualizar agora', { variante: 'fantasma', soIcone: true, icone: 'refresh-cw', disabled: E.lendo, on: { click: () => atualizar(true) } }); b.classList.add('so-largo'); return b; })() : null,
         pendentes().length ? el('a', { slot: 'button', class: 'so-celular', 'data-variante': 'contorno', href: '#/aprovacoes/pendentes', 'aria-label': `${pendentes().length} aprovações pendentes` }, icone('stamp'), el('span', { class: 'sr' }, 'Aprovações'), contagem(pendentes().length, 'pendente')) : null,
         botaoAjuda(r),
         botaoNotificacoes(),

@@ -51,7 +51,7 @@ export const CABECALHOS = {
   'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=()',
 };
 export const TIPOS = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8' };
-export const ESTATICOS = ['/app.js', '/folha-md.js', '/util.js', '/estilo.css', '/tokens.css', '/tema.js', '/entrar.css', '/entrar.js'];
+export const ESTATICOS = ['/app.js', '/folha-md.js', '/util.js', '/estilo.css', '/tokens.css', '/tema.js', '/entrar.css', '/entrar.js', '/favicon.svg'];
 
 /** Sprite só com os ícones do catálogo local (o mesmo do protótipo). */
 export function sprite() {
