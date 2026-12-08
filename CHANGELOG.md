@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.151.5 — 08/12/2026
+
+- Sino do topo: sempre o sino simples; o aviso novo continua marcado pelo número vermelho.
+
 ## 0.151.4 — 08/12/2026
 
 - Hoje: a Ajuda saiu da coluna da direita e ocupa a largura do conteúdo, abaixo das colunas.

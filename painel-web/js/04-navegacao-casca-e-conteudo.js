@@ -435,7 +435,7 @@
     const n = nl + av;
     const rot = ['Notificações e avisos', nl ? `${nl} não lida${nl > 1 ? 's' : ''}` : '', av ? `${av} aviso${av > 1 ? 's' : ''}` : ''].filter(Boolean).join(', ');
     const b = el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-icone': true, 'aria-haspopup': 'dialog', 'aria-label': rot, title: 'Notificações e avisos', on: { click: (e) => abrirNotificacoes(e.currentTarget) } },
-      icone(n ? 'bell-dot' : 'bell'), n ? el('span', { slot: 'contagem', 'data-estado': 'urgente', class: 'sino-contagem', 'aria-hidden': 'true', text: String(n > 9 ? '9+' : n) }) : null);
+      icone('bell'), n ? el('span', { slot: 'contagem', 'data-estado': 'urgente', class: 'sino-contagem', 'aria-hidden': 'true', text: String(n > 9 ? '9+' : n) }) : null);
     return b;
   }
   function abrirNotificacoes(ancora) {
