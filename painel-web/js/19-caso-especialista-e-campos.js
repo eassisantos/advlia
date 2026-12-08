@@ -26,7 +26,7 @@
         el('div', { slot: 'esp-pergunta' }, el('p', { text: t.pergunta })),
         el('div', { slot: 'esp-resposta', 'data-estado': t.estado },
           rodando ? el('p', { class: 'suave' }, icone('loader-circle'), t.estado === 'na_fila' ? ' Na fila…' : ` Pensando… ${t.consultas ? `${t.consultas} consulta${t.consultas > 1 ? 's' : ''}` : ''}`)
-            : t.resposta ? el('div', { slot: 'esp-texto', text: prop ? t.resposta.replace(/\n*\s*Proposta de pedido:[\s\S]*$/i, '').trim() : t.resposta })
+            : t.resposta ? el('div', { slot: 'esp-texto' }, markdownLia(prop ? t.resposta.replace(/\n*\s*Proposta de pedido:[\s\S]*$/i, '').trim() : t.resposta))
               : el('p', { 'data-estado': 'urgente', text: t.erro || 'Sem resposta.' }),
           !rodando ? el('div', { slot: 'esp-rodape' },
             el('button', { type: 'button', slot: 'esp-pensou', 'aria-expanded': 'false', on: { click: (e) => detalhes(e.currentTarget, t.execucao) } }, icone('chevron-right'),

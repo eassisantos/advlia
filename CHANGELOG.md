@@ -4,6 +4,9 @@
 
 - **Painel, `#/lia`:** ao abrir o endereço da Lia em tela cheia direto, ou quando o painel se atualizava com ela aberta, a
   tela de trás virava "Página não encontrada". Agora fica a última tela vista (ou o Hoje).
+- **Respostas da IA formatadas:** a conversa com especialista e o "Resumo da equipe" do andamento mostravam o Markdown cru
+  (`**`, crases, tabelas em barras). Agora usam a mesma formatação da Lia.
+- **Gestão › Uso de IA:** quantidade e valor em US$ saíam cortados na borda do cartão.
 
 ## 0.151.0 — 08/12/2026
 

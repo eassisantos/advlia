@@ -169,3 +169,6 @@ svg[data-slot="report-sparkline"] polyline { fill: none; stroke: var(--primaria)
 
 /* 0.149.0: o valor em dólar não quebra em duas linhas. */
 [data-slot="report-barra"] > span:last-child { white-space: nowrap; }
+/* Quantidade e dólar ("13 · US$ 141,45") não cabem nos 28 px; largura igual em todas as linhas, para as barras compararem. */
+[data-slot="report-barra"][data-valor] { grid-template-columns: 110px minmax(0, 1fr) 17ch; }
+[data-slot="report-barra"][data-valor] > span:last-child { text-align: right; }

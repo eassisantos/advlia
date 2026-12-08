@@ -219,7 +219,7 @@
         todos.push(...r.eventos); resumirGrupos(r);
         x = { ...r, total: (x ? x.total : 0) + r.eventos.length };
         topo.replaceChildren(seloExec(r, true), el('span', { class: 'peq suave', text: `${nomePedido(r)} · ${semFict(caso(r.caso)?.apelido || r.caso)} · pedido por ${semFict(r.por)}${r.custo_usd != null ? ` · ${usd(r.custo_usd)}` : ''}` }));
-        resumo.replaceChildren(...(r.erro ? [el('p', { 'data-estado': 'urgente', text: r.erro })] : []), ...(r.estado === 'concluida' && r.resumo ? [el('div', { slot: 'exec-final' }, el('strong', { text: 'Resumo da equipe' }), el('p', { text: r.resumo }))] : []));
+        resumo.replaceChildren(...(r.erro ? [el('p', { 'data-estado': 'urgente', text: r.erro })] : []), ...(r.estado === 'concluida' && r.resumo ? [el('div', { slot: 'exec-final' }, el('strong', { text: 'Resumo da equipe' }), markdownLia(r.resumo))] : []));
         btCancelar.hidden = !(['na_fila', 'rodando'].includes(r.estado) && SESSAO?.papel === 'advogada');
         lista.lastElementChild?.scrollIntoView({ block: 'nearest' });
         if (['na_fila', 'rodando'].includes(r.estado) && d.open) timer = setTimeout(ler, 1500);

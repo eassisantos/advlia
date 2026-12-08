@@ -110,7 +110,9 @@ dialog[data-slot="sheet"] { width: min(100vw, max(880px, 64vw)); max-width: 1280
 [data-slot="esp-pergunta"] { justify-self: end; max-width: 85%; background: var(--selecionado); border-radius: var(--raio); padding: 8px 12px; }
 [data-slot="esp-pergunta"] p, [data-slot="esp-resposta"] p { margin: 0; white-space: pre-wrap; }
 [data-slot="esp-resposta"] { display: grid; gap: 6px; max-width: 100%; }
-[data-slot="esp-texto"] { white-space: pre-wrap; line-height: 1.5; }
+[data-slot="esp-texto"] { line-height: 1.5; }
+[data-slot="esp-texto"] [data-slot="lia-md"] p { margin: 0 0 8px; } /* o mesmo respiro da Lia (o p da conversa não tem margem) */
+[data-slot="esp-texto"] [data-slot="lia-md"] > :last-child { margin-bottom: 0; }
 [data-slot="esp-resposta"] .ic { vertical-align: -3px; }
 [data-slot="esp-resposta"][data-estado="rodando"] .ic { animation: girar 1s linear infinite; }
 @keyframes girar { to { rotate: 360deg; } }

@@ -4415,7 +4415,7 @@
         todos.push(...r.eventos); resumirGrupos(r);
         x = { ...r, total: (x ? x.total : 0) + r.eventos.length };
         topo.replaceChildren(seloExec(r, true), el('span', { class: 'peq suave', text: `${nomePedido(r)} · ${semFict(caso(r.caso)?.apelido || r.caso)} · pedido por ${semFict(r.por)}${r.custo_usd != null ? ` · ${usd(r.custo_usd)}` : ''}` }));
-        resumo.replaceChildren(...(r.erro ? [el('p', { 'data-estado': 'urgente', text: r.erro })] : []), ...(r.estado === 'concluida' && r.resumo ? [el('div', { slot: 'exec-final' }, el('strong', { text: 'Resumo da equipe' }), el('p', { text: r.resumo }))] : []));
+        resumo.replaceChildren(...(r.erro ? [el('p', { 'data-estado': 'urgente', text: r.erro })] : []), ...(r.estado === 'concluida' && r.resumo ? [el('div', { slot: 'exec-final' }, el('strong', { text: 'Resumo da equipe' }), markdownLia(r.resumo))] : []));
         btCancelar.hidden = !(['na_fila', 'rodando'].includes(r.estado) && SESSAO?.papel === 'advogada');
         lista.lastElementChild?.scrollIntoView({ block: 'nearest' });
         if (['na_fila', 'rodando'].includes(r.estado) && d.open) timer = setTimeout(ler, 1500);
@@ -4512,7 +4512,7 @@
         el('div', { slot: 'esp-pergunta' }, el('p', { text: t.pergunta })),
         el('div', { slot: 'esp-resposta', 'data-estado': t.estado },
           rodando ? el('p', { class: 'suave' }, icone('loader-circle'), t.estado === 'na_fila' ? ' Na fila…' : ` Pensando… ${t.consultas ? `${t.consultas} consulta${t.consultas > 1 ? 's' : ''}` : ''}`)
-            : t.resposta ? el('div', { slot: 'esp-texto', text: prop ? t.resposta.replace(/\n*\s*Proposta de pedido:[\s\S]*$/i, '').trim() : t.resposta })
+            : t.resposta ? el('div', { slot: 'esp-texto' }, markdownLia(prop ? t.resposta.replace(/\n*\s*Proposta de pedido:[\s\S]*$/i, '').trim() : t.resposta))
               : el('p', { 'data-estado': 'urgente', text: t.erro || 'Sem resposta.' }),
           !rodando ? el('div', { slot: 'esp-rodape' },
             el('button', { type: 'button', slot: 'esp-pensou', 'aria-expanded': 'false', on: { click: (e) => detalhes(e.currentTarget, t.execucao) } }, icone('chevron-right'),
@@ -7521,13 +7521,13 @@
         cartaoNumero({ ic: 'play', rotulo: 'Execuções do painel', valor: MODO_API ? execs.length : null, apoio: gasto ? `${usd(gasto)} no período` : 'sem gasto registrado', semDado: 'só no servidor', texto: 'O que o executor do painel rodou (Lia, conversas, pedidos, automações e marketing) e o custo informado.' })),
       el('div', { slot: 'report-chart-row' },
         el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('route')), el('h2', { text: 'Por onde' })),
-          MODO_API ? porOrigem.map((o) => el('div', { slot: 'report-barra', title: o.usd ? `${usd(o.usd)}` : null }, el('span', { class: 'linha', style: 'gap:6px' }, icone(o.ic), o.t), el('i', { style: `width:${(o.n / maxO) * 100}%` }), el('span', { text: o.usd ? `${o.n} · ${usd(o.usd)}` : String(o.n) })))
+          MODO_API ? porOrigem.map((o) => el('div', { slot: 'report-barra', 'data-valor': true, title: o.usd ? `${usd(o.usd)}` : null }, el('span', { class: 'linha', style: 'gap:6px' }, icone(o.ic), o.t), el('i', { style: `width:${(o.n / maxO) * 100}%` }), el('span', { text: o.usd ? `${o.n} · ${usd(o.usd)}` : String(o.n) })))
             : el('p', { class: 'suave', text: 'No servidor do escritório, mostra o que rodou pela Lia, pelas conversas, pelos pedidos, pelas automações e pelo marketing.' }),
           el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' }),
           MODO_API && EXECUTOR?.ligado ? el('p', { class: 'peq suave', text: EXECUTOR.teto_dia_usd ? `Hoje: ${usd(EXECUTOR.gasto_dia_usd)} de um teto de ${usd(EXECUTOR.teto_dia_usd)}.` : `Hoje: ${usd(EXECUTOR.gasto_dia_usd)} (sem teto).` }) : null),
         MODO_API ? el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('cpu')), el('h2', { text: 'Quem respondeu' })),
           [['cli', 'Claude CLI'], ['api', 'API (gasta crédito)']].map(([k, t]) => { const l = execs.filter((x) => x.caminho === k); const v = l.reduce((s2, x) => s2 + (Number(x.custo_usd) || 0), 0);
-            return el('div', { slot: 'report-barra' }, el('span', { text: t }), el('i', { style: `width:${(l.length / Math.max(1, execs.length)) * 100}%` }), el('span', { text: v ? `${l.length} · ${usd(v)}` : String(l.length) })); }),
+            return el('div', { slot: 'report-barra', 'data-valor': true }, el('span', { text: t }), el('i', { style: `width:${(l.length / Math.max(1, execs.length)) * 100}%` }), el('span', { text: v ? `${l.length} · ${usd(v)}` : String(l.length) })); }),
           el('p', { class: 'peq suave', text: 'Na API, o valor é cobrado do crédito. No Claude CLI com assinatura, é só uma estimativa.' })) : null,
         el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('chart-column')), el('h2', { text: 'Por modelo (nos casos)' })),
           mods.length ? mods.map(([m, n]) => el('div', { slot: 'report-barra' }, el('span', { text: m }), el('i', { style: `width:${(n / max) * 100}%` }), el('span', { text: String(n) }))) : el('p', { class: 'suave', text: 'Nada registrado no período.' }))),

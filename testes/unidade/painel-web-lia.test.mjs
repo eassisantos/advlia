@@ -331,3 +331,12 @@ test('#/lia nunca vira "Página não encontrada" atrás da Lia: o conteúdo troc
   assert.deepEqual(semLia({ fundo: ['lia'] })(['lia']), ['escritorio', 'hoje']);
   assert.deepEqual(semLia({ fundo: ['prazos'] })(['casos']), ['casos']);
 });
+
+test('0.151.1: resposta da IA sai formatada na conversa e no andamento; o valor em dólar tem largura no Uso de IA', () => {
+  const ler = (...p) => readFileSync(join(RAIZ_PLUGIN, 'painel-web', 'publico', ...p), 'utf8');
+  const app = ler('app.js');
+  assert.match(app, /slot: 'esp-texto' \}, markdownLia\(/);
+  assert.match(app, /text: 'Resumo da equipe' \}\), markdownLia\(r\.resumo\)/);
+  assert.equal(app.match(/slot: 'report-barra', 'data-valor': true/g).length, 2);
+  assert.match(ler('estilo.css'), /\[data-slot="report-barra"\]\[data-valor\] \{ grid-template-columns: 110px minmax\(0, 1fr\) 17ch; \}/);
+});
