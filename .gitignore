@@ -1,6 +1,11 @@
 node_modules/
 evals/results/
 .env
+.env.*
+!.env.example
+# senhas e chaves do Docker (DOCKER.md) e o ajuste local do Compose
+segredos/
+docker-compose.override.yml
 *.zip
 # casos reais nunca entram no repositório (o escritório de teste é gerado: testes/dados)
 casos/

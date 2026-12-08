@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.151.2 — 08/12/2026
+
+- `scripts/conectar-whatsapp.sh`: liga o WhatsApp pela Evolution no Docker (gera as senhas, grava no `.env` e no arquivo
+  das chaves, sobe os containers e diz o que falta). Ler o QR Code continua com a pessoa.
+- Evolution API v2.2.2 → v2.3.8, fixada por digest: com a v2.2.2 o QR Code não era gerado (conferido em 08/12/2026).
+- `DOCKER.md` e `.env.example`: as variáveis do WhatsApp precisam estar também no arquivo das chaves; o guia antigo só
+  citava o `.env`, que o painel não lê, e mandava criar a instância à mão.
+- O script recusa um `adv-painel` criado com `docker run` ou por outra pasta (o Compose usaria outros volumes);
+  `DOCKER.md`, "Painel criado com `docker run`", diz como passar.
+- A pasta `segredos/` (senha do painel, chaves) fica fora do git, da imagem Docker e dos pacotes; também ficam de fora as
+  cópias do `.env` e o `docker-compose.override.yml`.
+
 ## 0.151.1 — 08/12/2026
 
 - **Painel, `#/lia`:** ao abrir o endereço da Lia em tela cheia direto, ou quando o painel se atualizava com ela aberta, a

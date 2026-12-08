@@ -10,7 +10,7 @@ rm -f "$SAIDA"
 cd "$RAIZ"
 zip -qr "$SAIDA" . \
   -x '.git/*' 'node_modules/*' '*/node_modules/*' 'entrega/*' '.playwright-mcp/*' \
-     'dados/*' 'backups/*' '.env' 'segredos/*' '*/segredos/*' '*.log' '*.key' '*.pem' '*.p12' '*.pfx' \
+     'dados/*' 'backups/*' '.env' '.env.bak*' '*/.env.bak*' 'docker-compose.override.yml' 'segredos/*' '*/segredos/*' '*.log' '*.key' '*.pem' '*.p12' '*.pfx' \
      'chaves/*' '*/chaves/*' '.painel-web/*' '*.zip' '*/__pycache__/*' \
      'scripts/instalar-windows.ps1' 'ferramentas/agendamento/instalar-windows.ps1' 'INSTALAR-WINDOWS.md'
 # Fora do pacote WSL: os .ps1 da instalação NATIVA do plugin e o INSTALAR-WINDOWS.md (repositório plugin-claude/adv;

@@ -29,7 +29,7 @@ const excluir = ['.git/*', 'node_modules/*', '*/node_modules/*', 'entrega/*', 'e
   ...(WINDOWS ? ['ferramentas/agendamento/*.service', 'ferramentas/agendamento/*.timer', 'ferramentas/agendamento/instalar.sh', 'scripts/instalar-em-conta.sh', 'INSTALAR.md'] : ['*.ps1', 'INSTALAR-WINDOWS.md'])];
 // Segredos e dados nunca entram (07/12/2026: o .env do compose entrava no zip da 0.145.0 e da 0.146.0). Mesma lista do
 // .dockerignore; o .env.example (sem valor) continua.
-excluir.push('.env', '.env.*', '*/.env', '*/.env.*', '*.key', '*.pem', '*.p12', '*.pfx', 'chaves', '*/chaves', 'dados/*', 'backups/*', '.painel-web/*');
+excluir.push('.env', '.env.*', '*/.env', '*/.env.*', '*.key', '*.pem', '*.p12', '*.pfx', 'chaves', '*/chaves', 'dados/*', 'backups/*', '.painel-web/*', 'segredos/*', '*/segredos/*', 'docker-compose.override.yml');
 const r = spawnSync('zip', ['-r', '-q', '-X', zip, '.', '-x', ...excluir], { cwd: RAIZ, encoding: 'utf8' });
 if (r.error?.code === 'ENOENT') throw new Error('zip não encontrado: instale o pacote zip');
 if (r.status !== 0) throw new Error(`zip falhou: ${r.stderr}`);
@@ -37,7 +37,7 @@ const devolta = spawnSync('zip', ['-q', zip, '.env.example'], { cwd: RAIZ, encod
 if (existsSync(join(RAIZ, '.env.example')) && devolta.status !== 0) throw new Error(`zip falhou ao incluir o .env.example: ${devolta.stderr}`);
 // Conferência depois de gerar: se um arquivo de segredo entrou mesmo assim, o pacote é apagado e nada é entregue.
 const nomes = spawnSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).stdout.split('\n');
-const proibidos = nomes.filter((n) => /(^|\/)\.env(\.(?!example$)[^/]*)?$|\.(key|pem|p12|pfx)$|(^|\/)chaves$|^(dados|backups|\.painel-web)\//.test(n));
+const proibidos = nomes.filter((n) => /(^|\/)\.env(\.(?!example$)[^/]*)?$|\.(key|pem|p12|pfx)$|(^|\/)chaves$|(^|\/)segredos\/|^(dados|backups|\.painel-web)\//.test(n));
 if (proibidos.length) { rmSync(zip); throw new Error(`Pacote recusado: arquivo de segredo ou de dados dentro (${proibidos.join(', ')}).`); }
 
 const hash = createHash('sha256');

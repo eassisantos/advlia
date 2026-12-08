@@ -8,6 +8,9 @@ backups
 .env
 .env.*
 !.env.example
+segredos
+**/segredos
+docker-compose.override.yml
 *.log
 *.key
 *.pem

@@ -66,6 +66,7 @@ test('imagens-base fixadas por digest (sem tag flutuante)', () => {
   assert.match(compose, /image: caddy:2-alpine@sha256:[0-9a-f]{64}/);
   assert.match(compose, /image: postgres:15-alpine@sha256:[0-9a-f]{64}/);
   assert.match(compose, /image: redis:7-alpine@sha256:[0-9a-f]{64}/);
+  assert.match(compose, /image: evoapicloud\/evolution-api:v2\.3\.8@sha256:[0-9a-f]{64}/); // a v2.2.2 não gerava o QR Code
   assert.match(ler('Dockerfile'), /^FROM node:22-slim@sha256:[0-9a-f]{64}$/m);
 });
 
@@ -91,4 +92,10 @@ test('instalar-wsl.sh: preserva o .env existente com backup e troca só as vari�
   const inst = ler('scripts/instalar-wsl.sh');
   assert.match(inst, /cp -p "\$ARQ_ENV" "\$BACKUP"/);
   assert.match(inst, /grep -Ev "\$GERIDAS"/);
+});
+
+test('a pasta segredos/ fica fora do git, da imagem e dos pacotes', () => {
+  assert.match(ler('.gitignore'), /^segredos\/$/m);
+  assert.match(ler('.dockerignore'), /^\*\*\/segredos$/m);
+  for (const f of ['ferramentas/manutencao/pacote.mjs', 'scripts/pacote-wsl.sh']) assert.match(ler(f), /'\*\/segredos\/\*'/);
 });

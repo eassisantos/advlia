@@ -51,24 +51,71 @@ nomes da lista do entrypoint são aceitos; outros nomes geram aviso e são ignor
 
 ### WhatsApp não oficial (Evolution API v2)
 
-Para subir o `adv` junto com a **Evolution API v2** (PostgreSQL + Redis + Evolution no mesmo Compose, já apontando o webhook global para `http://adv:8788/webhook/evolution` pela rede interna do Docker; esse caminho não é publicado pelo Caddy). `EVOLUTION_API_KEY` é obrigatória: use uma chave forte, não o valor de exemplo. `EVOLUTION_WEBHOOK_TOKEN` também é obrigatório (gere com `openssl rand -hex 24`): ele vai na URL do webhook interno e, sem ele, a Lia recusa as mensagens da Evolution.
+A **Evolution API v2** sobe no mesmo Compose (com PostgreSQL e Redis) e conecta o número do escritório por QR Code.
+É um caminho não oficial: há risco de o WhatsApp bloquear o número.
 
-1. No `.env` só as variáveis de configuração (a porta `8080` fica ligada só em `127.0.0.1` e os containers recusam subir sem definir chave e senha próprias):
-   ```env
-   ADV_MODO=escritorio
-   WHATSAPP_PROVEDOR=evolution
-   EVOLUTION_API_URL=http://evolution:8080
-   EVOLUTION_API_KEY=gere-uma-chave-forte-aqui
-   EVOLUTION_INSTANCE=adv-escritorio
-   EVOLUTION_WEBHOOK_TOKEN=gere-um-segredo-webhook-aqui
-   EVOLUTION_DB_PASS=gere-uma-senha-forte-aqui
-   (chaves: no arquivo de chaves, não no `.env`)
+Antes: o escritório precisa estar instalado (`ADV_MODO=escritorio` no `.env`, ver "Uso com escritório real + APIs").
+Depois, na pasta do projeto:
+
+```bash
+bash scripts/conectar-whatsapp.sh --seco   # mostra o que gravaria (só os nomes); não muda nada
+bash scripts/conectar-whatsapp.sh
+```
+
+O script gera a chave, o token do webhook e a senha do banco, grava no `.env` e no arquivo das chaves, sobe os containers
+e diz o que falta. Não mostra valores, não troca o que já estiver preenchido (guarda uma cópia dos arquivos em
+`~/adv-escritorio/copias/` antes de acrescentar) e não reconstrói a imagem do ADV. Pode ser rodado de novo.
+
+O que continua com a pessoa:
+
+1. `ANTHROPIC_API_KEY` no arquivo das chaves (a Lia não liga sem ela);
+2. a configuração do atendimento (dados do escritório em `Ajustes › Atendimento`);
+3. em `Ajustes › Integrações`, **Conectar QR Code** e ler o código com o celular do escritório, em
+   WhatsApp › Dispositivos conectados. O botão cria a instância; não é preciso criá-la na Evolution.
+
+Depois de 1 ou 2, rode o script de novo: ele recria o painel para a Lia ligar.
+
+#### Painel criado com `docker run`
+
+O script recusa um `adv-painel` que não seja do Compose. Para passá-lo, na pasta do projeto:
+
+1. `docker tag adv-painel:<versão em uso> adv-painel:latest` (o script não reconstrói a imagem);
+2. no `.env`: `COMPOSE_PROJECT_NAME` igual ao prefixo dos volumes (`docker volume ls`; em `adv-docker_adv_dados`, é
+   `adv-docker`) e as variáveis `ADV_*` e `TZ` que o container usa (porta, executor, tetos);
+3. volume que o `docker run` montava além dos três do ADV (o `/ema` do marketing) vai em `docker-compose.override.yml`:
+   ```yaml
+   services:
+     adv:
+       volumes:
+         - /caminho/do/plugin/ema:/ema:ro
    ```
-2. Suba com o profile `evolution`:
-   ```bash
-   docker compose --profile evolution up -d --build
-   ```
-3. Crie a instância `adv-escritorio` na Evolution API (`http://127.0.0.1:8080`) e escaneie o QR Code no celular do escritório.
+4. `docker stop adv-painel && docker rename adv-painel adv-painel-antes-compose` e rode o script.
+
+Voltar: `docker compose --profile evolution down` (sem `-v`: os dados ficam), `docker rename adv-painel-antes-compose
+adv-painel` e `docker start adv-painel`.
+
+#### À mão
+
+Os valores vão em **dois lugares, iguais**: o `.env` é lido pelo Compose (containers da Evolution) e o arquivo das chaves
+é lido pelo painel e pela Lia. O container do painel não recebe as variáveis do `.env`.
+
+| Variável | `.env` | arquivo das chaves |
+|---|---|---|
+| `WHATSAPP_PROVEDOR=evolution` | sim | sim |
+| `EVOLUTION_API_URL=http://evolution:8080` | sim | sim |
+| `EVOLUTION_INSTANCE=adv-escritorio` | sim | sim |
+| `EVOLUTION_API_KEY` (`openssl rand -hex 24`) | sim | sim |
+| `EVOLUTION_WEBHOOK_TOKEN` (`openssl rand -hex 24`) | sim | sim |
+| `EVOLUTION_DB_PASS` (`openssl rand -hex 24`) | sim | não |
+| `ADV_CHAVES_ARQUIVO` (caminho completo do arquivo das chaves) | sim | não |
+
+```bash
+docker compose --profile evolution up -d
+docker compose --profile evolution up -d --force-recreate --no-deps adv
+```
+
+O webhook da Evolution já aponta para `http://adv:8788/webhook/evolution/<token>` pela rede interna do Docker, e o Caddy
+não publica esse caminho. A porta `8080` fica só em `127.0.0.1`.
 
 > Para usar a **Meta Cloud API oficial**, mantenha `WHATSAPP_PROVEDOR=meta` (sem `--profile evolution`) e preencha `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` e `ANTHROPIC_API_KEY`.
 
