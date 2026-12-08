@@ -321,3 +321,13 @@ test('Lia: rotas de anexo e ditado — CSRF, só a advogada, WAV transcrito e ap
     if (antes.M === undefined) delete process.env.ADV_WHISPER_MODELO; else process.env.ADV_WHISPER_MODELO = antes.M;
   }
 });
+
+test('#/lia nunca vira "Página não encontrada" atrás da Lia: o conteúdo troca a rota pela tela de trás', () => {
+  const app = readFileSync(join(RAIZ_PLUGIN, 'painel-web', 'publico', 'app.js'), 'utf8');
+  assert.match(app, /function conteudo\(r\) \{\n\s*r = semLia\(r\);/);
+  const semLia = new Function('E', `return ${app.match(/const semLia = (.*);\n/)[1]};`);
+  assert.deepEqual(semLia({})(['lia']), ['escritorio', 'hoje']);
+  assert.deepEqual(semLia({ fundo: ['prazos', 'agenda'] })(['lia']), ['prazos', 'agenda']);
+  assert.deepEqual(semLia({ fundo: ['lia'] })(['lia']), ['escritorio', 'hoje']);
+  assert.deepEqual(semLia({ fundo: ['prazos'] })(['casos']), ['casos']);
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.151.1 — 08/12/2026
+
+- **Painel, `#/lia`:** ao abrir o endereço da Lia em tela cheia direto, ou quando o painel se atualizava com ela aberta, a
+  tela de trás virava "Página não encontrada". Agora fica a última tela vista (ou o Hoje).
+
 ## 0.151.0 — 08/12/2026
 
 **Pendências da auditoria do uso do Claude** (`docs/auditoria-uso-do-claude-0.150.0.md`) e item 214 do painel.

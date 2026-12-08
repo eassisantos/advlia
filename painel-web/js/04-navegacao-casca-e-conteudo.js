@@ -475,6 +475,8 @@
   const casoDaRota = (r) => (r[0] === 'casos' && r[1] ? caso(r[1]) : null);
   /** A tela que fica atrás do caso aberto: a última rota que não era caso (padrão: o funil). */
   const fundo = () => E.fundo || ['escritorio', 'funil'];
+  /** #/lia é a Lia em tela cheia, não uma tela: por trás fica a última que a pessoa viu (padrão: o Hoje). */
+  const semLia = (r) => (r[0] !== 'lia' ? r : E.fundo && E.fundo[0] !== 'lia' ? E.fundo : ['escritorio', 'hoje']);
   /**
    * Faixas que rolam de lado (item 293): sem barra de rolagem à vista; o esmaecido na borda (data-rola-*) diz que tem
    * mais. A régua das etapas, as abas da ficha e do Marketing, as visões salvas e as abas dos especialistas.
@@ -482,6 +484,7 @@
   const FAIXAS_LATERAIS = '[data-slot="stage-ruler"], [data-slot="tabs"], [data-slot="saved-views-tabs"], [data-slot="agent-abas"], [data-slot="agent-topic-rail"], [data-slot="sheet-selos"], [data-slot="toolbar"] > [data-slot="filter-pills"], [data-slot="toolbar-extra"], [data-slot="inbox-scopes"]';
   const marcarFaixas = (raiz) => raiz.querySelectorAll(FAIXAS_LATERAIS).forEach((f) => { if (!f._faixa) { f._faixa = true; marcarRolagem(f); } });
   function conteudo(r) {
+    r = semLia(r); // quem redesenha com rota() (releitura, filtros) não passa pelo desenhar()
     const main = document.getElementById('conteudo');
     const k = casoDaRota(r);
     const anterior = document.querySelector('dialog[data-slot="sheet"]');
