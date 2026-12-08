@@ -55,8 +55,11 @@ export function ferramentasDaLia(raiz, anexos = '') {
     'mcp__plugin_adv_adv-dados',
   ];
 }
+/** O mesmo reservado da API (agente-api), nas regras do Claude CLI: vale para a Lia, conversas, pedidos e marketing. */
+export const LEITURAS_RESERVADAS = ['Read(./chaves/**)', 'Read(./.painel-web/usuarios.json)', 'Read(./.painel-web/conversas/**)',
+  'Read(./.painel-web/execucoes/**)', 'Read(./**/*.env)'];
 /** Negadas mesmo que casem com uma permitida (ex.: `caso resumo --gravar`, `intimacoes --registrar`). */
-export const ferramentasNegadasDaLia = () => [...OPCOES_NEGADAS.map((o) => `Bash(*${o}*)`), 'Write', 'Edit', 'NotebookEdit', 'WebFetch', 'WebSearch'];
+export const ferramentasNegadasDaLia = () => [...LEITURAS_RESERVADAS, ...OPCOES_NEGADAS.map((o) => `Bash(*${o}*)`), 'Write', 'Edit', 'NotebookEdit', 'WebFetch', 'WebSearch'];
 
 /** `anexos`: a pasta dos anexos DESTA conversa (a única de anexos que ela lê). */
 export function argumentosDaLia({ prompt, sessao, continua, orcamento, raiz, anexos = '' }) {

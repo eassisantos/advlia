@@ -2,8 +2,8 @@
 // Usado automaticamente pelo executor quando o Claude CLI (`claude`) não está instalado (ex.: Docker) e
 // `ANTHROPIC_API_KEY` está configurada em adv.env ou no ambiente. Mantém as mesmas guardas de caminho e comandos.
 import { execFile } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
-import { join, resolve, relative, dirname, isAbsolute, delimiter } from 'node:path';
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, statSync, realpathSync } from 'node:fs';
+import { join, resolve, relative, dirname, basename, isAbsolute, delimiter } from 'node:path';
 import { acharChaves, lerVariaveis } from '../../ferramentas/lib/atendimento/chaves.mjs';
 import { CLIENTE_EMA, PASTA_EQUIPE, PASTA_MARKETING } from '../../ferramentas/lib/escritorio/marketing.mjs';
 import { regrasDaLia, COMANDOS_DA_LIA, OPCOES_NEGADAS, MODELO_LIA } from './lia.mjs';
@@ -63,6 +63,27 @@ function dentroDe(base, alvo) {
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
 
+/** Caminho sem atalhos: segue links até o trecho que existe (o arquivo a gravar pode ainda não existir). */
+function caminhoReal(p) {
+  try { return realpathSync(p); } catch {
+    const pai = dirname(p);
+    return pai === p ? p : join(caminhoReal(pai), basename(p));
+  }
+}
+
+/**
+ * Reservado em qualquer modo (0.148.2): as chaves, os dados do painel (logins, conversas, execuções) e arquivos .env.
+ * A única exceção é a pasta dos anexos da própria conversa da Lia. Sem diferenciar maiúsculas (Windows).
+ */
+export const PASTAS_RESERVADAS = ['chaves', '.painel-web'];
+export function reservado(esc, alvo, anexosPasta = '') {
+  const p = caminhoReal(resolve(alvo));
+  if (/\.env$|[\\/]\.env\./i.test(p)) return true;
+  if (anexosPasta && dentroDe(caminhoReal(resolve(anexosPasta)), p)) return false;
+  const rel = relative(caminhoReal(resolve(esc)), p).replace(/\\/g, '/').toLowerCase();
+  return PASTAS_RESERVADAS.some((r) => rel === r || rel.startsWith(`${r}/`));
+}
+
 /** Resolve caminho para leitura/escrita dentro da caixa de areia permitida para o modo atual. */
 function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexosPasta, escrita = false }) {
   const bruto = String(caminho || '').replace(/\\/g, '/').trim();
@@ -71,6 +92,7 @@ function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexos
   if (!escrita && !isAbsolute(bruto) && !existsSync(absoluto) && existsSync(resolve(raiz, bruto))) {
     absoluto = resolve(raiz, bruto);
   }
+  if (reservado(esc, absoluto, anexosPasta)) throw new Error('Arquivo reservado: chaves e dados de acesso do painel.');
 
   if (escrita) {
     if (modo === 'lia' || modo === 'conversa') throw new Error('Modo somente leitura: escrita bloqueada.');
@@ -103,7 +125,8 @@ function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexos
   throw new Error('Leitura bloqueada fora do escritório e do plugin.');
 }
 
-function listarArquivosSeguros(dir, raizExibicao, padrao = '') {
+/** `pode`: a mesma permissão do ler_arquivo, aplicada a cada arquivo (listar e buscar não alcançam mais do que ler). */
+function listarArquivosSeguros(dir, raizExibicao, padrao, pode) {
   const re = padrao ? new RegExp(padrao.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*'), 'i') : null;
   const achados = [];
   const percorrer = (d) => {
@@ -114,6 +137,7 @@ function listarArquivosSeguros(dir, raizExibicao, padrao = '') {
       if (it.name === 'node_modules' || it.name === '.git') continue;
       const p = join(d, it.name);
       if (it.isDirectory()) { percorrer(p); continue; }
+      if (!pode(p)) continue;
       const rel = relative(raizExibicao, p).replace(/\\/g, '/');
       if (!re || re.test(rel)) achados.push(rel);
       if (achados.length >= 120) break;
@@ -148,8 +172,16 @@ export function executarAdvSeguro({ args, esc, raiz, modo, comandosPermitidos })
     : tokens[0] === 'adv' ? tokens.slice(1) : tokens;
   if (!limpos.length) return Promise.reject(new Error('Informe o subcomando do adv.'));
 
+  // `--opção=valor` é recusado: o adv separa no "=", e a forma colada passava pelas travas (`--gravar=sim`).
+  const colada = limpos.find((t) => t.startsWith('--') && t.includes('='));
+  if (colada) return Promise.reject(new Error(`Escreva a opção separada do valor: ${colada.split('=')[0]} <valor>.`));
   const recusada = caminhoForaDoEscritorio(limpos, esc);
   if (recusada) return Promise.reject(new Error(`Caminho fora do escritório bloqueado (${recusada}).`));
+
+  // Arquivo também entra como argumento solto (ex.: `bpc <arquivo>`): nada fora do escritório nem reservado.
+  const solto = limpos.find((t) => !t.startsWith('--')
+    && (((isAbsolute(t) || t.split(/[\\/]/).includes('..')) && !dentroDe(esc, resolve(esc, t))) || reservado(esc, resolve(esc, t))));
+  if (solto !== undefined) return Promise.reject(new Error('Caminho fora do escritório ou reservado bloqueado.'));
 
   if (modo === 'lia') {
     for (const opNeg of OPCOES_NEGADAS) {
@@ -315,6 +347,7 @@ export async function executarViaApi({
         try {
           let saida = '';
           const ctxPath = { esc, raiz, ema, modo, caso: x.caso, campanha: x.campanha, anexosPasta };
+          const podeLer = (p) => { try { resolverCaminho({ ...ctxPath, caminho: p }); return true; } catch { return false; } };
           if (u.name === 'ler_arquivo') {
             const p = resolverCaminho({ ...ctxPath, caminho: u.input?.caminho });
             if (!existsSync(p) || statSync(p).isDirectory()) throw new Error('Arquivo não encontrado.');
@@ -324,11 +357,11 @@ export async function executarViaApi({
             saida = linhas.slice(ini - 1, fim).join('\n').slice(0, MAX_ARQUIVO_CHARS);
           } else if (u.name === 'listar_arquivos') {
             const dir = u.input?.diretorio ? resolverCaminho({ ...ctxPath, caminho: u.input.diretorio }) : (modo === 'conversa' || modo === 'pedido' ? join(esc, 'casos', x.caso) : esc);
-            const lista = listarArquivosSeguros(dir, esc, u.input?.padrao || '');
+            const lista = listarArquivosSeguros(dir, esc, u.input?.padrao || '', podeLer);
             saida = lista.join('\n') || '(nenhum arquivo encontrado)';
           } else if (u.name === 'buscar_texto') {
             const dir = u.input?.diretorio ? resolverCaminho({ ...ctxPath, caminho: u.input.diretorio }) : (modo === 'conversa' ? join(esc, 'casos', x.caso) : esc);
-            const arqs = listarArquivosSeguros(dir, esc);
+            const arqs = listarArquivosSeguros(dir, esc, '', podeLer);
             const termo = String(u.input?.padrao || '').slice(0, 120);
             const re = new RegExp(termo, 'i');
             const hits = [];

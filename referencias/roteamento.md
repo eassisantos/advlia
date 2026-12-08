@@ -95,6 +95,13 @@ o `adv` com `COMANDOS_DA_LIA`; `--gravar`, `--registrar`, `--confirmar`, `--envi
 (`--disallowedTools`). O que precisar ser feito volta como proposta (`anotar`, `remarcar`, `pedido`), que a pessoa
 confirma na tela pela ação comum do painel, e expira em 15 minutos. Análise jurídica de fundo ela devolve à equipe.
 
+### O que nenhum modo lê
+
+Chaves (`chaves/`, arquivos `.env`) e dados de acesso do painel (`.painel-web/`) ficam fora de pedido, conversa,
+marketing e Lia (0.148.2): no CLI, `LEITURAS_RESERVADAS` em `--disallowedTools`; pela API, `reservado()` em
+`servidor/agente-api.mjs`, aplicado a ler, listar, buscar, gravar e aos argumentos do `adv`. A exceção são os anexos da
+própria conversa da Lia. Pela API, o `adv` também recusa `--opção=valor`.
+
 ### Frentes da equipe
 
 Fonte única: `FRENTES` em `lib/escritorio/equipe.mjs` repete esta tabela (o teste `equipe` compara). Mudou uma, mude a

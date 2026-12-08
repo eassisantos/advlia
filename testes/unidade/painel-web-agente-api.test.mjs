@@ -2,14 +2,17 @@
 // de escrita/--gravar, pedido à equipe gravando no caso e recusando fora, limite de gasto e estado().
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { montarDemonstracao } from '../../painel-web/demonstracao.mjs';
 import { criarLeitor } from '../../painel-web/servidor/adv.mjs';
-import { criarExecutor } from '../../painel-web/servidor/executor.mjs';
+import { criarExecutor, argumentosDoClaude, argumentosDoMarketing } from '../../painel-web/servidor/executor.mjs';
+import { executarViaApi, executarAdvSeguro } from '../../painel-web/servidor/agente-api.mjs';
+import { LEITURAS_RESERVADAS } from '../../painel-web/servidor/lia.mjs';
+import { TAREFAS_EQUIPE } from '../../ferramentas/lib/escritorio/marketing.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TMP = mkdtempSync(join(tmpdir(), 'adv-agente-api-'));
@@ -163,4 +166,55 @@ test('executor via API: respeita orçamento máximo (error_max_budget_usd)', asy
   const r = await esperar(ex, t.execucao.id);
   assert.equal(r.estado, 'erro');
   assert.match(r.erro, /limite de US\$ 0\.5/);
+});
+
+// 0.148.2: listar e buscar sem pasta varriam o escritório inteiro (chaves e logins), e `--opção=valor` passava.
+test('API: chaves e dados de acesso não saem por leitura, lista, busca nem pelo adv', async () => {
+  mkdirSync(join(ESC, 'chaves'), { recursive: true });
+  mkdirSync(join(ESC, '.painel-web'), { recursive: true });
+  writeFileSync(join(ESC, 'chaves', 'adv.env'), 'ANTHROPIC_API_KEY=SEGREDO-FICTICIO\n');
+  writeFileSync(join(ESC, '.painel-web', 'usuarios.json'), '{"hash":"SEGREDO-FICTICIO"}\n');
+  writeFileSync(join(ESC, 'casos', CASO, 'copia.env'), 'X=SEGREDO-FICTICIO\n');
+  symlinkSync(join(ESC, 'chaves', 'adv.env'), join(ESC, 'casos', CASO, 'atalho.txt'));
+  const pedidos = [
+    ['buscar_texto', { padrao: 'SEGREDO' }], ['listar_arquivos', {}], ['listar_arquivos', { diretorio: `casos/${CASO}` }],
+    ['ler_arquivo', { caminho: 'chaves/adv.env' }], ['ler_arquivo', { caminho: 'CHAVES/adv.env' }], ['ler_arquivo', { caminho: `casos/${CASO}/atalho.txt` }],
+  ];
+  const doPedido = [['ler_arquivo', { caminho: '.painel-web/usuarios.json' }], ['escrever_arquivo', { caminho: `casos/${CASO}/atalho.txt`, conteudo: 'x' }]];
+  for (const [modo, lista] of [['lia', pedidos], ['pedido', [...pedidos, ...doPedido]]]) {
+    let volta = 0; let resultados;
+    const fetchFn = async (_u, o) => {
+      if (volta++) resultados = JSON.parse(o.body).messages.at(-1).content;
+      return new Response(JSON.stringify(volta === 1
+        ? { stop_reason: 'tool_use', usage: {}, content: lista.map(([name, input], i) => ({ type: 'tool_use', id: `t${i}`, name, input })) }
+        : { stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: 'fim' }] }), { status: 200 });
+    };
+    await executarViaApi({ x: { id: 'e', eventos: [], prompt: 'oi', caso: CASO }, cv: modo === 'lia' ? { agente: 'lia', id: 'c', turnos: [] } : null,
+      esc: ESC, raiz: RAIZ, orcamento: 1, tempoMaximoMin: 1, modelos: {}, regras: {}, ambiente: { ANTHROPIC_API_KEY: 'sk-ant-mock' }, gravar() {},
+      execucoes: new Map(), anexos: { pastaDaConversa: () => '' }, fetchFn, onTerminar: async () => {} });
+    const tudo = resultados.map((r) => r.content).join('\n');
+    assert.doesNotMatch(tudo, /SEGREDO-FICTICIO|adv\.env|usuarios\.json|copia\.env|atalho\.txt:/, modo);
+  }
+  assert.match(readFileSync(join(ESC, 'chaves', 'adv.env'), 'utf8'), /SEGREDO/, 'o atalho não serve para gravar');
+});
+
+test('API: o adv recusa opção colada ao valor e arquivo fora do escritório ou reservado', async () => {
+  const rodar = (args) => executarAdvSeguro({ args, esc: ESC, raiz: RAIZ, modo: 'lia', comandosPermitidos: ['dia', 'bpc'] });
+  await assert.rejects(rodar(['dia', '--gravar=sim']), /separada/);
+  await assert.rejects(rodar(['dia', '--caso=/etc=/../..']), /separada/);
+  await assert.rejects(rodar(['bpc', '/etc/hostname']), /bloqueado/);
+  await assert.rejects(rodar(['bpc', 'chaves/adv.env']), /bloqueado/);
+  await assert.rejects(rodar(['bpc', '../fora.json']), /bloqueado/);
+  assert.ok(await rodar(['dia']));
+});
+
+test('CLI: os quatro modos negam a leitura do que é reservado', () => {
+  const args = [argumentosDoClaude({ prompt: 'p', caso: CASO }),
+    argumentosDoClaude({ prompt: 'p', caso: CASO, conversa: { agente: 'calculista', sessao: 's' } }),
+    argumentosDoClaude({ prompt: 'p', conversa: { agente: 'lia', sessao: 's' } }),
+    argumentosDoMarketing({ prompt: 'p', campanha: '2026-12-07-bpc-1', agente: TAREFAS_EQUIPE[Object.keys(TAREFAS_EQUIPE)[0]].agente, ema: null })];
+  for (const a of args) {
+    const i = a.indexOf('--disallowedTools');
+    assert.ok(i > 0 && LEITURAS_RESERVADAS.every((r) => a.slice(i).includes(r)));
+  }
 });

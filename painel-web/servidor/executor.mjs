@@ -11,7 +11,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { textoDoPedido, AGENTES_DA_EQUIPE } from '../../ferramentas/lib/escritorio/equipe.mjs';
 import { ID_CASO, ID_CAMPANHA } from './adv.mjs';
 import { TAREFAS_EQUIPE, CODIGO_ANUNCIO, PASTA_MARKETING, CLIENTE_EMA, PASTA_EQUIPE } from '../../ferramentas/lib/escritorio/marketing.mjs';
-import { argumentosDaLia, contextoDaPergunta, textoDaPergunta, extrairPropostas, passoHumano, PROPOSTA_MINUTOS } from './lia.mjs';
+import { argumentosDaLia, contextoDaPergunta, textoDaPergunta, extrairPropostas, passoHumano, PROPOSTA_MINUTOS, LEITURAS_RESERVADAS } from './lia.mjs';
 import { criarAnexos } from './anexos.mjs';
 import { caminhoDaRegra, advNoComando, regrasDoAdv, resolverClaude } from './plataforma.mjs';
 import { executarViaApi, claudeCliDisponivel, temChaveAnthropic } from './agente-api.mjs';
@@ -112,7 +112,7 @@ export function ferramentasDoMarketing(campanha, raiz = RAIZ_PLUGIN, ema = null)
 export function argumentosDoMarketing({ prompt, campanha, agente, orcamento = ORCAMENTO_PADRAO_USD, raiz = RAIZ_PLUGIN, ema = raizDoEma(raiz) }) {
   if (!Object.values(TAREFAS_EQUIPE).some((t) => t.agente === agente)) throw recusa(400, 'agente', 'Agente do EMA inválido.');
   return ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--plugin-dir', raiz, ...(ema ? ['--plugin-dir', ema] : []),
-    '--permission-mode', 'dontAsk', '--agent', `ema:${agente}`, '--allowedTools', ...ferramentasDoMarketing(campanha, raiz, ema),
+    '--permission-mode', 'dontAsk', '--agent', `ema:${agente}`, '--allowedTools', ...ferramentasDoMarketing(campanha, raiz, ema), '--disallowedTools', ...LEITURAS_RESERVADAS,
     '--append-system-prompt', regrasDoMarketing(), '--max-budget-usd', String(orcamento)];
 }
 
@@ -123,10 +123,11 @@ export function argumentosDoClaude({ prompt, caso, orcamento = ORCAMENTO_PADRAO_
   if (conversa) {
     if (!AGENTES_DA_EQUIPE.includes(conversa.agente)) throw recusa(400, 'agente', 'Especialista inválido.');
     return [...base, '--agent', `adv:${conversa.agente}`, ...(conversa.continua ? ['--resume', conversa.sessao] : ['--session-id', conversa.sessao]),
-      '--allowedTools', ...ferramentasDaConversa(caso, raiz), '--append-system-prompt', regrasDaConversa(raiz), '--max-budget-usd', String(orcamento)];
+      '--allowedTools', ...ferramentasDaConversa(caso, raiz), '--disallowedTools', ...LEITURAS_RESERVADAS, '--append-system-prompt', regrasDaConversa(raiz), '--max-budget-usd', String(orcamento)];
   }
   return [...base,
     '--allowedTools', ...ferramentasDoPedido(caso, raiz),
+    '--disallowedTools', ...LEITURAS_RESERVADAS,
     '--append-system-prompt', regrasDaExecucao(raiz),
     '--max-budget-usd', String(orcamento)];
 }

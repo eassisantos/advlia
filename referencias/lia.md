@@ -31,6 +31,9 @@ comandos:
 Negado em qualquer comando: `--gravar`, `--registrar`, `--confirmar`, `--enviar`. Negados também gravar e editar
 arquivo, a web (busca e páginas) e qualquer outro comando de terminal.
 
+Nunca lê as chaves nem os dados de acesso do painel, por nenhum caminho (`referencias/roteamento.md`, "O que nenhum
+modo lê").
+
 **Não pode**: gravar, mudar caso, enviar mensagem, protocolar, assinar, aprovar ou decidir portão.
 
 Os comandos de caso levam a pasta: `--caso casos/<id>` (e `caso exigencias` também `--para <etapa>`).

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.148.2 — 07/12/2026
+
+**Segurança: a IA não alcança chaves nem logins** (achado ao conferir o pedido da conta `claude`).
+- **Pela API (único caminho no Docker):** listar e buscar sem pasta varriam o escritório inteiro e devolviam o arquivo
+  das chaves e o dos usuários do painel. Agora cada arquivo passa pela mesma permissão da leitura, e `chaves/`,
+  `.painel-web/` e `.env` ficam reservados em todos os modos, também por atalho (link) ou com maiúsculas.
+- **Travas do `adv`:** `--gravar=sim` passava pela proibição de gravar, e `--caso=…` com dois "=" pela checagem de
+  pasta: a forma colada é recusada. Arquivo passado como argumento solto também é conferido.
+- **Pelo Claude CLI:** os quatro modos negam a leitura do que é reservado (`--disallowedTools`).
+- Quem rodou a IA pela API com chave gravada antes desta versão deve conferir as execuções e trocar a chave se ela
+  aparecer.
+
 ## 0.148.1 — 07/12/2026
 
 **Erros de desenho nas páginas de Ajustes** (conferidas em 1440, 1024, 900, 768 e 390 px).
