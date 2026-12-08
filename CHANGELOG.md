@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.152.0 — 08/12/2026
 
 - Conversas: recolher a lista não esconde mais a conversa; a lista vira uma faixa de avatares.
 - Todas as páginas usam a largura inteira, inclusive a Semana e a Lista da agenda e os Ajustes.
