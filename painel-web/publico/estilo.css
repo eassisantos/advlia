@@ -3428,7 +3428,7 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
 
 /* ---------- Ajuda, tour e relatar um problema (itens 258 a 263, 285 e 286, 0.142.0) ---------- */
 [data-slot="menu-popover"] [data-slot="menu-rotulo"] { padding: 6px 8px 2px; font-size: 12px; font-weight: 600; color: var(--texto-suave); }
-[data-slot="hoje-ajuda"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2px; }
+[data-slot="hoje-ajuda"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2px; padding: 6px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); }
 [data-slot="hoje-ajuda"] [data-slot="menu-item"] { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: var(--raio-p); background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer; }
 [data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { background: var(--elevado); }
 [data-slot="hoje-ajuda"] [data-slot="menu-item"] .ic { width: 16px; height: 16px; color: var(--texto-suave); }

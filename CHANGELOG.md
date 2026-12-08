@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.151.4 — 08/12/2026
+
+- Hoje: a Ajuda saiu da coluna da direita e ocupa a largura do conteúdo, abaixo das colunas.
+
 ## 0.151.3 — 08/12/2026
 
 - Aba do navegador com ícone (provisório, as letras "ADV", até a marca ficar pronta).

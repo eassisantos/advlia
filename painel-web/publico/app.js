@@ -5375,15 +5375,15 @@
           bloco('WhatsApp', 'message-circle', fila.slice(0, 4).map((c) => item({ ic: 'message-circle', est: c.urgente ? 'urgente' : null, t: semFict(c.nome), sub: N.MOTIVOS[c.motivo] || c.previa || '', href: `#/atendimento/pessoa/${c.id}`, direita: c.ultima })), { href: '#/atendimento/pessoa', n: fila.length, noAgora: naFila.length - fila.length, vazioTexto: 'Ninguém mais esperando.' }),
           bloco(advogada ? 'Aguardam você' : 'Aguardam a advogada', 'stamp', aprovRest.slice(0, 4).map((a) => item({ ic: 'stamp', est: null, t: a.portao ? `Portão ${a.portao}: ${a.titulo}` : a.titulo, sub: semFict(a.quem), href: `#/aprovacoes/pendentes/${encodeURIComponent(a.id)}`, direita: a.desde })), { href: '#/aprovacoes/pendentes', n: aprovRest.length, noAgora: aprov.length - aprovRest.length, vazioTexto: advogada && aprov.length ? 'As decisões estão em "Faça agora".' : 'Nada esperando.' }),
           (D.pedidos || []).length ? bloco('Pedidos à equipe', 'sparkles', D.pedidos.slice(0, 4).map((p) => item({ ic: 'sparkles', est: null, t: `${nomePedido(p).replace(/^Especialista: /, '')}${p.texto ? `: ${p.texto}` : ''}`, sub: `${semFict(p.apelido)} · pedido por ${semFict(p.por)}`, href: `#/casos/${encodeURIComponent(p.caso)}/equipe`, direita: new Date(p.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) })), { n: D.pedidos.length }) : null,
-          vigiaNaDireita ? blocoVigia : null,
-          // Ajuda (item 258): o mesmo grupo do menu da conta, com a Lia no começo.
-          el('section', { slot: 'hoje-bloco', 'data-ajuda': '', 'aria-label': 'Ajuda' },
-            el('header', {}, icone('life-buoy'), el('h2', { text: 'Ajuda' })),
-            el('div', { slot: 'hoje-ajuda' }, itensDeAjuda(null, { comLia: true }))))),
+          vigiaNaDireita ? blocoVigia : null)),
       rotina ? el('details', { slot: 'hoje-rotina' }, el('summary', {}, icone('list'), `Rotina: ${acima.length} acima da meta da etapa · ${semAcao.length} sem próxima ação`),
         el('div', { slot: 'hoje-colunas' },
           bloco('Acima da meta da etapa', 'hourglass', acima.slice(0, 6).map((c) => item({ ic: 'hourglass', est: 'pendente', t: semFict(c.apelido), sub: `${nomeEtapa(c.etapa)} · meta ${emDias(c.meta ?? '—')}`, href: `#/casos/${encodeURIComponent(c.id)}`, direita: `${emDias(c.parado_dias)}` })), { href: '#/casos/parados', n: acima.length }),
           bloco('Sem próxima ação', 'circle-dashed', semAcao.slice(0, 6).map((c) => item({ ic: 'circle-dashed', t: semFict(c.apelido), sub: `${nomeBeneficio(c.beneficio)} · ${nomeEtapa(c.etapa)}`, href: `#/casos/${encodeURIComponent(c.id)}` })), { href: '#/casos/sem-acao', n: semAcao.length }))) : null,
+      // Ajuda (item 258): o mesmo grupo do menu da conta, com a Lia no começo; na largura toda, abaixo das colunas.
+      el('section', { slot: 'hoje-bloco', 'data-ajuda': '', 'aria-label': 'Ajuda' },
+        el('header', {}, icone('life-buoy'), el('h2', { text: 'Ajuda' })),
+        el('div', { slot: 'hoje-ajuda' }, itensDeAjuda(null, { comLia: true }))),
       MODO_API && dia.intimacoes_lidas === false ? el('p', { class: 'peq suave', text: 'Intimações do DJEN: o painel não consulta a rede. Elas entram quando a rotina de intimações roda (Gestão › Rotinas).' }) : null);
   }
 
