@@ -2,7 +2,7 @@
 // Painel web do ADV (fases 1 e 2: lê e grava pelos comandos `adv`). Node 22, sem dependências: node:http + `adv … --json`.
 //   node painel-web/servidor.mjs [--escritorio <pasta>] [--porta 8787] [--rede] [--https]
 //   node painel-web/servidor.mjs --demo                       escritório fictício numa pasta temporária
-//   … --executor [--orcamento 5] [--tempo-maximo 30]           a advogada manda a equipe rodar um pedido (claude -p)
+//   … --executor [--orcamento 5] [--teto-dia 30] [--tempo-maximo 30]           a advogada manda a equipe rodar um pedido (claude -p)
 //   node painel-web/servidor.mjs usuario novo <login> --nome "…" --papel advogada|equipe   (pede a senha)
 //   node painel-web/servidor.mjs usuario remover <login> | usuario listar | usuario duas-etapas-desligar <login>
 //   node painel-web/servidor.mjs conferir [--escritorio <pasta>]   números do painel x adv (só contagens; sai 1 se diferem)
@@ -19,7 +19,7 @@ import { criarAcesso, gravarUsuario, removerUsuario, lerUsuarios, trocarSenha, P
 import { criarAcoesDeUsuarios } from './servidor/usuarios.mjs';
 import { modeloDoPainel, NOMES } from './servidor/modelo.mjs';
 import { criarAcoes } from './servidor/acoes.mjs';
-import { criarExecutor, ORCAMENTO_PADRAO_USD, TEMPO_MAXIMO_MIN } from './servidor/executor.mjs';
+import { criarExecutor, ORCAMENTO_PADRAO_USD, TEMPO_MAXIMO_MIN, tetoDoDia } from './servidor/executor.mjs';
 import { criarPresenca } from './servidor/presenca.mjs';
 import { PUBLICO, PORTA_PADRAO, LIMITE_CORPO, CABECALHOS, TIPOS, ESTATICOS, sprite, esc, cookies } from './servidor/rotas/comum.mjs';
 import { rotasDeEscrita, NAO_TRATADO } from './servidor/rotas/escrita.mjs';
@@ -269,7 +269,7 @@ async function principal() {
   if (process.argv.includes('--executor')) {
     // Pela rede sem HTTPS, a sessão (que manda gastar com IA) viajaria aberta: o executor só liga em localhost ou com HTTPS.
     if (rede && !https) throw new Error('--executor com --rede pede --https (tailscale serve ou Caddy na frente)');
-    executor = criarExecutor({ escritorio, leitor, ligado: true, orcamento: Number(opcao('orcamento') || process.env.ADV_ORCAMENTO_USD) || ORCAMENTO_PADRAO_USD, tempoMaximoMin: Number(opcao('tempo-maximo') || TEMPO_MAXIMO_MIN) });
+    executor = criarExecutor({ escritorio, leitor, ligado: true, orcamento: Number(opcao('orcamento') || process.env.ADV_ORCAMENTO_USD) || ORCAMENTO_PADRAO_USD, tempoMaximoMin: Number(opcao('tempo-maximo') || TEMPO_MAXIMO_MIN), tetoDia: tetoDoDia(opcao('teto-dia') || process.env.ADV_TETO_DIA_USD) });
   }
   // Automações (Lote C): com o executor ligado, o laço roda o passo; a advogada liga e desliga em Ajustes › Automações.
   if (executor && process.argv.includes('--automacoes')) {
@@ -281,7 +281,7 @@ async function principal() {
     console.log(`Painel web do ADV: http://127.0.0.1:${porta}`);
     if (senhaDemo) console.log(`Demonstração (dados fictícios): entre com advogada / ${senhaDemo}`);
     if (executor) {
-      console.log(`Executor da equipe ligado: um pedido por vez, até US$ ${executor.orcamento} e ${executor.estado().tempo_maximo_min} min por pedido.`);
+      console.log(`Executor da equipe ligado: um pedido por vez, até US$ ${executor.orcamento} e ${executor.estado().tempo_maximo_min} min por pedido; teto do dia: ${executor.estado().teto_dia_usd ? `US$ ${executor.estado().teto_dia_usd}` : 'sem teto'}.`);
       executor.descreverCaminhos().then((d) => console.log(`IA: ${d}`)).catch(() => {});
     }
     if (rede) {

@@ -9,6 +9,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, appendFileSync, rea
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { ErroAdv } from '../nucleo/erro.mjs';
+import { esquecerContato } from './uso.mjs';
 
 export const pastaAtendimento = (escritorio) => join(escritorio, 'atendimento');
 export const idDoContato = (numero) => `c-${createHash('sha256').update(String(numero).replace(/\D/g, '')).digest('hex').slice(0, 12)}`;
@@ -141,6 +142,7 @@ export function apagarContato(escritorio, id, { por = '', confirmar = false, ago
   if (!confirmar) return { contato: id, confirmado: false, ...previa };
   if (!String(por || '').trim()) throw new ErroAdv('Informe --por <nome de quem apagou> (só a advogada apaga)');
   rmSync(dir, { recursive: true, force: true });
+  esquecerContato(escritorio, id);
   const fila = lerFila(escritorio);
   if (fila.some((f) => f.contato === id)) gravarJ(arqFila(escritorio), fila.filter((f) => f.contato !== id));
   mkdirSync(pastaAtendimento(escritorio), { recursive: true });

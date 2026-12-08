@@ -2962,7 +2962,9 @@
         apoio: `${med === 'media' ? 'média' : med.toUpperCase()} de ${t.n} · ${t.pendentes ? `${t.pendentes} ${espera}` : k === 'resolucao' ? 'nenhuma em aberto' : 'ninguém esperando'}`,
         semDado: t.pendentes ? `${t.pendentes} ${espera}, nenhuma concluída nos últimos ${R.dias} dias` : vazio,
         estado: k === 'resposta_pessoa' && v != null && v > 120 ? 'pendente' : null }); };
+    const u = R.uso;
     return el('div', { slot: 'report-tempos' },
+      u ? el('p', { class: 'peq suave', text: `Gasto estimado da assistente com a API: ${usd(u.hoje_usd)} hoje, ${usd(u.periodo_usd)} nos últimos ${R.dias} dias (${u.chamadas} chamadas). O teto fica em Ajustes › Atendimento.` }) : null,
       el('div', { slot: 'report-section-head' }, el('h2', { text: 'Tempos' }), dica(`Em minutos, horas ou dias, nos últimos ${R.dias} dias, pelas horas das mensagens. Média: soma dividida pelo total, puxada por quem esperou muito. P50: metade esperou até isso. P90: 9 em cada 10 esperaram até isso. O adv arredonda sempre para cima.`),
         el('span', { class: 'espaco' }),
         el('label', { class: 'peq suave linha' }, 'Medida', el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Medida dos tempos: média ou percentil', on: { change: (e) => { E.medidaWA = e.target.value; conteudo(rota()); } } },
@@ -4811,6 +4813,10 @@
     const notas = lista.flatMap((c) => (c.avaliacoes || []).map((a) => a.nota)).filter(Number.isFinite);
     const ultResp = lista.map((c) => c.ultima_saida).filter(Boolean).sort().at(-1);
     const resolvidas = lista.reduce((n, c) => n + (c.resolucoes?.length || 0), 0);
+    // Item 214: mediana das primeiras respostas destas conversas nos últimos 30 dias (par: a maior das duas, conservador).
+    const esperas = lista.flatMap((c) => D.relatorio_atendimento?.primeira_por_contato?.[c.id] || []).sort((a, b) => a - b);
+    const primeira = esperas.length ? esperas[Math.floor(esperas.length / 2)] : null;
+    const tempoCurto = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${Math.ceil(m / 60)} h` : `${Math.ceil(m / 1440)} d`);
     const numero = (v, t, dicaTxt) => el('div', { slot: 'faixa-numero', title: dicaTxt }, el('strong', { text: v }), el('span', { class: 'peq suave', text: t }));
     const mudar = (campo, v) => { E.convCaso = { ...f, [campo]: v }; conteudo(rota()); };
     const fases = [...new Set(todas.map((c) => c.fase).filter(Boolean))];
@@ -4823,6 +4829,7 @@
         numero(String(lista.length), lista.length === 1 ? 'conversa' : 'conversas', 'Contatos do WhatsApp ligados a este caso (o do caso e os do mesmo telefone), dentro do filtro'),
         numero(ultResp ? quandoFoi(ultResp) : '—', 'última resposta da equipe', 'Quando o escritório respondeu por último (equipe ou assistente)'),
         numero(notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—', notas.length ? `avaliação média (${notas.length} nota${notas.length > 1 ? 's' : ''})` : 'sem avaliação', 'Média das notas de 1 a 5 que a pessoa deu ao encerrar'),
+        numero(primeira == null ? '—' : tempoCurto(primeira), '1ª resposta (mediana)', 'Da mensagem da pessoa até a próxima do escritório (assistente ou equipe), nos últimos 30 dias'),
         numero(String(resolvidas), resolvidas === 1 ? 'atendimento resolvido' : 'atendimentos resolvidos', 'Quantas vezes a conversa foi resolvida (cada resolução conta uma)')),
       el('ul', { slot: 'lista-linhas' }, lista.map((c) => el('li', {}, icone('message-circle'), el('div', { style: 'flex:1;min-width:0' }, el('div', { text: semFict(c.nome) }), el('div', { class: 'peq suave', text: [N.FASES_WA?.[c.fase]?.nome || N.FASES_WA?.[c.fase] || c.fase, c.ultima].filter(Boolean).join(' · ') })),
         el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/atendimento/todas/${encodeURIComponent(c.id)}` }, 'Abrir a conversa')))));
@@ -6756,6 +6763,17 @@
         campos: [campoAj('Modelo', el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, mod, (() => { const s2 = el('span', { hidden: mod.value !== 'claude-opus-5-5' }, SELO_CREDITOS()); mod.addEventListener('change', () => { s2.hidden = mod.value !== 'claude-opus-5-5'; }); return s2; })()), 'Opus custa mais por mensagem; Haiku é o mais barato.', true), campoAj('Esforço', esf.no), campoAj('Benefícios que atende', ben, 'Um por linha, do jeito que a assistente fala.')],
         ler: () => ({ 'modelo.id': mod.value, 'modelo.esforco': esf.valor()[0], 'escritorio.beneficios': ben.value.split('\n').map((x) => x.trim()).filter(Boolean) }), salvar: salvarA });
     };
+    const editarTeto = () => {
+      const dia = entrada(String(a.limites?.teto_dia_usd ?? 10), { type: 'number', min: 0, max: 365, step: 1, style: 'max-width:120px' });
+      const contato = entrada(String(a.limites?.respostas_por_contato_dia ?? 40), { type: 'number', min: 0, max: 365, step: 1, style: 'max-width:120px' });
+      painelAjuste({ titulo: 'Teto de gasto', descricao: 'Ao chegar no teto, a assistente para, avisa a pessoa uma vez e põe a conversa na fila. No dia seguinte, volta. 0 = sem teto.',
+        campos: [campoAj('Por dia (US$)', dia), campoAj('Respostas por contato no dia', contato)],
+        ler: () => ({ 'limites.teto_dia_usd': dia.value === '' ? null : Number(dia.value), 'limites.respostas_por_contato_dia': contato.value === '' ? null : Number(contato.value) }),
+        salvar: (cs) => {
+          if (Object.values(cs).includes(null)) throw new Error('Preencha os dois (0 = sem teto).');
+          return salvarA(cs);
+        } });
+    };
     // Item 316 (LíderHub: configuração em abas com endereço próprio): a página de 12 blocos vira 5 abas (`?aba=`).
     const ABAS_AT = [['assistente', 'Assistente'], ['roteiros', 'Roteiros e propostas'], ['avisos', 'Avisos e avaliação'], ['contrato', 'Contrato e canais'], ['testar', 'Testar']];
     const abaAt = (location.hash.match(/[?&]aba=([a-z]+)/) || [])[1];
@@ -6791,6 +6809,9 @@
         linhaValor('bot', 'Modelo', el('span', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, `${nomeModelo[a.modelo.id] || a.modelo.id || '—'}${a.modelo.esforco ? ` · esforço ${(nomeEsforco[a.modelo.esforco] || a.modelo.esforco).toLowerCase()}` : ''}`, a.modelo.id === 'claude-opus-5-5' ? SELO_CREDITOS() : null)),
         linhaValor('briefcase', 'Benefícios que atende', (a.beneficios || []).join(', ')),
         linhaValor('sticky-note', 'Tom (voz da advogada)', [a.voz.tratamento, a.voz.estilo].filter(Boolean).join(' · ') || 'padrão')),
+        secaoEditavel('Teto de gasto', 'O quanto a assistente do WhatsApp pode gastar com a API.', editarTeto,
+          linhaValor('cpu', 'Por dia', a.limites?.teto_dia_usd ? `US$ ${a.limites.teto_dia_usd}` : 'sem teto'),
+          linhaValor('message-circle', 'Respostas por contato no dia', a.limites?.respostas_por_contato_dia ? String(a.limites.respostas_por_contato_dia) : 'sem limite')),
       ],
       roteiros: () => [...[secaoRoteiros()].flat(), secaoPropostasPadrao()],
       avisos: () => [secaoAjuste('Avisos', 'Mudam na hora.',
@@ -7499,7 +7520,8 @@
         el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('route')), el('h2', { text: 'Por onde' })),
           MODO_API ? porOrigem.map((o) => el('div', { slot: 'report-barra', title: o.usd ? `${usd(o.usd)}` : null }, el('span', { class: 'linha', style: 'gap:6px' }, icone(o.ic), o.t), el('i', { style: `width:${(o.n / maxO) * 100}%` }), el('span', { text: o.usd ? `${o.n} · ${usd(o.usd)}` : String(o.n) })))
             : el('p', { class: 'suave', text: 'No servidor do escritório, mostra o que rodou pela Lia, pelas conversas, pelos pedidos, pelas automações e pelo marketing.' }),
-          el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' })),
+          el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' }),
+          MODO_API && EXECUTOR?.ligado ? el('p', { class: 'peq suave', text: EXECUTOR.teto_dia_usd ? `Hoje: ${usd(EXECUTOR.gasto_dia_usd)} de um teto de ${usd(EXECUTOR.teto_dia_usd)}.` : `Hoje: ${usd(EXECUTOR.gasto_dia_usd)} (sem teto).` }) : null),
         MODO_API ? el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('cpu')), el('h2', { text: 'Quem respondeu' })),
           [['cli', 'Claude CLI'], ['api', 'API (gasta crédito)']].map(([k, t]) => { const l = execs.filter((x) => x.caminho === k); const v = l.reduce((s2, x) => s2 + (Number(x.custo_usd) || 0), 0);
             return el('div', { slot: 'report-barra' }, el('span', { text: t }), el('i', { style: `width:${(l.length / Math.max(1, execs.length)) * 100}%` }), el('span', { text: v ? `${l.length} · ${usd(v)}` : String(l.length) })); }),

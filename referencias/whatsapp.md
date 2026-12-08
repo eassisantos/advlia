@@ -197,6 +197,20 @@ recebe só o nome pelo `adv chaves --situacao`): `WHATSAPP_PROVEDOR=meta|evoluti
 | Ritmo dos lembretes | sem limite | `RITMO_EVOLUTION` (`whatsapp/servico/whatsapp-api.mjs`): pausa sorteada de 8 a 20 s entre envios e no máximo 40 por execução; o que passar vira alerta para a equipe avisar por outro meio |
 | Endereço `@lid` | não há | o telefone vem em `senderPn`/`remoteJidAlt`; sem ele, o contato fica com o próprio `<id>@lid`, para onde a resposta vai (sem telefone no caso) |
 
+## Teto de gasto
+
+`limites` em `atendimento/config.json` (Ajustes › Atendimento › Teto de gasto, só a advogada; 0 = sem teto):
+`teto_dia_usd` (padrão 10) e `respostas_por_contato_dia` (padrão 40). No teto, o modelo não é chamado: a conversa vai
+para a fila como `limite_de_uso`, a pessoa é avisada uma vez no dia e no dia seguinte a assistente volta. As guardas
+que não dependem do modelo (risco à vida, pedido de pessoa, urgência) continuam. O gasto estimado pelo `usage` da API
+fica em `atendimento/uso.json` (por dia, com o id do contato; 90 dias) e aparece em Gestão › Atendimento.
+
+## O que vai para o modelo
+
+A mensagem de sistema do turno leva só o que o sistema sabe e o que a advogada aprovou. A ficha e o que saiu dos
+documentos vão na mensagem da pessoa, num bloco marcado como dado, não instrução. Mudou o modelo, a voz, os roteiros ou
+as instruções, a conversa do modelo recomeça com a ficha (o histórico antigo não é reenviado).
+
 ## LGPD
 
 - Aviso de privacidade na primeira mensagem; dado de saúde só depois do SIM, registrado no caso (`cliente.consentimento_lgpd`).
@@ -212,7 +226,7 @@ O aviso de privacidade promete "pode pedir para apagar a qualquer momento" (LGPD
 só a advogada, na aba Atendimento do resumo do contato, com a prévia e a palavra APAGAR digitada.
 
 - Sai: a pasta do contato inteira (`estado.json`, `conversa.jsonl`, `modelo.json`, `documentos/` recebidos antes de
-  existir caso) e as entradas dele em `fila.json`. Mensagens na fila de envio não saem mais.
+  existir caso), as entradas dele em `fila.json` e o id dele em `uso.json`. Mensagens na fila de envio não saem mais.
 - Fica: o caso, quando existe. A guarda do caso é obrigação do escritório (LGPD, art. 16, I e II); ele ganha a
   anotação "Conversa do WhatsApp apagada a pedido do cliente (LGPD)".
 - Registro do pedido em `apagados.jsonl`: só quando, quem apagou e se havia caso. Nem o id do contato fica (o id é

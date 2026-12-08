@@ -29,6 +29,10 @@ services:
       ADV_HTTPS: ${ADV_HTTPS:-0}
       ADV_EXECUTOR: ${ADV_EXECUTOR:-0}
       ADV_ORCAMENTO_USD: ${ADV_ORCAMENTO_USD:-5}
+      # Teto de gasto com IA por dia no painel (0 = sem teto).
+      ADV_TETO_DIA_USD: ${ADV_TETO_DIA_USD:-30}
+      # Marketing: a equipe do EMA não vem na imagem. Monte a pasta do plugin (volume abaixo) e use ADV_EMA_DIR=/ema.
+      ADV_EMA_DIR: ${ADV_EMA_DIR:-}
       ADV_AGENDADOR: ${ADV_AGENDADOR:-1}
       ADV_BACKUP: ${ADV_BACKUP:-/backups}
       # Bind das portas publicadas: a detecção de acesso local do painel só vale com 127.0.0.1.
@@ -46,6 +50,8 @@ services:
       - adv_dados:/dados
       # Login do Claude CLI: volume só dele, fora do backup do ADV e da cópia do volume de dados.
       - adv_claude:/claude
+      # Plugin ema, só leitura (descomente e defina ADV_EMA_PASTA e ADV_EMA_DIR=/ema no .env):
+      # - ${ADV_EMA_PASTA}:/ema:ro
       # Backups ficam em volume separado dos dados principais (para outro disco/pasta do host, troque por bind mount ex.: ./backups:/backups):
       - adv_backups:/backups
       # Para usar uma pasta do host como escritório, troque para bind mount:

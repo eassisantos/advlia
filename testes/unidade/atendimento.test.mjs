@@ -663,3 +663,60 @@ test('atendente: resposta barrada depois de uma ferramenta é refeita sem rodar 
     assert.ok(!JSON.stringify(ultima.filter((m) => m.role === 'assistant')).includes('garanto'), 'a resposta barrada não volta para o modelo');
   } finally { rmSync(esc, { recursive: true, force: true }); }
 });
+
+test('0.151.0: o que a pessoa disse vai na mensagem dela, nunca na de sistema (M4)', async () => {
+  const raiz = escritorioDeTeste();
+  const modelo = criarModeloFalso();
+  const cfg = lerConfigAtendimento(raiz);
+  await atender({ escritorio: raiz, cfg, cliente: modelo, agora: AGORA, entrada: msg('meu nome é Joana Fictícia e quero me aposentar') });
+  await atender({ escritorio: raiz, cfg, cliente: modelo, agora: AGORA, entrada: msg('bom dia') });
+  const ultimas = modelo.chamadas.at(-1).messages;
+  assert.ok(!ultimas.filter((m) => m.role === 'system').some((m) => String(m.content).includes('Joana')), 'nome fora do canal do operador');
+  const dela = ultimas.filter((m) => m.role === 'user' && Array.isArray(m.content) && m.content[0].type === 'text').at(-1);
+  assert.match(dela.content[0].text, /^DADOS DO ATENDIMENTO .*Joana Fictícia/);
+  assert.equal(dela.content.at(-1).text, 'bom dia');
+  rmSync(raiz, { recursive: true, force: true });
+});
+
+test('0.151.0: mudou a configuração, a conversa do modelo recomeça (M5)', async () => {
+  const raiz = escritorioDeTeste();
+  const modelo = criarModeloFalso();
+  const cfg = lerConfigAtendimento(raiz);
+  const diz = (c, t) => atender({ escritorio: raiz, cfg: c, cliente: modelo, agora: AGORA, entrada: msg(t) });
+  await diz(cfg, 'quero informação');
+  await diz(cfg, 'outra coisa');
+  const antes = modelo.chamadas.at(-1).messages.length;
+  assert.ok(antes > 3, 'a mesma configuração mantém o histórico');
+  await diz({ ...cfg, modelo: { ...cfg.modelo, id: 'claude-haiku-5-5' } }, 'e agora');
+  assert.equal(modelo.chamadas.at(-1).messages.length, 3, 'só o turno de agora (pessoa, sistema e a resposta)');
+  rmSync(raiz, { recursive: true, force: true });
+});
+
+test('0.151.0: teto de gasto — por contato e por dia; avisa uma vez, vai para a fila e volta no dia seguinte (M3)', async () => {
+  const raiz = escritorioDeTeste();
+  const modelo = criarModeloFalso();
+  const base = lerConfigAtendimento(raiz);
+  assert.deepEqual(base.limites, { teto_dia_usd: 10, respostas_por_contato_dia: 40 });
+  const cfg = { ...base, limites: { teto_dia_usd: 10, respostas_por_contato_dia: 1 } };
+  const diz = (t, agora = AGORA, c = cfg) => atender({ escritorio: raiz, cfg: c, cliente: modelo, agora, entrada: msg(t) });
+  await diz('quero informação');
+  const n = modelo.chamadas.length;
+  const r = await diz('mais uma pergunta');
+  assert.equal(modelo.chamadas.length, n, 'não chama o modelo');
+  assert.equal(r.eventos.find((x) => x.tipo === 'limite_de_uso').teto, 'contato');
+  assert.equal(r.enviar.length, 1);
+  assert.equal((await diz('e então?')).enviar.length, 0, 'avisa uma vez por dia');
+  assert.ok(lerFila(raiz).some((f) => f.motivo === 'limite_de_uso'));
+  await diz('bom dia', new Date('2026-12-03T10:00:00'));
+  assert.equal(modelo.chamadas.length, n + 1, 'no dia seguinte a IA volta');
+  // Por dia, em dólares: o gasto vem do usage da API.
+  const { registrarChamada, lerUso } = await import('../../ferramentas/lib/atendimento/uso.mjs');
+  const { custoDoUso } = await import('../../ferramentas/lib/nucleo/precos.mjs');
+  assert.equal(custoDoUso('claude-sonnet-5-5', { input_tokens: 1_000_000, output_tokens: 100_000, cache_read_input_tokens: 1_000_000 }), 3.2);
+  registrarChamada(raiz, 11, AGORA);
+  assert.equal((await diz('oi', AGORA, base)).eventos.find((x) => x.tipo === 'limite_de_uso').teto, 'dia');
+  // LGPD: apagar o contato tira o id da contagem.
+  apagarContato(raiz, idDoContato(NUM), { por: 'Advogada (fictício)', confirmar: true });
+  assert.ok(!JSON.stringify(lerUso(raiz)).includes(idDoContato(NUM)));
+  rmSync(raiz, { recursive: true, force: true });
+});

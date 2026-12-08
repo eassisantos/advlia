@@ -77,7 +77,9 @@
         apoio: `${med === 'media' ? 'média' : med.toUpperCase()} de ${t.n} · ${t.pendentes ? `${t.pendentes} ${espera}` : k === 'resolucao' ? 'nenhuma em aberto' : 'ninguém esperando'}`,
         semDado: t.pendentes ? `${t.pendentes} ${espera}, nenhuma concluída nos últimos ${R.dias} dias` : vazio,
         estado: k === 'resposta_pessoa' && v != null && v > 120 ? 'pendente' : null }); };
+    const u = R.uso;
     return el('div', { slot: 'report-tempos' },
+      u ? el('p', { class: 'peq suave', text: `Gasto estimado da assistente com a API: ${usd(u.hoje_usd)} hoje, ${usd(u.periodo_usd)} nos últimos ${R.dias} dias (${u.chamadas} chamadas). O teto fica em Ajustes › Atendimento.` }) : null,
       el('div', { slot: 'report-section-head' }, el('h2', { text: 'Tempos' }), dica(`Em minutos, horas ou dias, nos últimos ${R.dias} dias, pelas horas das mensagens. Média: soma dividida pelo total, puxada por quem esperou muito. P50: metade esperou até isso. P90: 9 em cada 10 esperaram até isso. O adv arredonda sempre para cima.`),
         el('span', { class: 'espaco' }),
         el('label', { class: 'peq suave linha' }, 'Medida', el('select', { slot: 'select', 'data-tamanho': 'm', 'aria-label': 'Medida dos tempos: média ou percentil', on: { change: (e) => { E.medidaWA = e.target.value; conteudo(rota()); } } },

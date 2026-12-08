@@ -11,6 +11,7 @@
 //               cima: conservador, nunca melhora o número).
 import { listarContatos, lerConversa, lerFila } from './estado.mjs';
 import { VOLTOU_HORAS } from './regras.mjs';
+import { resumoDoUso } from './uso.mjs';
 
 const FUSO = 'America/Sao_Paulo';
 const fmt = new Intl.DateTimeFormat('en-US', { timeZone: FUSO, weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
@@ -46,6 +47,8 @@ export function relatorioDoAtendimento(escritorio, { agora = new Date(), dias = 
   const t1 = agora.getTime();
   const tempos = { primeira_resposta: [], resposta_pessoa: [], resolucao: [] };
   const esperando = { primeira_resposta: 0, resposta_pessoa: 0, resolucao: 0 };
+  // Item 214: a primeira resposta de cada contato, para a aba Conversas do caso.
+  const primeiraPorContato = {};
   for (const e of listarContatos(escritorio)) {
     const conversa = lerConversa(escritorio, e.id);
     const daPessoa = conversa.filter((m) => m.quem === 'cliente' && m.em).map((m) => Date.parse(m.em)).filter(Number.isFinite);
@@ -55,7 +58,7 @@ export function relatorioDoAtendimento(escritorio, { agora = new Date(), dias = 
     for (let i = 0; i < msgs.length; i++) {
       if (!msgs[i].cliente || (i > 0 && msgs[i - 1].cliente) || msgs[i].t < t0 || msgs[i].t > t1) continue;
       const resp = msgs.slice(i + 1).find((m) => !m.cliente);
-      if (resp) tempos.primeira_resposta.push(minutosEntre(msgs[i].t, resp.t)); else esperando.primeira_resposta++;
+      if (resp) { const m = minutosEntre(msgs[i].t, resp.t); tempos.primeira_resposta.push(m); (primeiraPorContato[e.id] ||= []).push(m); } else esperando.primeira_resposta++;
     }
     for (const f of fila.filter((x) => x.contato === e.id && x.motivo !== 'assumido')) {
       const t = Date.parse(f.em);
@@ -98,5 +101,6 @@ export function relatorioDoAtendimento(escritorio, { agora = new Date(), dias = 
   }
   resolucoes.sort((a, b) => b.em.localeCompare(a.em));
   return { dias, desde: new Date(t0).toISOString(), voltou_horas: VOLTOU_HORAS, chegadas, resolucoes, eventos,
-    tempos: Object.fromEntries(Object.entries(tempos).map(([k, l]) => [k, resumoDeTempos(l, esperando[k])])) };
+    tempos: Object.fromEntries(Object.entries(tempos).map(([k, l]) => [k, resumoDeTempos(l, esperando[k])])),
+    primeira_por_contato: primeiraPorContato, uso: resumoDoUso(escritorio, { agora, dias }) };
 }

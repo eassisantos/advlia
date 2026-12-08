@@ -169,6 +169,9 @@ export function modeloDoPainel(d, { usuario, usuarios = [], mascarar = true } = 
   const ids = new Set(contatos.map((c) => c.id));
   const relatorio_atendimento = ra ? {
     dias: ra.dias, voltou_horas: ra.voltou_horas, chegadas: ra.chegadas,
+    // Item 214 (só minutos, por contato visível) e o gasto da assistente (só totais).
+    primeira_por_contato: Object.fromEntries(Object.entries(ra.primeira_por_contato || {}).filter(([k]) => ids.has(k)).map(([k, l]) => [k, l.filter(Number.isFinite)])),
+    uso: ra.uso ? { hoje_usd: Number(ra.uso.hoje_usd) || 0, periodo_usd: Number(ra.uso.periodo_usd) || 0, chamadas: Number(ra.uso.chamadas) || 0 } : null,
     // Só números (item 139): nada de contato nem de mensagem.
     tempos: Object.fromEntries(['primeira_resposta', 'resposta_pessoa', 'resolucao'].map((k) => { const t = ra.tempos?.[k] || {}; const n = (v) => (Number.isFinite(v) ? v : null);
       return [k, { n: n(t.n) ?? 0, pendentes: n(t.pendentes) ?? 0, media: n(t.media), p50: n(t.p50), p75: n(t.p75), p90: n(t.p90), p95: n(t.p95) }]; })),

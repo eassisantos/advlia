@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.151.0 — 08/12/2026
+
+**Pendências da auditoria do uso do Claude** (`docs/auditoria-uso-do-claude-0.150.0.md`) e item 214 do painel.
+- **WhatsApp com teto de gasto:** US$ 10 por dia e 40 respostas por contato (ajustáveis; 0 = sem teto). No teto, a
+  conversa vai para a fila e a pessoa é avisada uma vez. Gestão › Atendimento mostra o gasto estimado.
+- **O que a pessoa diz não vai mais como instrução do sistema:** a ficha e o conteúdo dos documentos vão na mensagem dela.
+- **Mudou a configuração, a conversa do modelo recomeça** com a ficha, em vez de arriscar erro da API. Depois da
+  atualização, isso acontece uma vez em cada conversa.
+- **Teto de gasto por dia no painel:** US$ 30 (`ADV_TETO_DIA_USD`), somando tudo o que a IA faz por ele.
+- **Pedido e conversa presos ao caso:** não leem outro caso, o atendimento nem o resto do escritório. O pedido perdeu
+  `dia` e `producao`, e `intimacoes` só com `--processo`.
+- **Marketing:** o isolamento da 0.150.1 também escondia o `ema` instalado na conta; agora ele é achado. Sem o `ema`, o
+  painel diz o que fazer. No Docker, a pasta é montada em `/ema`.
+- **Caso › Conversas:** tempo da 1ª resposta (mediana dos últimos 30 dias).
+
 ## 0.150.1 — 08/12/2026
 
 **Correções da auditoria do uso do Claude** (`docs/auditoria-uso-do-claude-0.150.0.md`), conferidas no `claude` real.

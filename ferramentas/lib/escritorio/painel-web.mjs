@@ -218,6 +218,7 @@ export function atendimentoDoEscritorio(cfg) {
     modelo: { id: cfg.modelo?.id || '', esforco: cfg.modelo?.esforco || '' },
     lembretes: Boolean(cfg.lembretes?.compromissos),
     avaliacao: Boolean(cfg.avaliacao?.pedir),
+    limites: { teto_dia_usd: cfg.limites?.teto_dia_usd ?? 0, respostas_por_contato_dia: cfg.limites?.respostas_por_contato_dia ?? 0 },
     voz: { tratamento: v.tratamento || '', estilo: v.estilo || '', expressoes: (v.expressoes || []).length, evitar: (v.evitar || []).length, exemplos: (v.exemplos || []).length },
     contratado: { nome: k.nome || '', oab: k.oab || '', foro: k.foro || '' },
   };

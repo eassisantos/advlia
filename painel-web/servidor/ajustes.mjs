@@ -23,6 +23,7 @@ export const AJUSTES_ATENDIMENTO = ['escritorio.nome', 'escritorio.advogada', 'e
   'escritorio.link_privacidade', 'escritorio.beneficios',
   'roteiros.ativos', 'roteiros.bpc_idade_minima', 'roteiros.bpc_condicao_unica_adulto', 'horario.dias', 'horario.inicio', 'horario.fim', 'consultas.dias', 'consultas.horarios',
   'consultas.modalidades', 'consultas.antecedencia_dias', 'consultas.janela_dias', 'modelo.id', 'modelo.esforco', 'lembretes.compromissos', 'avaliacao.pedir',
+  'limites.teto_dia_usd', 'limites.respostas_por_contato_dia',
   // Lote B (decisão do dono, 03/12/2026): dados do escritório e de quem contrata, só a advogada (a ação já é dela).
   'escritorio.endereco', 'escritorio.email', 'contratado.nome', 'contratado.oab', 'contratado.cpf', 'contratado.cnpj', 'contratado.endereco', 'contratado.email',
   'contratado.foro', 'contratado.guarda_dados', 'contratado.despesas', 'contratado.validade_procuracao', 'contratado.encarregado'];

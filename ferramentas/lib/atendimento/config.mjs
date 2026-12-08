@@ -27,6 +27,8 @@ export const PADRAO = {
     janela_dias: 10,
   },
   modelo: { id: 'claude-sonnet-5-5', esforco: 'medium', fallbacks: true },
+  // Teto de gasto do atendimento (lib/atendimento/uso.mjs): por dia, em dólares, e respostas da IA por contato no dia. 0 = sem teto.
+  limites: { teto_dia_usd: 10, respostas_por_contato_dia: 40 },
   lembretes: { compromissos: true },  // avisos de perícia, avaliação social, audiência e entrevista rural (7 e 1 dia antes)
   avaliacao: { pedir: false },
   // Roteiros do atendimento (lib/atendimento/roteiros.mjs): quais ligar (vazio = os previdenciários) e os critérios do escritório.

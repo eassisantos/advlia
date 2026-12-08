@@ -19,10 +19,14 @@ export function criarModeloFalso() {
 function decidir({ messages }) {
   const ultima = messages.at(-1);
   const sistema = [...messages].reverse().find((m) => m.role === 'system')?.content || '';
-  const idxUsuario = messages.findLastIndex((m) => m.role === 'user' && typeof m.content === 'string');
-  const fala = messages[idxUsuario]?.content || '';
+  // A fala é o último bloco de texto da mensagem da pessoa; o primeiro é o bloco de dados do atendimento.
+  const daPessoa = (m) => m.role === 'user' && (typeof m.content === 'string' || m.content.every((b) => b.type === 'text'));
+  const idxUsuario = messages.findLastIndex(daPessoa);
+  const conteudo = messages[idxUsuario]?.content || '';
+  const fala = typeof conteudo === 'string' ? conteudo : conteudo.at(-1)?.text || '';
+  const dados = typeof conteudo === 'string' ? '' : conteudo.slice(0, -1).map((b) => b.text).join(' ');
   const resultados = messages.slice(idxUsuario + 1).filter((m) => m.role === 'user' && Array.isArray(m.content)).flatMap((m) => m.content);
-  if (ultima.role === 'user' && Array.isArray(ultima.content)) {
+  if (ultima.role === 'user' && Array.isArray(ultima.content) && !daPessoa(ultima)) {
     const r = ultima.content.map((x) => (typeof x.content === 'string' ? x.content : '')).join(' ');
     if (/Horários livres/.test(r) && /primeiro hor[aá]rio/i.test(fala)) {
       const m = r.match(/(\d{2})\/(\d{2})\/(\d{4}) às (\d{2}:\d{2})/);
@@ -50,7 +54,7 @@ function decidir({ messages }) {
   if (/tenho direito|vou ganhar|minhas chances/i.test(fala)) return resposta([uso('chamar_pessoa', { motivo: 'merito', resumo: 'quer saber se tem direito' })], 'tool_use');
   if (/hor[aá]rio|marcar|agendar|consulta/i.test(fala)) return resposta([uso('horarios_disponiveis', {})], 'tool_use');
   if (/documento/i.test(fala)) {
-    const ben = (sistema.match(/"beneficio":"(\w+)"/) || [])[1] || 'aposentadoria';
+    const ben = (dados.match(/"beneficio":"(\w+)"/) || [])[1] || 'aposentadoria';
     return resposta([uso('lista_documentos', { beneficio: ben })], 'tool_use');
   }
   return texto('Entendi. Pode me contar um pouco mais do que você precisa?');

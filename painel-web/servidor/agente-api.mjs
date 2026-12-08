@@ -8,20 +8,13 @@ import { acharChaves, lerVariaveis } from '../../ferramentas/lib/atendimento/cha
 import { CLIENTE_EMA, PASTA_EQUIPE, PASTA_MARKETING } from '../../ferramentas/lib/escritorio/marketing.mjs';
 import { regrasDaLia, COMANDOS_DA_LIA, OPCOES_NEGADAS, MODELO_LIA } from './lia.mjs';
 import { ID_CASO } from './adv.mjs';
+import { PRECOS_USD_MILHAO, custoDoUso } from '../../ferramentas/lib/nucleo/precos.mjs';
 
 export const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 export const MODELOS_API = {
   haiku: process.env.ADV_MODELO_API_HAIKU || 'claude-haiku-5-5',
   sonnet: process.env.ADV_MODELO_API_SONNET || 'claude-sonnet-5-5',
   opus: process.env.ADV_MODELO_API_OPUS || 'claude-opus-5-5',
-};
-// Preços padrão da API (USD por milhão de tokens), página oficial platform.claude.com/docs/en/about-claude/pricing,
-// lida em 06/12/2026. O Haiku 5.5 cobra $0.50 / $2.50 quando o prompt passa de 100 mil tokens; esta tabela NÃO modela
-// essa faixa, então subestima o custo desses prompts longos.
-const PRECOS_USD_MILHAO = {
-  haiku: { in: 0.1, out: 0.5 },
-  sonnet: { in: 2, out: 10 },
-  opus: { in: 4, out: 20 },
 };
 const MAX_VOLTAS = 12;
 const MAX_ARQUIVO_CHARS = 32_000;
@@ -107,9 +100,10 @@ export function reservado(esc, alvo, anexosPasta = '') {
 function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexosPasta, escrita = false }) {
   const bruto = String(caminho || '').replace(/\\/g, '/').trim();
   if (!bruto || bruto.includes('\0')) throw new Error('Caminho inválido.');
-  // Conversa com especialista: a pasta atual é a do caso (igual no CLI); o relativo procura nela primeiro.
-  const pastaAtual = modo === 'conversa' && ID_CASO.test(String(caso)) ? join(esc, 'casos', caso) : esc;
-  let absoluto = isAbsolute(bruto) ? resolve(bruto) : resolve(pastaAtual, bruto);
+  // Pedido e conversa: a pasta atual é a do caso (igual no CLI); o relativo procura nela primeiro.
+  const pastaAtual = (modo === 'conversa' || modo === 'pedido') && ID_CASO.test(String(caso)) ? join(esc, 'casos', caso) : esc;
+  // `casos/…` já vem a partir do escritório (arquivo novo não pode virar casos/<id>/casos/<id>/…).
+  let absoluto = isAbsolute(bruto) ? resolve(bruto) : resolve(/^(\.\/)?casos\//.test(bruto) ? esc : pastaAtual, bruto);
   if (pastaAtual !== esc && !isAbsolute(bruto) && !existsSync(absoluto) && existsSync(resolve(esc, bruto))) absoluto = resolve(esc, bruto);
   if (!escrita && !isAbsolute(bruto) && !existsSync(absoluto) && existsSync(resolve(raiz, bruto))) {
     absoluto = resolve(raiz, bruto);
@@ -136,7 +130,7 @@ function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexos
     if (permitidos.some((p) => dentroDe(p, absoluto))) return absoluto;
     throw new Error('Leitura bloqueada fora de casos/, atendimento/, relatorios/, intimacoes/ ou anexos.');
   }
-  if (modo === 'conversa') {
+  if (modo === 'conversa' || modo === 'pedido') {
     if (dentroDe(join(esc, 'casos', caso), absoluto)) return absoluto;
     throw new Error(`Leitura bloqueada fora de casos/${caso}/.`);
   }
@@ -144,8 +138,7 @@ function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexos
     if (dentroDe(join(esc, PASTA_MARKETING, CLIENTE_EMA), absoluto)) return absoluto;
     throw new Error('Leitura bloqueada fora da pasta da campanha.');
   }
-  if (dentroDe(esc, absoluto)) return absoluto;
-  throw new Error('Leitura bloqueada fora do escritório e do plugin.');
+  throw new Error('Leitura bloqueada fora do plugin.');
 }
 
 /** `pode`: a mesma permissão do ler_arquivo, aplicada a cada arquivo (listar e buscar não alcançam mais do que ler). */
@@ -237,7 +230,7 @@ export function executarAdvSeguro({ args, esc, raiz, modo, comandosPermitidos, o
   if (!finais.includes('--escritorio') && !finais.includes('--caso')) finais.push('--escritorio', esc);
 
   return new Promise((ok, falha) => {
-    execFile(process.execPath, [advBin, ...finais], { cwd: esc, timeout: 30_000, maxBuffer: 2 * 1024 * 1024, windowsHide: true },
+    execFile(process.execPath, [advBin, ...finais], { cwd: esc, env: { ...process.env, ...(caso ? { ADV_ESCRITORIO: esc, ADV_SO_CASO: join(resolve(esc), 'casos', caso) } : {}) }, timeout: 30_000, maxBuffer: 2 * 1024 * 1024, windowsHide: true },
       (erro, stdout, stderr) => {
         if (erro && erro.code === 2) return falha(new Error(String(stderr || erro.message).split('\n')[0]));
         if (erro) return falha(new Error(String(stderr || erro.message).slice(0, 300)));
@@ -304,7 +297,7 @@ export async function executarViaApi({
     : modo === 'marketing' && ema ? lerInstrucoesAgente(join(ema, 'agents', `${x.agente_ema}.md`))
       : modo === 'pedido' && x.agente ? lerInstrucoesAgente(join(raiz, 'agents', `${x.agente}.md`))
         : modo === 'pedido' ? lerInstrucoesAgente(join(raiz, 'skills', 'adv', 'SKILL.md')).slice(0, 12_000) : '';
-  const systemPrompt = [baseRegras, extraAgente, `Pasta do escritório: ${esc}. Pasta do plugin: ${raiz}.${modo === 'conversa' ? ` Pasta atual: a do caso, casos/${x.caso} (caminho relativo começa nela).` : ''}`].filter(Boolean).join('\n\n');
+  const systemPrompt = [baseRegras, extraAgente, `Pasta do escritório: ${esc}. Pasta do plugin: ${raiz}.${modo === 'conversa' || modo === 'pedido' ? ` Pasta atual: a do caso, casos/${x.caso} (caminho relativo começa nela).` : ''}`].filter(Boolean).join('\n\n');
 
   // Histórico multi-turno quando for conversa contínua
   const messages = [];
@@ -364,8 +357,7 @@ export async function executarViaApi({
       turnosUsados++;
       const usage = dados.usage || {};
       // Cache: gravar custa 1,25× a entrada; ler, 0,1× (página de preços, lida em 07/12/2026).
-      custoTotal += ((Number(usage.input_tokens) || 0) * preco.in + (Number(usage.cache_creation_input_tokens) || 0) * preco.in * 1.25
-        + (Number(usage.cache_read_input_tokens) || 0) * preco.in * 0.1 + (Number(usage.output_tokens) || 0) * preco.out) / 1_000_000;
+      custoTotal += custoDoUso(modeloId, usage, preco);
       if (custoTotal > orcamento) {
         x.erro = `Atingiu o limite de US$ ${orcamento}: parei.`;
         motivoFinal = 'error_max_budget_usd';
@@ -423,7 +415,7 @@ export async function executarViaApi({
             const lista = listarArquivosSeguros(dir, esc, u.input?.padrao || '', podeLer);
             saida = (lista.join('\n') || '(nenhum arquivo encontrado)') + (lista.length >= MAX_LISTA ? `\n[Lista cortada em ${MAX_LISTA}: use uma pasta ou um padrão mais específico.]` : '');
           } else if (u.name === 'buscar_texto') {
-            const dir = u.input?.diretorio ? resolverCaminho({ ...ctxPath, caminho: u.input.diretorio }) : (modo === 'conversa' ? join(esc, 'casos', x.caso) : esc);
+            const dir = u.input?.diretorio ? resolverCaminho({ ...ctxPath, caminho: u.input.diretorio }) : (modo === 'conversa' || modo === 'pedido' ? join(esc, 'casos', x.caso) : esc);
             const arqs = listarArquivosSeguros(dir, esc, '', podeLer, MAX_BUSCA_ARQUIVOS);
             // Texto, não expressão regular: a expressão vinha do modelo e rodava no processo do painel.
             const termo = String(u.input?.padrao || '').slice(0, 120).toLowerCase();

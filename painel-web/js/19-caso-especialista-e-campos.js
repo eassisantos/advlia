@@ -330,6 +330,10 @@
     const notas = lista.flatMap((c) => (c.avaliacoes || []).map((a) => a.nota)).filter(Number.isFinite);
     const ultResp = lista.map((c) => c.ultima_saida).filter(Boolean).sort().at(-1);
     const resolvidas = lista.reduce((n, c) => n + (c.resolucoes?.length || 0), 0);
+    // Item 214: mediana das primeiras respostas destas conversas nos últimos 30 dias (par: a maior das duas, conservador).
+    const esperas = lista.flatMap((c) => D.relatorio_atendimento?.primeira_por_contato?.[c.id] || []).sort((a, b) => a - b);
+    const primeira = esperas.length ? esperas[Math.floor(esperas.length / 2)] : null;
+    const tempoCurto = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${Math.ceil(m / 60)} h` : `${Math.ceil(m / 1440)} d`);
     const numero = (v, t, dicaTxt) => el('div', { slot: 'faixa-numero', title: dicaTxt }, el('strong', { text: v }), el('span', { class: 'peq suave', text: t }));
     const mudar = (campo, v) => { E.convCaso = { ...f, [campo]: v }; conteudo(rota()); };
     const fases = [...new Set(todas.map((c) => c.fase).filter(Boolean))];
@@ -342,6 +346,7 @@
         numero(String(lista.length), lista.length === 1 ? 'conversa' : 'conversas', 'Contatos do WhatsApp ligados a este caso (o do caso e os do mesmo telefone), dentro do filtro'),
         numero(ultResp ? quandoFoi(ultResp) : '—', 'última resposta da equipe', 'Quando o escritório respondeu por último (equipe ou assistente)'),
         numero(notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—', notas.length ? `avaliação média (${notas.length} nota${notas.length > 1 ? 's' : ''})` : 'sem avaliação', 'Média das notas de 1 a 5 que a pessoa deu ao encerrar'),
+        numero(primeira == null ? '—' : tempoCurto(primeira), '1ª resposta (mediana)', 'Da mensagem da pessoa até a próxima do escritório (assistente ou equipe), nos últimos 30 dias'),
         numero(String(resolvidas), resolvidas === 1 ? 'atendimento resolvido' : 'atendimentos resolvidos', 'Quantas vezes a conversa foi resolvida (cada resolução conta uma)')),
       el('ul', { slot: 'lista-linhas' }, lista.map((c) => el('li', {}, icone('message-circle'), el('div', { style: 'flex:1;min-width:0' }, el('div', { text: semFict(c.nome) }), el('div', { class: 'peq suave', text: [N.FASES_WA?.[c.fase]?.nome || N.FASES_WA?.[c.fase] || c.fase, c.ultima].filter(Boolean).join(' · ') })),
         el('a', { slot: 'button', 'data-variante': 'fantasma', href: `#/atendimento/todas/${encodeURIComponent(c.id)}` }, 'Abrir a conversa')))));

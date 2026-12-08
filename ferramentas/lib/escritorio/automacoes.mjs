@@ -90,15 +90,15 @@ function gravarEstado(escritorio, estado) {
   renameSync(`${arq}.tmp`, arq);
 }
 
-/** Gasto com IA das execuções automáticas no dia (escritório e por caso), lido de .painel-web/execucoes/. */
-export function gastoDoDia(escritorio, dia) {
+/** Gasto com IA no dia (escritório e por caso), lido de .painel-web/execucoes/: só o automático, ou tudo (`todas`). */
+export function gastoDoDia(escritorio, dia, { todas = false } = {}) {
   const pasta = join(resolve(escritorio), '.painel-web', 'execucoes');
   const r = { total: 0, por_caso: {} };
   let arquivos = [];
   try { arquivos = readdirSync(pasta).filter((f) => /^x-[0-9a-f]{12}\.json$/.test(f)); } catch { return r; }
   for (const f of arquivos) {
     let x; try { x = JSON.parse(readFileSync(join(pasta, f), 'utf8')); } catch { continue; }
-    if (!x.automatico || !x.criada_em || hojeLocal(Date.parse(x.criada_em)) !== dia) continue;
+    if (!(todas || x.automatico) || !x.criada_em || hojeLocal(Date.parse(x.criada_em)) !== dia) continue;
     const c = Number(x.custo_usd) || 0;
     r.total += c;
     if (x.caso) r.por_caso[x.caso] = (r.por_caso[x.caso] || 0) + c;

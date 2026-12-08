@@ -59,9 +59,11 @@ só (`--agente`, `AGENTES_DA_EQUIPE` = os agentes das frentes, sem coordenar nem
 texto no Claude Code, ou, com o servidor ligado com `--executor` (decisão do dono, 02/12/2026; pelo `adv servidor` ou pelo
 `/adv`, que liga com ele por padrão desde a 0.108.0; `adv config --painel-executor nao` tira), a advogada clica em
 [Rodar agora] na aba Equipe e o servidor roda `claude -p` com o plugin (`painel-web/servidor/executor.mjs`): um pedido
-por vez, `--permission-mode dontAsk` com ferramentas mínimas (lê o escritório e o plugin, grava só na pasta do caso,
+por vez, `--permission-mode dontAsk` com ferramentas mínimas (roda na pasta do caso; lê e grava só nela e lê o plugin,
 Bash só os comandos do `adv` da lista abaixo, MCP `adv-dados`, pesquisa web), `--max-budget-usd` (padrão US$ 5) e tempo máximo (30 min), regras no
-system prompt (não protocola, não envia mensagem, não aprova portão). O texto traz o método, o caso e o fechamento: ao
+system prompt (não protocola, não envia mensagem, não aprova portão). Teto de gasto por dia, somando pedidos, conversas,
+Lia, marketing e automações: `ADV_TETO_DIA_USD` ou `--teto-dia` (padrão US$ 30; 0 = sem teto); cada execução leva no
+máximo o que resta. O texto traz o método, o caso e o fechamento: ao
 terminar, a sessão roda `adv caso pedido --caso <pasta> --id <id> --feito --por "ADV"` (se não fechar e terminar bem, o
 executor fecha). Pedido que não se aplica: `--cancelar`. Métodos aceitos: `METODOS_DA_EQUIPE` em `lib/escritorio/equipe.mjs`.
 
@@ -84,7 +86,8 @@ do caso e o plugin, Bash só o `adv` com os comandos de `COMANDOS_DE_CONSULTA`, 
 
 No Marketing (lote 2, 02/12/2026) o mesmo executor chama um agente do plugin **ema** numa campanha do escritório:
 `claude -p --agent ema:<copywriter|diretor-arte-peca|auditor>` (`TAREFAS_EQUIPE`, referência `marketing`), com o plugin
-ema de `ADV_EMA_DIR`, da pasta ao lado do adv ou do instalado. Ferramentas (`ferramentasDoMarketing`): lê
+ema de `ADV_EMA_DIR`, da pasta ao lado do adv ou do instalado na conta (sem ele, o painel recusa e diz o que fazer; no
+Docker, a pasta é montada em `/ema`). Ferramentas (`ferramentasDoMarketing`): lê
 `marketing/escritorio/` e as referências do adv, grava só em `equipe/` da campanha, sem Bash, rede nem subagente; regras em
 `regrasDoMarketing`. O pedido (prompt) vem do `adv marketing equipe <id> --pedido`. Nada entra na campanha sem a pessoa
 escolher na tela. O modelo e o esforço são os do agente do EMA.
@@ -111,10 +114,14 @@ outra e leva o histórico no pedido.
 Lista fechada, igual no CLI e na API (`COMANDOS_DO_PEDIDO`): `caso` status, resumo, exigencias, arquivos, ler, anotar,
 pendente, proxima, prazo, processo, cliente, contrato, beneficio, etapa, agente, pedido; `documentos` listar, conferir,
 organizar; `peca` modelos, nova, contratacao; `cnis ler`, `revisao preconferir`, `agenda add`; as calculadoras e consultas,
-`dia`, `producao` e `ajuda`. Nunca `--aprovar`, `--confirmar`, `--enviar`, `--registrar`, `--mesmo-assim`, `--assinado_em`,
+`ajuda`. `intimacoes` só com `--processo`. Nunca `--aprovar`, `--confirmar`, `--enviar`, `--registrar`, `--mesmo-assim`, `--assinado_em`,
 `--meio_assinatura`, `--procuracao_em`. `caso.json` e `historico.jsonl` mudam só pelo `adv`. Fica com uma pessoa: decidir e
 aprovar portão, conferir e cumprir prazo, excluir, editar, arquivar, abrir pedido, WhatsApp, assinatura, ajustes, lixeira
-e backup. Pela API, o `--caso` só pode ser o do pedido (no CLI isso é instrução, não trava).
+e backup. Pela API, o `--caso` só pode ser o do pedido.
+
+Pedido e conversa ficam presos ao caso (0.151.0): rodam na pasta dele, e o `adv` recebe `ADV_SO_CASO` e recusa qualquer
+caminho fora dela e do plugin (`lib/nucleo/so-caso.mjs`), no CLI e na API. As ferramentas do MCP que alcançam o
+escritório (`MCP_FORA_DO_CASO`) ficam negadas. A Lia continua consultando o escritório inteiro.
 
 ### O que nenhum modo lê
 

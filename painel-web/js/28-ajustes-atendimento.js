@@ -214,6 +214,17 @@
         campos: [campoAj('Modelo', el('div', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, mod, (() => { const s2 = el('span', { hidden: mod.value !== 'claude-opus-5-5' }, SELO_CREDITOS()); mod.addEventListener('change', () => { s2.hidden = mod.value !== 'claude-opus-5-5'; }); return s2; })()), 'Opus custa mais por mensagem; Haiku é o mais barato.', true), campoAj('Esforço', esf.no), campoAj('Benefícios que atende', ben, 'Um por linha, do jeito que a assistente fala.')],
         ler: () => ({ 'modelo.id': mod.value, 'modelo.esforco': esf.valor()[0], 'escritorio.beneficios': ben.value.split('\n').map((x) => x.trim()).filter(Boolean) }), salvar: salvarA });
     };
+    const editarTeto = () => {
+      const dia = entrada(String(a.limites?.teto_dia_usd ?? 10), { type: 'number', min: 0, max: 365, step: 1, style: 'max-width:120px' });
+      const contato = entrada(String(a.limites?.respostas_por_contato_dia ?? 40), { type: 'number', min: 0, max: 365, step: 1, style: 'max-width:120px' });
+      painelAjuste({ titulo: 'Teto de gasto', descricao: 'Ao chegar no teto, a assistente para, avisa a pessoa uma vez e põe a conversa na fila. No dia seguinte, volta. 0 = sem teto.',
+        campos: [campoAj('Por dia (US$)', dia), campoAj('Respostas por contato no dia', contato)],
+        ler: () => ({ 'limites.teto_dia_usd': dia.value === '' ? null : Number(dia.value), 'limites.respostas_por_contato_dia': contato.value === '' ? null : Number(contato.value) }),
+        salvar: (cs) => {
+          if (Object.values(cs).includes(null)) throw new Error('Preencha os dois (0 = sem teto).');
+          return salvarA(cs);
+        } });
+    };
     // Item 316 (LíderHub: configuração em abas com endereço próprio): a página de 12 blocos vira 5 abas (`?aba=`).
     const ABAS_AT = [['assistente', 'Assistente'], ['roteiros', 'Roteiros e propostas'], ['avisos', 'Avisos e avaliação'], ['contrato', 'Contrato e canais'], ['testar', 'Testar']];
     const abaAt = (location.hash.match(/[?&]aba=([a-z]+)/) || [])[1];
@@ -249,6 +260,9 @@
         linhaValor('bot', 'Modelo', el('span', { class: 'linha', style: 'gap:8px;flex-wrap:wrap' }, `${nomeModelo[a.modelo.id] || a.modelo.id || '—'}${a.modelo.esforco ? ` · esforço ${(nomeEsforco[a.modelo.esforco] || a.modelo.esforco).toLowerCase()}` : ''}`, a.modelo.id === 'claude-opus-5-5' ? SELO_CREDITOS() : null)),
         linhaValor('briefcase', 'Benefícios que atende', (a.beneficios || []).join(', ')),
         linhaValor('sticky-note', 'Tom (voz da advogada)', [a.voz.tratamento, a.voz.estilo].filter(Boolean).join(' · ') || 'padrão')),
+        secaoEditavel('Teto de gasto', 'O quanto a assistente do WhatsApp pode gastar com a API.', editarTeto,
+          linhaValor('cpu', 'Por dia', a.limites?.teto_dia_usd ? `US$ ${a.limites.teto_dia_usd}` : 'sem teto'),
+          linhaValor('message-circle', 'Respostas por contato no dia', a.limites?.respostas_por_contato_dia ? String(a.limites.respostas_por_contato_dia) : 'sem limite')),
       ],
       roteiros: () => [...[secaoRoteiros()].flat(), secaoPropostasPadrao()],
       avisos: () => [secaoAjuste('Avisos', 'Mudam na hora.',

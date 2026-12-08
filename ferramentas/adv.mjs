@@ -41,6 +41,7 @@ async function principal() {
   const [nome = 'ajuda', ...resto] = process.argv.slice(2);
   if (nome === 'ajuda' || nome === '--help' || nome === '-h') return ajuda(resto[0]);
   if (!NOMES.includes(nome)) throw new ErroAdv(`Comando "${nome}" desconhecido. Use "adv ajuda".`);
+  if (process.env.ADV_SO_CASO) (await import('./lib/nucleo/so-caso.mjs')).conferirSoCaso([nome, ...resto], { caso: process.env.ADV_SO_CASO, escritorio: process.env.ADV_ESCRITORIO });
   const args = lerArgs(resto);
   if (args.op.help || args.op.ajuda) return ajuda(nome);
   await (await carregar(nome)).executar(args);

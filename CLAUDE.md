@@ -143,8 +143,12 @@ Vale quando o Claude trabalha **no código do plugin**. Para usar, veja `README.
   Teste na conta `claude`: `docs/painel-web-teste-conta-claude.md` (prova: `node painel-web/servidor.mjs conferir`); falta
   a conversa com a equipe e as configurações editáveis. O que vem do LíderHub segue a fila
   `docs/painel-web-backlog-liderhub.md` (lotes de 50 ou mais, sem repetir item).
-- Servidor do escritório (decisão do dono, 03/12/2026; plano em `docs/plano-servidor-do-escritorio.md`, lotes A–D, ainda
-  não feito): roda no computador do escritório (`adv servidor`, nativo ou Docker); a IA automática anda até o próximo
+- Gasto e isolamento da IA (0.151.0): teto do WhatsApp em `lib/atendimento/uso.mjs` (`limites` = "Teto de gasto" em
+  `referencias/whatsapp.md`); preços só em `lib/nucleo/precos.mjs`; teto do dia do painel em `TETO_DIA_PADRAO_USD`;
+  pedido e conversa presos ao caso (`ADV_SO_CASO`, `lib/nucleo/so-caso.mjs` = `referencias/roteamento.md`): comando novo
+  na lista do pedido não pode depender de ler fora do caso. Nada da pessoa vai em mensagem `system` do atendente.
+- Servidor do escritório (decisão do dono, 03/12/2026; plano em `docs/plano-servidor-do-escritorio.md`, lotes A–D, todos
+  feitos): roda no computador do escritório (`adv servidor`, nativo ou Docker); a IA automática anda até o próximo
   portão e para (nada sai sem a advogada, com teto de gasto); edição completa pelo painel por papel, com histórico e
   lixeira. Lote B feito na 0.86.0 (regras acima: "Cadastro pelo painel", "Editar, excluir e a lixeira", "Ajustes editáveis").
   Lote A feito: `adv servidor` (`lib/escritorio/servidor.mjs`, teste `servidor`) liga e religa painel + executor + Lia

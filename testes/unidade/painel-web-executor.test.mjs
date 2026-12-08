@@ -3,10 +3,10 @@
 // grava os argumentos e devolve eventos no formato stream-json do Claude CLI (conferido com a versão 2.1.334).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { montarDemonstracao, pngFicticio } from '../../painel-web/demonstracao.mjs';
 import { gravarUsuario } from '../../painel-web/servidor/acesso.mjs';
@@ -27,7 +27,7 @@ const FALSO = join(TMP, 'claude-falso.mjs');
 const REGISTRO = join(TMP, 'chamadas.jsonl');
 writeFileSync(FALSO, `
 import { appendFileSync } from 'node:fs';
-appendFileSync(${JSON.stringify(REGISTRO)}, JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd() }) + '\\n');
+appendFileSync(${JSON.stringify(REGISTRO)}, JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd(), so_caso: process.env.ADV_SO_CASO || null }) + '\\n');
 const out = (e) => process.stdout.write(JSON.stringify(e) + '\\n');
 out({ type: 'system', subtype: 'init', model: 'claude-opus-5-5', session_id: 's' });
 out({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: 'node ${RAIZ_PLUGIN}/ferramentas/adv.mjs caso status --caso casos/x' } }] } });
@@ -55,7 +55,7 @@ test('executor: argumentos — dontAsk (nunca bypassPermissions), plugin pela pa
   assert.equal(a[a.indexOf('--max-budget-usd') + 1], '3');
   assert.equal(a[a.indexOf('--output-format') + 1], 'stream-json');
   const f = ferramentasDoPedido(CASO);
-  assert.deepEqual(f.filter((x) => /^(Write|Edit)\(/.test(x)), [`Write(./casos/${CASO}/**)`, `Edit(./casos/${CASO}/**)`]);
+  assert.deepEqual(f.filter((x) => /^(Write|Edit)\(/.test(x)), ['Write(./**)', 'Edit(./**)']);
   assert.ok(f.filter((x) => x.startsWith('Bash')).every((x) => x.includes(join(RAIZ_PLUGIN, 'ferramentas', 'adv.mjs'))));
   assert.ok(!f.includes('Bash') && !f.includes('Write') && !f.includes('Edit') && !f.includes('Read'), 'nada sem escopo');
   assert.throws(() => ferramentasDoPedido('../fora'), /caso inválido/);
@@ -82,7 +82,7 @@ test('executor: desligado recusa; só a advogada; só pedido aberto da fila', as
   ADV('caso', 'pedido', '--caso', join(ESC, 'casos', CASO), '--id', pid, '--cancelar', '--por', 'teste');
 });
 
-test('executor: roda na pasta do escritório com o texto do pedido, traduz o andamento e fecha o pedido pelo adv', async () => {
+test('executor: roda na pasta do caso com o texto do pedido, traduz o andamento e fecha o pedido pelo adv', async () => {
   const pid = pedirNaFila('triagem');
   const ex = novo({ env: { FALSO_ESPERA: '200' } });
   const x0 = await ex.rodar({ caso: CASO, pedido: pid }, ADVOGADA);
@@ -93,9 +93,10 @@ test('executor: roda na pasta do escritório com o texto do pedido, traduz o and
   assert.equal(x.resumo, 'Pronto: adv/triagem.md gravado.');
   assert.deepEqual(x.eventos.map((e) => e.tipo), ['inicio', 'ferramenta', 'recusa', 'texto', 'fim']);
   const chamada = JSON.parse(readFileSync(REGISTRO, 'utf8').trim().split('\n').at(-1));
-  assert.equal(chamada.cwd, ESC);
+  assert.equal(chamada.cwd, join(ESC, 'casos', CASO));
+  assert.equal(chamada.so_caso, join(ESC, 'casos', CASO), 'o adv fica preso à pasta do caso');
   const prompt = chamada.argv[chamada.argv.indexOf('-p') + 1];
-  assert.match(prompt, new RegExp(`método triagem no caso casos/${CASO}`));
+  assert.match(prompt, new RegExp(`método triagem no caso \\.`));
   assert.match(prompt, new RegExp(`--id ${pid} --feito`));
   const p = lerCasoJson().pedidos.find((y) => y.id === pid);
   assert.equal(p.estado, 'feito');
@@ -359,4 +360,51 @@ test('isolamento do claude (auditoria 07/12/2026): sem configuração da conta, 
   const args = argumentosDoClaude({ prompt: 'p', caso: CASO });
   assert.equal(args[args.indexOf('--model') + 1], MODELO_COORDENADOR);
   assert.match(readFileSync(join(RAIZ_PLUGIN, 'referencias', 'roteamento.md'), 'utf8'), new RegExp(`Coordenador: .*\`${MODELO_COORDENADOR}\``));
+});
+
+test('0.151.0: com ADV_SO_CASO o adv não alcança outro caso nem o escritório (A4)', () => {
+  const meu = join(ESC, 'casos', CASO);
+  const outro = join(ESC, 'casos', '2026-010-outro-ficticio');
+  mkdirSync(join(outro, 'adv'), { recursive: true });
+  writeFileSync(join(outro, 'adv', 'segredo.txt'), 'dado de outro caso (fictício)');
+  const rodar = (...a) => spawnSync(process.execPath, [join(RAIZ, 'ferramentas', 'adv.mjs'), ...a, '--json'], { cwd: meu, encoding: 'utf8', env: { ...process.env, ADV_SO_CASO: meu, ADV_ESCRITORIO: ESC } });
+  assert.equal(rodar('caso', 'status', '--caso', '.').status, 0);
+  for (const a of [['caso', 'status', '--caso', '../2026-010-outro-ficticio'], ['caso', 'status', '--caso', outro], ['cnis', 'ler', join(outro, 'adv', 'segredo.txt')],
+    ['cnis', 'ler', '../2026-010-outro-ficticio/adv/segredo.txt'], ['caso', 'status', `--caso=${outro}`], ['intimacoes']]) {
+    const r = rodar(...a);
+    assert.equal(r.status, 2, a.join(' '));
+    assert.match(r.stderr, /pasta do caso|separada do valor|--processo/, a.join(' '));
+  }
+  rmSync(outro, { recursive: true, force: true });
+});
+
+test('0.151.0: teto de gasto do dia recusa pedido e conversa; o limite de cada execução é o que resta (M11)', async () => {
+  const pid = pedirNaFila('triagem');
+  const pasta = join(ESC, '.painel-web', 'execucoes');
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, 'x-aaaaaaaaaaaa.json'), JSON.stringify({ id: 'x-aaaaaaaaaaaa', criada_em: new Date().toISOString(), custo_usd: 1000, estado: 'concluida', eventos: [] }));
+  const ex = novo({ tetoDia: 1002 });
+  assert.equal(ex.estado().teto_dia_usd, 1002);
+  const cheio = novo({ tetoDia: 1 });
+  await assert.rejects(cheio.rodar({ caso: CASO, pedido: pid }, ADVOGADA), { code: 'teto_dia' });
+  assert.throws(() => cheio.perguntar({ caso: CASO, agente: 'redator', mensagem: 'oi' }, ADVOGADA), { code: 'teto_dia' });
+  const gasto = ex.estado().gasto_dia_usd;
+  const justo = novo({ tetoDia: gasto + 2 });
+  const x = await justo.rodar({ caso: CASO, pedido: pid }, ADVOGADA);
+  await esperar(justo, x.id);
+  const argv = JSON.parse(readFileSync(REGISTRO, 'utf8').trim().split('\n').at(-1)).argv;
+  assert.equal(argv[argv.indexOf('--max-budget-usd') + 1], '2');
+  rmSync(join(pasta, 'x-aaaaaaaaaaaa.json'));
+});
+
+test('0.151.0: o ema instalado na conta é achado e vai por --plugin-dir (M10)', async () => {
+  const { raizDoEma } = await import('../../painel-web/servidor/executor.mjs');
+  const conta = join(TMP, 'conta');
+  const instalado = join(conta, 'cache', 'ema');
+  mkdirSync(join(instalado, '.claude-plugin'), { recursive: true });
+  writeFileSync(join(instalado, '.claude-plugin', 'plugin.json'), '{}');
+  mkdirSync(join(conta, 'plugins'), { recursive: true });
+  writeFileSync(join(conta, 'plugins', 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: { 'ema@ema-local': [{ installPath: instalado }] } }));
+  assert.equal(raizDoEma(join(TMP, 'sem-irmao', 'adv'), { CLAUDE_CONFIG_DIR: conta }), instalado);
+  assert.equal(raizDoEma(join(TMP, 'sem-irmao', 'adv'), { CLAUDE_CONFIG_DIR: join(TMP, 'vazia') }), null);
 });

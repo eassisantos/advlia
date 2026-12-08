@@ -129,4 +129,6 @@ cerca de US$ 0,21).
 | M6 API sem cache, nova tentativa e esforço | **corrigido** | teste `painel-web-agente-api` |
 | M7 cortes silenciosos, M8 expressão do modelo | **corrigido** | aviso de corte; busca por texto |
 | M9 pedido sem `--model` | **corrigido** | `MODELO_COORDENADOR` |
-| M3 WhatsApp sem teto nem registro de uso, M4 dados em `role: system`, M5 configuração e histórico com raciocínio, M10 marketing no Docker sem o `ema`, M11 teto por dia fora das automações | **pendente** | 0.151.0 |
+| M3 WhatsApp sem teto nem registro de uso, M4 dados em `role: system`, M5 configuração e histórico com raciocínio, M11 teto por dia fora das automações | **corrigido na 0.151.0** | testes `atendimento` e `painel-web-executor` |
+| M10 marketing sem o `ema` | **corrigido na 0.151.0** no computador; no Docker, montar a pasta do `ema` em `/ema` | teste `painel-web-executor`; falta a prova no container |
+| A4 pedido lê o escritório | **corrigido na 0.151.0** | `claude` real: outro caso negado em Read, Grep, Write e no `adv` |

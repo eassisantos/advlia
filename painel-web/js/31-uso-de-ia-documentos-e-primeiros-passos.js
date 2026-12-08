@@ -35,7 +35,8 @@
         el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('route')), el('h2', { text: 'Por onde' })),
           MODO_API ? porOrigem.map((o) => el('div', { slot: 'report-barra', title: o.usd ? `${usd(o.usd)}` : null }, el('span', { class: 'linha', style: 'gap:6px' }, icone(o.ic), o.t), el('i', { style: `width:${(o.n / maxO) * 100}%` }), el('span', { text: o.usd ? `${o.n} · ${usd(o.usd)}` : String(o.n) })))
             : el('p', { class: 'suave', text: 'No servidor do escritório, mostra o que rodou pela Lia, pelas conversas, pelos pedidos, pelas automações e pelo marketing.' }),
-          el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' })),
+          el('p', { class: 'peq suave', text: 'O atendente do WhatsApp roda no serviço do WhatsApp e aparece em Gestão › Atendimento.' }),
+          MODO_API && EXECUTOR?.ligado ? el('p', { class: 'peq suave', text: EXECUTOR.teto_dia_usd ? `Hoje: ${usd(EXECUTOR.gasto_dia_usd)} de um teto de ${usd(EXECUTOR.teto_dia_usd)}.` : `Hoje: ${usd(EXECUTOR.gasto_dia_usd)} (sem teto).` }) : null),
         MODO_API ? el('section', { slot: 'report-chart-card' }, el('div', { slot: 'report-card-cabecalho' }, el('span', { slot: 'report-stat-icone' }, icone('cpu')), el('h2', { text: 'Quem respondeu' })),
           [['cli', 'Claude CLI'], ['api', 'API (gasta crédito)']].map(([k, t]) => { const l = execs.filter((x) => x.caminho === k); const v = l.reduce((s2, x) => s2 + (Number(x.custo_usd) || 0), 0);
             return el('div', { slot: 'report-barra' }, el('span', { text: t }), el('i', { style: `width:${(l.length / Math.max(1, execs.length)) * 100}%` }), el('span', { text: v ? `${l.length} · ${usd(v)}` : String(l.length) })); }),
