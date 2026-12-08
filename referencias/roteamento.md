@@ -1,9 +1,12 @@
 # Roteamento: quem faz, em que modelo, com que esforço
 
-Fonte única: a tabela abaixo. No Antigravity (`agy`), `agents/*.md` omite `model:` e `effort:` para herdar a
-configuração do perfil sem travar o carregador de plugins; ao chamar via `invoke_subagent`, converta `opus` para
-`pro` (ou `inherit`), `sonnet` para `flash` (ou `inherit`) e `haiku` para `flash_lite` (ou `inherit`). O teste
-`coerencia` garante que todos os agentes existam na tabela. Para mudar a tabela, atualize também `skills/adv/SKILL.md` se necessário.
+Fonte única: a tabela abaixo. `agents/*.md` está no formato do Claude Code (`tools: Read, Write, …`, `model:` e
+`effort:` iguais aos da tabela): o formato do Antigravity (`tools: [read_file, …]`, sem modelo) fazia o Claude Code
+subir o agente sem ferramenta nenhuma e no modelo da conta (auditoria de 07/12/2026). O teste `coerencia` compara cada
+agente com a tabela. Para mudar a tabela, atualize também `skills/adv/SKILL.md` se necessário.
+
+Coordenador: nos pedidos da fila do painel, `sonnet` (`MODELO_COORDENADOR` em `painel-web/servidor/executor.mjs`); cada
+especialista chamado por ele roda no modelo e no esforço da tabela.
 
 ## Agentes por modelo
 

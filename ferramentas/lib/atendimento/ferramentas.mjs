@@ -38,6 +38,15 @@ const texto = { type: 'string' };
 const textoOuNulo = { type: ['string', 'null'] };
 const esquema = (props) => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
 
+/**
+ * Limites da API para esquemas `strict` (platform.claude.com/docs/en/build-with-claude/structured-outputs, "Schema
+ * complexity limits", lido em 07/12/2026): por requisição, até 20 ferramentas strict, 24 parâmetros opcionais e 16
+ * parâmetros com tipo união (`["string", "null"]`). Acima disso, erro 400 em toda mensagem. O teste `atendimento` conta.
+ * Fica sem strict a ferramenta cujas entradas o código já confere (CPF, data, texto).
+ */
+export const LIMITES_STRICT = { ferramentas: 20, opcionais: 24, unioes: 16 };
+export const SEM_STRICT = ['registrar_dados_contrato'];
+
 export const DEFINICOES = [
   {
     name: 'registrar_ficha',
@@ -153,7 +162,7 @@ export const DEFINICOES = [
     description: 'Passa a conversa para a advogada ou a equipe. Use em qualquer gatilho da lista. Depois disso, você para de responder nesta conversa.',
     input_schema: esquema({ motivo: { type: 'string', enum: Object.keys(GATILHOS_HANDOFF) }, resumo: { type: 'string', description: 'O que a pessoa precisa, em uma frase, para quem vai assumir.' } }),
   },
-].map((d) => ({ ...d, strict: true }));
+].map((d) => (SEM_STRICT.includes(d.name) ? d : { ...d, strict: true }));
 
 const br = (isoData) => isoData.split('-').reverse().join('/');
 

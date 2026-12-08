@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.150.1 — 08/12/2026
+
+**Correções da auditoria do uso do Claude** (`docs/auditoria-uso-do-claude-0.150.0.md`), conferidas no `claude` real.
+- **Especialistas voltam a funcionar no Claude Code.** `agents/*.md` estava no formato do Antigravity: o agente subia
+  sem ferramenta e no modelo da conta. Agora tem `tools`, `model` e `effort` da tabela de `referencias/roteamento.md`
+  (o teste `coerencia` compara). A conversa lê o caso, e o pedido chama o especialista no modelo dele.
+- **Atendente do WhatsApp dentro dos limites da API.** Eram 20 campos opcionais do tipo "texto ou nulo", e a API aceita
+  16. `registrar_dados_contrato` saiu do modo `strict`; o código já confere as entradas dele.
+- **Resposta barrada não repete o que as ferramentas fizeram.** A correção vem depois do que já foi feito, e o modelo
+  reescreve só o texto (antes, a consulta ficava marcada e a pessoa ouvia "esse horário não está livre"). "Garanto",
+  "garantido" e outras formas também são barradas.
+- **Pela API, recusa e resposta cortada viram erro**, não "concluída". A resposta pode ter até 16 mil tokens. Há nova
+  tentativa em sobrecarga, cache, o esforço do agente e o fallback do servidor (menos no Haiku). A leitura e a busca
+  avisam quando cortam. A busca é por texto, não por expressão do modelo.
+- **O `claude` do painel roda isolado:**
+  - Sem a configuração de quem roda o painel (conectores, plugins, regras e CLAUDE.md da conta), só com o servidor do ADV.
+  - Sem chaves no ambiente: a chave da API passava na frente do login e os outros segredos iam junto.
+  - `Glob` e `Grep` não liam mais fora do escritório.
+  - Páginas da web só de `*.jus.br`, `*.gov.br` e `*.leg.br`.
+- **A conversa com especialista roda na pasta do caso** e não lê outros casos nem os arquivos do painel. A conversa
+  antiga recomeça a sessão, com o histórico.
+- **Mais proteção:**
+  - O marketing não lê casos, atendimento nem intimações.
+  - A Lia não lê anexos de outras conversas.
+  - `/run/secrets`, `/proc` e os arquivos do painel entram nas leituras reservadas.
+- O coordenador dos pedidos roda em `sonnet` (antes, no modelo da conta).
+
 ## 0.150.0 — 07/12/2026
 
 **Conectar o Claude pelo painel** (pedido do dono), sem terminal.

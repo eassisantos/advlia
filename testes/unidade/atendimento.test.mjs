@@ -9,7 +9,7 @@ import { atender, enviosLiberados, confirmarEnvio } from '../../ferramentas/lib/
 import { criarModeloFalso } from '../../ferramentas/lib/atendimento/modelo-falso.mjs';
 import { lerConfigAtendimento } from '../../ferramentas/lib/atendimento/config.mjs';
 import { lerFila, lerEstado, idDoContato, gravarEstado, listarContatos, lerConversa, apagarContato } from '../../ferramentas/lib/atendimento/estado.mjs';
-import { DEFINICOES } from '../../ferramentas/lib/atendimento/ferramentas.mjs';
+import { DEFINICOES, SEM_STRICT } from '../../ferramentas/lib/atendimento/ferramentas.mjs';
 import { GATILHOS_HANDOFF, PROIBICOES, FRASES_PROIBIDAS, TOM } from '../../ferramentas/lib/atendimento/regras.mjs';
 import { lerCaso, listarCasos } from '../../ferramentas/lib/escritorio/caso.mjs';
 
@@ -55,7 +55,7 @@ test('guardas: horário, janela de 24 h e divisão', () => {
 
 test('regras: ferramentas estritas e lista de gatilhos igual à referência', () => {
   for (const d of DEFINICOES) {
-    assert.equal(d.strict, true);
+    assert.equal(Boolean(d.strict), !SEM_STRICT.includes(d.name), d.name);
     assert.equal(d.input_schema.additionalProperties, false);
     assert.deepEqual([...d.input_schema.required].sort(), Object.keys(d.input_schema.properties).sort(), d.name);
   }
@@ -612,4 +612,54 @@ test('auditoria de 05/12/2026: sem os dados do contratado, o contrato usa Quem a
   assert.match(t, /Dra\. Teste \(fictícia\), inscrito\(a\) na OAB\/SE sob o nº 12345/);
   assert.deepEqual(contratadoComPadrao({ nome: 'Sociedade (fictícia)', oab: '999/AL', cpf: 'x' }, config), { nome: 'Sociedade (fictícia)', oab: '999/AL', cpf: 'x' }, 'o que a advogada preencheu vale');
   assert.deepEqual(contratadoComPadrao(undefined, {}), {});
+});
+
+test('atendente: as ferramentas strict cabem nos limites da API (20 strict, 24 opcionais, 16 uniões)', async () => {
+  const { DEFINICOES, LIMITES_STRICT } = await import('../../ferramentas/lib/atendimento/ferramentas.mjs');
+  let opcionais = 0;
+  let unioes = 0;
+  const contar = (s) => {
+    if (!s || typeof s !== 'object') return;
+    const req = s.required || [];
+    for (const [k, p] of Object.entries(s.properties || {})) {
+      if (!req.includes(k)) opcionais++;
+      if (Array.isArray(p.type) || p.anyOf) unioes++;
+      contar(p);
+    }
+    if (s.items) contar(s.items);
+  };
+  const strict = DEFINICOES.filter((d) => d.strict);
+  for (const d of strict) contar(d.input_schema);
+  assert.ok(strict.length <= LIMITES_STRICT.ferramentas, `${strict.length} ferramentas strict`);
+  assert.ok(opcionais <= LIMITES_STRICT.opcionais, `${opcionais} parâmetros opcionais`);
+  assert.ok(unioes <= LIMITES_STRICT.unioes, `${unioes} parâmetros com tipo união (a API recusa acima de ${LIMITES_STRICT.unioes})`);
+});
+
+test('atendente: resposta barrada depois de uma ferramenta é refeita sem rodar a ferramenta de novo (auditoria 07/12/2026)', async () => {
+  const { horariosLivres } = await import('../../ferramentas/lib/atendimento/ferramentas.mjs');
+  const esc = mkdtempSync(join(tmpdir(), 'adv-barrada-'));
+  try {
+    mkdirSync(join(esc, 'casos'));
+    const cfg = lerConfigAtendimento(esc, { exigir: false });
+    Object.assign(cfg.escritorio, { nome: 'Escritório Fictício', advogada: 'Dra. Fictícia', cidade_uf: 'X/UF' });
+    const agora = new Date('2026-12-07T10:00:00-03:00');
+    const h = horariosLivres(esc, cfg, agora)[0];
+    const uso = (name, input) => ({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: `t-${name}`, name, input }] });
+    const diz = (text) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text }] });
+    const ficha = { nome: 'Maria Fictícia', cidade_uf: null, idade: null, beneficio: 'aposentadoria', roteiro: null, ja_pediu_ao_inss: null, numero_beneficio: null, resumo: 'teste' };
+    const fila = [uso('registrar_ficha', ficha), uso('agendar_consulta', { data: h.data, hora: h.hora, modalidade: 'video' }),
+      diz('Marcado! Eu garanto que vai dar certo.'), diz('Consulta marcada. Até lá!')];
+    const chamadas = [];
+    const cliente = { beta: { messages: { create: async (p) => { chamadas.push({ messages: structuredClone(p.messages) }); return fila.shift(); } } } };
+    const r = await atender({ escritorio: esc, cfg, cliente, agora, entrada: { numero: '5500999990000', nome: 'Maria Fictícia', id: 'm1', tipo: 'text', texto: 'quero marcar' } });
+    assert.equal(r.enviar.at(-1), 'Consulta marcada. Até lá!');
+    assert.deepEqual(r.estado.consulta, { data: h.data, hora: h.hora, modalidade: 'video' });
+    assert.ok(r.eventos.some((e) => e.tipo === 'barrada'), '"garanto" é barrado');
+    // A correção vem depois do resultado da ferramenta, sem recomeçar o turno.
+    const ultima = chamadas.at(-1).messages;
+    assert.equal(ultima.at(-1).role, 'system');
+    assert.match(ultima.at(-1).content, /já está feito/);
+    assert.ok(ultima.some((m) => Array.isArray(m.content) && m.content.some((c) => c.type === 'tool_result' && !c.is_error && /Consulta marcada/.test(c.content))));
+    assert.ok(!JSON.stringify(ultima.filter((m) => m.role === 'assistant')).includes('garanto'), 'a resposta barrada não volta para o modelo');
+  } finally { rmSync(esc, { recursive: true, force: true }); }
 });

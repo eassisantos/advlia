@@ -65,16 +65,20 @@ test('MCP: initialize e tools/list', () => {
   assert.ok(linhas[2].result.content[0].text.includes('trf1'));
 });
 
-test('roteamento: agentes na tabela de referencias/roteamento.md e esquema Antigravity em agents/*.md', () => {
+test('roteamento: agentes na tabela de referencias/roteamento.md, no formato do Claude Code', () => {
   const tabela = Object.fromEntries([...ler('referencias/roteamento.md').matchAll(/^\| ([a-z-]+) \| (opus|sonnet|haiku) \| (low|medium|high) \|/gm)].map((m) => [m[1], [m[2], m[3]]]));
   const agentes = readdirSync(join(RAIZ, 'agents')).map((f) => f.replace('.md', ''));
   assert.deepEqual(Object.keys(tabela).sort(), agentes.sort());
+  // Auditoria de 07/12/2026: no formato do Antigravity o Claude Code subia o agente sem ferramenta e no modelo da conta.
+  const conhecidas = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash', 'WebSearch', 'WebFetch'];
   for (const a of agentes) {
     const t = ler(`agents/${a}.md`);
-    assert.match(t, /^subagent: true$/m, `${a}: subagent`);
-    assert.match(t, /^mainAgent: false$/m, `${a}: mainAgent`);
-    assert.match(t, /^tools: \[[^\]]+\]$/m, `${a}: tools como lista YAML`);
-    assert.doesNotMatch(t, /^(model|effort|color):/m, `${a}: sem model/effort/color no agy`);
+    assert.equal(/^model: (\w+)$/m.exec(t)?.[1], tabela[a][0], `${a}: model = tabela`);
+    assert.equal(/^effort: (\w+)$/m.exec(t)?.[1], tabela[a][1], `${a}: effort = tabela`);
+    const tools = /^tools: (.+)$/m.exec(t)?.[1].split(',').map((s) => s.trim()) || [];
+    assert.ok(tools.includes('Read') && tools.includes('Bash'), `${a}: tools do Claude Code (Read, Bash…)`);
+    for (const x of tools) assert.ok(conhecidas.includes(x), `${a}: ferramenta desconhecida no Claude Code: ${x}`);
+    assert.doesNotMatch(t, /read_file|run_command|^subagent:|^mainAgent:/m, `${a}: sem o formato do Antigravity`);
   }
 });
 

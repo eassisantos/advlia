@@ -168,7 +168,9 @@ test('conversa com especialista: a sessão é o agente, continua pela mesma sess
   const { ferramentasDaConversa, regrasDaConversa } = await import('../../painel-web/servidor/executor.mjs');
   const f = ferramentasDaConversa(CASO);
   assert.ok(!f.some((x) => /^(Write|Edit|Agent|Task)\b/.test(x)), 'na conversa nada grava nem chama outros agentes');
-  assert.ok(f.includes(`Read(./casos/${CASO}/**)`) && !f.includes('Read(./**)'), 'lê só a pasta do caso (e o plugin)');
+  // Auditoria 07/12/2026: a conversa roda dentro da pasta do caso (Read(./**) = o caso), e Glob/Grep não têm regra solta.
+  assert.ok(f.includes('Read(./**)') && !f.some((x) => /casos\//.test(x)), 'lê só a pasta do caso (e o plugin)');
+  assert.ok(!f.includes('Glob') && !f.includes('Grep') && !f.includes('WebFetch'), 'Glob/Grep sem regra solta; WebFetch só por domínio');
   assert.ok(f.filter((x) => x.startsWith('Bash')).every((x) => / (caso (resumo|status|exigencias)|documentos (listar|conferir)|[a-z]+) \*\)$/.test(x)) && !f.some((x) => /caso (etapa|pedido|pedir|anotar|decidir|aprovar)/.test(x)));
   assert.match(regrasDaConversa(), /não grava nada.*Proposta de pedido:/s);
   assert.throws(() => argumentosDoClaude({ prompt: 'p', caso: CASO, conversa: { agente: 'inventado', sessao: 'x' } }), /Especialista inválido/);
@@ -189,7 +191,12 @@ test('conversa com especialista: a sessão é o agente, continua pela mesma sess
   assert.match(sessao, /^[0-9a-f-]{36}$/);
   assert.equal(c2[c2.indexOf('--resume') + 1], sessao, 'a segunda pergunta continua a mesma sessão');
   assert.ok(!c2.includes('--session-id'));
-  assert.match(c1[c1.indexOf('-p') + 1], new RegExp(`casos/${CASO}.*Quanto tempo especial`));
+  assert.match(c1[c1.indexOf('-p') + 1], new RegExp(`Caso ${CASO}.*Quanto tempo especial`));
+  const [r1c] = readFileSync(REGISTRO, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((l) => l.argv.includes('--agent'));
+  assert.equal(r1c.cwd, join(ESC, 'casos', CASO), 'a conversa roda na pasta do caso');
+  assert.equal(c1[c1.indexOf('--setting-sources') + 1], '', 'sem a configuração de quem roda o painel');
+  assert.ok(c1.includes('--strict-mcp-config'));
+  assert.equal(c1[c1.indexOf('--tools') + 1], 'Read,Glob,Grep,Bash,Skill,TodoWrite,WebSearch,WebFetch');
   assert.equal(c2[c2.indexOf('-p') + 1], 'E se o PPP for recusado?');
   const c = ex.conversa(r1.conversa.id);
   assert.equal(c.turnos.length, 2);
@@ -321,4 +328,35 @@ test('laço das automações: roda o passo pelo adv, manda o primeiro pedido e n
   await laco.passo();
   assert.equal(chamadas.length, 1, 'com uma automática em curso, nem roda o passo');
   assert.deepEqual([laco.ultimo().feito, laco.ultimo().para_rodar], [1, 2]);
+});
+
+test('isolamento do claude (auditoria 07/12/2026): sem configuração da conta, sem chave no ambiente, Glob/Grep sem regra solta, web só oficial', async () => {
+  const { ambienteDoClaude, isolamentoDoClaude, FERRAMENTAS_CLI, DOMINIOS_WEB, ferramentasDaLia, LEITURAS_RESERVADAS } = await import('../../painel-web/servidor/lia.mjs');
+  const { ferramentasDoPedido, ferramentasDoMarketing, NEGADAS_AO_MARKETING } = await import('../../painel-web/servidor/executor.mjs');
+  const amb = ambienteDoClaude({ PATH: '/bin', HOME: '/h', ANTHROPIC_API_KEY: 'sk-ant-x', FAL_KEY: 'f', ADV_TOKEN_WHATSAPP: 't', CLAUDE_CODE_OAUTH_TOKEN: 'o', SENHA_X: 's' });
+  assert.deepEqual(Object.keys(amb).sort(), ['CLAUDE_CODE_OAUTH_TOKEN', 'HOME', 'PATH'], 'a chave da API não passa na frente do login');
+  for (const modo of ['pedido', 'conversa', 'lia', 'marketing']) {
+    const a = isolamentoDoClaude(RAIZ_PLUGIN, modo);
+    assert.equal(a[a.indexOf('--setting-sources') + 1], '');
+    assert.ok(a.includes('--strict-mcp-config'));
+    assert.equal(a[a.indexOf('--tools') + 1], FERRAMENTAS_CLI[modo].join(','));
+    assert.equal(a.includes('--mcp-config'), modo !== 'marketing');
+  }
+  assert.ok(!FERRAMENTAS_CLI.marketing.includes('Bash') && !FERRAMENTAS_CLI.marketing.includes('WebFetch'));
+  assert.ok(!FERRAMENTAS_CLI.lia.includes('WebFetch') && !FERRAMENTAS_CLI.conversa.includes('Write'));
+  const pedido = ferramentasDoPedido(CASO, RAIZ_PLUGIN);
+  const lia = ferramentasDaLia(RAIZ_PLUGIN, '');
+  const mkt = ferramentasDoMarketing('2026-12-08-ficticia-1', RAIZ_PLUGIN, RAIZ_PLUGIN);
+  for (const lista of [pedido, lia, mkt]) {
+    assert.ok(!lista.includes('Glob') && !lista.includes('Grep'), 'Glob/Grep liberados sem caminho liam o computador inteiro');
+    assert.ok(!lista.includes('WebFetch'), 'WebFetch só com domínio');
+  }
+  assert.deepEqual(pedido.filter((x) => x.startsWith('WebFetch(')), DOMINIOS_WEB.map((d) => `WebFetch(domain:${d})`));
+  assert.ok(pedido.includes('mcp__adv-dados') && !pedido.some((x) => x.startsWith('mcp__plugin_')));
+  assert.ok(LEITURAS_RESERVADAS.includes('Read(//run/secrets/**)') && LEITURAS_RESERVADAS.includes('Read(./.painel-web/*.json)'));
+  assert.ok(NEGADAS_AO_MARKETING.includes('Read(./casos/**)'));
+  const { MODELO_COORDENADOR } = await import('../../painel-web/servidor/executor.mjs');
+  const args = argumentosDoClaude({ prompt: 'p', caso: CASO });
+  assert.equal(args[args.indexOf('--model') + 1], MODELO_COORDENADOR);
+  assert.match(readFileSync(join(RAIZ_PLUGIN, 'referencias', 'roteamento.md'), 'utf8'), new RegExp(`Coordenador: .*\`${MODELO_COORDENADOR}\``));
 });

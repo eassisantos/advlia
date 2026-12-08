@@ -1,9 +1,10 @@
 ---
 name: calculista
 description: "ADV — planejamento de aposentadoria: regras da EC 103, data provável e RMI, só com o adv. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task]
+tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
+color: green
 skills:
   - protocolo-adv
 ---

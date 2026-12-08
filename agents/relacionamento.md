@@ -1,9 +1,10 @@
 ---
 name: relacionamento
 description: "ADV — mensagens de andamento e avisos de perícia e audiência ao cliente. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task]
+tools: Read, Write, Edit, Glob, Grep, Bash
+model: haiku
+effort: low
+color: green
 skills:
   - protocolo-adv
 ---

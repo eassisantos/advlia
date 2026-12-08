@@ -72,7 +72,7 @@ export const FRASES_PROIBIDAS = [
 
 /** Padrões de saída barrados no serviço B (além das frases exatas). */
 export const PADROES_PROIBIDOS = [
-  { re: /\bgaranti(?:do|da|mos|r)\b/i, motivo: 'promessa de resultado' },
+  { re: /\bgarant(?:o|imos|ido|ida|idos|idas|ir|irá|iria)\b/i, motivo: 'promessa de resultado' },
   { re: /\b(?:com certeza|certamente)\b[^.!?]{0,40}\b(?:ganh|aprov|sai|consegu|receb)/i, motivo: 'promessa de resultado' },
   { re: /\b(?:voc[eê]|a senhora|o senhor)\s+(?:j[aá]\s+)?(?:tem|n[aã]o tem)\s+direito\b/i, motivo: 'conclusão jurídica (mérito)' },
   { re: /\bperd(?:eu|eram|eu-se)\s+(?:o\s+|os\s+)?(?:direito|prazo)/i, motivo: 'afirmar perda de direito ou de prazo (quem decide é a advogada)', exceto: /n[ãa]o\s+(?:diga|significa|quer dizer)[^.]*perd/i },

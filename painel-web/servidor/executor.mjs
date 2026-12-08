@@ -11,7 +11,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { textoDoPedido, AGENTES_DA_EQUIPE } from '../../ferramentas/lib/escritorio/equipe.mjs';
 import { ID_CASO, ID_CAMPANHA } from './adv.mjs';
 import { TAREFAS_EQUIPE, CODIGO_ANUNCIO, PASTA_MARKETING, CLIENTE_EMA, PASTA_EQUIPE } from '../../ferramentas/lib/escritorio/marketing.mjs';
-import { argumentosDaLia, contextoDaPergunta, textoDaPergunta, extrairPropostas, passoHumano, PROPOSTA_MINUTOS, LEITURAS_RESERVADAS } from './lia.mjs';
+import { argumentosDaLia, contextoDaPergunta, textoDaPergunta, extrairPropostas, passoHumano, PROPOSTA_MINUTOS, LEITURAS_RESERVADAS,
+  isolamentoDoClaude, ambienteDoClaude, webDosDominios, MCP_ADV } from './lia.mjs';
 import { criarLoginClaude } from './login-claude.mjs';
 import { criarAnexos } from './anexos.mjs';
 import { caminhoDaRegra, advNoComando, regrasDoAdv, resolverClaude } from './plataforma.mjs';
@@ -77,10 +78,10 @@ export function motivoDoCli(texto) {
 export function ferramentasDoPedido(caso, raiz = RAIZ_PLUGIN) {
   if (!ID_CASO.test(caso)) throw recusa(400, 'caso_invalido', 'caso inválido');
   return [
-    'Read(./**)', `Read(${caminhoDaRegra(raiz)}/**)`, 'Glob', 'Grep', 'Skill', 'Agent', 'Task', 'TodoWrite',
+    'Read(./**)', `Read(${caminhoDaRegra(raiz)}/**)`, 'Skill', 'Agent', 'Task', 'TodoWrite',
     `Write(./casos/${caso}/**)`, `Edit(./casos/${caso}/**)`,
     ...regrasDoAdv(raiz, COMANDOS_DO_PEDIDO, { semArgs: true }),
-    'WebSearch', 'WebFetch', 'mcp__plugin_adv_adv-dados',
+    ...webDosDominios(), MCP_ADV,
   ];
 }
 
@@ -104,9 +105,9 @@ export const regrasDaConversa = (raiz = RAIZ_PLUGIN) => [
 export function ferramentasDaConversa(caso, raiz = RAIZ_PLUGIN) {
   if (!ID_CASO.test(caso)) throw recusa(400, 'caso_invalido', 'caso inválido');
   return [
-    `Read(./casos/${caso}/**)`, `Read(${caminhoDaRegra(raiz)}/**)`, 'Glob', 'Grep', 'Skill', 'TodoWrite',
+    'Read(./**)', `Read(${caminhoDaRegra(raiz)}/**)`, 'Skill', 'TodoWrite',
     ...regrasDoAdv(raiz, COMANDOS_DE_CONSULTA),
-    'WebSearch', 'WebFetch', 'mcp__plugin_adv_adv-dados',
+    ...webDosDominios(), MCP_ADV,
   ];
 }
 
@@ -133,15 +134,22 @@ export function ferramentasDoMarketing(campanha, raiz = RAIZ_PLUGIN, ema = null)
   const equipe = `./${PASTA_MARKETING}/${CLIENTE_EMA}/${campanha}/${PASTA_EQUIPE}/**`;
   return [
     `Read(./${PASTA_MARKETING}/${CLIENTE_EMA}/**)`, `Read(${caminhoDaRegra(join(raiz, 'referencias'))}/**)`, ...(ema ? [`Read(${caminhoDaRegra(ema)}/**)`] : []),
-    'Glob', 'Grep', 'Skill', 'TodoWrite', `Write(${equipe})`, `Edit(${equipe})`,
+    'Skill', 'TodoWrite', `Write(${equipe})`, `Edit(${equipe})`,
   ];
 }
 export function argumentosDoMarketing({ prompt, campanha, agente, orcamento = ORCAMENTO_PADRAO_USD, raiz = RAIZ_PLUGIN, ema = raizDoEma(raiz) }) {
   if (!Object.values(TAREFAS_EQUIPE).some((t) => t.agente === agente)) throw recusa(400, 'agente', 'Agente do EMA inválido.');
   return ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--plugin-dir', raiz, ...(ema ? ['--plugin-dir', ema] : []),
-    '--permission-mode', 'dontAsk', '--agent', `ema:${agente}`, '--allowedTools', ...ferramentasDoMarketing(campanha, raiz, ema), '--disallowedTools', ...LEITURAS_RESERVADAS,
+    '--permission-mode', 'dontAsk', ...isolamentoDoClaude(raiz, 'marketing'), '--agent', `ema:${agente}`, '--allowedTools', ...ferramentasDoMarketing(campanha, raiz, ema),
+    '--disallowedTools', ...LEITURAS_RESERVADAS, ...NEGADAS_AO_MARKETING,
     '--append-system-prompt', regrasDoMarketing(), '--max-budget-usd', String(orcamento)];
 }
+
+/** Modelo do coordenador nos pedidos da fila (= "Coordenador" em referencias/roteamento.md; teste painel-web-executor). */
+export const MODELO_COORDENADOR = 'sonnet';
+
+/** O marketing não lê dado de cliente (a campanha informa; não usa caso nem conversa do WhatsApp). */
+export const NEGADAS_AO_MARKETING = ['Read(./casos/**)', 'Read(./atendimento/**)', 'Read(./intimacoes/**)'];
 
 /** Argumentos do `claude -p` (sem shell: vão direto ao spawn). Com `conversa`, é a vez de uma conversa com o especialista. */
 export function argumentosDoClaude({ prompt, caso, orcamento = ORCAMENTO_PADRAO_USD, raiz = RAIZ_PLUGIN, conversa = null }) {
@@ -149,10 +157,11 @@ export function argumentosDoClaude({ prompt, caso, orcamento = ORCAMENTO_PADRAO_
   if (conversa?.agente === 'lia') return argumentosDaLia({ prompt, sessao: conversa.sessao, continua: conversa.continua, orcamento, raiz, anexos: conversa.anexos || '' });
   if (conversa) {
     if (!AGENTES_DA_EQUIPE.includes(conversa.agente)) throw recusa(400, 'agente', 'Especialista inválido.');
-    return [...base, '--agent', `adv:${conversa.agente}`, ...(conversa.continua ? ['--resume', conversa.sessao] : ['--session-id', conversa.sessao]),
+    return [...base, ...isolamentoDoClaude(raiz, 'conversa'), '--agent', `adv:${conversa.agente}`, ...(conversa.continua ? ['--resume', conversa.sessao] : ['--session-id', conversa.sessao]),
       '--allowedTools', ...ferramentasDaConversa(caso, raiz), '--disallowedTools', ...LEITURAS_RESERVADAS, '--append-system-prompt', regrasDaConversa(raiz), '--max-budget-usd', String(orcamento)];
   }
-  return [...base,
+  // O coordenador do pedido roda no modelo da tabela de roteamento (antes, no da conta); cada especialista no dele.
+  return [...base, '--model', MODELO_COORDENADOR, ...isolamentoDoClaude(raiz, 'pedido'),
     '--allowedTools', ...ferramentasDoPedido(caso, raiz),
     '--disallowedTools', ...LEITURAS_RESERVADAS, ...NEGADAS_DO_PEDIDO,
     '--append-system-prompt', regrasDaExecucao(raiz),
@@ -410,7 +419,11 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     const n = cv.turnos.findIndex((t) => t.execucao === x.id);
     if (n <= 0) return { continua: false, prompt: x.prompt };
     const feitos = cv.turnos.slice(0, n).map((t) => ({ t, e: execucoes.get(t.execucao) })).filter((v) => v.e?.estado === 'concluida');
-    if (feitos.length && feitos.at(-1).e.caminho !== 'api') return { continua: true, prompt: x.prompt };
+    // A sessão do CLI fica guardada pela pasta de trabalho: a conversa com especialista de antes da 0.150.1 rodava na
+    // pasta do escritório e não se retoma da pasta do caso (vira sessão nova, com o histórico no pedido).
+    const mesmaPasta = cv.agente === 'lia' || cv.pasta_do_caso;
+    if (feitos.length && feitos.at(-1).e.caminho !== 'api' && mesmaPasta) return { continua: true, prompt: x.prompt };
+    if (cv.agente !== 'lia') cv.pasta_do_caso = true;
     cv.sessao = randomUUID();
     gravarConversa(cv);
     const antes = feitos.slice(-6).map(({ t, e }) => `Pergunta: ${corta(t.pergunta, 2000)}\nResposta: ${corta(e.resumo, 2000)}`).join('\n\n');
@@ -433,8 +446,11 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     const { continua, prompt } = cv ? sessaoDoCli(x, cv) : { continua: false, prompt: x.prompt };
     const args = x.campanha ? argumentosDoMarketing({ prompt, campanha: x.campanha, agente: x.agente_ema, orcamento, raiz, ema: raizDoEma(raiz, ambiente) })
       : argumentosDoClaude({ prompt, caso: x.caso, orcamento, raiz, conversa: cv ? { agente: cv.agente, sessao: cv.sessao, continua, ...(cv.agente === 'lia' ? { anexos: anexos.pastaDaConversa(cv.id) } : {}) } : null });
+    // Conversa com especialista: a pasta de trabalho é a do caso (o que está nela o `claude` já lê; antes, o escritório
+    // inteiro). Ambiente sem chaves: a chave da API passava na frente do login.
+    const cwd = cv && cv.agente !== 'lia' ? join(esc, 'casos', cv.caso) : esc;
     const filho = spawn(bin, [...binArgs, ...args],
-      { cwd: esc, env: ambiente, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      { cwd, env: ambienteDoClaude(ambiente), stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     x._filho = filho;
     let resto = '';
     let ultimaGravacao = 0;
@@ -480,13 +496,13 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
     async descreverCaminhos() {
       const reserva = temReserva();
       if (!claudeCliDisponivel(bin, ambiente)) return reserva ? 'só pela API (não há Claude CLI)' : `ATENÇÃO: ${oQueFalta.nao_instalado}`;
-      const logado = await new Promise((ok) => execFile(bin, [...binArgs, 'auth', 'status'], { env: ambiente, timeout: 20_000, windowsHide: true },
+      const logado = await new Promise((ok) => execFile(bin, [...binArgs, 'auth', 'status'], { env: ambienteDoClaude(ambiente), timeout: 20_000, windowsHide: true },
         (_e, saida) => { try { ok(JSON.parse(saida).loggedIn === true); } catch { ok(null); } }));
       if (logado === false) return reserva ? `pela API: o Claude CLI está sem login. ${comoLogar}` : `ATENÇÃO: ${oQueFalta.sem_login}`;
       return `Claude CLI primeiro${reserva ? ', API como reserva' : ' (sem chave da API de reserva)'}`;
     },
     /** Login do Claude CLI pelo painel (rotas /api/claude). */
-    claude: criarLoginClaude({ bin, binArgs, ambiente, disponivel: () => claudeCliDisponivel(bin, ambiente) }),
+    claude: criarLoginClaude({ bin, binArgs, ambiente: ambienteDoClaude(ambiente), disponivel: () => claudeCliDisponivel(bin, ambiente) }),
     estado: () => ({ reserva_api: temReserva(), ligado, modo: claudeCliDisponivel(bin, ambiente) ? 'claude-cli' : temChaveAnthropic(esc, ambiente) ? 'anthropic-api' : 'indisponivel',
       orcamento_usd: orcamento, tempo_maximo_min: tempoMaximoMin, rodando: atual ? atual.id : null, fila: fila.length, automatica: automaticaEmCurso(), modelos }),
     async rodar(corpo, sessao) {
@@ -575,7 +591,7 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
         const agente = String(corpo.agente || '');
         if (!ID_CASO.test(caso)) throw recusa(400, 'caso', 'Caso inválido.');
         if (!AGENTES_DA_EQUIPE.includes(agente)) throw recusa(400, 'agente', 'Especialista inválido.');
-        c = { id: `c-${randomBytes(6).toString('hex')}`, caso, agente, sessao: randomUUID(), por: sessao.nome, criada_em: new Date().toISOString(), turnos: [] };
+        c = { id: `c-${randomBytes(6).toString('hex')}`, caso, agente, sessao: randomUUID(), por: sessao.nome, criada_em: new Date().toISOString(), pasta_do_caso: true, turnos: [] };
         conversas.set(c.id, c);
       }
       const primeira = !c.turnos.length;
@@ -585,7 +601,7 @@ export function criarExecutor({ escritorio, leitor, ligado = false, orcamento = 
       const presos = lia ? anexos.prender(metas, c.id) : [];
       const x = { id: `x-${randomBytes(6).toString('hex')}`, caso: c.caso, agente: c.agente, conversa: c.id, por: sessao.nome, estado: 'na_fila', criada_em: new Date().toISOString(),
         prompt: lia ? textoDaPergunta(pergunta, contexto, { pessoa: sessao.nome, primeira, anexos: presos })
-          : primeira ? `Caso casos/${c.caso} (pasta do caso no escritório). Pergunta da advogada (${sessao.nome}): ${pergunta}` : pergunta, eventos: [] };
+          : primeira ? `Caso ${c.caso}: a pasta do caso é a pasta atual (no adv, --caso .). Pergunta da advogada (${sessao.nome}): ${pergunta}` : pergunta, eventos: [] };
       execucoes.set(x.id, x);
       gravar(x);
       c.turnos.push({ execucao: x.id, pergunta, em: x.criada_em, ...(contexto && (contexto.tela || contexto.casos.length || contexto.contatos) ? { contexto } : {}),

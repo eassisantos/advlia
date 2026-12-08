@@ -1,9 +1,10 @@
 ---
 name: estrategista
 description: "ADV — viabilidade e estratégia: via, competência, DER, pedidos, provas, riscos. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task]
+tools: Read, Write, Edit, Glob, Grep, Bash
+model: opus
+effort: high
+color: yellow
 skills:
   - protocolo-adv
 ---

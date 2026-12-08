@@ -54,58 +54,62 @@ function notaDoTurno(estado, cfg, agora, extras, { propostaPadrao = false } = {}
 
 const textoDe = (content) => content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
 
-/** Chama o modelo com o laço de ferramentas. Devolve { texto, mensagens (para persistir), recusou }. */
+/**
+ * Chama o modelo com o laço de ferramentas. Devolve { texto, mensagens (para persistir), recusou }.
+ * Resposta barrada pelas guardas: a correção entra como mensagem de sistema DEPOIS do que já aconteceu no turno, e o
+ * modelo reescreve só o texto. Antes o turno recomeçava da mensagem da pessoa e as ferramentas rodavam de novo
+ * (auditoria de 07/12/2026: a consulta ficava marcada e a pessoa ouvia "esse horário não está livre").
+ */
 async function conversar({ cliente, cfg, ctx, historico, conteudoUsuario, nota }) {
-  const base = [...historico, { role: 'user', content: conteudoUsuario }];
-  let correcao = '';
-  for (let tentativa = 0; tentativa < 2; tentativa++) {
-    let barrou = false;
-    const msgs = [...base, { role: 'system', content: nota + (correcao ? `\nCorreção: a resposta anterior foi barrada (${correcao}). Reescreva sem isso.` : '') }];
-    for (let volta = 0; volta < MAX_VOLTAS; volta++) {
-      const params = {
-        model: cfg.modelo.id,
-        max_tokens: 16000,
-        system: [{ type: 'text', text: instrucoes(cfg), cache_control: { type: 'ephemeral' } }],
-        tools: DEFINICOES,
-        messages: msgs,
-        output_config: { effort: cfg.modelo.esforco },
-        cache_control: { type: 'ephemeral' },
-        ...(cfg.modelo.fallbacks ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
-      };
-      const r = await cliente.beta.messages.create(params);
-      if (r.stop_reason === 'refusal') return { recusou: true, mensagens: [] };
-      if (r.stop_reason === 'max_tokens') throw new ErroAdv('resposta cortada (max_tokens)');
-      const usos = r.content.filter((b) => b.type === 'tool_use');
-      if (r.stop_reason === 'tool_use' || usos.length) {
-        msgs.push({ role: 'assistant', content: r.content });
-        const resultados = usos.map((u) => {
-          try { return { type: 'tool_result', tool_use_id: u.id, content: executar(u.name, u.input, ctx) }; } catch (e) {
-            return { type: 'tool_result', tool_use_id: u.id, content: e instanceof ErroAdv ? e.message : `Erro: ${e.message}`, is_error: true };
-          }
-        });
-        msgs.push({ role: 'user', content: resultados });
-        continue;
-      }
-      if (r.stop_reason === 'pause_turn') { msgs.push({ role: 'assistant', content: r.content }); continue; }
-      const texto = textoDe(r.content);
-      const conf = conferirSaida(texto, { permitidos: [ctx.estado.proposta?.texto, ctx.estado.contrato?.texto].filter(Boolean), evitar: cfg.voz?.evitar });
-      // Fase cliente (Lote 3): data só se veio de ferramenta (deste turno ou do histórico) ou da própria pessoa.
-      if (ctx.estado.fase === 'cliente') {
-        const inventadas = datasInventadas(texto, datasDoTexto(`${hojeLocal(ctx.agora)} ${JSON.stringify(msgs.filter((m) => m.role !== 'system'))}`));
-        if (inventadas.length) { conf.ok = false; conf.motivos.push(`data que não veio do caso nem da pessoa: ${inventadas.join(', ')}`); }
-      }
-      if (conf.ok) {
-        msgs.push({ role: 'assistant', content: r.content });
-        return { texto, mensagens: msgs.slice(historico.length), recusou: false };
-      }
-      correcao = conf.motivos.join('; ');
-      ctx.eventos.push({ tipo: 'barrada', motivos: conf.motivos });
-      barrou = true;
-      break; // refaz a partir da mensagem do usuário, com a correção na nota (não grava a resposta barrada)
+  const msgs = [...historico, { role: 'user', content: conteudoUsuario }, { role: 'system', content: nota }];
+  let correcoes = 0;
+  let ultimaCorrecao = '';
+  for (let volta = 0; volta < MAX_VOLTAS; volta++) {
+    const params = {
+      model: cfg.modelo.id,
+      max_tokens: 16000,
+      system: [{ type: 'text', text: instrucoes(cfg), cache_control: { type: 'ephemeral' } }],
+      tools: DEFINICOES,
+      messages: msgs,
+      output_config: { effort: cfg.modelo.esforco },
+      cache_control: { type: 'ephemeral' },
+      // Haiku 5.5 não tem fallback no servidor (com "default", a recusa fica; com lista, 400).
+      ...(cfg.modelo.fallbacks && !/haiku/.test(cfg.modelo.id) ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
+    };
+    const r = await cliente.beta.messages.create(params);
+    if (r.stop_reason === 'refusal') return { recusou: true, mensagens: [] };
+    if (r.stop_reason === 'max_tokens') throw new ErroAdv('resposta cortada (max_tokens)');
+    const usos = r.content.filter((b) => b.type === 'tool_use');
+    if (r.stop_reason === 'tool_use' || usos.length) {
+      msgs.push({ role: 'assistant', content: r.content });
+      const resultados = usos.map((u) => {
+        try { return { type: 'tool_result', tool_use_id: u.id, content: executar(u.name, u.input, ctx) }; } catch (e) {
+          return { type: 'tool_result', tool_use_id: u.id, content: e instanceof ErroAdv ? e.message : `Erro: ${e.message}`, is_error: true };
+        }
+      });
+      msgs.push({ role: 'user', content: resultados });
+      continue;
     }
-    if (!barrou) throw new ErroAdv('laço de ferramentas sem fim');
+    if (r.stop_reason === 'pause_turn') { msgs.push({ role: 'assistant', content: r.content }); continue; }
+    const texto = textoDe(r.content);
+    const conf = conferirSaida(texto, { permitidos: [ctx.estado.proposta?.texto, ctx.estado.contrato?.texto].filter(Boolean), evitar: cfg.voz?.evitar });
+    // Fase cliente (Lote 3): data só se veio de ferramenta (deste turno ou do histórico) ou da própria pessoa.
+    if (ctx.estado.fase === 'cliente') {
+      const inventadas = datasInventadas(texto, datasDoTexto(`${hojeLocal(ctx.agora)} ${JSON.stringify(msgs.filter((m) => m.role !== 'system'))}`));
+      if (inventadas.length) { conf.ok = false; conf.motivos.push(`data que não veio do caso nem da pessoa: ${inventadas.join(', ')}`); }
+    }
+    if (conf.ok) {
+      msgs.push({ role: 'assistant', content: r.content });
+      return { texto, mensagens: msgs.slice(historico.length), recusou: false };
+    }
+    ultimaCorrecao = conf.motivos.join('; ');
+    ctx.eventos.push({ tipo: 'barrada', motivos: conf.motivos });
+    if (++correcoes > 1) break;
+    // A resposta barrada não entra no histórico: a correção vem logo depois do último resultado de ferramenta.
+    msgs.push({ role: 'system', content: `Correção: a sua resposta foi barrada (${ultimaCorrecao}). O que as ferramentas fizeram neste turno já está feito: não repita. Escreva de novo só a mensagem para a pessoa, sem isso.` });
   }
-  return { texto: null, mensagens: [], recusou: false, barrada: correcao };
+  if (!correcoes) throw new ErroAdv('laço de ferramentas sem fim');
+  return { texto: null, mensagens: [], recusou: false, barrada: ultimaCorrecao };
 }
 
 /**

@@ -7,6 +7,7 @@
 // ```proposta``` com JSON), que a pessoa confirma na tela: a confirmação é uma ação da lista fechada do painel
 // (servidor/acoes.mjs), feita por quem está logado, e a proposta expira.
 import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
 import { caminhoDaRegra, advNoComando, regrasDoAdv } from './plataforma.mjs';
 import { ID_CASO, ID_CONTATO } from './adv.mjs';
 import { ID_ANEXO } from './anexos.mjs';
@@ -50,22 +51,70 @@ export const regrasDaLia = (raiz) => [
 export function ferramentasDaLia(raiz, anexos = '') {
   return [
     ...(anexos ? [`Read(${caminhoDaRegra(anexos)}/**)`] : []),
-    'Read(./casos/**)', 'Read(./atendimento/**)', 'Read(./relatorios/**)', 'Read(./intimacoes/**)', `Read(${caminhoDaRegra(raiz)}/**)`, 'Glob', 'Grep', 'Skill', 'TodoWrite',
+    'Read(./casos/**)', 'Read(./atendimento/**)', 'Read(./relatorios/**)', 'Read(./intimacoes/**)', `Read(${caminhoDaRegra(raiz)}/**)`, 'Skill', 'TodoWrite',
     ...regrasDoAdv(raiz, COMANDOS_DA_LIA, { semArgs: true }),
-    'mcp__plugin_adv_adv-dados',
+    MCP_ADV,
   ];
 }
-/** O mesmo reservado da API (agente-api), nas regras do Claude CLI: vale para a Lia, conversas, pedidos e marketing. */
-export const LEITURAS_RESERVADAS = ['Read(./chaves/**)', 'Read(./.painel-web/usuarios.json)', 'Read(./.painel-web/conversas/**)',
-  'Read(./.painel-web/execucoes/**)', 'Read(./**/*.env)', 'Read(//claude/**)', 'Read(~/.claude/.credentials.json)'];
+/**
+ * O mesmo reservado da API (agente-api), nas regras do Claude CLI: vale para a Lia, conversas, pedidos e marketing. O
+ * que está na pasta de trabalho do `claude` já vem liberado para leitura (auditoria de 07/12/2026), por isso cada
+ * arquivo do painel entra aqui; `Grep` e `Glob` respeitam estas negações.
+ */
+export const LEITURAS_RESERVADAS = ['Read(./chaves/**)', 'Read(./.painel-web/*.json)', 'Read(./.painel-web/conversas/**)',
+  'Read(./.painel-web/execucoes/**)', 'Read(./.painel-web/envios/**)', 'Read(./.painel-web/lia/anexos/_soltos/**)', 'Read(./**/*.env)', 'Read(./**/*.env.*)',
+  'Read(//claude/**)', 'Read(//run/secrets/**)', 'Read(//proc/**)', 'Read(~/.claude/.credentials.json)'];
+
+/**
+ * Isolamento do `claude` rodado pelo painel (auditoria de 07/12/2026). Sem ele, a sessão herdava a configuração de quem
+ * roda o painel: conectores MCP, plugins, regras `allow`, ganchos e CLAUDE.md da conta. `--tools` diz quais ferramentas
+ * existem; `Glob` e `Grep` existem, mas sem regra própria (só alcançam o que o `Read` alcança: a pasta de trabalho e o
+ * que estiver em `Read(...)`). Antes estavam liberados sem caminho e liam qualquer arquivo do computador.
+ */
+export const FERRAMENTAS_CLI = {
+  pedido: ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash', 'Skill', 'Task', 'TodoWrite', 'WebSearch', 'WebFetch'],
+  conversa: ['Read', 'Glob', 'Grep', 'Bash', 'Skill', 'TodoWrite', 'WebSearch', 'WebFetch'],
+  lia: ['Read', 'Glob', 'Grep', 'Bash', 'Skill', 'TodoWrite'],
+  marketing: ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'TodoWrite'],
+};
+/** O servidor MCP do plugin, declarado à parte (o isolamento desliga os da conta). */
+export const MCP_ADV = 'mcp__adv-dados';
+/**
+ * Páginas que a IA pode abrir (WebFetch): só os domínios oficiais da pesquisa (tribunais, governo, legislativo). Um texto
+ * plantado num documento não consegue mandar dados para um endereço qualquer. Mudou a lista: referencias/roteamento.md.
+ */
+export const DOMINIOS_WEB = ['*.jus.br', '*.gov.br', '*.leg.br'];
+export const webDosDominios = () => ['WebSearch', ...DOMINIOS_WEB.map((d) => `WebFetch(domain:${d})`)];
+export function isolamentoDoClaude(raiz, modo) {
+  const mcp = modo !== 'marketing' ? ['--mcp-config', JSON.stringify({ mcpServers: { 'adv-dados': { command: process.execPath, args: [join(raiz, 'servidor', 'index.mjs')] } } })] : [];
+  return ['--setting-sources', '', '--strict-mcp-config', ...mcp, '--tools', FERRAMENTAS_CLI[modo].join(',')];
+}
+/**
+ * O ambiente do `claude`: sem chaves nem segredos. A chave da API no ambiente passava na frente do login (o "CLI
+ * primeiro" virava API paga) e os outros segredos iam junto. A chave continua para a reserva pela API (agente-api).
+ */
+export const SEGREDO_NO_AMBIENTE = /(KEY|TOKEN|SECRET|SENHA|PASSWORD|CHAVE|CREDENTIAL)/i;
+export function ambienteDoClaude(ambiente = process.env) {
+  return Object.fromEntries(Object.entries(ambiente).filter(([k, v]) => v !== undefined && (k === 'CLAUDE_CODE_OAUTH_TOKEN' || !SEGREDO_NO_AMBIENTE.test(k))));
+}
+/** Anexos de outras conversas da Lia: a de agora lê só os dela. */
+export function anexosDeOutras(anexos) {
+  if (!anexos) return [];
+  const base = join(anexos, '..');
+  try {
+    return readdirSync(base, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== '_soltos' && join(base, d.name) !== anexos)
+      .map((d) => `Read(./.painel-web/lia/anexos/${d.name}/**)`);
+  } catch { return []; }
+}
 /** Negadas mesmo que casem com uma permitida (ex.: `caso resumo --gravar`, `intimacoes --registrar`). */
-export const ferramentasNegadasDaLia = () => [...LEITURAS_RESERVADAS, ...OPCOES_NEGADAS.map((o) => `Bash(*${o}*)`), 'Write', 'Edit', 'NotebookEdit', 'WebFetch', 'WebSearch'];
+export const ferramentasNegadasDaLia = (anexos = '') => [...LEITURAS_RESERVADAS, ...anexosDeOutras(anexos), ...OPCOES_NEGADAS.map((o) => `Bash(*${o}*)`), 'Write', 'Edit', 'NotebookEdit', 'WebFetch', 'WebSearch'];
 
 /** `anexos`: a pasta dos anexos DESTA conversa (a única de anexos que ela lê). */
 export function argumentosDaLia({ prompt, sessao, continua, orcamento, raiz, anexos = '' }) {
   return ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--plugin-dir', raiz, '--permission-mode', 'dontAsk', '--model', MODELO_LIA,
+    ...isolamentoDoClaude(raiz, 'lia'),
     ...(continua ? ['--resume', sessao] : ['--session-id', sessao]),
-    '--allowedTools', ...ferramentasDaLia(raiz, anexos), '--disallowedTools', ...ferramentasNegadasDaLia(),
+    '--allowedTools', ...ferramentasDaLia(raiz, anexos), '--disallowedTools', ...ferramentasNegadasDaLia(anexos),
     '--append-system-prompt', regrasDaLia(raiz), '--max-budget-usd', String(orcamento)];
 }
 
@@ -149,6 +198,6 @@ export function passoHumano(e) {
   if (e.nome === 'Read') return { texto: /lia\/anexos\//.test(r) ? 'Leu o anexo' : /casos\//.test(r) ? 'Leu um arquivo do caso' : /atendimento\//.test(r) ? 'Leu o atendimento' : 'Leu uma referência', detalhe: r };
   if (e.nome === 'Glob' || e.nome === 'Grep') return { texto: 'Procurou nos arquivos', detalhe: r };
   if (e.nome === 'Skill') return { texto: 'Abriu o guia da equipe', detalhe: r };
-  if (String(e.nome).startsWith('mcp__')) return { texto: 'Consultou uma fonte pública', detalhe: String(e.nome).replace(/^mcp__plugin_adv_adv-dados__/, '') };
+  if (String(e.nome).startsWith('mcp__')) return { texto: 'Consultou uma fonte pública', detalhe: String(e.nome).replace(/^mcp__(?:plugin_adv_)?adv-dados__/, '') };
   return { texto: e.nome === 'TodoWrite' ? 'Organizou os passos' : `Usou ${e.nome}`, detalhe: r };
 }

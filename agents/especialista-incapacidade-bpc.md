@@ -1,9 +1,10 @@
 ---
 name: especialista-incapacidade-bpc
 description: "ADV — incapacidade (qualidade, carência, DII) e BPC (grupo, renda, cadastro; adv bpc). Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task, search_web]
+tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
+model: sonnet
+effort: high
+color: purple
 skills:
   - protocolo-adv
 ---

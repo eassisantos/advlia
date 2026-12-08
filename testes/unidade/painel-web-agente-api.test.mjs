@@ -218,3 +218,38 @@ test('CLI: os quatro modos negam a leitura do que é reservado', () => {
     assert.ok(i > 0 && LEITURAS_RESERVADAS.every((r) => a.slice(i).includes(r)));
   }
 });
+
+test('API: recusa e resposta cortada terminam em erro; sobrecarga tenta de novo; esforço da tabela (auditoria 07/12/2026)', async () => {
+  const { executarViaApi, MAX_TOKENS_API } = await import('../../painel-web/servidor/agente-api.mjs');
+  const esc = mkdtempSync(join(tmpdir(), 'adv-api-parada-'));
+  mkdirSync(join(esc, 'casos', '2026-001-maria-ficticia'), { recursive: true });
+  const rodar = async (respostas, agente = 'redator') => {
+    const corpos = [];
+    const x = { id: 'x-000000000001', caso: '2026-001-maria-ficticia', agente, prompt: 'p', eventos: [] };
+    let final;
+    await executarViaApi({ x, cv: null, esc, raiz: RAIZ, orcamento: 5, tempoMaximoMin: 1, modelos: { redator: 'opus', relacionamento: 'haiku' },
+      regras: { execucao: 'r', comandosPedido: [], negadasPedido: [] }, ambiente: { ANTHROPIC_API_KEY: 'sk-ant-mock' }, gravar() {}, execucoes: new Map(), anexos: {},
+      fetchFn: async (_u, o) => { corpos.push({ corpo: JSON.parse(o.body), cabecalhos: o.headers }); const r = respostas.shift(); return r.status ? new Response('ocupado', { status: r.status, headers: { 'retry-after': '0.01' } }) : new Response(JSON.stringify({ usage: {}, ...r }), { status: 200 }); },
+      onTerminar: ({ estado }) => { final = estado; } });
+    return { x, final, corpos };
+  };
+  try {
+    const recusa = await rodar([{ stop_reason: 'refusal', stop_details: { category: 'cyber' }, content: [] }]);
+    assert.equal(recusa.final, 'erro');
+    assert.match(recusa.x.erro, /recusou.*cyber/);
+    const cortada = await rodar([{ stop_reason: 'max_tokens', content: [{ type: 'text', text: 'A petição começa' }] }]);
+    assert.equal(cortada.final, 'erro');
+    assert.match(cortada.x.erro, /cortada/);
+    const ok = await rodar([{ status: 529 }, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'pronto' }] }]);
+    assert.equal(ok.final, 'concluida');
+    assert.equal(ok.corpos.length, 2, 'tentou de novo depois do 529');
+    const c = ok.corpos[1].corpo;
+    assert.equal(c.max_tokens, MAX_TOKENS_API);
+    assert.equal(c.output_config?.effort, 'high', 'redator: esforço high da tabela');
+    assert.deepEqual(c.cache_control, { type: 'ephemeral' });
+    assert.equal(c.fallbacks, 'default');
+    const haiku = await rodar([{ stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] }], 'relacionamento');
+    assert.equal(haiku.corpos[0].corpo.fallbacks, undefined, 'Haiku 5.5 não tem fallback no servidor');
+    assert.equal(haiku.corpos[0].corpo.output_config?.effort, 'low');
+  } finally { rmSync(esc, { recursive: true, force: true }); }
+});

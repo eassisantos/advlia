@@ -1,9 +1,10 @@
 ---
 name: triagem
 description: "ADV — consulta inicial: benefícios a investigar, documentos a pedir, prazos e riscos. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task]
+tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
+color: cyan
 skills:
   - protocolo-adv
 ---

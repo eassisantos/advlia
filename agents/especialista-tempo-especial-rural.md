@@ -1,9 +1,10 @@
 ---
 name: especialista-tempo-especial-rural
 description: "ADV — tempo especial por período e prova rural ano a ano (adv rural). Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task, search_web]
+tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
+model: sonnet
+effort: high
+color: orange
 skills:
   - protocolo-adv
 ---

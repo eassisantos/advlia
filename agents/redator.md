@@ -1,9 +1,10 @@
 ---
 name: redator
 description: "ADV — peças a partir dos modelos (adv peca nova) e parecer ao cliente, só com fatos e citações conferidos. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task]
+tools: Read, Write, Edit, Glob, Grep, Bash
+model: opus
+effort: high
+color: white
 skills:
   - protocolo-adv
 ---

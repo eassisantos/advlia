@@ -25,6 +25,25 @@ const PRECOS_USD_MILHAO = {
 };
 const MAX_VOLTAS = 12;
 const MAX_ARQUIVO_CHARS = 32_000;
+/**
+ * Por chamada (auditoria de 07/12/2026: 4096 cortava peça e o corte virava "concluída"). Sem streaming, 16 mil é o
+ * recomendado para não estourar o tempo da requisição.
+ */
+export const MAX_TOKENS_API = 16_000;
+/** Novas tentativas em sobrecarga (429, 529 e 5xx), com a espera do retry-after ou 2, 4 s. */
+export const TENTATIVAS_API = 2;
+const MAX_LISTA = 120;
+const MAX_BUSCA_ARQUIVOS = 200;
+
+/** Esforço de cada agente na tabela de referencias/roteamento.md (a Lia e o coordenador ficam no padrão do modelo). */
+export function esforcoDoAgente(raiz, agente) {
+  if (!agente) return null;
+  try {
+    const m = new RegExp(`^\\| ${agente.replace(/[^a-z-]/g, '')} \\| (?:opus|sonnet|haiku) \\| (low|medium|high) \\|`, 'm').exec(readFileSync(join(raiz, 'referencias', 'roteamento.md'), 'utf8'));
+    return m ? m[1] : null;
+  } catch { return null; }
+}
+const espera = (ms, signal) => new Promise((ok) => { const t = setTimeout(ok, ms); signal?.addEventListener('abort', () => { clearTimeout(t); ok(); }, { once: true }); });
 
 /** Confere se o executável do Claude CLI existe no PATH (ou caminho absoluto). */
 export function claudeCliDisponivel(bin, ambiente = process.env) {
@@ -88,7 +107,10 @@ export function reservado(esc, alvo, anexosPasta = '') {
 function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexosPasta, escrita = false }) {
   const bruto = String(caminho || '').replace(/\\/g, '/').trim();
   if (!bruto || bruto.includes('\0')) throw new Error('Caminho inválido.');
-  let absoluto = isAbsolute(bruto) ? resolve(bruto) : resolve(esc, bruto);
+  // Conversa com especialista: a pasta atual é a do caso (igual no CLI); o relativo procura nela primeiro.
+  const pastaAtual = modo === 'conversa' && ID_CASO.test(String(caso)) ? join(esc, 'casos', caso) : esc;
+  let absoluto = isAbsolute(bruto) ? resolve(bruto) : resolve(pastaAtual, bruto);
+  if (pastaAtual !== esc && !isAbsolute(bruto) && !existsSync(absoluto) && existsSync(resolve(esc, bruto))) absoluto = resolve(esc, bruto);
   if (!escrita && !isAbsolute(bruto) && !existsSync(absoluto) && existsSync(resolve(raiz, bruto))) {
     absoluto = resolve(raiz, bruto);
   }
@@ -127,11 +149,11 @@ function resolverCaminho({ caminho, esc, raiz, ema, modo, caso, campanha, anexos
 }
 
 /** `pode`: a mesma permissão do ler_arquivo, aplicada a cada arquivo (listar e buscar não alcançam mais do que ler). */
-function listarArquivosSeguros(dir, raizExibicao, padrao, pode) {
+function listarArquivosSeguros(dir, raizExibicao, padrao, pode, max = MAX_LISTA) {
   const re = padrao ? new RegExp(padrao.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*'), 'i') : null;
   const achados = [];
   const percorrer = (d) => {
-    if (achados.length >= 120) return;
+    if (achados.length >= max) return;
     let itens = [];
     try { itens = readdirSync(d, { withFileTypes: true }); } catch { return; }
     for (const it of itens) {
@@ -141,7 +163,7 @@ function listarArquivosSeguros(dir, raizExibicao, padrao, pode) {
       if (!pode(p)) continue;
       const rel = relative(raizExibicao, p).replace(/\\/g, '/');
       if (!re || re.test(rel)) achados.push(rel);
-      if (achados.length >= 120) break;
+      if (achados.length >= max) break;
     }
   };
   percorrer(dir);
@@ -169,8 +191,10 @@ export function caminhoForaDoEscritorio(limpos, esc) {
 export function executarAdvSeguro({ args, esc, raiz, modo, comandosPermitidos, opcoesNegadas = [], caso = '' }) {
   const tokens = Array.isArray(args) ? args.map(String) : String(args || '').trim().split(/\s+/).filter(Boolean);
   // Remove prefixo eventual "node .../adv.mjs" ou "adv" caso o modelo tenha digitado
-  const limpos = tokens[0] === 'node' && tokens[1]?.includes('adv.mjs') ? tokens.slice(2)
-    : tokens[0] === 'adv' ? tokens.slice(1) : tokens;
+  const limpos = (tokens[0] === 'node' && tokens[1]?.includes('adv.mjs') ? tokens.slice(2)
+    : tokens[0] === 'adv' ? tokens.slice(1) : tokens)
+    // `--caso .` (a pasta atual da conversa, no CLI) = a pasta do caso.
+    .map((tk, i, l) => (caso && l[i - 1] === '--caso' && ['.', './'].includes(tk) ? `casos/${caso}` : tk));
   if (!limpos.length) return Promise.reject(new Error('Informe o subcomando do adv.'));
 
   // `--opção=valor` é recusado: o adv separa no "=", e a forma colada passava pelas travas (`--gravar=sim`).
@@ -236,7 +260,7 @@ function definicoesFerramentas({ podeEscrever }) {
     },
     {
       name: 'buscar_texto',
-      description: 'Busca texto (substring/regex simples) em arquivos de uma pasta permitida.',
+      description: 'Busca um texto (sem diferenciar maiúsculas; não é expressão regular) nos arquivos de uma pasta permitida.',
       input_schema: { type: 'object', properties: { padrao: { type: 'string' }, diretorio: { type: 'string' } }, required: ['padrao'] },
     },
     {
@@ -268,6 +292,10 @@ export async function executarViaApi({
   const modo = x.campanha ? 'marketing' : cv?.agente === 'lia' ? 'lia' : cv ? 'conversa' : 'pedido';
   const tier = modo === 'lia' ? MODELO_LIA : (modelos[cv?.agente || x.agente || x.agente_ema] || 'sonnet');
   const modeloId = MODELOS_API[tier] || MODELOS_API.sonnet;
+  // Esforço do agente (tabela de roteamento); o Opus 5.5 e o Haiku 5.5 usam "medium" se nada for dito.
+  const esforco = modo === 'lia' ? null : esforcoDoAgente(raiz, cv?.agente || x.agente);
+  // Recusa refeita no modelo recomendado pela Anthropic (beta); o Haiku 5.5 não tem fallback no servidor.
+  const comFallback = tier !== 'haiku' && !/haiku/.test(modeloId);
   const preco = PRECOS_USD_MILHAO[tier] || PRECOS_USD_MILHAO.sonnet;
   const anexosPasta = cv?.agente === 'lia' ? anexos.pastaDaConversa(cv.id) : '';
 
@@ -276,7 +304,7 @@ export async function executarViaApi({
     : modo === 'marketing' && ema ? lerInstrucoesAgente(join(ema, 'agents', `${x.agente_ema}.md`))
       : modo === 'pedido' && x.agente ? lerInstrucoesAgente(join(raiz, 'agents', `${x.agente}.md`))
         : modo === 'pedido' ? lerInstrucoesAgente(join(raiz, 'skills', 'adv', 'SKILL.md')).slice(0, 12_000) : '';
-  const systemPrompt = [baseRegras, extraAgente, `Pasta do escritório: ${esc}. Pasta do plugin: ${raiz}.`].filter(Boolean).join('\n\n');
+  const systemPrompt = [baseRegras, extraAgente, `Pasta do escritório: ${esc}. Pasta do plugin: ${raiz}.${modo === 'conversa' ? ` Pasta atual: a do caso, casos/${x.caso} (caminho relativo começa nela).` : ''}`].filter(Boolean).join('\n\n');
 
   // Histórico multi-turno quando for conversa contínua
   const messages = [];
@@ -314,12 +342,20 @@ export async function executarViaApi({
   try {
     for (let volta = 0; volta < MAX_VOLTAS; volta++) {
       if (x.cancelada) break;
-      const r = await fetchFn(ANTHROPIC_URL, {
-        method: 'POST',
-        headers: { 'x-api-key': chave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: modeloId, max_tokens: 4096, system: systemPrompt, tools: definicoesFerramentas({ podeEscrever }), messages }),
-        signal: ac.signal,
-      });
+      let r;
+      for (let tentativa = 0; ; tentativa++) {
+        r = await fetchFn(ANTHROPIC_URL, {
+          method: 'POST',
+          headers: { 'x-api-key': chave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', ...(comFallback ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}) },
+          body: JSON.stringify({ model: modeloId, max_tokens: MAX_TOKENS_API, system: systemPrompt, tools: definicoesFerramentas({ podeEscrever }), messages,
+            cache_control: { type: 'ephemeral' }, ...(esforco ? { output_config: { effort: esforco } } : {}), ...(comFallback ? { fallbacks: 'default' } : {}) }),
+          signal: ac.signal,
+        });
+        if (r.ok || tentativa >= TENTATIVAS_API || !(r.status === 429 || r.status >= 500)) break;
+        const depois = Number(r.headers?.get?.('retry-after'));
+        await espera(Number.isFinite(depois) && depois > 0 ? Math.min(depois, 30) * 1000 : 2000 * 2 ** tentativa, ac.signal);
+        if (x.cancelada || ac.signal.aborted) break;
+      }
       if (!r.ok) {
         const txt = await r.text();
         throw new Error(`API Anthropic recusou (${r.status}): ${txt.slice(0, 220)}`);
@@ -327,7 +363,9 @@ export async function executarViaApi({
       const dados = await r.json();
       turnosUsados++;
       const usage = dados.usage || {};
-      custoTotal += ((Number(usage.input_tokens) || 0) * preco.in + (Number(usage.output_tokens) || 0) * preco.out) / 1_000_000;
+      // Cache: gravar custa 1,25× a entrada; ler, 0,1× (página de preços, lida em 07/12/2026).
+      custoTotal += ((Number(usage.input_tokens) || 0) * preco.in + (Number(usage.cache_creation_input_tokens) || 0) * preco.in * 1.25
+        + (Number(usage.cache_read_input_tokens) || 0) * preco.in * 0.1 + (Number(usage.output_tokens) || 0) * preco.out) / 1_000_000;
       if (custoTotal > orcamento) {
         x.erro = `Atingiu o limite de US$ ${orcamento}: parei.`;
         motivoFinal = 'error_max_budget_usd';
@@ -340,9 +378,23 @@ export async function executarViaApi({
           emitir({ tipo: 'texto', texto: textoFinal.slice(0, 4000) });
         }
       }
+      // Só termina bem quando o modelo terminou (auditoria de 07/12/2026: recusa e resposta cortada viravam "concluída").
+      if (dados.stop_reason === 'refusal') {
+        const cat = dados.stop_details?.category;
+        x.erro = `A IA recusou este pedido${cat ? ` (${cat})` : ''}. Reformule ou faça por outro caminho.`;
+        motivoFinal = 'refusal';
+        break;
+      }
+      if (dados.stop_reason === 'max_tokens') {
+        x.erro = 'A resposta da IA foi cortada no limite de tamanho. Divida o pedido em partes menores.';
+        motivoFinal = 'max_tokens';
+        break;
+      }
+      if (dados.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: conteudo }); continue; }
       const usos = conteudo.filter((b) => b.type === 'tool_use');
-      if (!usos.length || dados.stop_reason !== 'tool_use') {
-        okFinal = true;
+      if (dados.stop_reason !== 'tool_use' || !usos.length) {
+        if (dados.stop_reason === 'end_turn' || dados.stop_reason === 'stop_sequence') okFinal = true;
+        else { x.erro = `A IA parou sem terminar (${dados.stop_reason || 'sem motivo'}).`; motivoFinal = String(dados.stop_reason || 'erro'); }
         break;
       }
 
@@ -362,24 +414,30 @@ export async function executarViaApi({
             const linhas = readFileSync(p, 'utf8').split('\n');
             const ini = Math.max(1, Number(u.input?.inicio_linha || 1));
             const fim = Math.min(linhas.length, Number(u.input?.fim_linha || ini + 300));
-            saida = linhas.slice(ini - 1, fim).join('\n').slice(0, MAX_ARQUIVO_CHARS);
+            saida = linhas.slice(ini - 1, fim).join('\n');
+            const cortado = saida.length > MAX_ARQUIVO_CHARS;
+            saida = saida.slice(0, MAX_ARQUIVO_CHARS);
+            if (fim < linhas.length || cortado) saida += `\n[Mostradas as linhas ${ini} a ${cortado ? 'parte de ' : ''}${fim} de ${linhas.length}. Para o resto, leia de novo com inicio_linha.]`;
           } else if (u.name === 'listar_arquivos') {
             const dir = u.input?.diretorio ? resolverCaminho({ ...ctxPath, caminho: u.input.diretorio }) : (modo === 'conversa' || modo === 'pedido' ? join(esc, 'casos', x.caso) : esc);
             const lista = listarArquivosSeguros(dir, esc, u.input?.padrao || '', podeLer);
-            saida = lista.join('\n') || '(nenhum arquivo encontrado)';
+            saida = (lista.join('\n') || '(nenhum arquivo encontrado)') + (lista.length >= MAX_LISTA ? `\n[Lista cortada em ${MAX_LISTA}: use uma pasta ou um padrão mais específico.]` : '');
           } else if (u.name === 'buscar_texto') {
             const dir = u.input?.diretorio ? resolverCaminho({ ...ctxPath, caminho: u.input.diretorio }) : (modo === 'conversa' ? join(esc, 'casos', x.caso) : esc);
-            const arqs = listarArquivosSeguros(dir, esc, '', podeLer);
-            const termo = String(u.input?.padrao || '').slice(0, 120);
-            const re = new RegExp(termo, 'i');
+            const arqs = listarArquivosSeguros(dir, esc, '', podeLer, MAX_BUSCA_ARQUIVOS);
+            // Texto, não expressão regular: a expressão vinha do modelo e rodava no processo do painel.
+            const termo = String(u.input?.padrao || '').slice(0, 120).toLowerCase();
+            if (!termo) throw new Error('Informe o texto a buscar.');
             const hits = [];
-            for (const rel of arqs.slice(0, 60)) {
+            for (const rel of arqs) {
+              if (hits.length >= 40) break;
               try {
                 const lns = readFileSync(join(esc, rel), 'utf8').split('\n');
-                lns.forEach((ln, idx) => { if (re.test(ln) && hits.length < 40) hits.push(`${rel}:${idx + 1}: ${ln.slice(0, 160)}`); });
+                lns.forEach((ln, idx) => { if (hits.length < 40 && ln.toLowerCase().includes(termo)) hits.push(`${rel}:${idx + 1}: ${ln.slice(0, 160)}`); });
               } catch { /* binário */ }
             }
-            saida = hits.join('\n') || 'Nenhuma ocorrência.';
+            const parcial = arqs.length >= MAX_BUSCA_ARQUIVOS || hits.length >= 40;
+            saida = (hits.join('\n') || 'Nenhuma ocorrência.') + (parcial ? `\n[Busca parcial (${arqs.length} arquivos, até 40 linhas): use uma pasta mais específica.]` : '');
           } else if (u.name === 'adv_comando') {
             if (modo === 'marketing') throw new Error('Em marketing, o agente não chama o terminal.');
             saida = await executarAdvSeguro({ args: u.input?.args, esc, raiz, modo, comandosPermitidos,

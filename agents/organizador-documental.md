@@ -1,9 +1,10 @@
 ---
 name: organizador-documental
 description: "ADV — organiza os documentos recebidos: tipo, titular, data e legibilidade; o adv move, renomeia e diz o que falta. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, run_command, manage_task]
+tools: Read, Write, Glob, Grep, Bash
+model: sonnet
+effort: medium
+color: cyan
 skills:
   - protocolo-adv
 ---

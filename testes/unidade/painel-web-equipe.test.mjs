@@ -20,7 +20,7 @@ test('Equipe de IA: uma ficha por agente, com modelo, ferramentas, frente, proce
   for (const f of eq.fichas) {
     assert.ok(f.descricao && !f.descricao.startsWith('ADV —'), `${f.id}: descrição sem o prefixo`);
     assert.ok(['haiku', 'sonnet', 'opus'].includes(f.modelo), `${f.id}: modelo`);
-    assert.ok(f.ferramentas.includes('read_file'), `${f.id}: ferramentas`);
+    assert.ok(f.ferramentas.includes('Read'), `${f.id}: ferramentas`);
     assert.ok(f.instrucoes.length > 50, `${f.id}: instruções`);
     assert.ok(f.processos.length >= 1, `${f.id}: processos (seções ##)`);
     for (const r of f.conhecimento) assert.match(r.arquivo, /^[\w-]+\.md$/);

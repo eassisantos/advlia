@@ -1,9 +1,10 @@
 ---
 name: revisor
 description: "ADV — revisão independente: refaz contas, confere fatos e links, veredito APROVADO ou REPROVADO. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, run_command, manage_task, search_web]
+tools: Read, Write, Glob, Grep, Bash, WebFetch
+model: opus
+effort: high
+color: red
 skills:
   - protocolo-adv
 ---

@@ -1,9 +1,10 @@
 ---
 name: financeiro
 description: "ADV — atrasados, RPV ou precatório, honorários e repasse ao cliente (adv atrasados). Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task]
+tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
+color: blue
 skills:
   - protocolo-adv
 ---

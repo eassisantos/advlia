@@ -1,9 +1,10 @@
 ---
 name: pesquisador-jurisprudencia
 description: "ADV — teses com link oficial aberto e data de conferência; nada sem fonte. Use pelo coordenador do ADV."
-subagent: true
-mainAgent: false
-tools: [read_file, write_file, edit_file, run_command, manage_task, search_web]
+tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
+model: opus
+effort: high
+color: magenta
 skills:
   - protocolo-adv
 ---
