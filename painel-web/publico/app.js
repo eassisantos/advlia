@@ -5277,7 +5277,7 @@
   /**
    * Hoje (pedido do dono, 08/12/2026): uma tela, uma pergunta: "o que eu faço agora?". Uma lista só, com uma linha por
    * cliente (o resto dele em "+N"), a agenda com o que tem data e uma linha de atalhos para o que não é urgente.
-   * Cor só em prazo urgente. As contagens ficam no trilho; a Ajuda e o tour, no [?].
+   * Cor só em prazo urgente. As contagens ficam no trilho; a Ajuda vai no fim, em links simples, sem cartão.
    */
   function telaHoje() {
     const ag0 = dadosAgenda();
@@ -5372,6 +5372,7 @@
           el('span', { slot: 'hoje-quem', text: capitalizar(quando(x.d)) }), el('span', { slot: 'hoje-oque', text: x.t }), el('span', { slot: 'hoje-quando', text: x.quem })))))
           : el('p', { class: 'peq suave', text: 'Nada marcado nos próximos 7 dias.' })),
       tambem.length ? el('p', { slot: 'hoje-tambem' }, el('span', { class: 'suave', text: 'Também:' }), tambem) : null,
+      el('nav', { slot: 'hoje-ajuda', 'aria-label': 'Ajuda' }, el('span', { class: 'suave', text: 'Ajuda:' }), itensDeAjuda(null, { comLia: true })),
       MODO_API && dia.intimacoes_lidas === false ? el('p', { class: 'peq suave', text: 'Intimações do DJEN: o painel não consulta a rede. Elas entram quando a rotina de intimações roda (Gestão › Rotinas).' }) : null);
   }
   // ---------- Agenda e prazos ----------
@@ -9241,19 +9242,21 @@
   }
 
   /**
-   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?] e no menu da conta.
+   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?], no menu da conta e na Início › Hoje.
+   * `comLia`: põe "Pergunte à Lia" no começo (na Início).
    */
-  function itensDeAjuda(fechar) {
+  function itensDeAjuda(fechar, { comLia = false } = {}) {
     const vai = (href, ic, t) => el('a', { slot: 'menu-item', href, on: { click: fechar } }, icone(ic), t);
     const faz = (ic, t, fn) => el('button', { type: 'button', slot: 'menu-item', on: { click: (e) => { fechar?.(); fn(e); } } }, icone(ic), t);
     return [
+      comLia ? faz('sparkles', 'Pergunte à Lia', () => abrirLia()) : null,
       vai('#/escritorio/como-funciona', 'workflow', 'Como funciona'),
       vai('#/escritorio/como-funciona?ver=glossario', 'book-open', 'Glossário'),
       faz('keyboard', 'Atalhos de teclado', () => abrirAtalhos()),
       faz('compass', 'Fazer o tour', () => abrirTour()),
       vai('#/escritorio/primeiros-passos', 'milestone', 'Primeiros passos'),
       faz('bug', 'Relatar um problema', () => relatarProblema()),
-    ];
+    ].filter(Boolean);
   }
 
   // ---------- Relatar um problema (item 285): diagnóstico copiado, nada sai do computador ----------

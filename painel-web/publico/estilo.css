@@ -1061,6 +1061,10 @@ dialog[data-gaveta] [data-slot="timeline-item"] .linha .ic { width: 14px; height
 [data-slot="hoje-mais"]:hover { background: var(--elevado); }
 [data-slot="hoje-tambem"] { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-pequeno); }
 [data-slot="hoje-atalho"] { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+[data-slot="hoje-ajuda"] { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-top: 14px; border-top: 1px solid var(--borda); font-size: var(--t-pequeno); }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"], [data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { display: inline-flex; width: auto; min-height: 24px; padding: 0; border: 0; background: none; color: var(--texto-suave); font: inherit; cursor: pointer; }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { color: var(--texto); text-decoration: underline; }
+[data-slot="hoje-ajuda"] .ic { display: none; }
 [data-slot="hoje-tudo-certo"] { display: flex; align-items: center; gap: 8px; padding: 14px; border: 1px solid var(--assinado-line); border-radius: var(--raio-g); background: var(--assinado-soft); color: var(--assinado-ink); }
 @media (max-width: 47.99rem) {
   [data-slot="hoje"] { padding: 16px 12px 96px; gap: 20px; }

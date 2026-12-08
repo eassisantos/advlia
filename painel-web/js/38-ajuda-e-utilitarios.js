@@ -11,19 +11,21 @@
   }
 
   /**
-   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?] e no menu da conta.
+   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?], no menu da conta e na Início › Hoje.
+   * `comLia`: põe "Pergunte à Lia" no começo (na Início).
    */
-  function itensDeAjuda(fechar) {
+  function itensDeAjuda(fechar, { comLia = false } = {}) {
     const vai = (href, ic, t) => el('a', { slot: 'menu-item', href, on: { click: fechar } }, icone(ic), t);
     const faz = (ic, t, fn) => el('button', { type: 'button', slot: 'menu-item', on: { click: (e) => { fechar?.(); fn(e); } } }, icone(ic), t);
     return [
+      comLia ? faz('sparkles', 'Pergunte à Lia', () => abrirLia()) : null,
       vai('#/escritorio/como-funciona', 'workflow', 'Como funciona'),
       vai('#/escritorio/como-funciona?ver=glossario', 'book-open', 'Glossário'),
       faz('keyboard', 'Atalhos de teclado', () => abrirAtalhos()),
       faz('compass', 'Fazer o tour', () => abrirTour()),
       vai('#/escritorio/primeiros-passos', 'milestone', 'Primeiros passos'),
       faz('bug', 'Relatar um problema', () => relatarProblema()),
-    ];
+    ].filter(Boolean);
   }
 
   // ---------- Relatar um problema (item 285): diagnóstico copiado, nada sai do computador ----------

@@ -3,8 +3,8 @@
 ## Não lançado
 
 - Hoje mais limpa: uma lista "Para fazer", com uma linha por cliente (o resto dele em "+N"), a agenda dos próximos 7 dias
-  e uma linha de atalhos. Saíram a faixa de números, os blocos de WhatsApp, aprovações, vigia, pedidos e rotina, a Ajuda
-  e o convite do tour (Ajuda e tour seguem no [?]). Cor só em prazo urgente.
+  e uma linha de atalhos. Saíram a faixa de números, os blocos de WhatsApp, aprovações, vigia, pedidos e rotina e o
+  convite do tour. A Ajuda fica no fim em links simples, sem cartão nem efeito de botão. Cor só em prazo urgente.
 - Início sem a coluna lateral, que só volta enquanto houver Primeiros passos.
 
 ## 0.151.5 — 08/12/2026

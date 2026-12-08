@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-51CAkV1wruW8gRGzW1B0R1UjTl5lFNrWzVcCPevvUdA=' 'sha256-5Rg/aCnNWlmsb4hlAG2vtK28rdKqpGsHckWjg3zeAbY=' 'sha256-+rqymlHNzVYk+kxN+zQ2rdpNL3NGNQYdELWHuv28Hik=' 'sha256-3CVqs5ma+1jrK8tBKW9j4VfxkIchV9neVcFlbLXvkw4=' 'sha256-Yk2qOe/fumLzEExK6T8nKGOD+VnF5j5o6ppiNYjy5Cc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-51CAkV1wruW8gRGzW1B0R1UjTl5lFNrWzVcCPevvUdA=' 'sha256-5Rg/aCnNWlmsb4hlAG2vtK28rdKqpGsHckWjg3zeAbY=' 'sha256-+rqymlHNzVYk+kxN+zQ2rdpNL3NGNQYdELWHuv28Hik=' 'sha256-3CVqs5ma+1jrK8tBKW9j4VfxkIchV9neVcFlbLXvkw4=' 'sha256-ds5ZY6F4jSx2SsX53jhezFJZ/2yi3ehzYdgPORsw494='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>ADV · painel (protótipo da fase 0)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232563eb%22/%3E%3Cpath%20d%3D%22M3.5%2022%207.25%2010%2011%2022M4.9%2018h4.7M13.5%2010v12h1.2c6.4%200%206.4-12%200-12zM21%2010l3.75%2012L28.5%2010%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
@@ -1127,6 +1127,10 @@ dialog[data-gaveta] [data-slot="timeline-item"] .linha .ic { width: 14px; height
 [data-slot="hoje-mais"]:hover { background: var(--elevado); }
 [data-slot="hoje-tambem"] { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-pequeno); }
 [data-slot="hoje-atalho"] { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+[data-slot="hoje-ajuda"] { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-top: 14px; border-top: 1px solid var(--borda); font-size: var(--t-pequeno); }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"], [data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { display: inline-flex; width: auto; min-height: 24px; padding: 0; border: 0; background: none; color: var(--texto-suave); font: inherit; cursor: pointer; }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { color: var(--texto); text-decoration: underline; }
+[data-slot="hoje-ajuda"] .ic { display: none; }
 [data-slot="hoje-tudo-certo"] { display: flex; align-items: center; gap: 8px; padding: 14px; border: 1px solid var(--assinado-line); border-radius: var(--raio-g); background: var(--assinado-soft); color: var(--assinado-ink); }
 @media (max-width: 47.99rem) {
   [data-slot="hoje"] { padding: 16px 12px 96px; gap: 20px; }
@@ -10084,7 +10088,7 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
   /**
    * Hoje (pedido do dono, 08/12/2026): uma tela, uma pergunta: "o que eu faço agora?". Uma lista só, com uma linha por
    * cliente (o resto dele em "+N"), a agenda com o que tem data e uma linha de atalhos para o que não é urgente.
-   * Cor só em prazo urgente. As contagens ficam no trilho; a Ajuda e o tour, no [?].
+   * Cor só em prazo urgente. As contagens ficam no trilho; a Ajuda vai no fim, em links simples, sem cartão.
    */
   function telaHoje() {
     const ag0 = dadosAgenda();
@@ -10179,6 +10183,7 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
           el('span', { slot: 'hoje-quem', text: capitalizar(quando(x.d)) }), el('span', { slot: 'hoje-oque', text: x.t }), el('span', { slot: 'hoje-quando', text: x.quem })))))
           : el('p', { class: 'peq suave', text: 'Nada marcado nos próximos 7 dias.' })),
       tambem.length ? el('p', { slot: 'hoje-tambem' }, el('span', { class: 'suave', text: 'Também:' }), tambem) : null,
+      el('nav', { slot: 'hoje-ajuda', 'aria-label': 'Ajuda' }, el('span', { class: 'suave', text: 'Ajuda:' }), itensDeAjuda(null, { comLia: true })),
       MODO_API && dia.intimacoes_lidas === false ? el('p', { class: 'peq suave', text: 'Intimações do DJEN: o painel não consulta a rede. Elas entram quando a rotina de intimações roda (Gestão › Rotinas).' }) : null);
   }
   // ---------- Agenda e prazos ----------
@@ -14048,19 +14053,21 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
   }
 
   /**
-   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?] e no menu da conta.
+   * Grupo Ajuda (itens 258, 263, 285 e 286, 0.142.0): o mesmo no menu [?], no menu da conta e na Início › Hoje.
+   * `comLia`: põe "Pergunte à Lia" no começo (na Início).
    */
-  function itensDeAjuda(fechar) {
+  function itensDeAjuda(fechar, { comLia = false } = {}) {
     const vai = (href, ic, t) => el('a', { slot: 'menu-item', href, on: { click: fechar } }, icone(ic), t);
     const faz = (ic, t, fn) => el('button', { type: 'button', slot: 'menu-item', on: { click: (e) => { fechar?.(); fn(e); } } }, icone(ic), t);
     return [
+      comLia ? faz('sparkles', 'Pergunte à Lia', () => abrirLia()) : null,
       vai('#/escritorio/como-funciona', 'workflow', 'Como funciona'),
       vai('#/escritorio/como-funciona?ver=glossario', 'book-open', 'Glossário'),
       faz('keyboard', 'Atalhos de teclado', () => abrirAtalhos()),
       faz('compass', 'Fazer o tour', () => abrirTour()),
       vai('#/escritorio/primeiros-passos', 'milestone', 'Primeiros passos'),
       faz('bug', 'Relatar um problema', () => relatarProblema()),
-    ];
+    ].filter(Boolean);
   }
 
   // ---------- Relatar um problema (item 285): diagnóstico copiado, nada sai do computador ----------

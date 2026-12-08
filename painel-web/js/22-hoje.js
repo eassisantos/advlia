@@ -2,7 +2,7 @@
   /**
    * Hoje (pedido do dono, 08/12/2026): uma tela, uma pergunta: "o que eu faço agora?". Uma lista só, com uma linha por
    * cliente (o resto dele em "+N"), a agenda com o que tem data e uma linha de atalhos para o que não é urgente.
-   * Cor só em prazo urgente. As contagens ficam no trilho; a Ajuda e o tour, no [?].
+   * Cor só em prazo urgente. As contagens ficam no trilho; a Ajuda vai no fim, em links simples, sem cartão.
    */
   function telaHoje() {
     const ag0 = dadosAgenda();
@@ -97,5 +97,6 @@
           el('span', { slot: 'hoje-quem', text: capitalizar(quando(x.d)) }), el('span', { slot: 'hoje-oque', text: x.t }), el('span', { slot: 'hoje-quando', text: x.quem })))))
           : el('p', { class: 'peq suave', text: 'Nada marcado nos próximos 7 dias.' })),
       tambem.length ? el('p', { slot: 'hoje-tambem' }, el('span', { class: 'suave', text: 'Também:' }), tambem) : null,
+      el('nav', { slot: 'hoje-ajuda', 'aria-label': 'Ajuda' }, el('span', { class: 'suave', text: 'Ajuda:' }), itensDeAjuda(null, { comLia: true })),
       MODO_API && dia.intimacoes_lidas === false ? el('p', { class: 'peq suave', text: 'Intimações do DJEN: o painel não consulta a rede. Elas entram quando a rotina de intimações roda (Gestão › Rotinas).' }) : null);
   }
