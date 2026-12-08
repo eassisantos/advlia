@@ -85,13 +85,13 @@ test('item 257: #/inicio leva à Início › Hoje', () => {
 test('itens 258 a 263, 285 e 286: ajuda, tour e diagnóstico sem dado de cliente', () => {
   assert.match(APP, /function itensDeAjuda\(/);
   for (const t of ['Como funciona', 'Glossário', 'Atalhos de teclado', 'Fazer o tour', 'Relatar um problema']) assert.ok(APP.includes(`'${t}'`), t);
-  // Tour: 5 paradas, diálogo com aria-live e foco preso; não navega.
+  // Tour: 5 paradas, diálogo com aria-live e foco preso; não navega; guarda só que já viu.
   assert.match(APP, /const TOUR = \[/);
   assert.equal((APP.match(/^ {4}\['(?:atendimento|casos|prazos|aprovacoes|lia)', '/gm) || []).length, 5);
   assert.match(APP, /slot: 'tour-cartao', role: 'dialog', 'aria-modal': 'true'/);
   assert.match(APP, /el\('p', \{ 'aria-live': 'polite' \}\)/);
   assert.match(APP, /if \(location\.hash !== hashAntes\) location\.hash = hashAntes/);
-  assert.doesNotMatch(APP.slice(APP.indexOf('function abrirTour'), APP.indexOf('function avisosDoPainel')), /\bir\(|fazer\(|api\(/, 'o tour não abre nada nem grava');
+  assert.doesNotMatch(APP.slice(APP.indexOf('function abrirTour'), APP.indexOf('function conviteTour')), /\bir\(|fazer\(|api\(/, 'o tour não abre nada nem grava');
   // Diagnóstico: só seção e subpágina conhecidas; nada de caso, contato ou conversa.
   const diag = APP.slice(APP.indexOf('function telaSemDado'), APP.indexOf('function relatarProblema'));
   assert.match(diag, /'\(item\)'/);

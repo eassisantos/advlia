@@ -133,6 +133,8 @@ dialog[data-slot="sheet"] [data-slot="stage-step"]:is([data-passo="atual"], [dat
 [data-slot="tabs"][data-rola][data-mais-dir] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
 [data-slot="tabs"][data-rola][data-mais-esq] { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); }
 [data-slot="tabs"][data-rola][data-mais-esq][data-mais-dir] { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+/* Hoje: o texto da vigia pode usar três linhas antes das reticências. */
+[data-slot="hoje-item-texto"] > span:first-child { -webkit-line-clamp: 3; }
 /* Abas do drawer um pouco mais juntas: com quatro e o "Mais", cabem inteiras. */
 dialog[data-slot="sheet"] [data-slot="sheet-principal"] > [data-slot="tabs"] { gap: 0; }
 dialog[data-slot="sheet"] [data-slot="sheet-principal"] > [data-slot="tabs"] > button { padding-inline: 10px; }
@@ -146,6 +148,17 @@ dialog[data-slot="dialog"] [data-slot="mensagem-previa"] { gap: 24px; }
 dialog[data-slot="dialog"] [data-slot="mensagem-previa"] > * { min-width: 0; }
 dialog[data-slot="dialog"] [data-slot="mensagem-previa"] :is(table, code, select) { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 47.99rem) { dialog[data-slot="dialog"] [data-slot="mensagem-previa"] { grid-template-columns: minmax(0, 1fr); } dialog[data-slot="dialog"] [data-slot="mensagem-previa"] table :is(td, th) { white-space: normal; padding-inline: 6px; } }
+/* Hoje no celular: os cinco números em três colunas, para o "Faça agora" aparecer antes. */
+@media (max-width: 47.99rem) {
+  [data-slot="hoje-numeros"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-slot="hoje-numero"] { min-width: 0; padding: 8px 10px; border-left: 0; }
+  [data-slot="hoje-numero"] strong { font-size: 20px; }
+}
+@media (max-width: 47.99rem) {
+  [data-slot="hoje-numeros"] > [data-slot="hoje-numero"] { border-top: 1px solid var(--borda); }
+  [data-slot="hoje-numeros"] > [data-slot="hoje-numero"]:nth-child(-n+3) { border-top: 0; }
+}
+@media (max-width: 47.99rem) { [data-slot="hoje-numeros"] > [data-slot="hoje-numero"]:nth-child(5) { grid-column: span 2; } }
 /* Equipe de IA (04/12/2026): a experiência da página de agentes do LíderHub, com os tokens do ADV. */
 [data-slot="agents-cabeca"] { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 8px; }
 [data-slot="agents-cabeca"] h1 { margin: 0; font-size: 19px; }

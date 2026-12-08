@@ -318,6 +318,12 @@ dialog[data-slot="visor"]::backdrop { background: rgb(16 24 40 / .45); }
 
 /* ---------- Ajuda, tour e relatar um problema (itens 258 a 263, 285 e 286, 0.142.0) ---------- */
 [data-slot="menu-popover"] [data-slot="menu-rotulo"] { padding: 6px 8px 2px; font-size: 12px; font-weight: 600; color: var(--texto-suave); }
+[data-slot="hoje-ajuda"] { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-top: 14px; border-top: 1px solid var(--borda); font-size: var(--t-pequeno); }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"], [data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { display: inline-flex; width: auto; min-height: 24px; padding: 0; border: 0; background: none; color: var(--texto-suave); font: inherit; cursor: pointer; }
+[data-slot="hoje-ajuda"] [data-slot="menu-item"]:hover { color: var(--texto); text-decoration: underline; }
+[data-slot="hoje-ajuda"] .ic { display: none; }
+[data-slot="tour-convite"] { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--borda); border-radius: var(--raio-g); background: var(--painel); font-size: 13px; }
+[data-slot="tour-convite"] > span { flex: 1; min-width: 200px; }
 [data-slot="tour"] { position: fixed; inset: 0; z-index: 90; }
 [data-slot="tour-holofote"] { position: fixed; border-radius: var(--raio-g); box-shadow: 0 0 0 9999px rgb(16 24 40 / .45); outline: 2px solid var(--primaria); pointer-events: none; transition: all var(--dur) ease; }
 [data-slot="tour-cartao"] { position: fixed; display: grid; gap: 8px; padding: 16px; border: 1px solid var(--borda); border-radius: var(--raio-dialogo); background: var(--painel); box-shadow: var(--sombra-flutuante); }

@@ -75,6 +75,8 @@
     ['aprovacoes', 'Aprovações', 'Nada sai sem a advogada: peças, contratos e propostas esperam aqui a decisão, com o texto que foi lido.'],
     ['lia', 'Lia', 'A Lia é a assistente do painel: pergunte sobre um caso, um prazo ou como fazer algo. Atalho: Ctrl + I.'],
   ];
+  const CHAVE_TOUR = 'adv-tour-visto';
+  const tourVisto = () => { try { return Boolean(localStorage.getItem(CHAVE_TOUR)); } catch { return true; } };
   function alvoDoTour(id) {
     if (id === 'lia') return document.querySelector('[data-slot="lia-botao"]');
     return [...document.querySelectorAll('[data-slot="app-rail"] [data-slot="rail-item"]')].find((a) => a.getAttribute('href')?.startsWith(`#/${id}`) && a.offsetParent)
@@ -119,6 +121,8 @@
     function fechar() {
       raiz.remove();
       removeEventListener('keydown', tecla, true);
+      try { localStorage.setItem(CHAVE_TOUR, new Date().toISOString()); } catch { /* sem armazenamento */ }
+      document.querySelector('[data-slot="tour-convite"]')?.remove();
       // Volta para a tela e o botão de onde saiu (item 262): o tour não navega, mas a pessoa pode ter clicado num link.
       if (location.hash !== hashAntes) location.hash = hashAntes;
       (volta?.isConnected ? volta : document.querySelector('[data-slot="header-acoes"] [aria-label="Ajuda"]'))?.focus();
@@ -137,6 +141,16 @@
     document.body.append(raiz);
     mostrar(0);
   }
+  /** Convite discreto na primeira entrada da pessoa (item 263): nunca abre o tour sozinho. */
+  function conviteTour() {
+    if (tourVisto()) return null;
+    const c = el('div', { slot: 'tour-convite', role: 'status' }, icone('compass'),
+      el('span', { text: 'Primeira vez por aqui? Um tour de 5 passos mostra onde fica cada coisa.' }),
+      el('button', { type: 'button', slot: 'button', 'data-variante': 'primario', 'data-tamanho': 'm', on: { click: () => abrirTour() } }, 'Fazer o tour'),
+      el('button', { type: 'button', slot: 'button', 'data-variante': 'fantasma', 'data-tamanho': 'm', on: { click: () => { try { localStorage.setItem(CHAVE_TOUR, 'dispensado'); } catch { /* */ } c.remove(); } } }, 'Agora não'));
+    return c;
+  }
+
   // ---------- Avisos do painel (item 32: chip com popover, como "Você está offline") ----------
   function avisosDoPainel() {
     const l = [];

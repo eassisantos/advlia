@@ -317,8 +317,9 @@ test('Auditoria de UX de 04/12/2026, segundo bloco: alvos, ficha sem repetição
   // o aviso de casos sem próxima ação pode ser dispensado e volta quando o número sobe
   assert.match(app, /adv-aviso-sem-acao/);
   assert.match(app, /semAcao && semAcao > dispensado/);
-  // pílulas das conversas com o nome à vista; pular para o conteúdo
+  // pílulas das conversas com o nome à vista; "dia todo" uma vez; pular para o conteúdo
   assert.match(app, /\['Assistente', 'Equipe', 'Pessoa', 'Encerradas'\]/);
+  assert.match(app, /x\.h \|\| \(i && !doDia\[i - 1\]\.h \? '' : 'dia todo'\)/);
   assert.match(app, /slot: 'pular-conteudo'/);
   assert.match(css, /\[data-slot="pular-conteudo"\]:focus \{ transform: none; \}/);
   assert.match(css, /\[data-slot="stage-step"\]\[data-passo="atual"\] \{ flex: 0 0 auto; \}/);
