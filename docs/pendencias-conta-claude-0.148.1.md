@@ -1,5 +1,7 @@
 # Conta `claude`: atualizar para 0.148.1 (07/12/2026)
 
+> **Substituído por `pendencias-conta-claude-0.148.2.md`** (correção de segurança). Não use este.
+
 Preparado pela `claude1`. Correções de desenho nas páginas de Ajustes (tablet e celular). Branch
 `0.148.1-ajustes-visual`, commit `636846a`.
 SHA-256 do `adv-0.148.1.zip`: `945f8d7bc2f2550e5c60b8d070524652544939e5756c91771eb34357e026773e`.
